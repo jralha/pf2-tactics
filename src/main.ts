@@ -8,13 +8,13 @@ import { type Forecast, forecast } from './rules/forecast';
 import { type BattleMap, type Square } from './rules/grid';
 import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
-import { CLASS_NAMES, type ClassName, type Option } from './rules/types';
+import { type ClassName, type Option } from './rules/types';
 import { Audio } from './view/audio';
 import { CATEGORIES, categoryOf, conditionsOf, describeAction } from './view/describe';
 import { Director } from './view/director';
 import { h, pips } from './view/dom';
 import { Effects } from './view/effects';
-import { closeDialog, dialogOpen, fitFeats, lineClass, lineText, openLog, openParty, openSettings, openSetup, openUnit, type Settings, subclassOf } from './view/sheets';
+import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSettings, openSetup, openSlots, openUnit, partyBuilds, type Settings } from './view/sheets';
 import { Stage } from './view/stage';
 import { portrait, speciesOf, UnitView } from './view/units';
 
@@ -23,10 +23,10 @@ const HOME_MAPS = ['overgrown-ruins', 'overgrown-ruins', 'wild-valley', 'crystal
 const SAVE_KEY = 'pf2-tactics';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-interface Save { level: number; map: string; builds: Builds; settings: Settings }
+interface Save { level: number; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; settings: Settings }
 
 function loadSave(): Save {
-  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, settings: { effects: 0.7, music: 0.35, speed: 1, lines: 420, plates: true } };
+  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], settings: { effects: 0.7, music: 0.35, speed: 1, lines: 420, plates: true } };
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save>;
     return { ...fresh, ...saved, settings: { ...fresh.settings, ...saved.settings } };
@@ -89,10 +89,10 @@ class Game {
     Object.assign(this.save, { level, map: mapName });
     this.store();
     this.run++;
-    const builds = Object.fromEntries(CLASS_NAMES.map(name => {
-      const subclass = subclassOf(name, this.save.builds);
-      return [name, { subclass, feats: fitFeats(name, level, this.save.builds[name]?.feats ?? [], subclass) }];
-    }));
+    const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds);
+    const button = $('tools').children[1] as HTMLElement;
+    button.textContent = open > 0 ? `Party +${open}` : 'Party';
+    button.title = open > 0 ? `${open} ${open === 1 ? 'feat' : 'feats'} left to choose` : '';
     this.battle = new Encounter(level, seed, builds);
     const map = MAPS.find(m => m.name === mapName)!;
     this.battle.board.loadTerrain(map);
@@ -368,8 +368,8 @@ class Game {
   private showParty(): void {
     const { active } = this.battle;
     openParty({
-      level: this.battle.level, builds: this.save.builds, hero: active.hostile ? 'Guardian' : active.name as ClassName,
-      onApply: builds => { this.save.builds = builds; this.start(this.save.level, this.save.map); }, portrait: name => this.picture(name),
+      level: this.battle.level, builds: this.save.builds, custom: this.save.custom, hero: active.hostile ? 'Guardian' : active.name as ClassName,
+      onApply: (builds, custom) => { Object.assign(this.save, { builds, custom }); this.start(this.save.level, this.save.map); }, portrait: name => this.picture(name),
     });
   }
 

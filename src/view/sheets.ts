@@ -60,11 +60,23 @@ export function fitFeats(className: string, level: number, names: string[], subc
 export const subclassOf = (name: string, builds: Builds): string =>
   SUBCLASSES[name]?.some(s => s.name === builds[name]?.subclass) ? builds[name].subclass! : defaultSubclass(name);
 
-interface PartyOptions { level: number; builds: Builds; hero: ClassName; onApply: (builds: Builds) => void; portrait: (name: string) => HTMLElement }
+/** Subclass and feats for every class: hand-picked where the player chose them, suggested otherwise. */
+export function partyBuilds(level: number, builds: Builds, custom: string[]): Builds {
+  return Object.fromEntries(CLASS_NAMES.map(name => {
+    const subclass = subclassOf(name, builds);
+    return [name, { subclass, feats: custom.includes(name) ? fitFeats(name, level, builds[name]?.feats ?? [], subclass) : suggestedFeats(name, level, subclass) }];
+  }));
+}
+
+/** Class feat slots the party has not filled. */
+export const openSlots = (level: number, builds: Builds): number =>
+  CLASS_NAMES.reduce((sum, name) => sum + featSlots(name, level).length - builds[name].feats.length, 0);
+
+interface PartyOptions { level: number; builds: Builds; custom: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[]) => void; portrait: (name: string) => HTMLElement }
 
 /** The party sheets: statistics to level 20 and feat choices to level 10. */
-export function openParty({ level, builds, hero, onApply, portrait }: PartyOptions): void {
-  const draft: Builds = Object.fromEntries(CLASS_NAMES.map(name => [name, { subclass: subclassOf(name, builds), feats: [...(builds[name]?.feats ?? [])] }]));
+export function openParty({ level, builds, custom, hero, onApply, portrait }: PartyOptions): void {
+  const draft = partyBuilds(level, builds, custom), picked = new Set(custom);
   let current = hero, preview = level, tab: 'feats' | 'progress' = 'feats';
   let changed = false;
 
@@ -94,9 +106,9 @@ export function openParty({ level, builds, hero, onApply, portrait }: PartyOptio
             h('button', { className: tab === 'progress' ? 'on' : '', onClick: () => { tab = 'progress'; draw(); } }, 'Class features')),
           tab === 'feats' ? feats() : h('ul', { className: 'feat-list features' }, c.features.map(f => h('li', {}, f))))),
       h('footer', { className: 'sheet-foot' },
-        h('button', { onClick: () => { for (const name of CLASS_NAMES) draft[name].feats = suggestedFeats(name, Math.min(level, MAX_FEAT_LEVEL), draft[name].subclass); changed = true; draw(); } }, 'Use suggested feats for everyone'),
+        h('button', { onClick: () => { picked.clear(); Object.assign(draft, partyBuilds(level, draft, [])); changed = true; draw(); } }, 'Use suggested feats for everyone'),
         h('span', { className: 'spacer' }),
-        h('button', { className: 'primary', disabled: !changed, onClick: () => { closeDialog(); onApply(draft); } }, 'Save and restart battle')));
+        h('button', { className: 'primary', disabled: !changed, onClick: () => { closeDialog(); onApply(draft, [...picked]); } }, 'Save and restart battle')));
     const list = dialog().querySelector('.feat-list');
     if (list) list.scrollTop = scroll;
   };
@@ -107,7 +119,7 @@ export function openParty({ level, builds, hero, onApply, portrait }: PartyOptio
       h('span', {}, current === 'Magus' ? 'Hybrid study' : 'Doctrine and font'),
       h('select', { onChange: (event: Event) => {
         build.subclass = (event.target as HTMLSelectElement).value;
-        build.feats = fitFeats(current, level, build.feats, build.subclass);
+        Object.assign(draft, partyBuilds(level, draft, [...picked]));
         changed = true;
         draw();
       } }, SUBCLASSES[current].map(s => h('option', { value: s.name, selected: s.name === build.subclass }, s.name))),
@@ -119,21 +131,22 @@ export function openParty({ level, builds, hero, onApply, portrait }: PartyOptio
     return h('div', { className: 'feat-list' },
       h('p', { className: 'note' }, total === 0 ? 'The first class feat comes at level 2.' : `${picks.length} of ${total} chosen for level ${level}.`),
       featsFor(current, MAX_FEAT_LEVEL).map(feat => {
-        const picked = picks.includes(feat.name);
+        const chosen = picks.includes(feat.name);
         const { valid, errors } = validateSelection(current, level, [...picks, feat.name], subclass);
         const toggle = () => {
-          draft[current].feats = picked ? fitFeats(current, level, picks.filter(p => p !== feat.name), subclass) : [...picks, feat.name];
+          draft[current].feats = chosen ? fitFeats(current, level, picks.filter(p => p !== feat.name), subclass) : [...picks, feat.name];
+          picked.add(current);
           changed = true;
           draw();
         };
-        return h('label', { className: `feat ${picked ? 'picked' : valid ? '' : 'locked'}` },
-          h('input', { type: 'checkbox', checked: picked, disabled: !picked && !valid, onChange: toggle }),
+        return h('label', { className: `feat ${chosen ? 'picked' : valid ? '' : 'locked'}` },
+          h('input', { type: 'checkbox', checked: chosen, disabled: !chosen && !valid, onChange: toggle }),
           h('span', { className: 'feat-name' }, feat.name, costMark(feat.actionCost)),
           h('span', { className: 'feat-level' }, `Level ${feat.level}`),
           h('span', { className: 'feat-text' }, feat.description),
           NO_EFFECT[feat.name] && h('span', { className: 'feat-why' }, NO_EFFECT[feat.name]),
           // The count above already says when the slots are full.
-          !picked && !valid && !errors[0].startsWith('No class feat slot') && h('span', { className: 'feat-why' }, errors[0].replace(`${feat.name}: `, '')));
+          !chosen && !valid && !errors[0].startsWith('No class feat slot') && h('span', { className: 'feat-why' }, errors[0].replace(`${feat.name}: `, '')));
       }));
   };
   draw();
