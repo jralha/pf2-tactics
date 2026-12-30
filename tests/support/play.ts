@@ -1,0 +1,75 @@
+import { type Builds, Encounter } from '../../src/rules/encounter';
+import { featsFor, validateSelection } from '../../src/rules/feats';
+import type { BattleMap } from '../../src/rules/grid';
+import { defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
+import { CLASS_NAMES } from '../../src/rules/types';
+
+export const MAPS = Object.values(import.meta.glob<BattleMap>('../../src/data/maps/*.json', { eager: true, import: 'default' }));
+
+/** A small generator for choices, separate from the battle's own dice. */
+export function chooser(seed: number): (count: number) => number {
+  let state = seed >>> 0 || 1;
+  return count => {
+    state ^= state << 13; state >>>= 0;
+    state ^= state >>> 17;
+    state ^= state << 5; state >>>= 0;
+    return state % count;
+  };
+}
+
+/** Random legal subclasses and feats for the whole party. */
+export function randomBuilds(level: number, pick: (count: number) => number): Builds {
+  return Object.fromEntries(CLASS_NAMES.map(name => {
+    const subclasses = SUBCLASSES[name];
+    const subclass = subclasses ? subclasses[pick(subclasses.length)].name : defaultSubclass(name);
+    const feats: string[] = [];
+    // Sample high-level feats first so they are not crowded out.
+    const pool = featsFor(name, level).map(f => ({ f, key: pick(1000) + f.level * 60 })).sort((a, b) => b.key - a.key).map(x => x.f.name);
+    for (let pass = 0; pass < 2; pass++)
+      for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass).valid) feats.push(feat);
+    return [name, { subclass, feats }];
+  }));
+}
+
+/** Let a random player take legal actions until the battle ends or the limit is reached. Returns every action used. */
+export function playRandom(battle: Encounter, pick: (count: number) => number, limit = 400): Set<string> {
+  const used = new Set<string>();
+  for (let step = 0; step < limit && !battle.result; step++) {
+    if (battle.active.hostile) { battle.enemyStep(); continue; }
+    const options = battle.options().filter(o => o.targets.length > 0);
+    // Prefer anything over walking, so rare actions come up.
+    const special = options.filter(o => !/^(Stride|Step|Take Cover|Leave Cover|Demoralize)$/.test(o.name));
+    const pool = special.length > 0 && pick(4) > 0 ? special : options;
+    if (pool.length === 0 || pick(12) === 0) { battle.endTurn(); continue; }
+    const option = pool[pick(pool.length)], at = option.targets[pick(option.targets.length)];
+    used.add(option.name);
+    const limitAt = battle.targetLimit(option.name);
+    let accepted: boolean;
+    if (limitAt > 1) {
+      const aims = Array.from({ length: limitAt }, () => option.targets[pick(option.targets.length)]);
+      const targets = option.name.includes('Force Barrage') ? aims : [...new Set(aims)];
+      accepted = battle.castAt(option.name, ...targets);
+    } else accepted = battle.act(option.name, at);
+    if (!accepted) throw new Error(`${battle.active.name} was offered ${option.name} at ${at.x},${at.y}, but it was refused.`);
+  }
+  return used;
+}
+
+/** Problems with a battle's state that no legal play should cause. */
+export function faults(battle: Encounter): string[] {
+  const found: string[] = [];
+  const squares = new Map<object, string>();
+  for (const u of battle.order) {
+    if (!Number.isInteger(u.hp) || u.hp < 0 || u.hp > u.maxHp) found.push(`${u.name} has ${u.hp} of ${u.maxHp} HP`);
+    if (u.slots.some(n => n < 0) || u.font < 0) found.push(`${u.name} has negative slots`);
+    if (battle.board.walls.has(u.at) || u.at.x < 0 || u.at.y < 0 || u.at.x > 9 || u.at.y > 9) found.push(`${u.name} stands in a wall or off the board`);
+    if (u.hp <= 0) continue;
+    if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
+    squares.set(u.at, u.name);
+  }
+  for (const pool of [battle.cleric, battle.magus, battle.wizard]) if (pool.focus < 0) found.push('negative Focus Points');
+  if (battle.actions < 0) found.push(`${battle.actions} actions`);
+  if (battle.index < 0 || battle.index >= battle.order.length) found.push('no active combatant');
+  if (battle.history.some(line => /undefined|NaN|null/.test(line))) found.push(`bad log line: ${battle.history.find(line => /undefined|NaN|null/.test(line))}`);
+  return found;
+}

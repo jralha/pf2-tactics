@@ -1,0 +1,2549 @@
+[
+  {
+    "partyLevel": 1,
+    "title": "Goblin Ambush",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Goblin Commando",
+        "speciesName": "Goblin Commando",
+        "level": 1,
+        "maxHp": 18,
+        "ac": 17,
+        "fort": 7,
+        "reflex": 8,
+        "will": 5,
+        "attack": 8,
+        "perception": 5,
+        "speed": 25,
+        "dice": 1,
+        "sides": 8,
+        "bonus": 3,
+        "reach": 10,
+        "attackName": "Horsechopper",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=233",
+        "attacks": [
+          {
+            "name": "Horsechopper",
+            "attackBonus": 8,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 3,
+            "damageType": "slashing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "reach 10 feet",
+              "trip",
+              "versatile P"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortbow",
+            "attackBonus": 8,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 60,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "range increment 60 feet",
+              "reload 0"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Goblin Scuttle",
+            "description": "Trigger: A goblin ally ends a move action adjacent to the commando. Effect: The commando Steps.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      },
+      {
+        "name": "Goblin Warrior 1",
+        "speciesName": "Goblin Warrior",
+        "level": -1,
+        "maxHp": 6,
+        "ac": 16,
+        "fort": 5,
+        "reflex": 7,
+        "will": 3,
+        "attack": 7,
+        "perception": 2,
+        "speed": 25,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 0,
+        "reach": 5,
+        "attackName": "Dogslicer",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=232",
+        "attacks": [
+          {
+            "name": "Dogslicer",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "backstabber",
+              "finesse"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortbow",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 60,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "range increment 60 feet",
+              "reload 0"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Goblin Scuttle",
+            "description": "Trigger: A goblin ally ends a move action adjacent to the warrior. Effect: The warrior Steps.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      },
+      {
+        "name": "Goblin Warrior 2",
+        "speciesName": "Goblin Warrior",
+        "level": -1,
+        "maxHp": 6,
+        "ac": 16,
+        "fort": 5,
+        "reflex": 7,
+        "will": 3,
+        "attack": 7,
+        "perception": 2,
+        "speed": 25,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 0,
+        "reach": 5,
+        "attackName": "Dogslicer",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=232",
+        "attacks": [
+          {
+            "name": "Dogslicer",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "backstabber",
+              "finesse"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortbow",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 60,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "range increment 60 feet",
+              "reload 0"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Goblin Scuttle",
+            "description": "Trigger: A goblin ally ends a move action adjacent to the warrior. Effect: The warrior Steps.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      },
+      {
+        "name": "Goblin Warrior 3",
+        "speciesName": "Goblin Warrior",
+        "level": -1,
+        "maxHp": 6,
+        "ac": 16,
+        "fort": 5,
+        "reflex": 7,
+        "will": 3,
+        "attack": 7,
+        "perception": 2,
+        "speed": 25,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 0,
+        "reach": 5,
+        "attackName": "Dogslicer",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=232",
+        "attacks": [
+          {
+            "name": "Dogslicer",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "backstabber",
+              "finesse"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortbow",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 60,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "range increment 60 feet",
+              "reload 0"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Goblin Scuttle",
+            "description": "Trigger: A goblin ally ends a move action adjacent to the warrior. Effect: The warrior Steps.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 2,
+    "title": "Orc Warband",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Orc Warchief",
+        "speciesName": "Orc Warchief",
+        "level": 2,
+        "maxHp": 32,
+        "ac": 19,
+        "fort": 7,
+        "reflex": 6,
+        "will": 7,
+        "attack": 10,
+        "perception": 11,
+        "speed": 25,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 4,
+        "reach": 5,
+        "attackName": "Greatclub",
+        "damageType": "bludgeoning",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=326",
+        "attacks": [
+          {
+            "name": "Greatclub",
+            "attackBonus": 10,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "backswing",
+              "shove"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Fist",
+            "attackBonus": 10,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "nonlethal"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Javelin",
+            "attackBonus": 8,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 30,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "thrown 30 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Attack of Opportunity",
+            "description": "Strikes a creature within reach that uses a manipulate or move action, makes a ranged attack, or leaves a square during a move action.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Ferocity",
+            "description": "Trigger: The orc would be reduced to 0 HP. Effect: Remains at 1 HP and increases wounded value by 1.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Battle Cry",
+            "description": "Grants the warchief and all orc allies within 60 feet a +1 status bonus to attack and damage rolls until the warchief's next turn.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 60,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Orc Warrior 1",
+        "speciesName": "Orc Warrior",
+        "level": 1,
+        "maxHp": 23,
+        "ac": 18,
+        "fort": 8,
+        "reflex": 7,
+        "will": 4,
+        "attack": 7,
+        "perception": 6,
+        "speed": 25,
+        "dice": 1,
+        "sides": 8,
+        "bonus": 4,
+        "reach": 5,
+        "attackName": "Orc Necksplitter",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=325",
+        "attacks": [
+          {
+            "name": "Orc Necksplitter",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 4,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "forceful",
+              "sweep"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortsword",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "versatile P"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Fist",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "nonlethal"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Javelin",
+            "attackBonus": 5,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 30,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "thrown 30 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Attack of Opportunity",
+            "description": "Strikes a creature within reach that uses a manipulate or move action, makes a ranged attack, or leaves a square during a move action.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Ferocity",
+            "description": "Trigger: The orc would be reduced to 0 HP. Effect: Remains at 1 HP and increases wounded value by 1.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      },
+      {
+        "name": "Orc Warrior 2",
+        "speciesName": "Orc Warrior",
+        "level": 1,
+        "maxHp": 23,
+        "ac": 18,
+        "fort": 8,
+        "reflex": 7,
+        "will": 4,
+        "attack": 7,
+        "perception": 6,
+        "speed": 25,
+        "dice": 1,
+        "sides": 8,
+        "bonus": 4,
+        "reach": 5,
+        "attackName": "Orc Necksplitter",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=325",
+        "attacks": [
+          {
+            "name": "Orc Necksplitter",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 4,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "forceful",
+              "sweep"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Shortsword",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "versatile P"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Fist",
+            "attackBonus": 7,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "nonlethal"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Javelin",
+            "attackBonus": 5,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 30,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "thrown 30 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Attack of Opportunity",
+            "description": "Strikes a creature within reach that uses a manipulate or move action, makes a ranged attack, or leaves a square during a move action.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Ferocity",
+            "description": "Trigger: The orc would be reduced to 0 HP. Effect: Remains at 1 HP and increases wounded value by 1.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 3,
+    "title": "Timberland Pack",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Owlbear",
+        "speciesName": "Owlbear",
+        "level": 4,
+        "maxHp": 70,
+        "ac": 21,
+        "fort": 13,
+        "reflex": 7,
+        "will": 11,
+        "attack": 14,
+        "perception": 13,
+        "speed": 25,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 6,
+        "reach": 5,
+        "attackName": "Talon",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=328",
+        "attacks": [
+          {
+            "name": "Talon",
+            "attackBonus": 14,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 6,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile"
+            ],
+            "effect": "Grab"
+          },
+          {
+            "name": "Beak",
+            "attackBonus": 14,
+            "dice": 1,
+            "sides": 12,
+            "bonus": 6,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Bloodcurdling Screech",
+            "description": "Creatures in an 80-foot emanation attempt a DC 20 Will save or become frightened (frightened 1 on success, 2 on failure, 3 and fleeing 1 round on critical failure).",
+            "saveDc": 20,
+            "saveType": "Will",
+            "areaFeet": 80,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Gnaw",
+            "description": "Makes a beak Strike against a creature grabbed with its talons; on a hit, the target must attempt a DC 22 Will save or become sickened 1 (and slowed 1 while sickened on failure).",
+            "saveDc": 22,
+            "saveType": "Will",
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 12,
+            "bonus": 6,
+            "damageType": "piercing",
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Wolf 1",
+        "speciesName": "Wolf",
+        "level": 1,
+        "maxHp": 24,
+        "ac": 15,
+        "fort": 6,
+        "reflex": 9,
+        "will": 5,
+        "attack": 9,
+        "perception": 7,
+        "speed": 35,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 2,
+        "reach": 5,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=415",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 9,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 2,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": "Knockdown"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Pack Attack",
+            "description": "The wolf's Strikes deal 1d4 extra damage to creatures within the reach of at least two of the wolf's allies.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 0,
+            "damageType": "piercing",
+            "kind": "Passive"
+          },
+          {
+            "name": "Knockdown",
+            "description": "After hitting with a jaws Strike, knocks the target prone.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Wolf 2",
+        "speciesName": "Wolf",
+        "level": 1,
+        "maxHp": 24,
+        "ac": 15,
+        "fort": 6,
+        "reflex": 9,
+        "will": 5,
+        "attack": 9,
+        "perception": 7,
+        "speed": 35,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 2,
+        "reach": 5,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=415",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 9,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 2,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": "Knockdown"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Pack Attack",
+            "description": "The wolf's Strikes deal 1d4 extra damage to creatures within the reach of at least two of the wolf's allies.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 0,
+            "damageType": "piercing",
+            "kind": "Passive"
+          },
+          {
+            "name": "Knockdown",
+            "description": "After hitting with a jaws Strike, knocks the target prone.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 4,
+    "title": "Labyrinth Raiders",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Minotaur",
+        "speciesName": "Minotaur",
+        "level": 4,
+        "maxHp": 70,
+        "ac": 20,
+        "fort": 13,
+        "reflex": 8,
+        "will": 10,
+        "attack": 14,
+        "perception": 12,
+        "speed": 25,
+        "dice": 1,
+        "sides": 12,
+        "bonus": 8,
+        "reach": 10,
+        "attackName": "Greataxe",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=301",
+        "attacks": [
+          {
+            "name": "Greataxe",
+            "attackBonus": 14,
+            "dice": 1,
+            "sides": 12,
+            "bonus": 8,
+            "damageType": "slashing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "reach 10 feet",
+              "sweep"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Horns",
+            "attackBonus": 14,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 8,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Axe Swipe",
+            "description": "Makes greataxe Strikes against two adjacent foes within reach; multiple attack penalty increases only after both Strikes resolve.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Powerful Charge",
+            "description": "Strides twice and makes a horns Strike; if it moved at least 20 feet, the Strike deals 2d8+10 piercing damage.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 2,
+            "sides": 8,
+            "bonus": 10,
+            "damageType": "piercing",
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Hunted Fear",
+            "description": "Attempts an Intimidation check to Demoralize all living creatures within 60 feet that can hear but not see the minotaur.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 60,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Ogre Warrior 1",
+        "speciesName": "Ogre Warrior",
+        "level": 3,
+        "maxHp": 50,
+        "ac": 17,
+        "fort": 11,
+        "reflex": 6,
+        "will": 5,
+        "attack": 12,
+        "perception": 5,
+        "speed": 25,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 7,
+        "reach": 10,
+        "attackName": "Ogre Hook",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=317",
+        "attacks": [
+          {
+            "name": "Ogre Hook",
+            "attackBonus": 12,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "reach 10 feet",
+              "trip"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Javelin",
+            "attackBonus": 6,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 30,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "thrown 30 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": []
+      },
+      {
+        "name": "Ogre Warrior 2",
+        "speciesName": "Ogre Warrior",
+        "level": 3,
+        "maxHp": 50,
+        "ac": 17,
+        "fort": 11,
+        "reflex": 6,
+        "will": 5,
+        "attack": 12,
+        "perception": 5,
+        "speed": 25,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 7,
+        "reach": 10,
+        "attackName": "Ogre Hook",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=317",
+        "attacks": [
+          {
+            "name": "Ogre Hook",
+            "attackBonus": 12,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "reach 10 feet",
+              "trip"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Javelin",
+            "attackBonus": 6,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 30,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "thrown 30 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": []
+      }
+    ]
+  },
+  {
+    "partyLevel": 5,
+    "title": "Giant's Hunting Party",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Hill Giant",
+        "speciesName": "Hill Giant",
+        "level": 7,
+        "maxHp": 140,
+        "ac": 24,
+        "fort": 17,
+        "reflex": 12,
+        "will": 13,
+        "attack": 19,
+        "perception": 13,
+        "speed": 35,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 14,
+        "reach": 10,
+        "attackName": "Greatclub",
+        "damageType": "bludgeoning",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=220",
+        "attacks": [
+          {
+            "name": "Greatclub",
+            "attackBonus": 19,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 14,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "backswing",
+              "reach 10 feet",
+              "shove"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Fist",
+            "attackBonus": 19,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "reach 10 feet"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 19,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 14,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "range increment 120 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and makes a ranged rock Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Wide Swing",
+            "description": "Makes one greatclub Strike and compares the roll against the ACs of up to two foes within reach; counts as two attacks for MAP.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Dire Wolf",
+        "speciesName": "Dire Wolf",
+        "level": 3,
+        "maxHp": 50,
+        "ac": 18,
+        "fort": 11,
+        "reflex": 8,
+        "will": 8,
+        "attack": 12,
+        "perception": 10,
+        "speed": 35,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 5,
+        "reach": 10,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=416",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 12,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 5,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "reach 10 feet"
+            ],
+            "effect": "Knockdown or Grab"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Pack Attack",
+            "description": "The dire wolf's Strikes deal 1d6 extra damage to creatures within the reach of at least two of its allies.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "kind": "Passive"
+          },
+          {
+            "name": "Worry",
+            "description": "Shakes a creature grabbed in its jaws for 1d10+2 piercing damage (DC 20 basic Fortitude save).",
+            "saveDc": 20,
+            "saveType": "Fort",
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 2,
+            "damageType": "piercing",
+            "kind": "OneAction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 6,
+    "title": "Petrified Sanctum",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Medusa",
+        "speciesName": "Medusa",
+        "level": 7,
+        "maxHp": 105,
+        "ac": 25,
+        "fort": 15,
+        "reflex": 16,
+        "will": 14,
+        "attack": 18,
+        "perception": 16,
+        "speed": 25,
+        "dice": 1,
+        "sides": 6,
+        "bonus": 8,
+        "reach": 5,
+        "attackName": "Shortsword",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=297",
+        "attacks": [
+          {
+            "name": "Shortsword",
+            "attackBonus": 18,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 8,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "finesse",
+              "versatile S"
+            ],
+            "effect": "plus Serpent Venom"
+          },
+          {
+            "name": "Snake Fangs",
+            "attackBonus": 16,
+            "dice": 1,
+            "sides": 4,
+            "bonus": 8,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "finesse"
+            ],
+            "effect": "plus Serpent Venom"
+          },
+          {
+            "name": "+1 Composite Shortbow",
+            "attackBonus": 19,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 0,
+            "rangeIncrement": 60,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "deadly d10",
+              "magical",
+              "propulsive",
+              "range increment 60 feet",
+              "reload 0"
+            ],
+            "effect": "plus Serpent Venom"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Petrifying Gaze",
+            "description": "30-foot visual aura; creatures ending their turn in the aura attempt a DC 25 Fortitude save or become slowed 1 for 1 minute.",
+            "saveDc": 25,
+            "saveType": "Fort",
+            "areaFeet": 30,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Passive"
+          },
+          {
+            "name": "Biting Snakes",
+            "description": "Trigger: A creature ends its turn adjacent to the medusa. Effect: Makes a snake fangs Strike against the triggering creature.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Focus Gaze",
+            "description": "Fixes glare on a creature within 30 feet (DC 25 Fortitude save vs Petrifying Gaze; if already slowed, failure permanently petrifies).",
+            "saveDc": 25,
+            "saveType": "Fort",
+            "areaFeet": 30,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Serpent Venom",
+            "description": "Poison (DC 25 Fortitude, max 6 rounds): Stage 1 deals 1d6 poison and enfeebled 1; Stage 2 deals 2d6 poison and enfeebled 2.",
+            "saveDc": 25,
+            "saveType": "Fort",
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "poison",
+            "kind": "Passive"
+          }
+        ]
+      },
+      {
+        "name": "Gargoyle 1",
+        "speciesName": "Gargoyle",
+        "level": 4,
+        "maxHp": 40,
+        "ac": 21,
+        "fort": 13,
+        "reflex": 10,
+        "will": 10,
+        "attack": 13,
+        "perception": 10,
+        "speed": 25,
+        "dice": 2,
+        "sides": 8,
+        "bonus": 3,
+        "reach": 5,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=210",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 13,
+            "dice": 2,
+            "sides": 8,
+            "bonus": 3,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": null
+          },
+          {
+            "name": "Claw",
+            "attackBonus": 13,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 3,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Clawed Feet",
+            "description": "Trigger: While flying, a creature moves into an adjacent square below the gargoyle. Effect: Makes a claw Strike against that creature.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Statue",
+            "description": "Remains motionless as a stone statue with an automatic 32 Deception result until it next acts.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Gargoyle 2",
+        "speciesName": "Gargoyle",
+        "level": 4,
+        "maxHp": 40,
+        "ac": 21,
+        "fort": 13,
+        "reflex": 10,
+        "will": 10,
+        "attack": 13,
+        "perception": 10,
+        "speed": 25,
+        "dice": 2,
+        "sides": 8,
+        "bonus": 3,
+        "reach": 5,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=210",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 13,
+            "dice": 2,
+            "sides": 8,
+            "bonus": 3,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": null
+          },
+          {
+            "name": "Claw",
+            "attackBonus": 13,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 3,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Clawed Feet",
+            "description": "Trigger: While flying, a creature moves into an adjacent square below the gargoyle. Effect: Makes a claw Strike against that creature.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Statue",
+            "description": "Remains motionless as a stone statue with an automatic 32 Deception result until it next acts.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 7,
+    "title": "Glacial Stalkers",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Frost Giant",
+        "speciesName": "Frost Giant",
+        "level": 9,
+        "maxHp": 150,
+        "ac": 29,
+        "fort": 23,
+        "reflex": 16,
+        "will": 16,
+        "attack": 21,
+        "perception": 17,
+        "speed": 30,
+        "dice": 2,
+        "sides": 12,
+        "bonus": 12,
+        "reach": 10,
+        "attackName": "+1 Striking Greataxe",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=222",
+        "attacks": [
+          {
+            "name": "+1 Striking Greataxe",
+            "attackBonus": 21,
+            "dice": 2,
+            "sides": 12,
+            "bonus": 12,
+            "damageType": "slashing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "magical",
+              "reach 10 feet",
+              "sweep"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 21,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 9,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "range increment 120 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and makes a ranged rock Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Wide Swing",
+            "description": "Makes one greataxe Strike and compares the roll against the ACs of up to two foes within reach; counts as two attacks for MAP.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Winter Wolf",
+        "speciesName": "Winter Wolf",
+        "level": 5,
+        "maxHp": 70,
+        "ac": 23,
+        "fort": 13,
+        "reflex": 15,
+        "will": 10,
+        "attack": 15,
+        "perception": 14,
+        "speed": 40,
+        "dice": 1,
+        "sides": 10,
+        "bonus": 6,
+        "reach": 5,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=403",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 15,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 6,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "cold"
+            ],
+            "effect": "plus 1d6 cold and Knockdown"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Avenging Bite",
+            "description": "Trigger: A creature within jaws reach attacks one of the winter wolf's allies. Effect: Makes a jaws Strike against the attacker.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Breath Weapon",
+            "description": "Breathes a 15-foot cone of frost dealing 5d8 cold damage (DC 23 basic Reflex save); cannot be used again for 1d4 rounds.",
+            "saveDc": 23,
+            "saveType": "Reflex",
+            "areaFeet": 15,
+            "dice": 5,
+            "sides": 8,
+            "bonus": 0,
+            "damageType": "cold",
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Pack Attack",
+            "description": "Strikes deal 1d6 extra damage to creatures within the reach of at least two of the winter wolf's allies.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "piercing",
+            "kind": "Passive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 8,
+    "title": "Draconic Roost",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Young Red Dragon",
+        "speciesName": "Young Red Dragon",
+        "level": 10,
+        "maxHp": 210,
+        "ac": 30,
+        "fort": 21,
+        "reflex": 18,
+        "will": 19,
+        "attack": 23,
+        "perception": 20,
+        "speed": 40,
+        "dice": 2,
+        "sides": 12,
+        "bonus": 12,
+        "reach": 10,
+        "attackName": "Jaws",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=136",
+        "attacks": [
+          {
+            "name": "Jaws",
+            "attackBonus": 23,
+            "dice": 2,
+            "sides": 12,
+            "bonus": 12,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "fire",
+              "reach 10 feet"
+            ],
+            "effect": "plus 2d6 fire"
+          },
+          {
+            "name": "Claw",
+            "attackBonus": 23,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 12,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Tail",
+            "attackBonus": 21,
+            "dice": 2,
+            "sides": 12,
+            "bonus": 10,
+            "damageType": "slashing",
+            "reach": 15,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "reach 15 feet"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Wing",
+            "attackBonus": 21,
+            "dice": 1,
+            "sides": 10,
+            "bonus": 10,
+            "damageType": "slashing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "reach 10 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Frightful Presence",
+            "description": "90-foot fear aura; creatures must attempt a DC 27 Will save or become frightened.",
+            "saveDc": 27,
+            "saveType": "Will",
+            "areaFeet": 90,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Passive"
+          },
+          {
+            "name": "Attack of Opportunity",
+            "description": "Makes a jaws Strike against a creature within reach that triggers an Attack of Opportunity.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Breath Weapon",
+            "description": "Breathes a 40-foot cone of fire dealing 11d6 fire damage (DC 30 basic Reflex save); cannot be used again for 1d4 rounds.",
+            "saveDc": 30,
+            "saveType": "Reflex",
+            "areaFeet": 40,
+            "dice": 11,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "fire",
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Draconic Frenzy",
+            "description": "Makes two claw Strikes and one wing Strike in any order.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Draconic Momentum",
+            "description": "Immediately recharges Breath Weapon whenever the dragon scores a critical hit with a Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Passive"
+          }
+        ]
+      },
+      {
+        "name": "Wyvern",
+        "speciesName": "Wyvern",
+        "level": 6,
+        "maxHp": 95,
+        "ac": 24,
+        "fort": 16,
+        "reflex": 12,
+        "will": 13,
+        "attack": 17,
+        "perception": 13,
+        "speed": 20,
+        "dice": 2,
+        "sides": 12,
+        "bonus": 5,
+        "reach": 5,
+        "attackName": "Fangs",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=162",
+        "attacks": [
+          {
+            "name": "Fangs",
+            "attackBonus": 17,
+            "dice": 2,
+            "sides": 12,
+            "bonus": 5,
+            "damageType": "piercing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": null
+          },
+          {
+            "name": "Claw",
+            "attackBonus": 17,
+            "dice": 2,
+            "sides": 8,
+            "bonus": 5,
+            "damageType": "slashing",
+            "reach": 5,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [],
+            "effect": "Grab"
+          },
+          {
+            "name": "Stinger",
+            "attackBonus": 15,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 5,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "reach 10 feet"
+            ],
+            "effect": "plus Wyvern Venom"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Powerful Dive",
+            "description": "Flies up to its Fly Speed descending at least 10 feet and makes a claw Strike; on a hit, automatically Grabs or knocks prone as a free action.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "TwoActions"
+          },
+          {
+            "name": "Wyvern Venom",
+            "description": "Poison (DC 22 Fortitude, max 6 rounds): Stage 1 deals 2d6 poison; Stage 2 deals 3d6 poison; Stage 3 deals 4d6 poison.",
+            "saveDc": 22,
+            "saveType": "Fort",
+            "areaFeet": 0,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "poison",
+            "kind": "Passive"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 9,
+    "title": "Volcanic Forge",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Fire Giant",
+        "speciesName": "Fire Giant",
+        "level": 10,
+        "maxHp": 175,
+        "ac": 31,
+        "fort": 23,
+        "reflex": 16,
+        "will": 18,
+        "attack": 24,
+        "perception": 18,
+        "speed": 25,
+        "dice": 2,
+        "sides": 12,
+        "bonus": 13,
+        "reach": 10,
+        "attackName": "+1 Striking Greatsword",
+        "damageType": "slashing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=223",
+        "attacks": [
+          {
+            "name": "+1 Striking Greatsword",
+            "attackBonus": 24,
+            "dice": 2,
+            "sides": 12,
+            "bonus": 13,
+            "damageType": "slashing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "magical",
+              "reach 10 feet",
+              "versatile P"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 23,
+            "dice": 2,
+            "sides": 8,
+            "bonus": 13,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "fire",
+              "range increment 120 feet"
+            ],
+            "effect": "plus 1d6 fire"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and throws it superheated, adding 1d6 fire damage.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Flaming Stroke",
+            "description": "Channels fire into its greatsword and swings along a 15-foot line, dealing greatsword damage plus 1d6 fire damage.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 15,
+            "dice": 1,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "fire",
+            "kind": "TwoActions"
+          }
+        ]
+      },
+      {
+        "name": "Salamander 1",
+        "speciesName": "Salamander",
+        "level": 7,
+        "maxHp": 125,
+        "ac": 26,
+        "fort": 15,
+        "reflex": 16,
+        "will": 13,
+        "attack": 18,
+        "perception": 15,
+        "speed": 20,
+        "dice": 2,
+        "sides": 10,
+        "bonus": 7,
+        "reach": 10,
+        "attackName": "+1 Ranseur",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=189",
+        "attacks": [
+          {
+            "name": "+1 Ranseur",
+            "attackBonus": 18,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "disarm",
+              "magical",
+              "reach 10 feet"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Tail",
+            "attackBonus": 17,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 7,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "reach 10 feet"
+            ],
+            "effect": "plus 1d6 fire and Grab"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Constrict",
+            "description": "Deals 1d8+4 bludgeoning plus 1d6 fire damage to grabbed creatures (DC 25 basic Fortitude save).",
+            "saveDc": 25,
+            "saveType": "Fort",
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "kind": "OneAction"
+          },
+          {
+            "name": "Armor of Flames",
+            "description": "Stokes internal flames for +2 circumstance bonus to AC; adjacent attackers take 2d6 persistent fire damage unless they succeed at a DC 25 Reflex save.",
+            "saveDc": 25,
+            "saveType": "Reflex",
+            "areaFeet": 0,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "fire",
+            "kind": "OneAction"
+          }
+        ]
+      },
+      {
+        "name": "Salamander 2",
+        "speciesName": "Salamander",
+        "level": 7,
+        "maxHp": 125,
+        "ac": 26,
+        "fort": 15,
+        "reflex": 16,
+        "will": 13,
+        "attack": 18,
+        "perception": 15,
+        "speed": 20,
+        "dice": 2,
+        "sides": 10,
+        "bonus": 7,
+        "reach": 10,
+        "attackName": "+1 Ranseur",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=189",
+        "attacks": [
+          {
+            "name": "+1 Ranseur",
+            "attackBonus": 18,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 7,
+            "damageType": "piercing",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "disarm",
+              "magical",
+              "reach 10 feet"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Tail",
+            "attackBonus": 17,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 7,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": true,
+            "actionCost": 1,
+            "traits": [
+              "agile",
+              "reach 10 feet"
+            ],
+            "effect": "plus 1d6 fire and Grab"
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Constrict",
+            "description": "Deals 1d8+4 bludgeoning plus 1d6 fire damage to grabbed creatures (DC 25 basic Fortitude save).",
+            "saveDc": 25,
+            "saveType": "Fort",
+            "areaFeet": 0,
+            "dice": 1,
+            "sides": 8,
+            "bonus": 4,
+            "damageType": "bludgeoning",
+            "kind": "OneAction"
+          },
+          {
+            "name": "Armor of Flames",
+            "description": "Stokes internal flames for +2 circumstance bonus to AC; adjacent attackers take 2d6 persistent fire damage unless they succeed at a DC 25 Reflex save.",
+            "saveDc": 25,
+            "saveType": "Reflex",
+            "areaFeet": 0,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 0,
+            "damageType": "fire",
+            "kind": "OneAction"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "partyLevel": 10,
+    "title": "Sky Citadel",
+    "difficulty": "Moderate",
+    "totalXp": 100,
+    "encounterRulesUrl": "https://2e.aonprd.com/Rules.aspx?ID=2715",
+    "enemies": [
+      {
+        "name": "Cloud Giant",
+        "speciesName": "Cloud Giant",
+        "level": 11,
+        "maxHp": 220,
+        "ac": 30,
+        "fort": 25,
+        "reflex": 18,
+        "will": 21,
+        "attack": 25,
+        "perception": 22,
+        "speed": 30,
+        "dice": 2,
+        "sides": 10,
+        "bonus": 13,
+        "reach": 20,
+        "attackName": "+1 Striking Ranseur",
+        "damageType": "piercing",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=224",
+        "attacks": [
+          {
+            "name": "+1 Striking Ranseur",
+            "attackBonus": 25,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 13,
+            "damageType": "piercing",
+            "reach": 20,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "disarm",
+              "magical",
+              "reach 20 feet"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 24,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 13,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "range increment 120 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and makes a ranged rock Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Wind Strike",
+            "description": "Makes a ranseur Strike wrapped in roaring wind: deals an extra 4d8 bludgeoning damage and deafens for 1 minute on a hit, and forces a DC 30 Fortitude save in a 20-foot emanation.",
+            "saveDc": 30,
+            "saveType": "Fort",
+            "areaFeet": 20,
+            "dice": 4,
+            "sides": 8,
+            "bonus": 0,
+            "damageType": "bludgeoning",
+            "kind": "TwoActions"
+          }
+        ]
+      },
+      {
+        "name": "Stone Giant 1",
+        "speciesName": "Stone Giant",
+        "level": 8,
+        "maxHp": 150,
+        "ac": 27,
+        "fort": 18,
+        "reflex": 14,
+        "will": 14,
+        "attack": 21,
+        "perception": 16,
+        "speed": 35,
+        "dice": 2,
+        "sides": 10,
+        "bonus": 12,
+        "reach": 10,
+        "attackName": "+1 Striking Greatclub",
+        "damageType": "bludgeoning",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=221",
+        "attacks": [
+          {
+            "name": "+1 Striking Greatclub",
+            "attackBonus": 21,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 12,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "backswing",
+              "magical",
+              "reach 10 feet",
+              "shove"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 18,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 12,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "range increment 120 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and makes a ranged rock Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Big Swing",
+            "description": "Makes a greatclub Strike that pushes the target 10 feet on a hit (20 feet on a critical hit), dealing falling damage on collision.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "TwoActions"
+          }
+        ]
+      },
+      {
+        "name": "Stone Giant 2",
+        "speciesName": "Stone Giant",
+        "level": 8,
+        "maxHp": 150,
+        "ac": 27,
+        "fort": 18,
+        "reflex": 14,
+        "will": 14,
+        "attack": 21,
+        "perception": 16,
+        "speed": 35,
+        "dice": 2,
+        "sides": 10,
+        "bonus": 12,
+        "reach": 10,
+        "attackName": "+1 Striking Greatclub",
+        "damageType": "bludgeoning",
+        "sourceUrl": "https://2e.aonprd.com/Monsters.aspx?ID=221",
+        "attacks": [
+          {
+            "name": "+1 Striking Greatclub",
+            "attackBonus": 21,
+            "dice": 2,
+            "sides": 10,
+            "bonus": 12,
+            "damageType": "bludgeoning",
+            "reach": 10,
+            "rangeIncrement": 0,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "backswing",
+              "magical",
+              "reach 10 feet",
+              "shove"
+            ],
+            "effect": null
+          },
+          {
+            "name": "Rock",
+            "attackBonus": 18,
+            "dice": 2,
+            "sides": 6,
+            "bonus": 12,
+            "damageType": "bludgeoning",
+            "reach": 0,
+            "rangeIncrement": 120,
+            "isAgile": false,
+            "actionCost": 1,
+            "traits": [
+              "brutal",
+              "range increment 120 feet"
+            ],
+            "effect": null
+          }
+        ],
+        "abilities": [
+          {
+            "name": "Catch Rock",
+            "description": "Gains a +4 circumstance bonus to AC against a thrown or falling rock and catches it unharmed if the attack misses.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "Reaction"
+          },
+          {
+            "name": "Throw Rock",
+            "description": "Picks up or draws a rock and makes a ranged rock Strike.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "OneAction"
+          },
+          {
+            "name": "Big Swing",
+            "description": "Makes a greatclub Strike that pushes the target 10 feet on a hit (20 feet on a critical hit), dealing falling damage on collision.",
+            "saveDc": 0,
+            "saveType": null,
+            "areaFeet": 0,
+            "dice": 0,
+            "sides": 0,
+            "bonus": 0,
+            "damageType": null,
+            "kind": "TwoActions"
+          }
+        ]
+      }
+    ]
+  }
+]

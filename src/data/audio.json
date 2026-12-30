@@ -1,0 +1,82 @@
+{
+  "arcane": [
+    "audio/arcane.ogg"
+  ],
+  "armor-hit": [
+    "audio/armor-hit.ogg"
+  ],
+  "bow": [
+    "audio/bow.ogg"
+  ],
+  "death": [
+    "audio/death_0.ogg",
+    "audio/death_1.ogg"
+  ],
+  "defeat": [
+    "audio/defeat.ogg"
+  ],
+  "fire": [
+    "audio/fire.ogg"
+  ],
+  "footstep": [
+    "audio/footstep_0.ogg",
+    "audio/footstep_1.ogg",
+    "audio/footstep_2.ogg",
+    "audio/footstep_3.ogg"
+  ],
+  "growl": [
+    "audio/growl.ogg"
+  ],
+  "heal": [
+    "audio/heal.ogg"
+  ],
+  "holy": [
+    "audio/holy.ogg"
+  ],
+  "hurt": [
+    "audio/hurt_0.ogg",
+    "audio/hurt_1.ogg"
+  ],
+  "ice": [
+    "audio/ice.ogg"
+  ],
+  "lightning": [
+    "audio/lightning.ogg"
+  ],
+  "miss": [
+    "audio/miss_0.ogg",
+    "audio/miss_1.ogg"
+  ],
+  "music-battle": [
+    "audio/music-battle.ogg"
+  ],
+  "music-exploration": [
+    "audio/music-exploration.ogg"
+  ],
+  "roar": [
+    "audio/roar.ogg"
+  ],
+  "shield-block": [
+    "audio/shield-block.ogg"
+  ],
+  "sword-hit": [
+    "audio/sword-hit_0.ogg",
+    "audio/sword-hit_1.ogg",
+    "audio/sword-hit_2.ogg"
+  ],
+  "turn-start": [
+    "audio/turn-start.ogg"
+  ],
+  "ui-click": [
+    "audio/ui-click.ogg"
+  ],
+  "ui-hover": [
+    "audio/ui-hover.ogg"
+  ],
+  "victory": [
+    "audio/victory.ogg"
+  ],
+  "throw": [
+    "audio/bow.ogg"
+  ]
+}

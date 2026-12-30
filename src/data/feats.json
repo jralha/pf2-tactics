@@ -1,0 +1,3079 @@
+[
+  {
+    "className": "Guardian",
+    "name": "Bodyguard",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Choose one ally as your charge during preparations; your Taunt imposes a -2 penalty against attacks targeting your charge.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 40",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7831",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Taunted foes take a -2 circumstance penalty (instead of -1) when attacking your designated charge.",
+      "tauntChargePenalty": -2
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Defensive Advance",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Champion",
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Raise your Shield, Stride, and make a melee Strike if you end within melee reach of an enemy.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5882",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Raise Shield + Stride + melee Strike if within reach.",
+      "grantsAction": "Defensive Advance"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Long-Distance Taunt",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Extend the range of your Taunt action from 30 feet to 120 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 41",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7833",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Increases Taunt range from 30 feet to 120 feet.",
+      "tauntRangeFeet": 120
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Punishing Shove",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "When you successfully Shove a foe, deal bludgeoning damage equal to your Strength modifier (double on a critical success), scaling with Athletics rank.",
+    "prerequisiteText": "Trained in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Athletics"
+    ],
+    "sourceBook": "Battlecry! pg. 41",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7834",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Successful Shove deals Str modifier bludgeoning damage (2x on crit; +2 Expert, +6 Master)."
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Reactive Shield",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "When an enemy hits you with a melee Strike while wielding a shield, immediately Raise a Shield and apply its AC bonus to the triggering attack.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4772",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on enemy melee hit: Raise Shield immediately, potentially turning a hit into a miss.",
+      "grantsAction": "Reactive Shield"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shield Warfare",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Increase the weapon damage die of any shield bash, shield boss, or shield spikes you wield by one step.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 41",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7835",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Increases shield bash, boss, or spikes weapon damage die by one step.",
+      "weaponDieSteps": 1
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shoulder Check",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Make an armored fist or gauntlet Strike; on a hit the foe is off-guard to your next melee attack this turn (until the end of your next turn on a crit).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7836",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Armored Strike that renders the target off-guard on a hit.",
+      "grantsAction": "Shoulder Check"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Covering Stance",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian",
+      "Stance"
+    ],
+    "description": "Enter a protective stance granting an adjacent ally lesser cover (+1 AC) each turn and a free Step when you Intercept an Attack for them.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7837",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance: Adjacent ally gains lesser cover (+1 AC) and a free Step after Intercept Attack.",
+      "grantsAction": "Covering Stance"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Hampering Stance",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Aura",
+      "Guardian",
+      "Stance"
+    ],
+    "description": "Enter a stance in which all squares in a 5-foot emanation around you count as difficult terrain for enemies.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7838",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance: 5-foot emanation becomes difficult terrain for hostile movement.",
+      "grantsAction": "Hampering Stance"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shielding Taunt",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Bang on your shield to Raise a Shield and Taunt a creature as a single flourish action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7842",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Raise Shield and Taunt a foe in one action.",
+      "grantsAction": "Shielding Taunt"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Taunting Strike",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Make a Strike and Taunt the target regardless of whether the Strike hits.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7843",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Strike a target and automatically apply Taunt.",
+      "grantsAction": "Taunting Strike"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Area Armor",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "While wearing medium or heavy armor, adjacent allies gain a +1 circumstance bonus to Reflex saves against area effects (+2 at master armor proficiency).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7844",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Adjacent allies gain +1 circumstance bonus to Reflex saves against area effects.",
+      "adjacentAllyReflexAuraBonus": 1
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Armored Courage",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Once per hour while wearing medium or heavy armor, gain temporary HP equal to your level for 1 minute and reduce your frightened value by 1.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7845",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (1/hour): Gain level temporary HP and reduce frightened by 1.",
+      "grantsAction": "Armored Courage"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Energy Interceptor",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "You can trigger Intercept Attack when an ally would take acid, cold, electricity, fire, or sonic damage, not just physical damage.",
+    "prerequisiteText": "Intercept Attack",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Intercept Attack"
+    ],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7846",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Intercept Attack now redirects acid, cold, electricity, fire, and sonic damage.",
+      "interceptsEnergyDamage": true
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Flying Tackle",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Stride and Leap into adjacency with a foe and attempt to Trip; a regular success upgrades to a critical success.",
+    "prerequisiteText": "Trained in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Athletics"
+    ],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7847",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions (Flourish): Stride + Leap + upgraded Trip (success becomes critical success).",
+      "grantsAction": "Flying Tackle"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Proud Nail",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Make a melee Strike against a taunted foe that is off-guard for ignoring your Taunt, dealing one extra weapon damage die (two extra dice at level 10).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7849",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Punish an off-guard taunted foe for +1 weapon damage die (+2 at level 10).",
+      "grantsAction": "Proud Nail"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shielded Attrition",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Raise your Shield and optionally Stride up to half Speed; enemies that could react to your movement cannot react to allies' movement until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7850",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Raise Shield + half Stride to soak and lock out enemy movement reactions.",
+      "grantsAction": "Shielded Attrition"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Disarming Intercept",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Free action after Intercepting an adjacent melee weapon attack: attempt to Disarm the attacker without a free hand, adding your armor potency rune as an item bonus.",
+    "prerequisiteText": "Intercept Attack",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Intercept Attack"
+    ],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7851",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action after Intercept Attack: Attempt Athletics Disarm using armor potency bonus.",
+      "grantsAction": "Disarming Intercept"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Guarded Advance",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Raise a Shield and Step twice in any order as a single action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7852",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Raise Shield and Step twice without provoking reactions.",
+      "grantsAction": "Guarded Advance"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Lock Down",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "While in Hampering Stance, Strike an enemy; if you hit and deal damage, the target cannot use move actions to leave your reach until your next turn.",
+    "prerequisiteText": "Hampering Stance",
+    "requiredFeats": [
+      "Hampering Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 43",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7853",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Melee Strike that pins a damaged foe inside your reach.",
+      "grantsAction": "Lock Down"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Reactive Strike",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Barbarian",
+      "Champion",
+      "Commander",
+      "Exemplar",
+      "Guardian",
+      "Magus",
+      "Swashbuckler"
+    ],
+    "description": "Reaction when a foe in reach manipulates, moves, or makes a ranged attack: make a melee Strike without MAP; critical hits disrupt manipulate actions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5832",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Full-bonus melee Strike against triggering foes; disrupts manipulate on crit.",
+      "grantsAction": "Reactive Strike"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Ring Their Bell",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Make an armored Strike against a taunted off-guard foe; on a hit it attempts a Fortitude save vs class DC or becomes stunned 1-3 (incapacitation).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 44",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7855",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Armored Strike vs exposed taunted foe forcing a Fortitude save vs Stunned.",
+      "grantsAction": "Ring Their Bell"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Stomp Ground",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Slam the ground so all creatures in a 5-foot emanation attempt a Reflex save vs class DC (off-guard on success, prone on failure, prone + 1d6 bludgeoning on crit failure).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 44",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7856",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: 5-foot emanation Reflex save knocking enemies prone or off-guard.",
+      "grantsAction": "Stomp Ground"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Group Taunt",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "When you use Taunt, choose up to three targets within range and maintain up to three taunted enemies simultaneously.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7857",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Taunt can target and maintain up to 3 foes simultaneously.",
+      "maxTauntedTargets": 3
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Juggernaut Charge",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Stride, make a melee Strike, and Stride again; if the Strike hits and deals damage, drag the foe along your second Stride.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7858",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions (Flourish): Stride + melee Strike + drag damaged target along a second Stride.",
+      "grantsAction": "Juggernaut Charge"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Repositioning Block",
+    "level": 8,
+    "actionCost": "Free",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Free action after Shield Blocking an adjacent foe's attack: attempt to Reposition the attacker without a free hand, gaining a shield-level item bonus.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7859",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action after Shield Block: Reposition the adjacent attacker.",
+      "grantsAction": "Repositioning Block"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shield From Arrows",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Reaction when an adjacent ally is targeted by a physical ranged Strike while your shield is raised: grant the ally a +4 circumstance bonus to AC.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7860",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Grant an adjacent ally +4 circumstance bonus to AC vs a ranged Strike.",
+      "grantsAction": "Shield From Arrows"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shield Wallop",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Make a shield Strike; on a hit that deals damage, the target becomes stupefied 1 until your next turn (stupefied 2 on a crit, or higher with tower/fortress shields).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7861",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Flourish): Shield Strike inflicting Stupefied 1 (Stupefied 2 on crit).",
+      "grantsAction": "Shield Wallop"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Belly Flop",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Drop prone onto an adjacent prone enemy and make an unpenalized armored Strike; on a hit, immobilize the foe until you stand or move.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7862",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Drop onto a prone foe for an unpenalized Strike that immobilizes on hit.",
+      "grantsAction": "Belly Flop"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Get Behind Me!",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "When you use Intercept Attack to protect an ally, move that willing ally up to 10 feet farther from the attacker within your reach without triggering reactions.",
+    "prerequisiteText": "Intercept Attack",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Intercept Attack"
+    ],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7863",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Intercept Attack can safely reposition the protected ally up to 10 feet away from danger."
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Momentum Strike",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Make a melee Strike; on a hit, shove the target 5 feet (10 feet on crit) within reach, colliding into another foe for 2x Strength bludgeoning damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 45",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7864",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions (Flourish): Melee Strike pushing target 5-10 ft into another foe for 2x Str damage.",
+      "grantsAction": "Momentum Strike"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Sure-Footed",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "While wearing unbroken medium or heavy armor, you do not take the clumsy condition's penalty to AC.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 46",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7865",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Negates the clumsy penalty to AC while wearing medium or heavy armor.",
+      "ignoresClumsyAcPenalty": true
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Tough Cookie",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "Once per day when at half your maximum HP or less, gain temporary Hit Points equal to half your maximum HP for 1 minute.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 46",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7866",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions (1/day at <=50% HP): Gain temporary HP equal to half maximum HP for 1 minute.",
+      "grantsAction": "Tough Cookie"
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Eliminate Red Herrings",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Critical failures on Recall Knowledge checks related to an active investigation become ordinary failures instead, preventing false combat intel.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 106",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5934",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Upgrades critical failures to failures on Recall Knowledge for active leads."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Known Weaknesses",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Attempt a free Recall Knowledge check whenever you Devise a Stratagem; on a critical success, allies gain a +1 circumstance bonus to their next attack roll against that foe.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 106",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5936",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Bundles free Recall Knowledge into Devise a Stratagem; crit grants allies +1 circumstance bonus to hit."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Takedown Expert",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "One-handed club weapons qualify for Devise a Stratagem Intelligence attack rolls and Strategic Strike, and you take no penalty for nonlethal Strikes.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5937",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Enables Strategic Strike with one-handed clubs and removes the -2 penalty for nonlethal Strikes."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Athletic Strategist",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Substitute your Devise a Stratagem roll on Disarm, Grapple, Reposition, Shove, or Trip Athletics checks instead of only weapon Strikes.",
+    "prerequisiteText": "Trained in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Athletics"
+    ],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5940",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Allows substituting the Devise a Stratagem d20 on Athletics combat maneuvers."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Certain Stratagem",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "When you miss with a Strike using your Devise a Stratagem Intelligence substitution, still deal half of your Strategic Strike precision damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5941",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Missed Devise a Stratagem Strikes still deal half Strategic Strike damage.",
+      "dealsHalfStrategicStrikeOnMiss": true
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Exploit Blunder",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Reaction when a foe you Devised a Stratagem against fails or critically fails a Strike against you: Step away safely.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5942",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on missed enemy Strike from your Stratagem target: Step.",
+      "grantsAction": "Exploit Blunder"
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Person of Interest",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Once per 10 minutes, designate a visible enemy so you can Devise a Stratagem against it as a free action for 1 minute.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5943",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (1/10 min): Designate target for free-action Devise a Stratagem for 1 minute.",
+      "grantsAction": "Person of Interest"
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Shared Stratagem",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "When you hit with an attack using your Devise a Stratagem roll, choose one ally; the target is off-guard to that ally's next attack before your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 107",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5944",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Devise a Stratagem hits make the target off-guard (-2 AC) to a chosen ally's next attack.",
+      "sharesOffGuardOnStratagem": true
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Detective's Readiness",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Apply your Pursue a Lead investigation bonus to saving throws against subjects of an active investigation, and use Clue In to boost an ally's saving throw.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 108",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5947",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Adds investigation circumstance bonus to saves vs lead subjects and allows Clue In on ally saves."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Scalpel's Point",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "When you critically hit with a piercing or slashing attack using Devise a Stratagem, inflict 1d6 persistent bleed damage.",
+    "prerequisiteText": "Forensic medicine methodology",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Forensic Medicine Methodology"
+    ],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5950",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Critical hits with piercing/slashing Devise a Stratagem Strikes inflict 1d6 persistent bleed.",
+      "persistentBleedDiceOnStratagemCrit": 1
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Strategic Assessment",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "When you hit a creature with a Devise a Stratagem Strike, learn one key combat vulnerability: highest weakness, highest resistance, lowest save, or an immunity.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5951",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Devise a Stratagem hits automatically reveal enemy weakness, resistance, lowest save, or immunity."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Connect the Dots",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Auditory",
+      "Concentrate",
+      "Investigator",
+      "Linguistic"
+    ],
+    "description": "Roll Perception vs a foe's Deception or Will DC to grant an ally your investigation bonus as a circumstance bonus to Strikes or skill checks against that foe.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5952",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Perception vs foe DC to grant an ally a circumstance bonus to Strikes/checks.",
+      "grantsAction": "Connect the Dots"
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Predictive Purchase",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Gain Prescient Planner and Prescient Consumable, and pull a needed combat item or consumable from your pack in 2 actions instead of 1 minute.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5953",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Produce a common tactical consumable or item mid-combat in 2 actions."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Thorough Research",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Gain extra tactical context on successful Recall Knowledge checks and an additional follow-up question on critical successes.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5954",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Expands combat intel yielded by every successful Recall Knowledge check."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Blind-Fight",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Investigator",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Ignore the flat check to target concealed foes, avoid being off-guard to hidden foes, and reduce the hidden targeting flat check to DC 5.",
+    "prerequisiteText": "Master in Perception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Perception"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4809",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Bypasses concealed flat checks, negates hidden off-guard, and lowers hidden flat check to DC 5.",
+      "grantsBlindFight": true
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Clue Them All In",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "When you use the Clue In reaction, every ally attempting the same check within 1 round receives the circumstance bonus instead of only one ally.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5955",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Extends Clue In circumstance bonuses to all allies acting within 1 round."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Defensive Stratagem",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "After seeing your Devise a Stratagem d20 roll, pivot to a defensive stratagem instead of attacking to gain a +1 circumstance bonus to all defenses against that foe until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5956",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Convert a poor Devise a Stratagem roll into +1 circumstance bonus to AC and saves vs that target."
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Just One More Thing",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fortune",
+      "Investigator"
+    ],
+    "description": "After failing (not critically failing) a Demoralize, Feint, or Request action, reroll the check with double investigation bonus against active lead targets.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 110",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5958",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action (Fortune): Reroll a failed Demoralize or Feint check immediately.",
+      "grantsAction": "Just One More Thing"
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Ongoing Strategy",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Even on Strikes where you did not Devise a Stratagem, deal flat precision damage equal to your number of Strategic Strike dice with agile, finesse, or ranged weapons.",
+    "prerequisiteText": "Strategic strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Strategic Strike"
+    ],
+    "sourceBook": "Player Core 2 pg. 110",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5959",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Qualifying non-Stratagem Strikes deal flat precision damage equal to Strategic Strike dice count.",
+      "grantsOngoingPrecision": true
+    }
+  },
+  {
+    "className": "Investigator",
+    "name": "Suspect of Opportunity",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Investigator"
+    ],
+    "description": "Reaction when an uninvestigated foe takes a hostile action against you: immediately activate Person of Interest on that attacker.",
+    "prerequisiteText": "Person of Interest",
+    "requiredFeats": [
+      "Person of Interest"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 110",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5960",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on enemy hostility: Mark the attacker as Person of Interest for free-action Stratagems.",
+      "grantsAction": "Suspect of Opportunity"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Deadly Simplicity",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Increase the damage die size of your deity's simple favored weapon by one step (or to d6 for smaller unarmed attacks).",
+    "prerequisiteText": "Deity with a simple or unarmed attack favored weapon, trained with your deity's favored weapon",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Deity With Simple or Unarmed Favored Weapon",
+      "Trained in Deity's Favored Weapon"
+    ],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4642",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Increases deity's favored simple weapon damage die by one step.",
+      "weaponDieSteps": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Divine Castigation",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Add your holy or unholy trait to Heal or Harm so it deals spirit damage to creatures with the opposing sanctification trait.",
+    "prerequisiteText": "Holy or unholy trait",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy or Unholy Trait"
+    ],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4643",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Allows Heal and Harm to deal sanctified spirit damage to opposing-trait foes."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Select one of your deity's domains to gain its initial domain focus spell and increase your focus pool by 1 Focus Point (max 3).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Grants an initial domain focus spell and +1 Focus Point.",
+      "grantsAction": "Initial Domain Spell",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Harming Hands",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "When you cast Harm, roll d10s instead of d8s for void damage and undead healing.",
+    "prerequisiteText": "Harmful font",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Harmful Font"
+    ],
+    "sourceBook": "Player Core pg. 114",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4645",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Upgrades Harm dice from d8 to d10.",
+      "harmDieSides": 10
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Healing Hands",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "When you cast Heal, roll d10s instead of d8s for vitality healing and undead damage.",
+    "prerequisiteText": "Healing font",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Healing Font"
+    ],
+    "sourceBook": "Player Core pg. 114",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4646",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Upgrades Heal dice from d8 to d10.",
+      "healDieSides": 10
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Reach Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Concentrate",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Spellshape: Increase the range of your next spell by 30 feet (or extend a touch spell to 30 feet).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4577",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Extends next spell's range by +30 feet (touch becomes 30 feet).",
+      "grantsAction": "Reach Spell",
+      "spellRangeBonusFeet": 30
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Cantrip Expansion",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Magus",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Prepare two additional cantrips from your divine spell list each day.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4580",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Adds +2 prepared cantrips each day.",
+      "extraCantrips": 2
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Communal Healing",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric",
+      "Healing",
+      "Vitality"
+    ],
+    "description": "When you cast single-target Heal on a creature, choose another willing living creature within range to regain HP equal to the spell's rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 115",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4648",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Single-target Heal also restores HP equal to spell rank to a second ally in range.",
+      "communalHealPerRank": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Emblazon Armament",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric",
+      "Exploration"
+    ],
+    "description": "Etch your deity's symbol onto a shield (+1 status bonus to Hardness) or weapon (+1 status bonus to damage rolls) and use it as a religious symbol.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 115",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4649",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Emblazoned shield gains +1 Hardness, or emblazoned weapon gains +1 status bonus to damage.",
+      "weaponDamageBonus": 1,
+      "shieldHardnessBonus": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Rapid Response",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Reaction when an ally drops to 0 Hit Points: Stride toward that ally with a +10-foot circumstance bonus to Speed.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 115",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4651",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on ally KO: Stride toward the downed ally at +10 ft Speed.",
+      "grantsAction": "Rapid Response"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Sap Life",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric",
+      "Healing"
+    ],
+    "description": "When you cast Harm and damage at least one living creature, you regain Hit Points equal to the Harm spell's rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 115",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4652",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Damaging a living foe with Harm heals you for HP equal to the spell's rank.",
+      "sapLifeHealPerRank": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Warpriest's Armor",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Gain training in heavy armor (scaling with medium armor proficiency) and treat 2+ Bulk armor as 1 Bulk lighter.",
+    "prerequisiteText": "Warpriest doctrine",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warpriest Doctrine"
+    ],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4654",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Grants scaling heavy armor proficiency for front-line AC."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Channel Smite",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Cleric",
+      "Divine"
+    ],
+    "description": "Expend a Harm or Heal spell and make a melee Strike; on a hit, deliver the 1-action damaging version with an automatic failed save (critical failure on crit).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4655",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Melee Strike delivering 1-action Harm/Heal damage with automatic fail (crit fail on crit).",
+      "grantsAction": "Channel Smite"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Directed Channel",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Shape a 3-action area Heal or Harm into a 60-foot cone instead of a 30-foot emanation.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4656",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Allows casting 3-action Heal or Harm as a 60-foot cone instead of a 30-foot emanation."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Divine Infusion",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: A creature healed by your next single-target Heal or Harm deals +1d6 vitality/void damage on melee Strikes until the end of its next turn (+2d6 at rank 5+).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4657",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Healed ally gains +1d6 melee vitality/void damage (+2d6 at rank 5+).",
+      "grantsAction": "Divine Infusion"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Raise Symbol",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Present your religious symbol for a +2 circumstance bonus to saves (upgrading successes vs vitality/void to crit successes); if it is an emblazoned shield, also Raise a Shield.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4658",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: +2 circumstance bonus to saving throws until next turn (combines with Raise Shield if emblazoned).",
+      "grantsAction": "Raise Symbol"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Restorative Strike",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Cast 1-action Heal or Harm on yourself without manipulate and make a melee Strike (+1 status to hit with favored weapon); on a hit, heal a second willing ally for the same amount.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4659",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Self 1-action Heal/Harm + melee Strike (+1 with favored weapon) that heals an ally on hit.",
+      "grantsAction": "Restorative Strike"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Cast Down",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: A single creature damaged by your next Harm or Heal is knocked prone (and takes a -10-foot Speed penalty for 1 minute on a critical failure).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4661",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Single-target damaging Harm or Heal knocks the target prone if it takes damage.",
+      "grantsAction": "Cast Down"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Divine Rebuttal",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Cleric",
+      "Divine"
+    ],
+    "description": "Reaction when an ally rolls a save against an adjacent foe's magic: Strike the foe with your favored weapon to grant allies +2 circumstance bonus to the save (+3 on crit).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 116",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4662",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Favored weapon Strike vs adjacent caster granting allies +2 (+3 on crit) to their save.",
+      "grantsAction": "Divine Rebuttal"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Divine Weapon",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Once per turn as a free action after casting a divine slot spell, charge your weapon to deal +1d4 spirit damage until end of turn (+2d4 vs opposed sanctification).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4663",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action after divine slot spell: Weapon deals +1d4 spirit damage (+2d4 vs opposed trait) this turn.",
+      "grantsAction": "Divine Weapon"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Magic Hands",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Roll d10s instead of d8s when you succeed at Treat Wounds and add a status bonus to the healing equal to your level.",
+    "prerequisiteText": "Healing Hands",
+    "requiredFeats": [
+      "Healing Hands"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4664",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Upgrades Treat Wounds healing dice to d10s plus your level."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Selective Energy",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Exclude up to 5 creatures from the area when casting an area version of Heal or Harm.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4665",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Excludes up to 5 chosen creatures from area Heal or Harm spells.",
+      "selectiveEnergyExclusions": 5
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Steady Spellcasting",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "When a reaction would disrupt your spellcasting, attempt a DC 15 flat check to avoid losing the spell.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4602",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "DC 15 flat check prevents enemy reactions from disrupting your spellcasting.",
+      "grantsSteadySpellcasting": true
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Gain the advanced domain focus spell for a domain in which you already have an initial domain spell.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Unlocks an advanced domain focus spell.",
+      "grantsAction": "Advanced Domain Spell"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Emblazon Energy",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Upgrade Emblazon Armament to grant an elemental shield save bonus and elemental Shield Block, or +1d4 acid/cold/electricity/fire/sonic damage on a weapon.",
+    "prerequisiteText": "Emblazon Armament",
+    "requiredFeats": [
+      "Emblazon Armament"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4668",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Emblazoned weapon deals +1d4 chosen energy damage, or emblazoned shield blocks that energy type."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Martyr",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Spellshape"
+    ],
+    "description": "Spellshape: Sacrifice 1d8 unmitigable HP per spell rank when casting single-target Heal or Harm to restore that exact extra HP to your ally.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4669",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Spend 1d8 HP/rank to boost single-target ally healing by the same amount.",
+      "grantsAction": "Martyr"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Sanctify Armament",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Divine"
+    ],
+    "description": "Touch a weapon so it gains your holy or unholy trait for 1 round and deals +2d6 spirit damage against creatures of the opposed trait.",
+    "prerequisiteText": "Holy or unholy trait",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy or Unholy Trait"
+    ],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4671",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Sanctify a weapon for 1 round to deal +2d6 spirit damage vs opposed-trait foes.",
+      "grantsAction": "Sanctify Armament"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Zealous Rush",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Reaction when you cast a self-targeting divine spell: Stride 10 feet (or up to your full Speed if the spell cost 2+ actions).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4674",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on self-buff divine spell: Stride 10 feet (full Speed for 2+ action spells).",
+      "grantsAction": "Zealous Rush"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Castigating Weapon",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "After dealing spirit damage via Divine Castigation, your weapon and unarmed Strikes gain your sanctification trait and deal extra spirit damage equal to the spell's rank this turn.",
+    "prerequisiteText": "Divine Castigation",
+    "requiredFeats": [
+      "Divine Castigation"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4675",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After Divine Castigation deals spirit damage, Strikes gain +spell rank spirit damage this turn."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Heroic Recovery",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: A living ally healed by your next single-target Heal gains +5 ft Speed, +1 status to attack and damage rolls until end of its next turn, and can immediately Stand if prone.",
+    "prerequisiteText": "Healing font",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Healing Font"
+    ],
+    "sourceBook": "Player Core pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4676",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Single-target Heal grants +5 ft Speed, +1 attack/damage, and free Stand.",
+      "grantsAction": "Heroic Recovery"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Replenishment of War",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "When you damage a creature with a Strike using your deity's favored weapon, gain temporary HP equal to half your level (or full level on a critical hit) until your next turn.",
+    "prerequisiteText": "Expert in your deity's favored weapon",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert in Deity's Favored Weapon"
+    ],
+    "sourceBook": "Player Core pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4677",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Favored weapon hits grant level/2 temporary HP (full level on crit) until next turn.",
+      "grantsTempHpOnFavoredHit": true
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Shield of Faith",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Whenever you spend a Focus Point to cast a domain spell, gain a +1 status bonus to AC until the start of your next turn.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4679",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Casting a domain focus spell grants +1 status bonus to AC until your next turn."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Arcane Fists",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Upgrade your fist damage die from d4 to d6, make lethal unarmed Strikes without penalty, grant them the arcane trait, and unlock brawling critical specialization at level 5.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 16",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9044",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Fists become 1d6 arcane weapons without nonlethal penalty and gain brawling crit spec at level 5.",
+      "weaponDieSteps": 1
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Familiar",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus",
+      "Sorcerer",
+      "Thaumaturge",
+      "Wizard"
+    ],
+    "description": "Gain an arcane familiar that aids your spellcasting and battlefield reconnaissance.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 201",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5024",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Grants an arcane familiar with daily familiar abilities."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Magus's Analysis",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Attempt a Recall Knowledge check about a creature (+1 circumstance if you already hit it this turn) and recharge your Spellstrike.",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 17",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9045",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Recall Knowledge (+1 if hit this turn) and recharge Spellstrike.",
+      "grantsAction": "Magus's Analysis"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Raise a Tome",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Use a wielded book as a shield when you Raise a Shield, gaining +2 circumstance bonus to AC and +1 circumstance bonus to related Recall Knowledge checks.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 17",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9046",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Raise a wielded spellbook for +2 circumstance bonus to AC and +1 Recall Knowledge.",
+      "shieldAcBonus": 2
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Cantrip Expansion",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Magus",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Prepare two additional arcane cantrips each day.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4580",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Adds +2 prepared arcane cantrips each day.",
+      "extraCantrips": 2
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Expansive Spellstrike",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Spellstrikes with burst, cone, or line spells unleash their full area originating from or including the target instead of affecting only a single creature.",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 17",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9047",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Enables burst, cone, and line area spells to project their full area via Spellstrike.",
+      "expandsSpellstrikeArea": true
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Force Fang",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Learn the Force Fang conflux focus spell (1 action: automatic force damage to a foe in reach that also recharges Spellstrike).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 18",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9048",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Unlocks Force Fang conflux spell (1-action auto-hit force damage + Spellstrike recharge).",
+      "grantsAction": "Force Fang",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Spell Parry",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Magus"
+    ],
+    "description": "While you have a free hand, raise a magical guard granting +1 circumstance bonus to AC and to saving throws against spells targeting you until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 18",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9049",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: +1 circumstance bonus to AC and saves against targeting spells until next turn.",
+      "grantsAction": "Spell Parry",
+      "saveVsMagicBonus": 1
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Spirit Sheath",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Arcane",
+      "Extradimensional",
+      "Magus"
+    ],
+    "description": "Store up to 1 Bulk of weapons in an extradimensional sheath and draw a weapon for free as part of making a Spellstrike.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 18",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9050",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Free-draw a stowed weapon at the start of Spellstrike (+2 Stealth to conceal)."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Burning Cascade",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "When you enter Arcane Cascade, each enemy in a 5-foot emanation takes damage equal to your Arcane Cascade bonus damage of matching type.",
+    "prerequisiteText": "Arcane Cascade",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Arcane Cascade"
+    ],
+    "sourceBook": "Impossible Magic pg. 18",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9051",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Entering Arcane Cascade deals Cascade damage to all foes in a 5-foot emanation.",
+      "triggersBurningCascade": true
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Devastating Spellstrike",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Make a damaging Spellstrike that splashes 2 energy damage (3 at level 9) to all enemies in a 5-foot emanation around the target.",
+    "prerequisiteText": "Inexorable iron hybrid study; Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Inexorable Iron Hybrid Study",
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9052",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Spellstrike dealing 2 splash damage (3 at L9) to enemies within 5 ft of target.",
+      "grantsAction": "Devastating Spellstrike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Distracting Spellstrike",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Magus"
+    ],
+    "description": "With a free hand, weave a Feint directly into your Spellstrike to render the target off-guard before the Strike lands.",
+    "prerequisiteText": "Laughing shadow hybrid study; Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Laughing Shadow Hybrid Study",
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9053",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Feint and immediately follow with Spellstrike.",
+      "grantsAction": "Distracting Spellstrike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Emergency Targe",
+    "level": 4,
+    "actionCost": "Reaction",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Reaction when hit by a Strike/spell attack or failing a spell save: immediately Raise a Shield or cast Shield and apply its bonus to the triggering defense.",
+    "prerequisiteText": "Sparkling targe hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Sparkling Targe Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9054",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on hit or failed spell save: Raise Shield or cast Shield retroactively.",
+      "grantsAction": "Emergency Targe"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Running Recharge",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Concentrate",
+      "Magus"
+    ],
+    "description": "Recharge your Spellstrike and either Stride up to half your Speed or Step as a single action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9057",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Recharge Spellstrike plus Step or Stride up to half Speed.",
+      "grantsAction": "Running Recharge"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Striker's Scroll",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Affix a spell scroll directly to your weapon or handwraps and cast that scroll's spell as part of a Spellstrike.",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 20",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9059",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Allows casting an affixed scroll's spell directly through Spellstrike."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Student of the Staff",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Apply club critical specialization on staff crits (without disrupting Spellstrike) and gain enhanced staff traits in Arcane Cascade.",
+    "prerequisiteText": "Twisting tree hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Twisting Tree Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 20",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9060",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Grants club critical specialization on staff Strikes and enhanced Arcane Cascade staff traits."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Conjurer's Countermeasure",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Learn the Conjurer's Countermeasure conflux focus spell to grant resistance against incoming spell damage.",
+    "prerequisiteText": "Focus pool",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Focus Pool"
+    ],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9061",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Unlocks Conjurer's Countermeasure conflux spell for spell damage resistance.",
+      "grantsAction": "Conjurer's Countermeasure"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Knowledge Is Power",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "On a critical Recall Knowledge success, inflict a -1 circumstance penalty to the foe's AC/saves against your next attack or spell and to its next attack/DC against you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9062",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Critical Recall Knowledge inflicts -1 circumstance penalty on foe's next defense and offense vs you."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Reactive Strike",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Barbarian",
+      "Champion",
+      "Commander",
+      "Exemplar",
+      "Guardian",
+      "Magus",
+      "Swashbuckler"
+    ],
+    "description": "Reaction when a foe in reach manipulates, moves, or makes a ranged attack: make a melee Strike without MAP; critical hits disrupt manipulate actions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5832",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Full-bonus melee Strike against triggering foes; disrupts manipulate on crit.",
+      "grantsAction": "Reactive Strike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Shielded Tome",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Arcane",
+      "Magus"
+    ],
+    "description": "Fuse a shield into your spellbook so the raised book gains the shield's Hardness, HP, and Shield Block capability.",
+    "prerequisiteText": "Raise a Tome",
+    "requiredFeats": [
+      "Raise a Tome"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9063",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Fuses shield stats and Shield Block into your raised spellbook."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Spell Crash",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Arcane",
+      "Force",
+      "Magus"
+    ],
+    "description": "Discharge Spellstrike and a prepared slot spell into the ground as a 20-ft emanation, 30-ft cone, or 60-ft line dealing 1d10 force damage per spell rank (basic Reflex save).",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9064",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Expend Spellstrike + slot for 1d10 force/rank AoE (basic Reflex save).",
+      "grantsAction": "Spell Crash"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Spell Retaliation",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Free action when you succeed at a save vs an enemy's spell or an enemy misses you with a spell attack: immediately recharge your Spellstrike.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9065",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action upon resisting an enemy spell: Recharge Spellstrike immediately.",
+      "grantsAction": "Spell Retaliation"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Capture Magic",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Reaction upon resisting a harmful spell: enter Arcane Cascade matching its damage type, or if already in Cascade gain +2 status bonus to Cascade damage and resistance until end of next turn.",
+    "prerequisiteText": "Arcane Cascade",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Arcane Cascade"
+    ],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9066",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction on resisting a spell: Enter Arcane Cascade or boost Cascade damage/resistance by +2.",
+      "grantsAction": "Capture Magic"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Fused Staff",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Arcane",
+      "Magus"
+    ],
+    "description": "Merge a magical staff into your weapon so both share fundamental runes and you can cast staff spells while wielding your primary weapon.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9067",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Merges staff spellcasting and weapon fundamental runes into a single armament."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Runic Impression",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Learn the Runic Impression conflux focus spell to temporarily imbue your weapon with an elemental or tactical property rune.",
+    "prerequisiteText": "Focus pool",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Focus Pool"
+    ],
+    "sourceBook": "Impossible Magic pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9068",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Unlocks Runic Impression conflux spell (temporary property rune + Spellstrike recharge).",
+      "grantsAction": "Runic Impression"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Spell Swipe",
+    "level": 8,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Make a Spellstrike rolling separate melee Strikes against two adjacent foes within reach, applying multi-target or area spells to both if both hit.",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9069",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "3 actions: Cleaving Spellstrike attacking two adjacent enemies in reach.",
+      "grantsAction": "Spell Swipe"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Standby Spell",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Designate one Spellstrike-eligible spell in your spellbook that you can spontaneously cast by expending any prepared Magus spell slot of sufficient rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9070",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Spontaneously convert any prepared slot into your chosen signature Spellstrike spell."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Cascading Ray",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Attack",
+      "Magus"
+    ],
+    "description": "After a successful energy Spellstrike, fire a 120-foot ray from the target at a new foe dealing 1d4 per spell rank (1d8 per rank for slotted spells).",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9071",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action after energy Spellstrike: 120-ft chained spell ray for 1d4/rank (1d8/rank slotted).",
+      "grantsAction": "Cascading Ray"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Dazzling Block",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Light",
+      "Magus",
+      "Visual"
+    ],
+    "description": "Free action when you Shield Block: flash a 15-foot cone forcing a Fortitude save vs spell DC (dazzled on success, blinded 1 round + dazzled on failure).",
+    "prerequisiteText": "Sparkling targe hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Sparkling Targe Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9072",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action on Shield Block: 15-ft cone Fortitude save inflicting Dazzled or Blinded.",
+      "grantsAction": "Dazzling Block"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Lunging Spellstrike",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Arcane",
+      "Magus"
+    ],
+    "description": "Make a slotted Spellstrike with a staff, extending the staff's melee reach by 5 feet times the expended spell's rank.",
+    "prerequisiteText": "Spellstrike; twisting tree hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike",
+      "Twisting Tree Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9075",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Slotted staff Spellstrike with +5 ft x spell rank reach.",
+      "grantsAction": "Lunging Spellstrike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Meteoric Spellstrike",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Arcane",
+      "Magus"
+    ],
+    "description": "Make a ranged slotted Spellstrike that deals double the spell's rank in matching energy damage to every creature in the line between you and the target.",
+    "prerequisiteText": "Spellstrike; starlit span hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike",
+      "Starlit Span Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9076",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Ranged slotted Spellstrike burning creatures along the line for 2x spell rank damage.",
+      "grantsAction": "Meteoric Spellstrike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Rapid Recharge",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Once per day as a free action, immediately recharge your Spellstrike without spending an action or Focus Point.",
+    "prerequisiteText": "Spellstrike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9077",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action (1/day): Instantly recharge Spellstrike.",
+      "grantsAction": "Rapid Recharge"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Split Spellstrike",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Magus"
+    ],
+    "description": "While dual-wielding, deliver a multi-target or area Spellstrike across two separate Strikes with your two weapons against two distinct enemies.",
+    "prerequisiteText": "Spellstrike; twofold tine hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Spellstrike",
+      "Twofold Tine Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9078",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Dual-weapon Spellstrike splitting a multi-target or area spell across two targets.",
+      "grantsAction": "Split Spellstrike"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Sustaining Steel",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Arcane",
+      "Healing",
+      "Magus",
+      "Vitality"
+    ],
+    "description": "Free action when you cast a slot spell: regain HP equal to the spell's rank (double spell rank while in Arcane Cascade) and attempt to end persistent void damage.",
+    "prerequisiteText": "Inexorable iron hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Inexorable Iron Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9079",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action on slot spell: Heal HP equal to spell rank (2x in Arcane Cascade).",
+      "grantsAction": "Sustaining Steel"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Counterspell",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Reaction when an enemy casts a spell you have prepared: expend your matching prepared slot and attempt a counteract check to negate the enemy's spell.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 186",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4994",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Expend matching prepared spell to attempt to counteract an enemy's casting.",
+      "grantsAction": "Counterspell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Familiar",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus",
+      "Sorcerer",
+      "Thaumaturge",
+      "Wizard"
+    ],
+    "description": "Form a pact with an arcane familiar that provides daily utility and spellcasting support.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 201",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5024",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Grants an arcane familiar with daily familiar abilities."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Reach Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Concentrate",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Spellshape: Extend the range of your next ranged spell by 30 feet (or turn a touch spell into a 30-foot range spell).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4577",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Extends next spell's range by +30 feet (touch becomes 30 feet).",
+      "grantsAction": "Reach Spell",
+      "spellRangeBonusFeet": 30
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Spellbook Prodigy",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Gain the Magical Shorthand skill feat and turn critical failures when Learning a Spell into normal failures.",
+    "prerequisiteText": "Trained in Arcana",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Arcana"
+    ],
+    "sourceBook": "Player Core pg. 201",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5025",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Accelerates expanding your arcane spellbook between encounters."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Widen Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Manipulate",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Spellshape: Expand the area of your next instantaneous burst (+5 ft radius if >=10 ft), cone (+5 ft), or line (+5 ft; +10 ft if >=30 ft).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 128",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4715",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Increases burst radius or cone/line length by at least 5 feet.",
+      "grantsAction": "Widen Spell",
+      "spellAreaBonusFeet": 5
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Cantrip Expansion",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Magus",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Prepare two additional arcane cantrips each day.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4580",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Adds +2 prepared arcane cantrips each day.",
+      "extraCantrips": 2
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Conceal Spell",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Concentrate",
+      "Necromancer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Spellshape: Grant your next spell the subtle trait, hiding its runes and manifestations from observers.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 187",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4997",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Next spell gains the subtle trait, hiding casting manifestations.",
+      "grantsAction": "Conceal Spell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Energy Ablation",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Spellshape: After casting a spell dealing energy damage, gain resistance equal to the spell's rank against a chosen energy type until the end of your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 201",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5026",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Casting an energy spell grants resistance equal to spell rank until end of next turn.",
+      "grantsAction": "Energy Ablation"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Nonlethal Spell",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Manipulate",
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Spellshape: Grant your next damaging spell (without death or void traits) the nonlethal trait.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 201",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5027",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Adds the nonlethal trait to a damaging spell.",
+      "grantsAction": "Nonlethal Spell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Bespell Strikes",
+    "level": 4,
+    "actionCost": "Free",
+    "traits": [
+      "Oracle",
+      "Sorcerer",
+      "Wizard"
+    ],
+    "description": "Once per turn as a free action after casting a non-cantrip spell, imbue a weapon or unarmed attack to deal +1d6 force (or matching spell damage type) until end of turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5028",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action after non-cantrip spell: Weapon/unarmed Strikes deal +1d6 force/spell-type damage this turn.",
+      "grantsAction": "Bespell Strikes"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Linked Focus",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Once per day when you use Drain Bonded Item to cast an arcane school curriculum spell, also regain 1 Focus Point.",
+    "prerequisiteText": "Arcane bond; arcane school",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Arcane Bond",
+      "Arcane School"
+    ],
+    "sourceBook": "Player Core pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5030",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Once/day: Drain Bonded Item on a curriculum spell restores 1 Focus Point."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Spell Protection Array",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Arcane",
+      "Manipulate",
+      "Wizard"
+    ],
+    "description": "Inscribe a sustainable 5-foot burst magic circle within 30 feet granting all creatures inside a +1 status bonus to saving throws against magic.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5031",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action: Create a 5-ft burst granting +1 status bonus to saving throws against magic.",
+      "grantsAction": "Spell Protection Array",
+      "saveVsMagicBonus": 1
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Convincing Illusion",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Reaction when a creature succeeds (not critically) at disbelieving your illusion within 30 feet: roll Deception vs its Perception DC to force a failure.",
+    "prerequisiteText": "Expert in Deception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert in Deception"
+    ],
+    "sourceBook": "Player Core pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5032",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: Roll Deception vs Perception DC to prevent a foe from disbelieving your illusion.",
+      "grantsAction": "Convincing Illusion"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Explosive Arrival",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Concentrate",
+      "Manipulate",
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Free spellshape before casting a summon spell: creatures in a 10-foot emanation around the summoned creature take 1d4 fire (or matching elemental) damage per spell rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5033",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Free action (Spellshape): Summon spell detonates for 1d4 energy damage/rank in a 10-ft emanation.",
+      "grantsAction": "Explosive Arrival"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Irresistible Magic",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Any creature with a status bonus to saving throws against magic reduces that bonus by 1 against your spells.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5034",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Reduces enemies' status bonus to saving throws against magic by 1.",
+      "reducesTargetMagicSaveBonusByOne": true
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Split Slot",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Prepare two different spells in one spell slot at least 1 rank below your highest rank and choose which one to cast in combat.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5035",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Prepares two spell options in one lower-rank slot for mid-battle flexibility."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Steady Spellcasting",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "When a reaction would disrupt your spellcasting, attempt a DC 15 flat check to avoid losing the spell.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4602",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "DC 15 flat check prevents enemy reactions from disrupting your spellcasting.",
+      "grantsSteadySpellcasting": true
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Advanced School Spell",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "Learn the advanced focus spell for your arcane school.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5036",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Unlocks your arcane school's advanced focus spell.",
+      "grantsAction": "Advanced School Spell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Bond Conservation",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Manipulate",
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "After casting a spell via Drain Bonded Item, gain an extra Drain Bonded Item use to cast a spell at least 2 ranks lower before the end of your next turn.",
+    "prerequisiteText": "Arcane bond",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Arcane Bond"
+    ],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5037",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Chains an extra Drain Bonded Item cast at 2+ ranks lower.",
+      "grantsAction": "Bond Conservation"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Knowledge Is Power",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "On a critical Recall Knowledge success, inflict a -1 circumstance penalty to the foe's AC/saves against your next attack or spell and to its next attack/DC against you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5039",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Critical Recall Knowledge inflicts -1 circumstance penalty on foe's next defense and offense vs you."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Overwhelming Energy",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Manipulate",
+      "Sorcerer",
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Spellshape: Your next spell ignores an amount of the target's energy resistance equal to your character level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 133",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4743",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Next spell ignores energy resistance equal to your level.",
+      "grantsAction": "Overwhelming Energy",
+      "ignoresEnergyResistanceByLevel": true
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Quickened Casting",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Necromancer",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Once per day as a free spellshape, reduce the action cost of casting a cantrip or spell at least 2 ranks below your highest slot by 1 action (minimum 1).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4614",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Free action (1/day Spellshape): Reduces casting cost of a cantrip or lower-rank spell by 1 action.",
+      "grantsAction": "Quickened Casting"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Scroll Adept",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Wizard"
+    ],
+    "description": "During daily preparations, create two temporary arcane scrolls of different ranks (each at least 2 ranks lower than your highest spell slot).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 203",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5040",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Prepares 2 free temporary arcane scrolls each day for extra combat casting.",
+      "temporaryScrollSlots": 2
+    }
+  }
+]

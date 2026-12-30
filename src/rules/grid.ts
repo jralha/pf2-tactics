@@ -1,0 +1,140 @@
+const interned = new Map<number, Square>();
+
+/**
+ * A five-foot square. Every coordinate has exactly one instance, so squares can be
+ * compared with === and used directly as Set members and Map keys. Create them with sq().
+ */
+export class Square {
+  private constructor(readonly x: number, readonly y: number) {}
+
+  /** The one instance for these coordinates. */
+  static of(x: number, y: number): Square {
+    const key = (x + 512) * 1024 + y + 512;
+    let square = interned.get(key);
+    if (!square) interned.set(key, (square = Object.freeze(new Square(x, y))));
+    return square;
+  }
+
+  /** Distance in feet. Every second diagonal costs an extra square. */
+  feet(other: Square): number {
+    const dx = Math.abs(this.x - other.x), dy = Math.abs(this.y - other.y);
+    return 5 * (Math.max(dx, dy) + Math.trunc(Math.min(dx, dy) / 2));
+  }
+
+  /** Check melee reach, including the diagonal exception for 10-foot reach. */
+  inReach(other: Square, feet: number): boolean {
+    return this.feet(other) <= feet ||
+      (feet === 10 && Math.abs(this.x - other.x) === 2 && Math.abs(this.y - other.y) === 2);
+  }
+
+  toJSON() { return { x: this.x, y: this.y }; }
+}
+
+/** The square at these coordinates. */
+export const sq = (x: number, y: number) => Square.of(x, y);
+
+/** Cost of reaching a square, and the diagonal parity to carry into later Strides. */
+export interface Travel { feet: number; odd: boolean }
+
+/** One tile of a map file. */
+export interface MapCell {
+  x: number; y: number; height: number; material: string;
+  slope: { direction: 'North' | 'East' | 'South' | 'West'; rise: number } | null;
+  obstacle?: { kind: string; height?: number };
+}
+
+/** A battle map: painted terrain, heights and obstacles. */
+export interface BattleMap { name: string; title: string; width: number; depth: number; cells: MapCell[] }
+
+const ROUGH_MATERIALS = new Set(['shallow-water', 'thorns']);
+
+/** Board collision, movement costs and line of effect. */
+export class Grid {
+  /** Squares impassable to everyone. */
+  readonly walls = new Set<Square>();
+  /** Difficult terrain: five extra feet to enter. */
+  readonly rough = new Set<Square>();
+
+  constructor(readonly width: number, readonly depth: number) {}
+
+  /** Take obstacles and difficult terrain from the map the view draws. */
+  loadTerrain(map: BattleMap): void {
+    if (map.width !== this.width || map.depth !== this.depth)
+      throw new Error('Map dimensions differ from the encounter grid.');
+    this.walls.clear();
+    this.rough.clear();
+    for (const cell of map.cells) {
+      if (cell.obstacle) this.walls.add(sq(cell.x, cell.y));
+      if (ROUGH_MATERIALS.has(cell.material)) this.rough.add(sq(cell.x, cell.y));
+    }
+  }
+
+  private open(x: number, y: number): boolean {
+    return x >= 0 && y >= 0 && x < this.width && y < this.depth && !this.walls.has(sq(x, y));
+  }
+
+  /** Every open square, for choosing spell origins. */
+  cells(): Square[] {
+    const result: Square[] = [];
+    for (let y = 0; y < this.depth; y++)
+      for (let x = 0; x < this.width; x++)
+        if (this.open(x, y)) result.push(sq(x, y));
+    return result;
+  }
+
+  /** Trace the centre ray across square boundaries, allowing a single grazed corner. */
+  lineOfEffect(from: Square, to: Square): boolean {
+    return this.trace(from, to);
+  }
+
+  /** Whether the centre ray crosses an occupied square in between. */
+  crossesCreature(from: Square, to: Square, occupied: ReadonlySet<Square>): boolean {
+    return this.trace(from, to) && !this.trace(from, to, occupied);
+  }
+
+  private trace(from: Square, to: Square, occupied?: ReadonlySet<Square>): boolean {
+    const dx = Math.abs(to.x - from.x), dy = Math.abs(to.y - from.y);
+    const sx = Math.sign(to.x - from.x), sy = Math.sign(to.y - from.y);
+    let { x, y } = from;
+    while (x !== to.x || y !== to.y) {
+      const nextX = (2 * Math.abs(x - from.x) + 1) * dy;
+      const nextY = (2 * Math.abs(y - from.y) + 1) * dx;
+      if (nextX === nextY && !this.open(x + sx, y) && !this.open(x, y + sy)) return false;
+      if (nextX <= nextY) x += sx;
+      if (nextY <= nextX) y += sy;
+      if (!this.open(x, y)) return false;
+      if ((x !== to.x || y !== to.y) && occupied?.has(sq(x, y))) return false;
+    }
+    return true;
+  }
+
+  /** Every square reachable within `speed` feet. Allies can be crossed but not shared. */
+  moves(origin: Square, speed: number, odd: boolean, allies: ReadonlySet<Square>, foes: ReadonlySet<Square>): Map<Square, Travel> {
+    const result = new Map<Square, Travel>();
+    const seen = new Set<string>();
+    // Costs are multiples of five feet, so one first-in first-out bucket per cost is a stable priority queue.
+    const buckets: { cell: Square; odd: boolean }[][] = [[{ cell: origin, odd }]];
+    for (let step = 0; step < buckets.length; step++) {
+      const bucket = buckets[step];
+      if (!bucket) continue;
+      const cost = step * 5;
+      for (const { cell, odd: parity } of bucket) {
+        const key = `${cell.x},${cell.y},${parity}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (cell !== origin && !allies.has(cell) && !result.has(cell)) result.set(cell, { feet: cost, odd: parity });
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dy = -1; dy <= 1; dy++) {
+            if (dx === 0 && dy === 0) continue;
+            const x = cell.x + dx, y = cell.y + dy;
+            if (!this.open(x, y) || foes.has(sq(x, y))) continue;
+            const diagonal = dx !== 0 && dy !== 0;
+            if (diagonal && (!this.open(x, cell.y) || !this.open(cell.x, y))) continue;
+            const next = cost + (diagonal && parity ? 10 : 5) + (this.rough.has(sq(x, y)) ? 5 : 0);
+            if (next <= speed) (buckets[next / 5] ??= []).push({ cell: sq(x, y), odd: parity !== diagonal });
+          }
+      }
+    }
+    return result;
+  }
+}

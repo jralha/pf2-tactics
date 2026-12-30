@@ -1,0 +1,250 @@
+import * as THREE from 'three';
+import { type BattleMap, sq, type Square } from '../rules/grid';
+import { loadGltf, propIds, propSpec } from './assets';
+import { PixelRenderer } from './pixels';
+import { placeProp, Terrain } from './terrain';
+
+/** Backdrop gradient, light and scenery for each battlefield. */
+interface Mood { top: string; bottom: string; sun: string; ambient: string; ground: string; scenery: string[] }
+const MOODS: Record<string, Mood> = {
+  'overgrown-ruins': { top: '#33485f', bottom: '#b9b08a', sun: '#ffe6b8', ambient: '#a9bdd0', ground: '#5f6a4a', scenery: ['tree', 'bush', 'ruin'] },
+  'wild-valley': { top: '#4a6f8c', bottom: '#d8cf9c', sun: '#fff0c8', ambient: '#b7cbdc', ground: '#6e7a48', scenery: ['tree', 'bush', 'grass'] },
+  'crystal-cavern': { top: '#14142a', bottom: '#4b3f6d', sun: '#d8ccff', ambient: '#7f7fb8', ground: '#393150', scenery: ['crystal', 'boulder'] },
+  'sunken-crypt': { top: '#12181f', bottom: '#43504f', sun: '#ffdca8', ambient: '#7c919c', ground: '#2f3a38', scenery: ['ruin', 'pillar'] },
+  'tidal-shore': { top: '#4b84a0', bottom: '#e9d9ac', sun: '#fff2d0', ambient: '#bcd6de', ground: '#8f8560', scenery: ['boulder', 'bush'] },
+  'ember-fields': { top: '#2a1721', bottom: '#a4532f', sun: '#ffc58c', ambient: '#a07c84', ground: '#4d2a26', scenery: ['boulder'] },
+  'frozen-pass': { top: '#4d6684', bottom: '#d5dee2', sun: '#fff4e2', ambient: '#b9cbe0', ground: '#8293a4', scenery: ['tree', 'boulder'] },
+  'brass-foundry': { top: '#231c25', bottom: '#8f6a45', sun: '#ffdca0', ambient: '#a3988f', ground: '#54412f', scenery: ['pillar'] },
+};
+
+export type HighlightKind = 'move' | 'attack' | 'help' | 'area' | 'hover' | 'pick';
+const HIGHLIGHT_COLORS: Record<HighlightKind, string> = {
+  move: '#5aa0e6', attack: '#e2604c', help: '#67c587', area: '#f0a63c', hover: '#fff6dc', pick: '#f6dc6e',
+};
+
+const LOW_PITCH = THREE.MathUtils.degToRad(33);
+const HIGH_PITCH = THREE.MathUtils.degToRad(68);
+const DISTANCE = 40;
+
+/** The 3D scene: battlefield, camera, picking and tile highlights. */
+export class Stage {
+  readonly pixels: PixelRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 90);
+  readonly units = new THREE.Group();
+  terrain!: Terrain;
+  gridVisible = true;
+
+  private readonly sun = new THREE.DirectionalLight('#ffffff', 2.5);
+  private readonly sky = new THREE.HemisphereLight('#ffffff', '#666666', 1.5);
+  private readonly highlights = new Map<HighlightKind, THREE.Mesh>();
+  private readonly raycaster = new THREE.Raycaster();
+  private readonly backdrop: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private scenery = new THREE.Group();
+  private grid?: THREE.LineSegments;
+  private quarter = 0;
+  private yaw = Math.PI / 4;
+  private pitch = LOW_PITCH;
+  private high = false;
+  private zoom = 1;
+  private shownZoom = 1;
+  private aspect = 1;
+  private readonly focus = new THREE.Vector3(5, 0.2, 5);
+  private readonly shownFocus = new THREE.Vector3(5, 0.2, 5);
+  private shake = 0;
+
+  constructor(canvas: HTMLCanvasElement) {
+    this.pixels = new PixelRenderer(canvas);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(this.sun.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 50 });
+    this.sun.shadow.bias = -0.002;
+    this.sun.shadow.normalBias = 0.03;
+    this.sun.target.position.set(5, 0, 5);
+    this.backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      depthTest: false, depthWrite: false,
+      uniforms: { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, time: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }',
+      // Broad overlapping washes instead of a smooth gradient.
+      fragmentShader: `varying vec2 vUv; uniform vec3 top; uniform vec3 bottom; uniform float time;
+        float wave(vec2 p) { return sin(p.x * 3.1 + sin(p.y * 4.7 + time * 0.03)) * 0.5 + sin(p.x * 7.3 - p.y * 3.9 + 1.7) * 0.3 + sin(p.x * 13.1 + p.y * 9.0) * 0.12; }
+        void main() {
+          float t = vUv.y + wave(vUv * vec2(1.6, 1.0) + time * 0.004) * 0.07;
+          gl_FragColor = vec4(mix(bottom, top, floor(clamp(t, 0.0, 1.0) * 11.0) / 10.0), 1.0);
+        }`,
+    }));
+    this.backdrop.frustumCulled = false;
+    this.backdrop.renderOrder = -10;
+    this.scene.add(this.backdrop, this.sun, this.sun.target, this.sky, this.units, this.scenery);
+    for (const kind of Object.keys(HIGHLIGHT_COLORS) as HighlightKind[]) {
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+        color: HIGHLIGHT_COLORS[kind], map: highlightTexture(kind === 'hover' || kind === 'pick'), transparent: true,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,
+      }));
+      mesh.renderOrder = kind === 'hover' || kind === 'pick' ? 3 : 2;
+      mesh.frustumCulled = false;
+      this.highlights.set(kind, mesh);
+      this.scene.add(mesh);
+    }
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.resize();
+  }
+
+  /** Swap to another battlefield. */
+  load(map: BattleMap): void {
+    if (this.terrain) { this.scene.remove(this.terrain.group); this.terrain.dispose(); }
+    this.terrain = new Terrain(map);
+    this.scene.add(this.terrain.group);
+    const mood = MOODS[map.name] ?? MOODS['overgrown-ruins'];
+    this.backdrop.material.uniforms.top.value.set(mood.top);
+    this.backdrop.material.uniforms.bottom.value.set(mood.bottom);
+    this.sun.color.set(mood.sun);
+    this.sky.color.set(mood.ambient);
+    this.sky.groundColor.set(mood.ground);
+    if (this.grid) this.scene.remove(this.grid);
+    const points: THREE.Vector3[] = [];
+    for (const cell of map.cells) {
+      const c = this.terrain.outline(sq(cell.x, cell.y), 0.012);
+      points.push(c[0], c[1], c[1], c[2], c[2], c[3], c[3], c[0]);
+    }
+    this.grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({ color: '#1d1820', transparent: true, opacity: 0.26, depthWrite: false }));
+    this.grid.visible = this.gridVisible;
+    this.scene.add(this.grid);
+    this.clearHighlights();
+    void this.dress(mood);
+  }
+
+  /** Scatter scenery just outside the board, away from the near edges so it never hides a unit. */
+  private async dress(mood: Mood): Promise<void> {
+    const group = new THREE.Group();
+    this.scene.remove(this.scenery);
+    this.scenery = group;
+    this.scene.add(group);
+    const pool = propIds().filter(id => mood.scenery.some(kind => id.startsWith(kind)));
+    if (pool.length === 0) return;
+    const islands = [[-1.35, 1.5], [-1.5, 6.4], [2.3, -1.4], [7.6, -1.5], [11.4, 2.6], [11.3, 8], [3.1, 11.4], [8.2, 11.3]];
+    await Promise.all(islands.map(async ([x, z], i) => {
+      const id = pool[(i * 5 + 1) % pool.length];
+      const model = (await loadGltf(propSpec(id)!.file)).scene.clone();
+      if (this.scenery !== group) return;
+      const y = -0.75 - (i % 3) * 0.22;
+      const rock = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.35, 0.7, 7), new THREE.MeshToonMaterial({ color: mood.ground }));
+      rock.position.set(x, y - 0.35, z);
+      rock.rotation.y = i;
+      rock.receiveShadow = true;
+      placeProp(model, new THREE.Vector3(x, y, z), propSpec(id)!.height, 1.5);
+      group.add(rock, model);
+    }));
+  }
+
+  rotate(quarters: number): void { this.quarter += quarters; }
+  toggleHigh(): void { this.high = !this.high; }
+  zoomBy(factor: number): void { this.zoom = THREE.MathUtils.clamp(this.zoom * factor, 0.55, 1.6); }
+  resetView(): void { this.quarter = 0; this.high = false; this.zoom = 1; this.focus.set(5, 0.2, 5); }
+  toggleGrid(): void { this.gridVisible = !this.gridVisible; if (this.grid) this.grid.visible = this.gridVisible; }
+  impact(strength: number): void { this.shake = Math.max(this.shake, strength); }
+
+  /** Slide the camera by a drag in screen pixels. */
+  pan(dx: number, dy: number): void {
+    const unit = (this.camera.top - this.camera.bottom) / this.pixels.canvas.clientHeight;
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    this.focus.addScaledVector(right, -dx * unit).addScaledVector(forward, (dy * unit) / Math.sin(this.pitch));
+    this.focus.x = THREE.MathUtils.clamp(this.focus.x, 0, 10);
+    this.focus.z = THREE.MathUtils.clamp(this.focus.z, 0, 10);
+  }
+
+  private resize(): void { this.aspect = this.pixels.resize(); }
+
+  /** Change the size of the art pixels. */
+  setLines(lines: number): void { this.pixels.lines = lines; this.resize(); }
+
+  update(delta: number, time: number): void {
+    const ease = 1 - Math.exp(-delta * 9);
+    this.yaw += (Math.PI / 4 + this.quarter * (Math.PI / 2) - this.yaw) * ease;
+    this.pitch += ((this.high ? HIGH_PITCH : LOW_PITCH) - this.pitch) * ease;
+    this.shownZoom += (this.zoom - this.shownZoom) * ease;
+    this.shownFocus.lerp(this.focus, ease);
+    this.shake = Math.max(0, this.shake - delta * 1.4);
+    // Fit the ten-tile board (about 14.6 units across its diagonal) between the side panels.
+    const half = (Math.max(5.3, 9.6 / this.aspect) / this.shownZoom);
+    Object.assign(this.camera, { left: -half * this.aspect, right: half * this.aspect, top: half, bottom: -half });
+    const flat = Math.cos(this.pitch) * DISTANCE;
+    this.camera.position.set(Math.sin(this.yaw) * flat, Math.sin(this.pitch) * DISTANCE, Math.cos(this.yaw) * flat).add(this.shownFocus);
+    this.camera.lookAt(this.shownFocus);
+    if (this.shake > 0) this.camera.position.y += Math.sin(time * 70) * this.shake * 0.16;
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    // The light follows the camera, so faces keep the same shading from every side.
+    this.sun.position.set(5 + Math.sin(this.yaw - 1.15) * 14, 17, 5 + Math.cos(this.yaw - 1.15) * 14);
+    this.backdrop.material.uniforms.time.value = time;
+    const pulse = 0.72 + Math.sin(time * 4) * 0.13;
+    for (const [kind, mesh] of this.highlights) (mesh.material as THREE.MeshBasicMaterial).opacity = kind === 'hover' || kind === 'pick' ? 1 : pulse;
+    this.terrain?.update(time);
+    this.pixels.render(this.scene, this.camera);
+  }
+
+  /** Mark tiles. Each kind of highlight is replaced as a whole. */
+  highlight(kind: HighlightKind, cells: Iterable<Square>): void {
+    const positions: number[] = [], uvs: number[] = [];
+    for (const cell of cells) {
+      if (cell.x < 0 || cell.y < 0 || cell.x >= this.terrain.map.width || cell.y >= this.terrain.map.depth) continue;
+      const c = this.terrain.outline(cell, kind === 'hover' || kind === 'pick' ? 0.04 : 0.025, 0.03);
+      const uv = [[0, 1], [1, 1], [1, 0], [0, 0]];
+      for (const i of [0, 3, 2, 0, 2, 1]) { positions.push(c[i].x, c[i].y, c[i].z); uvs.push(...uv[i]); }
+    }
+    const mesh = this.highlights.get(kind)!;
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.BufferGeometry();
+    mesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    mesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    mesh.visible = positions.length > 0;
+  }
+
+  clearHighlights(): void { for (const kind of this.highlights.keys()) this.highlight(kind, []); }
+
+  /** The tile under the pointer. Pointing at a unit's body counts as its tile, unless `through` lets the pointer pass. */
+  pick(clientX: number, clientY: number, through: (cell: Square) => boolean = () => false): Square | null {
+    const box = this.pixels.canvas.getBoundingClientRect();
+    const point = new THREE.Vector2(((clientX - box.left) / box.width) * 2 - 1, 1 - ((clientY - box.top) / box.height) * 2);
+    this.raycaster.setFromCamera(point, this.camera);
+    const bodies: THREE.Object3D[] = [];
+    this.units.traverse(node => { if (node.userData.pick && !through(node.userData.pick() as Square)) bodies.push(node); });
+    const hit = this.raycaster.intersectObjects([...this.terrain.surface, ...bodies], false)[0];
+    if (!hit) return null;
+    if (hit.object.userData.pick) return hit.object.userData.pick() as Square;
+    const p = hit.point.addScaledVector(hit.face!.normal, -0.01);
+    const x = Math.floor(p.x), y = Math.floor(p.z);
+    return x >= 0 && y >= 0 && x < this.terrain.map.width && y < this.terrain.map.depth ? sq(x, y) : null;
+  }
+
+  /** Where a world point appears on the page. */
+  project(point: THREE.Vector3): { x: number; y: number } {
+    const p = point.clone().project(this.camera);
+    const { clientWidth: w, clientHeight: h } = this.pixels.canvas;
+    return { x: ((p.x + 1) / 2) * w, y: ((1 - p.y) / 2) * h };
+  }
+}
+
+/** A tile marker drawn in pixels: a filled square with corner ticks, or a bright frame. */
+function highlightTexture(frame: boolean): THREE.Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  const c = canvas.getContext('2d')!;
+  if (!frame) {
+    c.fillStyle = 'rgba(255,255,255,0.42)';
+    c.fillRect(0, 0, 32, 32);
+    c.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const [x, y, w, h] of [[0, 0, 32, 2], [0, 30, 32, 2], [0, 0, 2, 32], [30, 0, 2, 32]]) c.fillRect(x, y, w, h);
+  } else {
+    c.fillStyle = '#ffffff';
+    for (const [x, y] of [[0, 0], [20, 0], [0, 28], [20, 28]]) c.fillRect(x, y, 12, 4);
+    for (const [x, y] of [[0, 0], [28, 0], [0, 20], [28, 20]]) c.fillRect(x, y, 4, 12);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = texture.minFilter = THREE.NearestFilter;
+  texture.generateMipmaps = false;
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}

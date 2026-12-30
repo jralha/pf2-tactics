@@ -1,0 +1,274 @@
+import * as THREE from 'three';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import type { Combatant } from '../rules/combatant';
+import type { Square } from '../rules/grid';
+import { type ClipName, loadGltf, modelSpec, type ModelSpec, toon } from './assets';
+import type { Stage } from './stage';
+import { shade } from './terrain';
+
+const ALLY = '#63b7e8', FOE = '#e0594a', ACTIVE = '#ffd968';
+const WALK_SPEED = 4.2;
+
+/** Bestiary names such as "Orc Warrior 2" share their species' model. */
+export const speciesOf = (unit: Combatant) => unit.monster?.speciesName ?? unit.name;
+
+/** A creature or hero on the board: model, animation, team ring and nameplate. */
+export class UnitView {
+  readonly root = new THREE.Group();
+  readonly plate = document.createElement('div');
+  /** Where the unit is drawn, which lags behind the rules while a turn plays out. */
+  shownAt: Square;
+  shownHp: number;
+  private readonly body = new THREE.Group();
+  private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
+  private readonly fill: HTMLElement;
+  private readonly spec?: ModelSpec;
+  private mixer?: THREE.AnimationMixer;
+  private readonly actions = new Map<ClipName, THREE.AnimationAction>();
+  private current?: THREE.AnimationAction;
+  private facing = 0;
+  private path: THREE.Vector3[] = [];
+  private arrived?: () => void;
+  private flash = 0;
+  private lunge = 0;
+  private lungeDirection = new THREE.Vector3();
+  private down = false;
+  private tilt = 0;
+  private readonly materials: THREE.MeshToonMaterial[] = [];
+  height = 1.4;
+
+  constructor(readonly unit: Combatant, private readonly stage: Stage) {
+    this.shownAt = unit.at;
+    this.shownHp = unit.hp;
+    this.spec = modelSpec(speciesOf(unit));
+    this.height = this.spec?.height ?? 1.4;
+    const radius = this.height > 1.9 ? 0.47 : 0.4;
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.09, radius, 20), new THREE.MeshBasicMaterial({
+      color: unit.hostile ? FOE : ALLY, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
+    }));
+    this.ring.rotation.x = -Math.PI / 2;
+    this.ring.position.y = 0.045;
+    this.ring.renderOrder = 4;
+    const pick = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, this.height, 6), new THREE.MeshBasicMaterial());
+    pick.position.y = this.height / 2;
+    pick.visible = false;
+    pick.userData.pick = () => this.shownAt;
+    this.root.add(this.body, this.ring, pick);
+    stage.terrain.position(unit.at, this.root.position);
+    this.turnTo(new THREE.Vector3(5, 0, 5), true);
+
+    this.plate.className = `plate ${unit.hostile ? 'foe' : 'ally'}`;
+    this.plate.innerHTML = '<span class="plate-name"></span><span class="plate-bar"><i></i></span>';
+    this.plate.querySelector('.plate-name')!.textContent = unit.name;
+    this.fill = this.plate.querySelector('i')!;
+    this.setHp(unit.hp);
+  }
+
+  /** Load the model. Until then, or if there is none, a plain figure stands in. */
+  async load(): Promise<void> {
+    if (!this.spec) { this.addStandIn(); return; }
+    const gltf = await loadGltf(this.spec.file);
+    const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+    shade(model, this.spec.tint);
+    this.mixer = new THREE.AnimationMixer(model);
+    for (const [name, clipName] of Object.entries(this.spec.clips) as [ClipName, string][]) {
+      const clip = THREE.AnimationClip.findByName(gltf.animations, clipName);
+      if (!clip) continue;
+      const action = this.mixer.clipAction(clip);
+      if (name !== 'idle' && name !== 'walk') { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = name === 'death'; }
+      this.actions.set(name, action);
+    }
+    this.play('idle', 0);
+    this.mixer.update(Math.random() * 1.5);
+    model.updateMatrixWorld(true);
+    const box = measure(model);
+    const scale = this.height / (box.max.y - box.min.y);
+    const holder = new THREE.Group();
+    holder.add(model);
+    holder.scale.setScalar(scale);
+    holder.rotation.y = THREE.MathUtils.degToRad(this.spec.yaw);
+    model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+    this.body.add(holder);
+    this.collectMaterials();
+  }
+
+  private addStandIn(): void {
+    const color = this.unit.hostile ? '#a8574a' : '#5d83a8';
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, this.height - 0.75, 3, 8), toon({ color }));
+    torso.position.y = this.height / 2 - 0.1;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 5), toon({ color: '#e8d8b8' }));
+    nose.position.set(0, this.height * 0.7, 0.26);
+    nose.rotation.x = Math.PI / 2;
+    torso.castShadow = nose.castShadow = true;
+    this.body.add(torso, nose);
+    this.collectMaterials();
+  }
+
+  private collectMaterials(): void {
+    this.body.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      node.frustumCulled = false;
+      this.materials.push(...(Array.isArray(node.material) ? node.material : [node.material]) as THREE.MeshToonMaterial[]);
+    });
+  }
+
+  play(name: ClipName, fade = 0.12): number {
+    const action = this.actions.get(name) ?? (name === 'cast' ? this.actions.get('attack') : undefined);
+    if (!action) return 0.45;
+    if (this.current === action && (name === 'idle' || name === 'walk')) return 0;
+    action.reset().fadeIn(fade).play();
+    action.timeScale = name === 'attack' || name === 'cast' ? Math.max(1, action.getClip().duration / 1.1) : 1;
+    if (this.current && this.current !== action) this.current.fadeOut(fade);
+    this.current = action;
+    return action.getClip().duration / action.timeScale;
+  }
+
+  setHp(hp: number): void {
+    this.shownHp = hp;
+    this.fill.style.width = `${Math.max(0, (hp / this.unit.maxHp) * 100)}%`;
+    this.plate.classList.toggle('hurt', hp <= this.unit.maxHp / 2 && hp > this.unit.maxHp / 4);
+    this.plate.classList.toggle('critical', hp <= this.unit.maxHp / 4);
+  }
+
+  /** Match the drawn state to the rules, without animation. */
+  sync(): void {
+    this.setHp(this.unit.hp);
+    if (this.unit.hp <= 0 !== this.down) this.setDown(this.unit.hp <= 0);
+  }
+
+  setDown(down: boolean): void {
+    if (this.down === down) return;
+    this.down = down;
+    if (down) this.play('death', 0.08); else this.play('idle', 0.3);
+    this.plate.hidden = down && this.unit.hostile;
+  }
+
+  setActive(active: boolean): void {
+    this.ring.material.color.set(active ? ACTIVE : this.unit.hostile ? FOE : ALLY);
+    this.ring.scale.setScalar(active ? 1.14 : 1);
+    this.plate.classList.toggle('active', active);
+  }
+
+  /** Face a point on the board. */
+  turnTo(point: THREE.Vector3, instant = false): void {
+    const dx = point.x - this.root.position.x, dz = point.z - this.root.position.z;
+    if (Math.abs(dx) + Math.abs(dz) < 0.01) return;
+    this.facing = Math.atan2(dx, dz);
+    if (instant) this.body.rotation.y = this.facing;
+  }
+
+  /** Walk through a list of tiles. Resolves on arrival. */
+  walk(cells: Square[], run = false): Promise<void> {
+    if (cells.length === 0) return Promise.resolve();
+    this.path = cells.map(cell => this.stage.terrain.position(cell));
+    this.shownAt = cells[cells.length - 1];
+    if (!run) this.play('walk', 0.1);
+    return new Promise(resolve => { this.arrived = resolve; });
+  }
+
+  /** Lean towards a target during an attack, for models whose clips stay in place. */
+  strike(target: THREE.Vector3): void {
+    this.turnTo(target);
+    this.lungeDirection.copy(target).sub(this.root.position).setY(0).normalize();
+    this.lunge = 1;
+  }
+
+  hurt(): void {
+    this.flash = 1;
+    if (!this.down) this.play('hit', 0.05);
+  }
+
+  get chest(): THREE.Vector3 { return this.root.position.clone().setY(this.root.position.y + this.height * 0.55); }
+
+  update(delta: number, speed: number): void {
+    this.mixer?.update(delta * speed);
+    const turn = Math.atan2(Math.sin(this.facing - this.body.rotation.y), Math.cos(this.facing - this.body.rotation.y));
+    this.body.rotation.y += turn * Math.min(1, delta * 14);
+    if (this.path.length > 0) this.advance(delta * speed);
+    else if (this.current && !this.current.isRunning() && !this.down) this.play('idle', 0.2);
+    this.flash = Math.max(0, this.flash - delta * 4);
+    this.lunge = Math.max(0, this.lunge - delta * 2.6 * speed);
+    const reach = Math.sin(Math.min(1, this.lunge * 1.6) * Math.PI) * 0.22;
+    this.body.position.set(this.lungeDirection.x * reach, 0, this.lungeDirection.z * reach);
+    // Models without a death clip topple over instead.
+    const topple = this.down && !this.actions.has('death') ? Math.PI / 2 : 0;
+    this.tilt += (topple - this.tilt) * Math.min(1, delta * 7);
+    this.body.rotation.x = -this.tilt;
+    for (const material of this.materials) {
+      material.emissive ??= new THREE.Color();
+      material.emissive.setRGB(this.flash, this.flash * 0.8, this.flash * 0.65);
+      if (this.flash > 0) material.emissiveIntensity = 1;
+    }
+    this.place();
+  }
+
+  private advance(distance: number): void {
+    let left = distance * WALK_SPEED;
+    while (left > 0 && this.path.length > 0) {
+      const to = this.path[0], gap = to.clone().sub(this.root.position), length = gap.length();
+      this.turnTo(to);
+      if (length <= left) { this.root.position.copy(to); this.path.shift(); left -= length; }
+      else { this.root.position.addScaledVector(gap, left / length); left = 0; }
+    }
+    if (this.path.length > 0) return;
+    if (!this.down) this.play('idle', 0.15);
+    const done = this.arrived;
+    this.arrived = undefined;
+    done?.();
+  }
+
+  private place(): void {
+    const { x, y } = this.stage.project(this.root.position.clone().setY(this.root.position.y + (this.down ? 0.5 : this.height + 0.2)));
+    this.plate.style.transform = `translate(-50%, -100%) translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  dispose(): void { this.plate.remove(); this.root.removeFromParent(); }
+}
+
+/** The bounds of a posed, skinned model. */
+function measure(model: THREE.Object3D): THREE.Box3 {
+  const box = new THREE.Box3(), point = new THREE.Vector3();
+  model.traverse(node => {
+    if (!(node instanceof THREE.Mesh)) return;
+    const count = node.geometry.getAttribute('position').count;
+    const stride = Math.max(1, Math.floor(count / 1500));
+    for (let i = 0; i < count; i += stride) box.expandByPoint(node.getVertexPosition(i, point).applyMatrix4(node.matrixWorld));
+  });
+  return box;
+}
+
+const portraits = new Map<string, Promise<string>>();
+
+/** A small pixel portrait of a species, rendered from its model. */
+export function portrait(species: string, stage: Stage): Promise<string> {
+  let image = portraits.get(species);
+  if (!image) portraits.set(species, (image = drawPortrait(species, stage)));
+  return image;
+}
+
+async function drawPortrait(species: string, stage: Stage): Promise<string> {
+  const spec = modelSpec(species);
+  if (!spec) return '';
+  const gltf = await loadGltf(spec.file);
+  const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+  shade(model, spec.tint);
+  const scene = new THREE.Scene();
+  const pivot = new THREE.Group();
+  pivot.rotation.y = THREE.MathUtils.degToRad(spec.yaw + 28);
+  pivot.add(model);
+  const key = new THREE.DirectionalLight('#ffe9c4', 3);
+  key.position.set(2, 3, 4);
+  scene.add(pivot, key, new THREE.HemisphereLight('#c6d4ea', '#7a6048', 1.7));
+  const idle = spec.clips.idle && THREE.AnimationClip.findByName(gltf.animations, spec.clips.idle);
+  if (idle) { const mixer = new THREE.AnimationMixer(model); mixer.clipAction(idle).play(); mixer.update(0.2); }
+  scene.updateMatrixWorld(true);
+  const box = measure(model), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
+  // Upright figures get a bust; long beasts are shown whole. Humanoids count as upright however wide their weapon is.
+  const upright = !!model.getObjectByName('head') || size.y > Math.max(size.x, size.z) * 0.95;
+  const half = upright ? size.y * 0.24 : Math.max(size.x, size.y, size.z) * 0.5;
+  const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 200);
+  const y = upright ? box.max.y - half * 0.95 : middle.y;
+  camera.position.set(middle.x, y + half * 0.5, middle.z + 60);
+  camera.lookAt(middle.x, y, middle.z);
+  return stage.pixels.snapshot(scene, camera, 56);
+}

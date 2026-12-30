@@ -1,0 +1,444 @@
+{
+  "characters": {
+    "Guardian": {
+      "file": "models/guardian.glb",
+      "height": 1.42,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Slice_Diagonal",
+        "cast": "Block_Attack",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Investigator": {
+      "file": "models/investigator.glb",
+      "height": 1.36,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Stab",
+        "cast": "1H_Melee_Attack_Slice_Horizontal",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Cleric": {
+      "file": "models/cleric.glb",
+      "height": 1.36,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Chop",
+        "cast": "Spellcast_Raise",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Magus": {
+      "file": "models/magus.glb",
+      "height": 1.36,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Slice_Diagonal",
+        "cast": "Spellcast_Shoot",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Wizard": {
+      "file": "models/wizard.glb",
+      "height": 1.62,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Slice",
+        "cast": "Spellcast_Shoot",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Goblin Warrior": {
+      "file": "models/goblin_warrior.glb",
+      "height": 1.02,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Stab",
+        "cast": "Throw",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Goblin Commando": {
+      "file": "models/goblin_commando.glb",
+      "height": 1.14,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "Dualwield_Melee_Attack_Slice",
+        "cast": "Throw",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Orc Warrior": {
+      "file": "models/orc_warrior.glb",
+      "height": 1.6,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Chop",
+        "cast": "1H_Melee_Attack_Slice_Horizontal",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Orc Warchief": {
+      "file": "models/orc_warchief.glb",
+      "height": 1.98,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Owlbear": {
+      "file": "models/owlbear.glb",
+      "height": 2.11,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Punch",
+        "cast": "Weapon",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Wolf": {
+      "file": "models/wolf.glb",
+      "height": 0.95,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Dire Wolf": {
+      "file": "models/dire_wolf.glb",
+      "height": 1.51,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Winter Wolf": {
+      "file": "models/winter_wolf.glb",
+      "height": 1.42,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Minotaur": {
+      "file": "models/minotaur.glb",
+      "height": 2.1,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Ogre Warrior": {
+      "file": "models/ogre_warrior.glb",
+      "height": 2,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Hill Giant": {
+      "file": "models/hill_giant.glb",
+      "height": 2.2,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Medusa": {
+      "file": "models/medusa.glb",
+      "height": 1.55,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Stab",
+        "cast": "Spellcast_Raise",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Gargoyle": {
+      "file": "models/gargoyle.glb",
+      "height": 1.5,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Punch",
+        "cast": "Weapon",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Frost Giant": {
+      "file": "models/frost_giant.glb",
+      "height": 2.45,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Fire Giant": {
+      "file": "models/fire_giant.glb",
+      "height": 2.4,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Cloud Giant": {
+      "file": "models/cloud_giant.glb",
+      "height": 2.6,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "Spellcast_Shoot",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Stone Giant": {
+      "file": "models/stone_giant.glb",
+      "height": 2.3,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Young Red Dragon": {
+      "file": "models/young_red_dragon.glb",
+      "height": 2.3,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Dragon_Flying",
+        "walk": "Dragon_Flying",
+        "attack": "Dragon_Attack",
+        "cast": "Dragon_Attack2",
+        "hit": "Dragon_Hit",
+        "death": "Dragon_Death"
+      }
+    },
+    "Wyvern": {
+      "file": "models/wyvern.glb",
+      "height": 1.9,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Dragon_Flying",
+        "walk": "Dragon_Flying",
+        "attack": "Dragon_Attack",
+        "cast": "Dragon_Attack2",
+        "hit": "Dragon_Hit",
+        "death": "Dragon_Death"
+      }
+    },
+    "Salamander": {
+      "file": "models/salamander.glb",
+      "height": 1.7,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Stab",
+        "cast": "Spellcast_Shoot",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    }
+  },
+  "props": {
+    "stone_column": {
+      "file": "props/stone_column.glb",
+      "height": 2
+    },
+    "pillar": {
+      "file": "props/pillar.glb",
+      "height": 1.9
+    },
+    "column_short": {
+      "file": "props/column_short.glb",
+      "height": 0.8
+    },
+    "boulder": {
+      "file": "props/boulder.glb",
+      "height": 1
+    },
+    "boulder_low": {
+      "file": "props/boulder_low.glb",
+      "height": 0.5
+    },
+    "standing_stone": {
+      "file": "props/standing_stone.glb",
+      "height": 1.5
+    },
+    "tree_oak": {
+      "file": "props/tree_oak.glb",
+      "height": 2.8
+    },
+    "tree_round": {
+      "file": "props/tree_round.glb",
+      "height": 2.4
+    },
+    "tree_birch": {
+      "file": "props/tree_birch.glb",
+      "height": 2.7
+    },
+    "tree_pine": {
+      "file": "props/tree_pine.glb",
+      "height": 3
+    },
+    "tree_dead": {
+      "file": "props/tree_dead.glb",
+      "height": 1.9
+    },
+    "tree_stump": {
+      "file": "props/tree_stump.glb",
+      "height": 0.45
+    },
+    "bush": {
+      "file": "props/bush.glb",
+      "height": 0.55
+    },
+    "bush_berries": {
+      "file": "props/bush_berries.glb",
+      "height": 0.55
+    },
+    "fern": {
+      "file": "props/fern.glb",
+      "height": 0.35
+    },
+    "grass_tuft": {
+      "file": "props/grass_tuft.glb",
+      "height": 0.35
+    },
+    "grass_dry": {
+      "file": "props/grass_dry.glb",
+      "height": 0.4
+    },
+    "ruin_arch": {
+      "file": "props/ruin_arch.glb",
+      "height": 2.3
+    },
+    "ruin_wall": {
+      "file": "props/ruin_wall.glb",
+      "height": 1.6
+    },
+    "rubble": {
+      "file": "props/rubble.glb",
+      "height": 0.7
+    },
+    "crystal_cluster": {
+      "file": "props/crystal_cluster.glb",
+      "height": 1.1
+    },
+    "crystal_small": {
+      "file": "props/crystal_small.glb",
+      "height": 0.6
+    }
+  }
+}

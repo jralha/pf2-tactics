@@ -1,0 +1,63 @@
+import * as THREE from 'three';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import models from '../data/models.json';
+import terrain from '../data/terrain.json';
+
+export interface ModelSpec {
+  file: string;
+  /** Height in board tiles. */
+  height: number;
+  /** Degrees that turn the model to face +Z. */
+  yaw: number;
+  tint: string | null;
+  clips: Partial<Record<ClipName, string>>;
+}
+export type ClipName = 'idle' | 'walk' | 'attack' | 'cast' | 'hit' | 'death';
+interface PropSpec { file: string; height: number }
+
+const CHARACTERS = models.characters as Record<string, ModelSpec>;
+const PROPS = models.props as Record<string, PropSpec>;
+const TERRAIN = new Set<string>(terrain);
+
+const url = (path: string) => `${import.meta.env.BASE_URL}assets/${path}`;
+const gltfLoader = new GLTFLoader();
+const textureLoader = new THREE.TextureLoader();
+const gltfs = new Map<string, Promise<GLTF>>();
+const textures = new Map<string, THREE.Texture>();
+
+export const assetUrl = url;
+export const modelSpec = (species: string): ModelSpec | undefined => CHARACTERS[species];
+export const propSpec = (id: string): PropSpec | undefined => PROPS[id];
+export const propIds = () => Object.keys(PROPS);
+
+export function loadGltf(file: string): Promise<GLTF> {
+  let gltf = gltfs.get(file);
+  if (!gltf) gltfs.set(file, (gltf = gltfLoader.loadAsync(url(file))));
+  return gltf;
+}
+
+/** A crisp, tiling pixel texture. */
+export function pixelTexture(path: string): THREE.Texture {
+  let texture = textures.get(path);
+  if (!texture) {
+    texture = textureLoader.load(url(path));
+    texture.magFilter = texture.minFilter = THREE.NearestFilter;
+    texture.generateMipmaps = false;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    textures.set(path, texture);
+  }
+  return texture;
+}
+
+/** The terrain images for a material's top or side, or an empty list. */
+export function terrainVariants(material: string, part: 'top' | 'side'): string[] {
+  return [0, 1, 2, 3].map(i => `${material}_${part}_${i}.png`).filter(name => TERRAIN.has(name)).map(name => `terrain/${name}`);
+}
+
+const ramp = new THREE.DataTexture(new Uint8Array([96, 150, 205, 255]), 4, 1, THREE.RedFormat);
+ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
+ramp.needsUpdate = true;
+
+/** The four-step shading shared by terrain, scenery and creatures. */
+export const toon = (options: THREE.MeshToonMaterialParameters) => new THREE.MeshToonMaterial({ gradientMap: ramp, ...options });

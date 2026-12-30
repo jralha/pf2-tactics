@@ -1,0 +1,44 @@
+# PF2 Tactics
+
+A turn-based tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small pixel-art diorama. For personal use.
+
+Five heroes (Guardian, Investigator, Cleric, Magus, Wizard) fight ten battles, one for each level from 1 to 10.
+
+## Play
+
+Double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22 or newer. The first start downloads the build tools; after that it works offline.
+
+| Input | Does |
+| --- | --- |
+| Left click | Pick a target or tile. With no action chosen, click a foe in reach to Strike or open ground to Stride |
+| 1 to 9 | Choose an action |
+| Space | End the turn |
+| Esc | Cancel aiming or close a window |
+| Right drag, wheel | Move and zoom the camera |
+| Q and E | Turn the camera |
+| R | Switch between the low and high view |
+| G | Show or hide the grid |
+| Home | Reset the camera |
+| Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
+
+**Battles** picks the level and battlefield. **Party** sets subclasses and class feats, and shows each class up to level 20. **Log** lists every roll and exports a replay.
+
+## Rules
+
+Rules follow Archives of Nethys: three actions, multiple attack penalty, degrees of success, cover, flanking, reactions, conditions, afflictions, focus spells and spell slots. Every class feat from level 1 to 10 in `src/data/feats.json` can be chosen. A few do nothing in these battles, because they cover things that never come up here, such as disguising a spell. The Party window says so beside each one.
+
+## Develop
+
+```
+npm install
+npm run dev        # live reload
+npm test           # rules, class numbers, random battles, replays
+npm run build
+```
+
+- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle.
+- `src/view/`: the board, units, effects, sound and windows.
+- `src/data/`: feats, encounters, maps, and lists of models and sounds.
+- `public/assets/`: art and sound, all CC0. Sources are in [CREDITS.md](CREDITS.md).
+
+`?seed=5` fixes the dice and `?skip` skips the title screen.
