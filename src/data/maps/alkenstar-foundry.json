@@ -1,6 +1,7 @@
 {
-  "name": "brass-foundry",
-  "title": "Brass Foundry",
+  "name": "alkenstar-foundry",
+  "title": "Alkenstar Foundry",
+  "region": "the Mana Wastes",
   "width": 10,
   "depth": 10,
   "cells": [

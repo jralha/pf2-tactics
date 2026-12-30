@@ -1,6 +1,7 @@
 {
-  "name": "tidal-shore",
-  "title": "Tidal Shore",
+  "name": "smugglers-shiver",
+  "title": "Smuggler's Shiver",
+  "region": "the Shackles",
   "width": 10,
   "depth": 10,
   "cells": [

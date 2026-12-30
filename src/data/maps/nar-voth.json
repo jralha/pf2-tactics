@@ -1,6 +1,7 @@
 {
-  "name": "crystal-cavern",
-  "title": "Crystal Cavern",
+  "name": "nar-voth",
+  "title": "Nar-Voth",
+  "region": "the Darklands",
   "width": 10,
   "depth": 10,
   "cells": [

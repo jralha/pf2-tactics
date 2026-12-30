@@ -19,6 +19,9 @@ export function categoryOf(name: string): Category {
   return 'Class';
 }
 
+/** Spell names as players read them. */
+export const prettyName = (name: string) => name.replace(/^Force Barrage (\d) R(\d)$/, 'Force Barrage, rank $2').replace(/ R(\d)$/, ', rank $1');
+
 const findSpell = (name: string) => SPELL_LIST.find(s => name.replace(/^(Bonded|Split|Scroll): /, '').startsWith(s.name));
 
 function spellText(spec: SpellSpec, name: string): string {

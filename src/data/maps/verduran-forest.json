@@ -1,6 +1,7 @@
 {
-  "name": "wild-valley",
-  "title": "Wild Valley",
+  "name": "verduran-forest",
+  "title": "Verduran Forest",
+  "region": "Taldor",
   "width": 10,
   "depth": 10,
   "cells": [

@@ -1,28 +1,49 @@
 import * as THREE from 'three';
 import { type BattleMap, sq, type Square } from '../rules/grid';
-import { loadGltf, propIds, propSpec } from './assets';
-import { PixelRenderer } from './pixels';
+import { AIR, Air } from './air';
+import { loadGltf, propIds, propSpec, setShading } from './assets';
+import { type PictureOptions, PixelRenderer } from './pixels';
 import { placeProp, Terrain } from './terrain';
 
 /** Backdrop gradient, light and scenery for each battlefield. */
-interface Mood { top: string; bottom: string; sun: string; ambient: string; ground: string; scenery: string[] }
+interface Mood { top: string; bottom: string; sun: string; ambient: string; ground: string; scenery: string[]; air: string }
 const MOODS: Record<string, Mood> = {
-  'overgrown-ruins': { top: '#33485f', bottom: '#b9b08a', sun: '#ffe6b8', ambient: '#a9bdd0', ground: '#5f6a4a', scenery: ['tree', 'bush', 'ruin'] },
-  'wild-valley': { top: '#4a6f8c', bottom: '#d8cf9c', sun: '#fff0c8', ambient: '#b7cbdc', ground: '#6e7a48', scenery: ['tree', 'bush', 'grass'] },
-  'crystal-cavern': { top: '#14142a', bottom: '#4b3f6d', sun: '#d8ccff', ambient: '#7f7fb8', ground: '#393150', scenery: ['crystal', 'boulder'] },
-  'sunken-crypt': { top: '#12181f', bottom: '#43504f', sun: '#ffdca8', ambient: '#7c919c', ground: '#2f3a38', scenery: ['ruin', 'pillar'] },
-  'tidal-shore': { top: '#4b84a0', bottom: '#e9d9ac', sun: '#fff2d0', ambient: '#bcd6de', ground: '#8f8560', scenery: ['boulder', 'bush'] },
-  'ember-fields': { top: '#2a1721', bottom: '#a4532f', sun: '#ffc58c', ambient: '#a07c84', ground: '#4d2a26', scenery: ['boulder'] },
-  'frozen-pass': { top: '#4d6684', bottom: '#d5dee2', sun: '#fff4e2', ambient: '#b9cbe0', ground: '#8293a4', scenery: ['tree', 'boulder'] },
-  'brass-foundry': { top: '#231c25', bottom: '#8f6a45', sun: '#ffdca0', ambient: '#a3988f', ground: '#54412f', scenery: ['pillar'] },
+  'thassilonian-ruins': { top: '#33485f', bottom: '#b9b08a', sun: '#ffe6b8', ambient: '#a9bdd0', ground: '#5f6a4a', scenery: ['tree', 'bush', 'ruin'], air: 'leaves' },
+  'verduran-forest': { top: '#4a6f8c', bottom: '#d8cf9c', sun: '#fff0c8', ambient: '#b7cbdc', ground: '#6e7a48', scenery: ['tree', 'bush', 'grass'], air: 'pollen' },
+  'nar-voth': { top: '#14142a', bottom: '#4b3f6d', sun: '#d8ccff', ambient: '#7f7fb8', ground: '#393150', scenery: ['crystal', 'boulder'], air: 'motes' },
+  'gallowspire-crypt': { top: '#12181f', bottom: '#43504f', sun: '#ffdca8', ambient: '#7c919c', ground: '#2f3a38', scenery: ['ruin', 'pillar'], air: 'dust' },
+  'smugglers-shiver': { top: '#4b84a0', bottom: '#e9d9ac', sun: '#fff2d0', ambient: '#bcd6de', ground: '#8f8560', scenery: ['boulder', 'bush'], air: 'spray' },
+  'cinderlands': { top: '#2a1721', bottom: '#a4532f', sun: '#ffc58c', ambient: '#a07c84', ground: '#4d2a26', scenery: ['boulder'], air: 'embers' },
+  'crown-of-the-world': { top: '#4d6684', bottom: '#d5dee2', sun: '#fff4e2', ambient: '#b9cbe0', ground: '#8293a4', scenery: ['tree', 'boulder'], air: 'snow' },
+  'alkenstar-foundry': { top: '#231c25', bottom: '#8f6a45', sun: '#ffdca0', ambient: '#a3988f', ground: '#54412f', scenery: ['pillar'], air: 'sparks' },
 };
 
 export type HighlightKind = 'move' | 'attack' | 'help' | 'area' | 'hover' | 'pick';
-const HIGHLIGHT_COLORS: Record<HighlightKind, string> = {
-  move: '#5aa0e6', attack: '#e2604c', help: '#67c587', area: '#f0a63c', hover: '#fff6dc', pick: '#f6dc6e',
+type Palette = Record<HighlightKind | 'ally' | 'foe' | 'active', string>;
+/** Tile and team colours. The second set stays distinct with any common colour blindness. */
+const PALETTES: Record<'standard' | 'safe', Palette> = {
+  standard: { move: '#5aa0e6', attack: '#e2604c', help: '#67c587', area: '#f0a63c', hover: '#fff6dc', pick: '#f6dc6e', ally: '#63b7e8', foe: '#e0594a', active: '#ffd968' },
+  safe: { move: '#56b4e9', attack: '#d55e00', help: '#f0e442', area: '#cc79a7', hover: '#ffffff', pick: '#f0e442', ally: '#56b4e9', foe: '#e69f00', active: '#ffffff' },
 };
 
-const LOW_PITCH = THREE.MathUtils.degToRad(33);
+export interface SceneOptions extends PictureOptions {
+  shading: number;
+  shadows: 'off' | 'hard' | 'soft';
+  shadowSize: number;
+  /** Darkness of the tile lines, 0 for none. */
+  grid: number;
+  /** Strength of the coloured tiles. */
+  tiles: number;
+  palette: keyof typeof PALETTES;
+  scenery: boolean;
+  air: boolean;
+  /** Moving sky, water and lava. */
+  motion: boolean;
+  shake: number;
+  /** Camera pitch in degrees. */
+  pitch: number;
+}
+
 const HIGH_PITCH = THREE.MathUtils.degToRad(68);
 const DISTANCE = 40;
 
@@ -33,7 +54,7 @@ export class Stage {
   readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 90);
   readonly units = new THREE.Group();
   terrain!: Terrain;
-  gridVisible = true;
+  colors = PALETTES.standard;
 
   private readonly sun = new THREE.DirectionalLight('#ffffff', 2.5);
   private readonly sky = new THREE.HemisphereLight('#ffffff', '#666666', 1.5);
@@ -44,7 +65,8 @@ export class Stage {
   private grid?: THREE.LineSegments;
   private quarter = 0;
   private yaw = Math.PI / 4;
-  private pitch = LOW_PITCH;
+  private lowPitch = THREE.MathUtils.degToRad(33);
+  private pitch = this.lowPitch;
   private high = false;
   private zoom = 1;
   private shownZoom = 1;
@@ -52,6 +74,10 @@ export class Stage {
   private readonly focus = new THREE.Vector3(5, 0.2, 5);
   private readonly shownFocus = new THREE.Vector3(5, 0.2, 5);
   private shake = 0;
+  private air?: Air;
+  private options?: SceneOptions;
+  /** Share of the height covered by the action bar, so the board can sit above it. */
+  private covered = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.pixels = new PixelRenderer(canvas);
@@ -76,9 +102,9 @@ export class Stage {
     this.backdrop.frustumCulled = false;
     this.backdrop.renderOrder = -10;
     this.scene.add(this.backdrop, this.sun, this.sun.target, this.sky, this.units, this.scenery);
-    for (const kind of Object.keys(HIGHLIGHT_COLORS) as HighlightKind[]) {
+    for (const kind of ['move', 'attack', 'help', 'area', 'hover', 'pick'] as HighlightKind[]) {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
-        color: HIGHLIGHT_COLORS[kind], map: highlightTexture(kind === 'hover' || kind === 'pick'), transparent: true,
+        color: this.colors[kind], map: highlightTexture(kind === 'hover' || kind === 'pick'), transparent: true,
         depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,
       }));
       mesh.renderOrder = kind === 'hover' || kind === 'pick' ? 3 : 2;
@@ -95,7 +121,7 @@ export class Stage {
     if (this.terrain) { this.scene.remove(this.terrain.group); this.terrain.dispose(); }
     this.terrain = new Terrain(map);
     this.scene.add(this.terrain.group);
-    const mood = MOODS[map.name] ?? MOODS['overgrown-ruins'];
+    const mood = MOODS[map.name] ?? MOODS['thassilonian-ruins'];
     this.backdrop.material.uniforms.top.value.set(mood.top);
     this.backdrop.material.uniforms.bottom.value.set(mood.bottom);
     this.sun.color.set(mood.sun);
@@ -109,8 +135,11 @@ export class Stage {
     }
     this.grid = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points),
       new THREE.LineBasicMaterial({ color: '#1d1820', transparent: true, opacity: 0.26, depthWrite: false }));
-    this.grid.visible = this.gridVisible;
     this.scene.add(this.grid);
+    this.air?.dispose();
+    this.air = new Air(AIR[mood.air]);
+    this.scene.add(this.air.points);
+    if (this.options) this.apply(this.options);
     this.clearHighlights();
     void this.dress(mood);
   }
@@ -121,6 +150,7 @@ export class Stage {
     this.scene.remove(this.scenery);
     this.scenery = group;
     this.scene.add(group);
+    group.visible = this.options?.scenery ?? true;
     const pool = propIds().filter(id => mood.scenery.some(kind => id.startsWith(kind)));
     if (pool.length === 0) return;
     const islands = [[-1.35, 1.5], [-1.5, 6.4], [2.3, -1.4], [7.6, -1.5], [11.4, 2.6], [11.3, 8], [3.1, 11.4], [8.2, 11.3]];
@@ -142,8 +172,7 @@ export class Stage {
   toggleHigh(): void { this.high = !this.high; }
   zoomBy(factor: number): void { this.zoom = THREE.MathUtils.clamp(this.zoom * factor, 0.55, 1.6); }
   resetView(): void { this.quarter = 0; this.high = false; this.zoom = 1; this.focus.set(5, 0.2, 5); }
-  toggleGrid(): void { this.gridVisible = !this.gridVisible; if (this.grid) this.grid.visible = this.gridVisible; }
-  impact(strength: number): void { this.shake = Math.max(this.shake, strength); }
+  impact(strength: number): void { this.shake = Math.max(this.shake, strength * (this.options?.shake ?? 1)); }
 
   /** Slide the camera by a drag in screen pixels. */
   pan(dx: number, dy: number): void {
@@ -157,19 +186,43 @@ export class Stage {
 
   private resize(): void { this.aspect = this.pixels.resize(); }
 
-  /** Change the size of the art pixels. */
-  setLines(lines: number): void { this.pixels.lines = lines; this.resize(); }
+  /** Leave room for the action bar, in page pixels. */
+  setCovered(pixels: number): void { this.covered = pixels / Math.max(1, this.pixels.canvas.clientHeight); }
+
+  /** Put the player's graphics options into effect. */
+  apply(options: SceneOptions): void {
+    const { shadowMap } = this.pixels.renderer, type = options.shadows === 'soft' ? THREE.PCFShadowMap : THREE.BasicShadowMap;
+    this.options = { ...options };
+    this.pixels.setPicture(options);
+    this.resize();
+    setShading(options.shading);
+    this.sun.castShadow = options.shadows !== 'off';
+    this.sun.shadow.radius = 2.5;
+    if (shadowMap.type !== type || this.sun.shadow.mapSize.x !== options.shadowSize) {
+      shadowMap.type = type;
+      this.sun.shadow.mapSize.set(options.shadowSize, options.shadowSize);
+      this.sun.shadow.map?.dispose();
+      this.sun.shadow.map = null;
+      this.scene.traverse(node => { if (node instanceof THREE.Mesh) for (const material of [node.material].flat()) material.needsUpdate = true; });
+    }
+    if (this.grid) { this.grid.visible = options.grid > 0; (this.grid.material as THREE.LineBasicMaterial).opacity = options.grid; }
+    this.colors = PALETTES[options.palette];
+    for (const [kind, mesh] of this.highlights) (mesh.material as THREE.MeshBasicMaterial).color.set(this.colors[kind]);
+    this.scenery.visible = options.scenery;
+    if (this.air) this.air.points.visible = options.air;
+    this.lowPitch = THREE.MathUtils.degToRad(options.pitch);
+  }
 
   update(delta: number, time: number): void {
     const ease = 1 - Math.exp(-delta * 9);
     this.yaw += (Math.PI / 4 + this.quarter * (Math.PI / 2) - this.yaw) * ease;
-    this.pitch += ((this.high ? HIGH_PITCH : LOW_PITCH) - this.pitch) * ease;
+    this.pitch += ((this.high ? HIGH_PITCH : this.lowPitch) - this.pitch) * ease;
     this.shownZoom += (this.zoom - this.shownZoom) * ease;
     this.shownFocus.lerp(this.focus, ease);
     this.shake = Math.max(0, this.shake - delta * 1.4);
     // Fit the ten-tile board (about 14.6 units across its diagonal) between the side panels.
     const half = (Math.max(5.3, 9.6 / this.aspect) / this.shownZoom);
-    Object.assign(this.camera, { left: -half * this.aspect, right: half * this.aspect, top: half, bottom: -half });
+    Object.assign(this.camera, { left: -half * this.aspect, right: half * this.aspect, top: half * (1 - this.covered), bottom: -half * (1 + this.covered) });
     const flat = Math.cos(this.pitch) * DISTANCE;
     this.camera.position.set(Math.sin(this.yaw) * flat, Math.sin(this.pitch) * DISTANCE, Math.cos(this.yaw) * flat).add(this.shownFocus);
     this.camera.lookAt(this.shownFocus);
@@ -178,10 +231,10 @@ export class Stage {
     this.camera.updateMatrixWorld();
     // The light follows the camera, so faces keep the same shading from every side.
     this.sun.position.set(5 + Math.sin(this.yaw - 1.15) * 14, 17, 5 + Math.cos(this.yaw - 1.15) * 14);
-    this.backdrop.material.uniforms.time.value = time;
+    if (this.options?.motion !== false) { this.backdrop.material.uniforms.time.value = time; this.terrain?.update(time); }
+    if (this.air?.points.visible) this.air.update(time, Math.max(1, 3 / this.pixels.scale));
     const pulse = 0.72 + Math.sin(time * 4) * 0.13;
-    for (const [kind, mesh] of this.highlights) (mesh.material as THREE.MeshBasicMaterial).opacity = kind === 'hover' || kind === 'pick' ? 1 : pulse;
-    this.terrain?.update(time);
+    for (const [kind, mesh] of this.highlights) (mesh.material as THREE.MeshBasicMaterial).opacity = kind === 'hover' || kind === 'pick' ? 1 : Math.min(1, pulse * (this.options?.tiles ?? 1));
     this.pixels.render(this.scene, this.camera);
   }
 

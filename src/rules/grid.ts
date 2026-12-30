@@ -44,7 +44,7 @@ export interface MapCell {
 }
 
 /** A battle map: painted terrain, heights and obstacles. */
-export interface BattleMap { name: string; title: string; width: number; depth: number; cells: MapCell[] }
+export interface BattleMap { name: string; title: string; region: string; width: number; depth: number; cells: MapCell[] }
 
 const ROUGH_MATERIALS = new Set(['shallow-water', 'thorns']);
 

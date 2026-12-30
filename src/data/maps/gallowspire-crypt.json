@@ -1,6 +1,7 @@
 {
-  "name": "sunken-crypt",
-  "title": "Sunken Crypt",
+  "name": "gallowspire-crypt",
+  "title": "Gallowspire Crypt",
+  "region": "Ustalav",
   "width": 10,
   "depth": 10,
   "cells": [

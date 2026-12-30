@@ -1,6 +1,6 @@
 import { afflictionStatus } from './rules/afflictions';
 import { rosterFor } from './rules/bestiary';
-import { attackPenalty, Degree } from './rules/checks';
+import { Degree } from './rules/checks';
 import type { Combatant } from './rules/combatant';
 import { coverBonus } from './rules/combat';
 import { type Builds, Encounter } from './rules/encounter';
@@ -10,26 +10,30 @@ import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
 import { type ClassName, type Option } from './rules/types';
 import { Audio } from './view/audio';
-import { CATEGORIES, categoryOf, conditionsOf, describeAction } from './view/describe';
+import { categoryOf, conditionsOf, describeAction } from './view/describe';
 import { Director } from './view/director';
-import { h, pips } from './view/dom';
+import { h } from './view/dom';
 import { Effects } from './view/effects';
-import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSettings, openSetup, openSlots, openUnit, partyBuilds, type Settings } from './view/sheets';
+import { ActionMenu } from './view/menu';
+import { DEFAULTS, openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
+import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSetup, openSlots, openUnit, partyBuilds } from './view/sheets';
 import { Stage } from './view/stage';
 import { portrait, speciesOf, UnitView } from './view/units';
 
 const MAPS = Object.values(import.meta.glob<BattleMap>('./data/maps/*.json', { eager: true, import: 'default' }));
-const HOME_MAPS = ['overgrown-ruins', 'overgrown-ruins', 'wild-valley', 'crystal-cavern', 'tidal-shore', 'sunken-crypt', 'frozen-pass', 'ember-fields', 'brass-foundry', 'wild-valley'];
+const HOME_MAPS = ['thassilonian-ruins', 'thassilonian-ruins', 'verduran-forest', 'nar-voth', 'smugglers-shiver', 'gallowspire-crypt', 'crown-of-the-world', 'cinderlands', 'alkenstar-foundry', 'verduran-forest'];
 const SAVE_KEY = 'pf2-tactics';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 interface Save { level: number; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; settings: Settings }
 
 function loadSave(): Save {
-  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], settings: { effects: 0.7, music: 0.35, speed: 1, lines: 420, plates: true } };
+  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], settings: readSettings() };
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save>;
-    return { ...fresh, ...saved, settings: { ...fresh.settings, ...saved.settings } };
+    const save = { ...fresh, ...saved, settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
+    if (!MAPS.some(map => map.name === save.map)) save.map = HOME_MAPS[save.level - 1];
+    return save;
   } catch { return fresh; }
 }
 
@@ -47,6 +51,11 @@ class Game {
   private readonly views = new Map<number, UnitView>();
   private readonly director = new Director(this.stage, this.effects, this.audio, this.views);
   private battle!: Encounter;
+  private readonly menu = new ActionMenu($('command'), $('flyout'), $('tooltip'), {
+    choose: option => this.choose(option), end: () => this.endTurn(), click: () => this.audio.play('ui-click', 0.6),
+    preview: option => this.showTargets(option ?? this.chosen), describe: (unit, option) => describeAction(unit, option.name),
+    picture: unit => this.picture(speciesOf(unit)), inspect: unit => openUnit(this.battle, unit, this.picture(speciesOf(unit))),
+  });
   private options: Option[] = [];
   private chosen: Option | null = null;
   private pending: Square[] = [];
@@ -58,14 +67,20 @@ class Game {
   constructor() {
     this.applySettings();
     this.bind();
-    let last = performance.now();
+    let last = performance.now(), due = last, counted = 0, since = last;
     const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      const { frames, counter } = this.save.settings;
+      // Counting from the time a frame was due keeps the average right when screen refreshes don't line up.
+      if (frames > 0 && now < due - 1) return;
+      if (frames > 0) due = Math.max(due + 1000 / frames, now - 1000 / frames);
+      counted++;
+      if (now - since > 500) { if (counter) $('frames').textContent = `${Math.round((counted * 1000) / (now - since))} fps`; counted = 0; since = now; }
       const delta = Math.min(0.05, (now - last) / 1000);
       last = now;
       for (const view of this.views.values()) view.update(delta, this.director.speed);
       this.effects.update(delta, this.director.speed);
       this.stage.update(delta, now / 1000);
-      requestAnimationFrame(frame);
     };
     this.start(this.save.level, this.save.map);
     requestAnimationFrame(frame);
@@ -75,12 +90,22 @@ class Game {
   private store(): void { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.save)); } catch { /* Private windows may refuse storage. */ } }
 
   private applySettings(): void {
-    const { settings } = this.save;
+    const { settings } = this.save, overlay = $('overlay').classList;
     this.audio.setVolumes(settings.effects, settings.music);
     this.director.speed = settings.speed;
-    this.stage.setLines(settings.lines);
-    $('overlay').classList.toggle('no-names', !settings.plates);
+    this.effects.amount = settings.particles;
+    this.effects.words = settings.words;
+    this.stage.apply(settings);
+    for (const view of this.views.values()) view.recolor();
+    for (const kind of ['all', 'active', 'none']) overlay.toggle(`names-${kind}`, settings.names === kind);
+    for (const kind of ['all', 'hurt', 'none']) overlay.toggle(`bars-${kind}`, settings.bars === kind);
+    document.documentElement.style.setProperty('--ui', String(settings.scale));
+    $('frames').hidden = !settings.counter;
+    this.fit();
   }
+
+  /** Keep the board clear of the action bar. */
+  private fit(): void { this.stage.setCovered(window.innerHeight - $('command').getBoundingClientRect().top); }
 
   /** Begin a battle with the saved builds. */
   start(level: number, mapName: string): void {
@@ -123,7 +148,7 @@ class Game {
     if (change() === false) return;
     this.busy = true;
     this.clearTargets();
-    $('command').classList.add('waiting');
+    this.drawCommand();
     await this.director.play(battle, from, aim, line => { if (run === this.run) this.addFeed(line); });
     if (run !== this.run) return;
     this.busy = false;
@@ -163,13 +188,13 @@ class Game {
     $('tip').hidden = true;
   }
 
-  private showTargets(): void {
-    const { battle, chosen } = this;
+  private showTargets(shown = this.chosen): void {
+    const { battle } = this;
     this.stage.clearHighlights();
-    if (!chosen || battle.active.hostile) return;
-    const kind = categoryOf(chosen.name) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify/.test(chosen.name) ? 'help' : 'attack';
-    this.stage.highlight(kind, chosen.targets);
-    this.stage.highlight('pick', new Set(this.pending));
+    if (!shown || battle.active.hostile || this.busy) return;
+    const kind = categoryOf(shown.name) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify/.test(shown.name) ? 'help' : 'attack';
+    this.stage.highlight(kind, shown.targets);
+    if (shown === this.chosen) this.stage.highlight('pick', new Set(this.pending));
     this.setHint();
   }
 
@@ -202,6 +227,7 @@ class Game {
 
   private clickTile(cell: Square, shift: boolean): void {
     const { battle } = this;
+    this.menu.close();
     if (this.busy || battle.active.hostile || battle.result) return;
     let { chosen } = this;
     if (!chosen?.targets.includes(cell)) {
@@ -308,47 +334,10 @@ class Game {
 
   private drawBanner(): void {
     const map = MAPS.find(m => m.name === this.save.map)!;
-    $('banner').replaceChildren(h('strong', {}, rosterFor(this.battle.level).title), h('span', {}, `Level ${this.battle.level}, ${map.title}`));
+    $('banner').replaceChildren(h('strong', {}, rosterFor(this.battle.level).title), h('span', {}, `Level ${this.battle.level}, ${map.title}`), h('span', { className: 'region' }, map.region[0].toUpperCase() + map.region.slice(1)));
   }
 
-  private drawCommand(): void {
-    const { battle, options, chosen } = this, panel = $('command'), a = battle.active;
-    const scroll = panel.querySelector('.actions')?.scrollTop ?? 0;
-    panel.classList.toggle('waiting', a.hostile || this.busy);
-    const resources = [
-      a.slots.some(n => n > 0) && `Slots ${a.slots.reduce((sum, n) => sum + n, 0)}`, a.font > 0 && `Font ${a.font}`,
-      a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
-      !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'),
-    ].filter((x): x is string => !!x);
-    const penalty = attackPenalty(battle.attacks);
-    const head = h('header', {}, this.picture(speciesOf(a)), h('div', {}, h('h2', {}, a.name),
-      h('p', { className: 'vitals' }, `${a.hp}/${a.maxHp} HP, AC ${a.ac}`), h('div', { className: 'budget' }, pips(battle.actions, Math.max(0, 3 - battle.actions)), penalty < 0 && h('span', {}, `Next attack ${penalty === -5 ? '−5' : '−10'}`))));
-    if (a.hostile || battle.result) { panel.replaceChildren(head); return; }
-    let index = 0;
-    const sections = CATEGORIES.map(category => ({ category, list: options.filter(o => categoryOf(o.name) === category && (o.targets.length > 0 || /^(Strike|Spellstrike)$/.test(o.name))) })).filter(s => s.list.length > 0);
-    this.ordered = sections.flatMap(s => s.list);
-    panel.replaceChildren(head, resources.length > 0 ? h('p', { className: 'resources' }, resources.join(', ')) : '',
-      h('div', { className: 'actions' }, sections.map(({ category, list }) => h('section', {}, h('h3', {}, category), list.map(option => {
-        const number = ++index;
-        return h('button', {
-          className: option === chosen ? 'on' : '', disabled: option.targets.length === 0, onClick: () => this.choose(option),
-          onPointerEnter: (event: PointerEvent) => this.showTooltip(event.currentTarget as HTMLElement, a, option), onPointerLeave: () => { $('tooltip').hidden = true; },
-        }, h('kbd', {}, number <= 9 ? number : ''), h('span', {}, prettyName(option.name)), pips(option.cost));
-      })))),
-      h('button', { className: `end ${battle.actions === 0 ? 'primary' : ''}`, onClick: () => this.endTurn() }, 'End turn', h('kbd', {}, 'Space')));
-    panel.querySelector('.actions')!.scrollTop = scroll;
-  }
-  private ordered: Option[] = [];
-
-  private showTooltip(anchor: HTMLElement, unit: Combatant, option: Option): void {
-    const text = describeAction(unit, option.name), tip = $('tooltip');
-    if (!text) { tip.hidden = true; return; }
-    tip.replaceChildren(h('strong', {}, prettyName(option.name)), h('p', {}, text));
-    tip.hidden = false;
-    const box = anchor.getBoundingClientRect();
-    tip.style.right = `${window.innerWidth - box.left + 14}px`;
-    tip.style.top = `${Math.min(box.top, window.innerHeight - tip.offsetHeight - 12)}px`;
-  }
+  private drawCommand(): void { this.menu.draw(this.battle, this.options, this.chosen, this.busy); }
 
   private addFeed(line: string): void {
     const feed = $('feed');
@@ -398,9 +387,7 @@ class Game {
     });
   }
 
-  private showSettings(): void {
-    openSettings(this.save.settings, () => { this.applySettings(); this.store(); });
-  }
+  private showOptions(): void { openOptions(this.save.settings, () => { this.applySettings(); this.store(); }); }
 
   // --- Input ---------------------------------------------------------------
 
@@ -408,7 +395,7 @@ class Game {
     const canvas = $('board');
     $('tools').append(
       h('button', { onClick: () => this.showSetup() }, 'Battles'), h('button', { onClick: () => this.showParty() }, 'Party'),
-      h('button', { onClick: () => this.showLog() }, 'Log'), h('button', { onClick: () => this.showSettings() }, 'Settings'));
+      h('button', { onClick: () => this.showLog() }, 'Log'), h('button', { onClick: () => this.showOptions() }, 'Options'));
     let drag: { x: number; y: number; moved: boolean } | null = null;
     canvas.addEventListener('pointerdown', event => {
       if (event.button === 0) return;
@@ -435,6 +422,7 @@ class Game {
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('wheel', event => { event.preventDefault(); this.stage.zoomBy(Math.exp(-event.deltaY * 0.0011)); }, { passive: false });
     window.addEventListener('keydown', event => this.key(event));
+    window.addEventListener('resize', () => this.fit());
   }
 
   private cancel(): void { if (this.pending.length > 0) { this.pending = []; this.showTargets(); } else { this.chosen = null; this.stage.clearHighlights(); this.drawCommand(); this.setHint(); } }
@@ -442,20 +430,20 @@ class Game {
   private key(event: KeyboardEvent): void {
     if (dialogOpen() || event.ctrlKey || event.metaKey || event.altKey) return;
     const digit = Number(event.key);
-    if (digit >= 1 && digit <= 9) { const option = this.ordered[digit - 1]; if (option?.targets.length) this.choose(option); return; }
+    if (digit >= 1 && digit <= 9) { this.menu.digit(digit); return; }
     switch (event.key.toLowerCase()) {
       case ' ': event.preventDefault(); if (!event.repeat) this.endTurn(); break;
-      case 'escape': this.cancel(); break;
+      case 'escape': if (!this.menu.close()) this.cancel(); break;
       case 'q': this.stage.rotate(-1); break;
       case 'e': this.stage.rotate(1); break;
       case 'r': this.stage.toggleHigh(); break;
-      case 'g': this.stage.toggleGrid(); break;
+      case 'g': this.save.settings.grid = this.save.settings.grid > 0 ? 0 : DEFAULTS.grid; this.applySettings(); this.store(); break;
+      case 'f': toggleFullScreen(); break;
+      case 'o': this.showOptions(); break;
       case 'home': this.stage.resetView(); break;
     }
   }
 }
-
-const prettyName = (name: string) => name.replace(/^Force Barrage (\d) R(\d)$/, 'Force Barrage, rank $2').replace(/ R(\d)$/, ', rank $1');
 
 function oddsLines(f: Forecast): HTMLElement[] {
   const lines = f.provokes.map(name => h('p', { className: 'warning' }, `Provokes a Reactive Strike from ${name}`));

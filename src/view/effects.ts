@@ -24,6 +24,11 @@ export class Effects {
   private readonly texts: { node: HTMLElement; at: THREE.Vector3; age: number; lane: number }[] = [];
   private readonly light = new THREE.PointLight('#ffffff', 0, 6, 1.4);
 
+  /** Share of the usual number of particles. */
+  amount = 1;
+  /** Whether numbers and words float up from units. */
+  words = true;
+
   constructor(private readonly stage: Stage, private readonly overlay: HTMLElement) { stage.scene.add(this.light); }
 
   private emit(image: string, at: THREE.Vector3, color: string, options: Partial<Omit<Particle, 'sprite' | 'age'>> & { additive?: boolean } = {}): void {
@@ -50,7 +55,7 @@ export class Effects {
     const [bright, deep] = ELEMENT_COLORS[element];
     this.flare(at, bright, 14 * strength);
     this.emit('glow', at, bright, { size: 0.9 * strength, grow: 2.4, life: 0.24 });
-    for (let i = 0; i < 9 * strength; i++) {
+    for (let i = 0; i < 9 * strength * this.amount; i++) {
       const velocity = new THREE.Vector3().randomDirection().multiplyScalar(1.1 + Math.random() * 1.5);
       velocity.y = Math.abs(velocity.y) + 0.5;
       this.emit(i % 3 === 0 ? 'spark' : SPRITES[element], at, i % 2 ? bright : deep, {
@@ -71,7 +76,7 @@ export class Effects {
     const [bright, deep] = ELEMENT_COLORS[element];
     this.flare(at, bright, 9);
     this.emit('ring', at, bright, { size: 0.4, grow: 1.8, life: 0.5 });
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 14 * this.amount; i++) {
       const angle = Math.random() * Math.PI * 2, radius = 0.15 + Math.random() * 0.3;
       this.emit(i % 2 ? 'star' : 'glow', at.clone().add(new THREE.Vector3(Math.cos(angle) * radius, -0.6 + Math.random() * 0.4, Math.sin(angle) * radius)),
         i % 3 ? bright : deep, { velocity: new THREE.Vector3(0, 0.8 + Math.random() * 0.9, 0), life: 0.6 + Math.random() * 0.5, size: 0.14 + Math.random() * 0.12 });
@@ -82,7 +87,7 @@ export class Effects {
   gather(at: THREE.Vector3, element: Element): void {
     const [bright, deep] = ELEMENT_COLORS[element];
     this.flare(at, bright, 6);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 12 * this.amount; i++) {
       const offset = new THREE.Vector3().randomDirection().multiplyScalar(0.75);
       this.emit('glow', at.clone().add(offset), i % 2 ? bright : deep, { velocity: offset.multiplyScalar(-2.2), life: 0.34, size: 0.16 });
     }
@@ -120,12 +125,13 @@ export class Effects {
 
   /** Dust at a unit's feet. */
   dust(at: THREE.Vector3): void {
-    for (let i = 0; i < 3; i++)
+    for (let i = 0; i < 3 * this.amount; i++)
       this.emit('smoke', at, '#c9b594', { velocity: new THREE.Vector3((Math.random() - 0.5) * 0.6, 0.3, (Math.random() - 0.5) * 0.6), life: 0.35, size: 0.16, grow: 0.5, additive: false });
   }
 
   /** A word or number that floats up from a unit. */
   text(at: THREE.Vector3, value: string, kind: string): void {
+    if (!this.words) return;
     const node = document.createElement('div');
     node.className = `floating ${kind}`;
     node.textContent = value;

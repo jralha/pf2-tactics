@@ -55,9 +55,17 @@ export function terrainVariants(material: string, part: 'top' | 'side'): string[
   return [0, 1, 2, 3].map(i => `${material}_${part}_${i}.png`).filter(name => TERRAIN.has(name)).map(name => `terrain/${name}`);
 }
 
-const ramp = new THREE.DataTexture(new Uint8Array([96, 150, 205, 255]), 4, 1, THREE.RedFormat);
+const RAMP_WIDTH = 24, SHADE = 96;
+const ramp = new THREE.DataTexture(new Uint8Array(RAMP_WIDTH), RAMP_WIDTH, 1, THREE.RedFormat);
 ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
-ramp.needsUpdate = true;
 
-/** The four-step shading shared by terrain, scenery and creatures. */
+/** How many bands of light and shade surfaces have. */
+export function setShading(steps: number): void {
+  const data = ramp.image.data as Uint8Array;
+  for (let i = 0; i < RAMP_WIDTH; i++) data[i] = Math.round(SHADE + (255 - SHADE) * (Math.floor((i * steps) / RAMP_WIDTH) / (steps - 1)));
+  ramp.needsUpdate = true;
+}
+setShading(4);
+
+/** The stepped shading shared by terrain, scenery and creatures. */
 export const toon = (options: THREE.MeshToonMaterialParameters) => new THREE.MeshToonMaterial({ gradientMap: ramp, ...options });

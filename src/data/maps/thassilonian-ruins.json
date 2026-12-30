@@ -1,6 +1,7 @@
 {
-  "name": "overgrown-ruins",
-  "title": "Overgrown Ruins",
+  "name": "thassilonian-ruins",
+  "title": "Thassilonian Ruins",
+  "region": "Varisia",
   "width": 10,
   "depth": 10,
   "cells": [

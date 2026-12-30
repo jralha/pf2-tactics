@@ -25,7 +25,8 @@ export function openDialog(className: string, ...content: (Node | string)[]): vo
 export const closeDialog = () => dialog().close();
 export const dialogOpen = () => dialog().open;
 
-const heading = (title: string, ...extra: Node[]) => h('header', { className: 'sheet-head' }, h('h2', {}, title), ...extra,
+/** A dialog's title row with its Close button. */
+export const heading = (title: string, ...extra: Node[]) => h('header', { className: 'sheet-head' }, h('h2', {}, title), ...extra,
   h('button', { className: 'close', ariaLabel: 'Close', onClick: closeDialog }, 'Close'));
 const stat = (label: string, value: string | number) => h('div', { className: 'stat' }, h('dt', {}, label), h('dd', {}, value));
 
@@ -190,7 +191,7 @@ export const lineText = (line: string) => line.replace(/\bCritical(Success|Failu
 
 export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : line.startsWith('d20 ') ? 'roll' : line.includes(' −') ? 'harm' : line.startsWith('Restored') ? 'mend' : '';
 
-interface SetupOptions { level: number; mapName: string; maps: { name: string; title: string }[]; mapsFor: (level: number) => string[]; defaultMap: (level: number) => string; first: boolean; onStart: (level: number, map: string) => void; portrait: (name: string) => HTMLElement }
+interface SetupOptions { level: number; mapName: string; maps: { name: string; title: string; region: string }[]; mapsFor: (level: number) => string[]; defaultMap: (level: number) => string; first: boolean; onStart: (level: number, map: string) => void; portrait: (name: string) => HTMLElement }
 
 /** Choose a battle: ten encounters, any battlefield that fits. */
 export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, onStart, portrait }: SetupOptions): void {
@@ -209,27 +210,8 @@ export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, on
           h('p', {}, `${roster.difficulty} threat for level ${chosen}, ${roster.totalXp} XP`),
           h('ul', { className: 'foes' }, species.map(([name, count]) => h('li', {}, portrait(name), h('span', {}, count > 1 ? `${count} × ${name}` : name)))),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
-            maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, m.title)))),
+            maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
           h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(chosen, map); } }, 'Start battle'))));
   };
   draw();
-}
-
-export interface Settings { effects: number; music: number; speed: number; lines: number; plates: boolean }
-
-/** Sound, speed, pixel size and the list of controls. */
-export function openSettings(settings: Settings, onChange: (settings: Settings) => void): void {
-  const range = (label: string, key: 'effects' | 'music') => h('label', { className: 'field' }, label,
-    h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: settings[key], onInput: (e: Event) => { settings[key] = Number((e.target as HTMLInputElement).value); onChange(settings); } }));
-  const choice = (label: string, key: 'speed' | 'lines', options: [string, number][]) => h('label', { className: 'field' }, label,
-    h('select', { onChange: (e: Event) => { settings[key] = Number((e.target as HTMLSelectElement).value); onChange(settings); } },
-      options.map(([text, value]) => h('option', { value, selected: settings[key] === value }, text))));
-  const key = (keys: string, what: string) => h('div', {}, h('dt', {}, keys), h('dd', {}, what));
-  openDialog('sheet settings', heading('Settings'), h('div', { className: 'settings-body' },
-    h('section', {}, range('Sound effects', 'effects'), range('Music', 'music'),
-      choice('Animation speed', 'speed', [['Normal', 1], ['Fast', 1.8], ['Very fast', 4]]),
-      choice('Pixel size', 'lines', [['Small', 540], ['Medium', 420], ['Large', 300]]),
-      h('label', { className: 'field check' }, h('input', { type: 'checkbox', checked: settings.plates, onChange: (e: Event) => { settings.plates = (e.target as HTMLInputElement).checked; onChange(settings); } }), 'Show names above units')),
-    h('dl', { className: 'keys' }, key('1–9', 'Choose an action'), key('Space', 'End turn'), key('Esc', 'Cancel targeting'), key('Shift + click', 'Split shards, or aim both rays at one foe'),
-      key('Q, E', 'Turn the camera'), key('R', 'Overhead view'), key('Wheel', 'Zoom'), key('Right drag', 'Move the camera'), key('Home', 'Reset the camera'), key('G', 'Show or hide the grid'))));
 }

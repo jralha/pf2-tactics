@@ -11,17 +11,18 @@ Double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22 or newer.
 | Input | Does |
 | --- | --- |
 | Left click | Pick a target or tile. With no action chosen, click a foe in reach to Strike or open ground to Stride |
-| 1 to 9 | Choose an action |
+| 1 to 5 | Open a menu in the action bar; then 1 to 9 choose from it |
 | Space | End the turn |
-| Esc | Cancel aiming or close a window |
+| Esc | Close a menu, cancel aiming or close a window |
 | Right drag, wheel | Move and zoom the camera |
 | Q and E | Turn the camera |
 | R | Switch between the low and high view |
 | G | Show or hide the grid |
 | Home | Reset the camera |
+| F, O | Full screen, options |
 | Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
 
-**Battles** picks the level and battlefield. **Party** sets subclasses and class feats, and shows each class up to level 20. **Log** lists every roll and exports a replay.
+**Battles** picks the level and battlefield. **Party** sets subclasses and class feats, and shows each class up to level 20. **Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
 
 ## Rules
 

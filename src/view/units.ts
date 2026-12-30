@@ -6,7 +6,6 @@ import { type ClipName, loadGltf, modelSpec, type ModelSpec, toon } from './asse
 import type { Stage } from './stage';
 import { shade } from './terrain';
 
-const ALLY = '#63b7e8', FOE = '#e0594a', ACTIVE = '#ffd968';
 const WALK_SPEED = 4.2;
 
 /** Bestiary names such as "Orc Warrior 2" share their species' model. */
@@ -33,6 +32,7 @@ export class UnitView {
   private lunge = 0;
   private lungeDirection = new THREE.Vector3();
   private down = false;
+  private active = false;
   private tilt = 0;
   private readonly materials: THREE.MeshToonMaterial[] = [];
   height = 1.4;
@@ -44,10 +44,11 @@ export class UnitView {
     this.height = this.spec?.height ?? 1.4;
     const radius = this.height > 1.9 ? 0.47 : 0.4;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.09, radius, 20), new THREE.MeshBasicMaterial({
-      color: unit.hostile ? FOE : ALLY, transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
+      transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
     }));
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.position.y = 0.045;
+    this.recolor();
     this.ring.renderOrder = 4;
     const pick = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, this.height, 6), new THREE.MeshBasicMaterial());
     pick.position.y = this.height / 2;
@@ -126,6 +127,7 @@ export class UnitView {
   setHp(hp: number): void {
     this.shownHp = hp;
     this.fill.style.width = `${Math.max(0, (hp / this.unit.maxHp) * 100)}%`;
+    this.plate.classList.toggle('whole', hp >= this.unit.maxHp);
     this.plate.classList.toggle('hurt', hp <= this.unit.maxHp / 2 && hp > this.unit.maxHp / 4);
     this.plate.classList.toggle('critical', hp <= this.unit.maxHp / 4);
   }
@@ -144,9 +146,16 @@ export class UnitView {
   }
 
   setActive(active: boolean): void {
-    this.ring.material.color.set(active ? ACTIVE : this.unit.hostile ? FOE : ALLY);
+    this.active = active;
+    this.recolor();
     this.ring.scale.setScalar(active ? 1.14 : 1);
     this.plate.classList.toggle('active', active);
+  }
+
+  /** Take the ring colour from the current palette. */
+  recolor(): void {
+    const { colors } = this.stage;
+    this.ring.material.color.set(this.active ? colors.active : this.unit.hostile ? colors.foe : colors.ally);
   }
 
   /** Face a point on the board. */
@@ -263,12 +272,13 @@ async function drawPortrait(species: string, stage: Stage): Promise<string> {
   if (idle) { const mixer = new THREE.AnimationMixer(model); mixer.clipAction(idle).play(); mixer.update(0.2); }
   scene.updateMatrixWorld(true);
   const box = measure(model), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
-  // Upright figures get a bust; long beasts are shown whole. Humanoids count as upright however wide their weapon is.
-  const upright = !!model.getObjectByName('head') || size.y > Math.max(size.x, size.z) * 0.95;
-  const half = upright ? size.y * 0.24 : Math.max(size.x, size.y, size.z) * 0.5;
+  // Humanoids are framed on the head, wherever their weapon points. Other upright figures get a bust; long beasts are shown whole.
+  const head = model.getObjectByName('head')?.getWorldPosition(new THREE.Vector3());
+  const upright = size.y > Math.max(size.x, size.z) * 0.95;
+  const half = head ? (head.y - box.min.y) * 0.52 : upright ? size.y * 0.24 : Math.max(size.x, size.y, size.z) * 0.5;
   const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 200);
-  const y = upright ? box.max.y - half * 0.95 : middle.y;
-  camera.position.set(middle.x, y + half * 0.5, middle.z + 60);
-  camera.lookAt(middle.x, y, middle.z);
+  const x = head?.x ?? middle.x, y = head ? head.y + half * 0.62 : upright ? box.max.y - half * 0.95 : middle.y;
+  camera.position.set(x, y + half * 0.5, middle.z + 60);
+  camera.lookAt(x, y, middle.z);
   return stage.pixels.snapshot(scene, camera, 56);
 }
