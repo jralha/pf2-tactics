@@ -1,0 +1,26 @@
+name: Something is broken
+description: A crash, a drawing problem, or a button that does nothing
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      description: The heroes, level and battle help. "Log" in the game exports a replay, which you can paste or attach here.
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and system
+      placeholder: Firefox 150 on Windows 11
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or messages from the browser console

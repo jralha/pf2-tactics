@@ -3,7 +3,26 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A Pathfinder 2e tactical battle simulator in Three.js",
+  "description": "Pathfinder 2e tactics battles in the browser, with Three.js",
+  "license": "MIT",
+  "author": "João Ralha (https://github.com/jralha)",
+  "homepage": "https://jralha.github.io/pf2-tactics/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jralha/pf2-tactics.git"
+  },
+  "bugs": "https://github.com/jralha/pf2-tactics/issues",
+  "keywords": [
+    "pathfinder2e",
+    "tactics",
+    "turn-based",
+    "threejs",
+    "typescript",
+    "game"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -1,0 +1,25 @@
+name: A rule works differently from the book
+description: The game does not follow Pathfinder Second Edition
+labels: [rules]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: Which rule, feat, spell or monster?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to its page on Archives of Nethys
+      description: Please use the newest printing.
+      placeholder: https://2e.aonprd.com/
+    validations:
+      required: true
+  - type: textarea
+    id: difference
+    attributes:
+      label: What does the game do, and what should it do?
+      description: Lines from the battle log help. Some rules are simplified on purpose, and their text in the Party window says so.
+    validations:
+      required: true
