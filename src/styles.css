@@ -238,6 +238,20 @@ dialog::backdrop { background: #17111ab0; }
 .brief .field { grid-template-columns: 90px 1fr; }
 select { padding: 6px 8px; background: var(--paper-light); border: 2px solid var(--edge); }
 .brief .primary { padding: 12px !important; font-size: 19px; }
+.fine-print { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 30px; padding: 10px 0 16px; border-top: 1px solid #a98a5c80; font-size: 14px; color: var(--ink-soft); }
+.legal { width: min(820px, calc(100vw / var(--ui) - 48px)); }
+.legal-body { overflow-y: auto; padding: 0 22px 10px; scrollbar-color: var(--edge-light) transparent; }
+.legal-body > *, .legal-body details > * { max-width: 72ch; }
+.legal-body h3 { font-size: 23px; margin: 20px 0 4px; }
+.legal-body h4 { margin: 14px 0 2px; font: 400 18px var(--title); }
+.legal-body p { margin: 0 0 8px; }
+.legal-body a { color: var(--ally); }
+.legal-body ul { margin: 0 0 10px; padding-left: 20px; }
+.legal-body li { margin-bottom: 5px; }
+.legal-body dl { margin: 0 0 10px; }
+.legal-body dt { font-weight: 600; }
+.legal-body dd { margin: 0 0 6px; }
+.legal-body summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
 /* Options open as a drawer, with the board still in view. */
 .options { width: min(470px, calc(100vw / var(--ui) - 24px)); height: calc(100vh / var(--ui) - 24px); margin: 12px 12px 12px auto; }
 .options::backdrop { background: none; }

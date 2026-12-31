@@ -12,6 +12,7 @@ import { CLASS_NAMES, type ClassName, DEFAULT_PARTY, type FeatActionCost, PARTY_
 import { afflictionStatus } from '../rules/afflictions';
 import { conditionsOf, spellText } from './describe';
 import { h, pips } from './dom';
+import { openLegal } from './legal';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
 
@@ -264,7 +265,8 @@ export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, pa
           h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party.join(', ')), h('button', { onClick: onParty }, 'Change'))),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
             maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
-          h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(chosen, map); } }, 'Start battle'))));
+          h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(chosen, map); } }, 'Start battle'))),
+      h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.'), h('button', { onClick: () => openLegal(draw) }, 'Legal and credits')));
   };
   draw();
 }

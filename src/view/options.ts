@@ -1,4 +1,5 @@
 import { h } from './dom';
+import { openLegal } from './legal';
 import type { Grade } from './pixels';
 import { closeDialog, heading, openDialog } from './sheets';
 import type { SceneOptions } from './stage';
@@ -128,7 +129,7 @@ export function openOptions(settings: Settings, onChange: () => void): void {
       h('div', { className: 'tabs', role: 'tablist' }, (Object.keys(pages) as Tab[]).map(name =>
         h('button', { className: name === tab ? 'on' : '', role: 'tab', ariaSelected: String(name === tab), onClick: () => { tab = name; draw(); document.querySelector('.options-body')!.scrollTop = 0; } }, name))),
       h('div', { className: 'options-body' }, pages[tab]()),
-      h('footer', { className: 'sheet-foot' }, h('button', { onClick: () => { Object.assign(settings, DEFAULTS); onChange(); draw(); } }, 'Reset all options'), h('span', { className: 'spacer' }),
+      h('footer', { className: 'sheet-foot' }, h('button', { onClick: () => { Object.assign(settings, DEFAULTS); onChange(); draw(); } }, 'Reset all options'), h('button', { onClick: () => openLegal(draw) }, 'Legal and credits'), h('span', { className: 'spacer' }),
         h('button', { className: 'primary', onClick: closeDialog }, 'Done')));
     document.querySelector('.options-body')!.scrollTop = scroll;
     markPreset();

@@ -28,6 +28,12 @@ Double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22 or newer.
 
 Rules follow Archives of Nethys: three actions, multiple attack penalty, degrees of success, cover, flanking, reactions, conditions, afflictions, focus spells, battle forms and spell slots. Every class feat from level 1 to 10 in `src/data/feats.json` can be chosen, and any spell in `src/rules/grimoire.ts` that is on the class's list can be prepared. Some feats and spells are left out or simplified; the ones that are simplified say what they do here. A few do nothing in these battles, because they cover things that never come up here, such as disguising a spell. The Party window says so beside each one.
 
+## Legal
+
+A free, unofficial fan game. PF2 Tactics uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse). It is not published, endorsed, or specifically approved by Paizo. It must stay free to play.
+
+Most rules are used under the ORC License. The monsters and a few feats, spells and druid orders come from older books and are used under the Open Game License instead. **Legal and credits**, on the title screen and in Options, has both notices in full. Its text is in `src/view/legal.ts` and `src/data/legal.json`. When adding rules from a new book, add that book there; `tests/legal.test.ts` fails if a feat's book is missing.
+
 ## Develop
 
 ```
