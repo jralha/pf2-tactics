@@ -26,15 +26,17 @@ const findFighter = (e: Encounter): Combatant | undefined => e.order.find(u => u
 const twoHanded = (a: Combatant): boolean => a.weapon?.hands === 2 && a.rangeIncrement === 0;
 const smallEnough = (a: Combatant, t: Combatant): boolean => sizeOf(t.monster?.speciesName ?? '') <= (a.has('Powerful Shove') ? 2 : 0);
 
+/** Where a hero's extra reactions are kept, if their class can have any. */
+const spares = (e: Encounter, unit: Combatant): { spareBlock: boolean; spareStrike: boolean } | null => (unit.name === 'Fighter' ? e.fighter : unit.name === 'Champion' ? e.champion : null);
 /** Whether a hero has a reaction left for a purpose. */
 export const canReact = (e: Encounter, unit: Combatant, use: 'block' | 'strike'): boolean =>
-  unit.reaction || (unit.name === 'Fighter' && (use === 'block' ? e.fighter.spareBlock : e.fighter.spareStrike));
+  unit.reaction || (use === 'block' ? spares(e, unit)?.spareBlock : spares(e, unit)?.spareStrike) === true;
 
 /** Spend a reaction, taking an extra one that fits first. */
 export function react(e: Encounter, unit: Combatant, use: 'block' | 'strike'): void {
-  const f = e.fighter;
-  if (unit.name === 'Fighter' && use === 'block' && f.spareBlock) f.spareBlock = false;
-  else if (unit.name === 'Fighter' && use === 'strike' && f.spareStrike) f.spareStrike = false;
+  const f = spares(e, unit);
+  if (f && use === 'block' && f.spareBlock) f.spareBlock = false;
+  else if (f && use === 'strike' && f.spareStrike) f.spareStrike = false;
   else unit.reaction = false;
 }
 

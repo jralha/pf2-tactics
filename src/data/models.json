@@ -1,132 +1,5 @@
 {
   "characters": {
-    "Guardian": {
-      "file": "models/guardian.glb",
-      "height": 1.42,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "1H_Melee_Attack_Slice_Diagonal",
-        "cast": "Block_Attack",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Investigator": {
-      "file": "models/investigator.glb",
-      "height": 1.36,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "1H_Melee_Attack_Stab",
-        "cast": "1H_Melee_Attack_Slice_Horizontal",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Cleric": {
-      "file": "models/cleric.glb",
-      "height": 1.36,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "1H_Melee_Attack_Chop",
-        "cast": "Spellcast_Raise",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Magus": {
-      "file": "models/magus.glb",
-      "height": 1.36,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "1H_Melee_Attack_Slice_Diagonal",
-        "cast": "Spellcast_Shoot",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Wizard": {
-      "file": "models/wizard.glb",
-      "height": 1.62,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "2H_Melee_Attack_Slice",
-        "cast": "Spellcast_Shoot",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Fighter": {
-      "file": "models/fighter.glb",
-      "height": 1.4,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "1H_Melee_Attack_Slice_Diagonal",
-        "cast": "Block_Attack",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Rogue": {
-      "file": "models/rogue.glb",
-      "height": 1.34,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "Dualwield_Melee_Attack_Slice",
-        "cast": "1H_Melee_Attack_Stab",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Druid": {
-      "file": "models/druid.glb",
-      "height": 1.6,
-      "yaw": 0,
-      "tint": null,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "2H_Melee_Attack_Slice",
-        "cast": "Spellcast_Raise",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
-    "Kineticist": {
-      "file": "models/magus.glb",
-      "height": 1.36,
-      "yaw": 0,
-      "tint": "#ffc890",
-      "without": ["K_atlas.001", "M_atlas.001"],
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walking_A",
-        "attack": "Spellcast_Shoot",
-        "cast": "Spellcast_Raise",
-        "hit": "Hit_A",
-        "death": "Death_A"
-      }
-    },
     "Goblin Warrior": {
       "file": "models/goblin_warrior.glb",
       "height": 1.02,
@@ -422,32 +295,18 @@
       }
     },
     "Cat form": {
-      "file": "models/wolf.glb",
-      "height": 1,
-      "yaw": 0,
-      "tint": "#ffb866",
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walk",
-        "attack": "Attack",
-        "cast": "Gallop_Jump",
-        "hit": "Idle_HitReact_Left",
-        "death": "Death"
-      }
-    },
-    "Bear form": {
+      "file": "models/form_tiger.glb",
+      "height": 1.1,
       "yaw": 0,
       "tint": null,
+      "clips": {}
+    },
+    "Bear form": {
       "file": "models/form_bear.glb",
-      "height": 1.3,
-      "clips": {
-        "idle": "Idle",
-        "walk": "Walk",
-        "attack": "Attack",
-        "cast": "Gallop_Jump",
-        "hit": "Idle_HitReact_Left",
-        "death": "Death"
-      }
+      "height": 1.15,
+      "yaw": 0,
+      "tint": null,
+      "clips": {}
     },
     "Ape form": {
       "yaw": 0,
@@ -490,56 +349,37 @@
       }
     },
     "Beetle form": {
-      "file": "models/form_spider.glb",
-      "height": 0.85,
+      "file": "models/form_beetle.glb",
+      "height": 0.36,
       "yaw": 0,
-      "tint": "#7fa0ff",
-      "clips": {
-        "idle": "Spider_Idle",
-        "walk": "Spider_Walk",
-        "attack": "Spider_Attack",
-        "cast": "Spider_Jump",
-        "death": "Spider_Death"
-      }
+      "tint": null,
+      "clips": {}
     },
     "Mantis form": {
-      "file": "models/form_spider.glb",
-      "height": 1,
-      "yaw": 0,
-      "tint": "#a8ff7a",
-      "clips": {
-        "idle": "Spider_Idle",
-        "walk": "Spider_Walk",
-        "attack": "Spider_Attack",
-        "cast": "Spider_Jump",
-        "death": "Spider_Death"
-      }
+      "file": "models/form_mantis.glb",
+      "height": 1.35,
+      "yaw": 180,
+      "tint": null,
+      "clips": {}
     },
     "Scorpion form": {
-      "file": "models/form_spider.glb",
-      "height": 0.85,
+      "file": "models/form_scorpion.glb",
+      "height": 0.7,
       "yaw": 0,
-      "tint": "#ffb070",
-      "clips": {
-        "idle": "Spider_Idle",
-        "walk": "Spider_Walk",
-        "attack": "Spider_Attack",
-        "cast": "Spider_Jump",
-        "death": "Spider_Death"
-      }
+      "tint": null,
+      "clips": {}
     },
     "Triceratops form": {
-      "file": "models/form_bull.glb",
-      "height": 1.6,
+      "file": "models/form_triceratops.glb",
+      "height": 1.55,
       "yaw": 0,
-      "tint": "#a8c88a",
+      "tint": null,
       "clips": {
-        "idle": "Idle",
-        "walk": "Walk",
-        "attack": "Attack_Headbutt",
-        "cast": "Gallop_Jump",
-        "hit": "Idle_HitReact_Left",
-        "death": "Death"
+        "idle": "Armature|Triceratops_Idle",
+        "walk": "Armature|Triceratops_Walk",
+        "attack": "Armature|Triceratops_Attack",
+        "cast": "Armature|Triceratops_Jump",
+        "death": "Armature|Triceratops_Death"
       }
     },
     "Tyrannosaurus form": {
@@ -569,16 +409,16 @@
       }
     },
     "Stegosaurus form": {
-      "file": "models/form_raptor.glb",
+      "file": "models/form_stegosaurus.glb",
       "height": 1.6,
       "yaw": 0,
-      "tint": "#a8d89a",
+      "tint": null,
       "clips": {
-        "idle": "Velociraptor_Idle",
-        "walk": "Velociraptor_Walk",
-        "attack": "Velociraptor_Attack",
-        "cast": "Velociraptor_Jump",
-        "death": "Velociraptor_Death"
+        "idle": "Armature|Stegosaurus_Idle",
+        "walk": "Armature|Stegosaurus_Walk",
+        "attack": "Armature|Stegosaurus_Attack",
+        "cast": "Armature|Stegosaurus_Jump",
+        "death": "Armature|Stegosaurus_Death"
       }
     },
     "Bat form": {
@@ -596,18 +436,11 @@
       }
     },
     "Eagle form": {
-      "file": "models/form_bat.glb",
-      "height": 1.35,
+      "file": "models/form_eagle.glb",
+      "height": 1.3,
       "yaw": 0,
-      "tint": "#ffd9a0",
-      "clips": {
-        "idle": "Bat_Flying",
-        "walk": "Bat_Flying",
-        "attack": "Bat_Attack",
-        "cast": "Bat_Attack2",
-        "hit": "Bat_Hit",
-        "death": "Bat_Death"
-      }
+      "tint": null,
+      "clips": {}
     },
     "Earth Elemental form": {
       "yaw": 0,
@@ -621,7 +454,39 @@
         "cast": "2H_Melee_Attack_Spin",
         "hit": "Hit_A",
         "death": "Death_A"
-      }
+      },
+      "wearing": [
+        {
+          "file": "props/boulder.glb",
+          "bone": "head",
+          "height": 0.5,
+          "at": [
+            0,
+            1.6,
+            -0.1
+          ]
+        },
+        {
+          "file": "props/boulder.glb",
+          "bone": "chest",
+          "height": 0.42,
+          "at": [
+            0.44,
+            0.92,
+            -0.12
+          ]
+        },
+        {
+          "file": "props/boulder.glb",
+          "bone": "chest",
+          "height": 0.42,
+          "at": [
+            -0.44,
+            0.92,
+            -0.12
+          ]
+        }
+      ]
     },
     "Fire Elemental form": {
       "yaw": 0,
@@ -635,7 +500,19 @@
         "cast": "Headbutt",
         "hit": "HitReact",
         "death": "Death"
-      }
+      },
+      "wearing": [
+        {
+          "file": "models/form_flame.glb",
+          "bone": "Head",
+          "height": 0.9,
+          "at": [
+            0,
+            1.15,
+            -0.05
+          ]
+        }
+      ]
     },
     "Water Elemental form": {
       "yaw": 0,
@@ -652,18 +529,11 @@
       }
     },
     "Air Elemental form": {
+      "file": "models/form_tornado.glb",
+      "height": 1.7,
       "yaw": 0,
-      "tint": "#e4f6ff",
-      "file": "models/form_whirl.glb",
-      "height": 1.6,
-      "clips": {
-        "idle": "Flying_Idle",
-        "walk": "Fast_Flying",
-        "attack": "Punch",
-        "cast": "Headbutt",
-        "hit": "HitReact",
-        "death": "Death"
-      }
+      "tint": null,
+      "clips": {}
     },
     "Metal Elemental form": {
       "yaw": 0,
@@ -677,11 +547,43 @@
         "cast": "2H_Melee_Attack_Spin",
         "hit": "Hit_A",
         "death": "Death_A"
-      }
+      },
+      "wearing": [
+        {
+          "file": "props/crystal_cluster.glb",
+          "bone": "head",
+          "height": 0.7,
+          "at": [
+            0,
+            1.6,
+            -0.1
+          ]
+        },
+        {
+          "file": "props/crystal_small.glb",
+          "bone": "chest",
+          "height": 0.5,
+          "at": [
+            0.44,
+            0.92,
+            -0.12
+          ]
+        },
+        {
+          "file": "props/crystal_small.glb",
+          "bone": "chest",
+          "height": 0.5,
+          "at": [
+            -0.44,
+            0.92,
+            -0.12
+          ]
+        }
+      ]
     },
     "Wood Elemental form": {
       "yaw": 0,
-      "tint": "#8fc060",
+      "tint": "#b08a5a",
       "file": "models/stone_giant.glb",
       "height": 1.8,
       "clips": {
@@ -691,13 +593,45 @@
         "cast": "2H_Melee_Attack_Spin",
         "hit": "Hit_A",
         "death": "Death_A"
-      }
+      },
+      "wearing": [
+        {
+          "file": "props/bush.glb",
+          "bone": "head",
+          "height": 0.6,
+          "at": [
+            0,
+            1.6,
+            -0.1
+          ]
+        },
+        {
+          "file": "props/fern.glb",
+          "bone": "chest",
+          "height": 0.4,
+          "at": [
+            0.44,
+            0.92,
+            -0.12
+          ]
+        },
+        {
+          "file": "props/bush_berries.glb",
+          "bone": "chest",
+          "height": 0.4,
+          "at": [
+            -0.44,
+            0.92,
+            -0.12
+          ]
+        }
+      ]
     },
     "Arboreal form": {
       "yaw": 0,
-      "tint": "#8fc060",
+      "tint": "#8a7048",
       "file": "models/stone_giant.glb",
-      "height": 2.1,
+      "height": 2.0,
       "clips": {
         "idle": "2H_Melee_Idle",
         "walk": "Walking_A",
@@ -705,19 +639,26 @@
         "cast": "2H_Melee_Attack_Spin",
         "hit": "Hit_A",
         "death": "Death_A"
-      }
+      },
+      "wearing": [
+        {
+          "file": "props/tree_oak.glb",
+          "bone": "head",
+          "height": 1.5,
+          "at": [
+            0,
+            1.2,
+            -0.1
+          ]
+        }
+      ]
     },
     "Flytrap form": {
+      "file": "models/form_flytrap.glb",
+      "height": 1.5,
       "yaw": 0,
-      "tint": "#e58aa8",
-      "file": "models/form_snake.glb",
-      "height": 1.2,
-      "clips": {
-        "idle": "Snake_Idle",
-        "walk": "Snake_Walk",
-        "attack": "Snake_Attack",
-        "cast": "Snake_Jump"
-      }
+      "tint": null,
+      "clips": {}
     }
   },
   "props": {

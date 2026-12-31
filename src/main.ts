@@ -1,14 +1,16 @@
 import { afflictionStatus } from './rules/afflictions';
 import { DIFFICULTIES, type Difficulty, MAX_LEVEL, rostersFor } from './rules/bestiary';
+import { championAura } from './rules/champion';
 import { resolve } from './rules/character';
 import { Degree } from './rules/checks';
 import type { Combatant } from './rules/combatant';
 import { coverBonus } from './rules/combat';
-import { type Builds, Encounter } from './rules/encounter';
+import { Encounter } from './rules/encounter';
 import { cloneBattle, type Forecast, forecast } from './rules/forecast';
 import { type BattleMap, type Square } from './rules/grid';
 import { auraSquares } from './rules/kineticist';
 import { describeRange } from './rules/knowledge';
+import { buildsAt, type Plans, plansFrom } from './rules/plans';
 import { DEFAULT_MODE, Question, type ReactionMode } from './rules/reactions';
 import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
@@ -21,9 +23,10 @@ import { Effects } from './view/effects';
 import { ActionMenu } from './view/menu';
 import { DEFAULTS, openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
 import { closeDialog, dialogOpen, lineClass, lineText, openLog, openPick, openReactions, openSetup, openUnit, partyOf } from './view/sheets';
-import { openParty, openSlots, partyBuilds } from './view/party';
+import { openParty, openSlots } from './view/party';
 import { Stage } from './view/stage';
-import { portrait, speciesOf, UnitView } from './view/units';
+import { type Outfit, outfitOf } from './view/heroes';
+import { figure, portrait, speciesOf, UnitView } from './view/units';
 
 const MAPS = Object.values(import.meta.glob<BattleMap>('./data/maps/*.json', { eager: true, import: 'default' }));
 const HOME_MAPS = ['thassilonian-ruins', 'thassilonian-ruins', 'verduran-forest', 'nar-voth', 'smugglers-shiver', 'gallowspire-crypt', 'crown-of-the-world', 'cinderlands', 'alkenstar-foundry', 'verduran-forest'];
@@ -31,19 +34,16 @@ const SAVE_KEY = 'pf2-tactics';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 interface Save {
-  level: number; difficulty: Difficulty; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; party: string[]; settings: Settings;
+  level: number; difficulty: Difficulty; map: string; /** The player's choices for every hero, by level. */ plans: Plans; party: string[]; settings: Settings;
   /** How each hero uses each reaction, by modeKey. */
   reactions: Record<string, ReactionMode>;
 }
 
 function loadSave(): Save {
-  const fresh: Save = { level: 1, difficulty: 'Moderate', map: HOME_MAPS[0], builds: {}, custom: [], party: partyOf(), settings: readSettings(), reactions: {} };
+  const fresh: Save = { level: 1, difficulty: 'Moderate', map: HOME_MAPS[0], plans: {}, party: partyOf(), settings: readSettings(), reactions: {} };
   try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save>;
-    // Howling Blizzard replaced Cone of Cold.
-    for (const build of Object.values(saved.builds ?? {}))
-      for (const [rank, names] of Object.entries(build?.spells ?? {})) build!.spells![rank] = names.map(name => (name === 'Cone of Cold' ? 'Howling Blizzard' : name));
-    const save = { ...fresh, ...saved, party: partyOf(saved.party), settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
+    const { builds, custom, ...saved } = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save> & { builds?: Plans[number]; custom?: string[] };
+    const save = { ...fresh, ...saved, plans: plansFrom({ ...saved, builds, custom }), party: partyOf(saved.party), settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
     if (!DIFFICULTIES.includes(save.difficulty)) save.difficulty = fresh.difficulty;
     if (!MAPS.some(map => map.name === save.map)) save.map = HOME_MAPS[save.level - 1];
     return save;
@@ -68,6 +68,8 @@ class Game {
   private readonly effects = new Effects(this.stage, $('overlay'));
   private readonly audio = new Audio();
   private readonly views = new Map<number, UnitView>();
+  /** What each hero of this battle wears and holds. */
+  private readonly outfits = new Map<string, Outfit>();
   private readonly director = new Director(this.stage, this.effects, this.audio, this.views);
   private battle!: Encounter;
   private readonly menu = new ActionMenu($('command'), $('flyout'), $('tooltip'), {
@@ -138,7 +140,7 @@ class Game {
     this.run++;
     this.before = this.answer = null;
     $('prompt').hidden = true;
-    const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds, this.save.party);
+    const builds = buildsAt(this.save.plans, level), open = openSlots(level, builds, this.save.party);
     const button = $('tools').children[1] as HTMLElement;
     button.textContent = open > 0 ? `Party +${open}` : 'Party';
     button.title = open > 0 ? `${open} ${open === 1 ? 'choice' : 'choices'} left to make` : '';
@@ -149,8 +151,10 @@ class Game {
     this.stage.load(map);
     for (const view of this.views.values()) view.dispose();
     this.views.clear();
+    this.outfits.clear();
+    for (const unit of this.battle.order) if (unit.build) { const { sheet, build } = resolve(unit.name, level, builds[unit.name]); this.outfits.set(unit.name, outfitOf(unit.name, build, sheet)); }
     for (const unit of this.battle.order) {
-      const view = new UnitView(unit, this.stage, unit.build && resolve(unit.name, level, builds[unit.name]).sheet.loadout.other);
+      const view = new UnitView(unit, this.stage, this.outfits.get(unit.name));
       this.views.set(unit.id, view);
       this.stage.units.add(view.root);
       $('overlay').append(view.plate);
@@ -380,7 +384,7 @@ class Game {
     this.pending = [];
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result);
     // Spells that linger on the ground stay marked, and so does a kinetic aura.
-    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle)]));
+    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle)]));
     this.drawInitiative();
     this.drawBanner();
     this.drawCommand();
@@ -390,9 +394,19 @@ class Game {
     if (battle.result && !dialogOpen()) this.showResult();
   }
 
-  private picture(species: string): HTMLElement {
-    const image = h('img', { className: 'portrait', alt: '', width: 56, height: 56 });
-    void portrait(species, this.stage).then(source => { if (source) image.src = source; });
+  private picture(species: string, outfit = this.outfits.get(species)): HTMLElement {
+    return this.image('portrait', 56, portrait(species, this.stage, outfit));
+  }
+
+  /** A hero as built for the chosen level, for the windows outside a battle. */
+  private face(name: string): HTMLElement {
+    const { level, plans } = this.save, { build, sheet } = resolve(name, level, buildsAt(plans, level)[name]);
+    return this.picture(name, outfitOf(name, build, sheet));
+  }
+
+  private image(className: string, size: number, drawing: Promise<string>): HTMLElement {
+    const image = h('img', { className, alt: '', width: size, height: size });
+    void drawing.then(source => { if (source) image.src = source; });
     return image;
   }
 
@@ -430,8 +444,8 @@ class Game {
   private showSetup(first = false): void {
     openSetup({
       level: this.save.level, difficulty: this.save.difficulty, mapName: this.save.map, maps: MAPS, mapsFor, defaultMap, first,
-      party: this.save.party, onParty: () => this.showPick(first),
-      onStart: (level, difficulty, map) => this.start(level, difficulty, map), portrait: name => this.picture(name),
+      party: () => this.save.party, onParty: () => this.showPick(first), onBuilds: (level, back) => this.showPlans(level, back),
+      onStart: (level, difficulty, map) => this.start(level, difficulty, map), portrait: name => this.face(name),
     });
   }
 
@@ -439,16 +453,19 @@ class Game {
   private showPick(first = false): void {
     const keep = (party: string[]) => { this.save.party = party; this.store(); };
     openPick({
-      party: this.save.party, first, portrait: name => this.picture(name),
+      party: this.save.party, first, portrait: name => this.face(name),
       onFeats: party => {
         keep(party);
-        openParty({
-          level: this.save.level, builds: this.save.builds, custom: this.save.custom, party, hero: party[0] as ClassName, portrait: name => this.picture(name),
-          onApply: (builds, custom, members) => { Object.assign(this.save, { builds, custom }); keep(members); this.showPick(first); }, onBack: () => this.showPick(first),
-        });
+        this.showPlans(this.save.level, () => this.showPick(first));
       },
       onDone: party => { keep(party); this.showSetup(first); },
     });
+  }
+
+  /** Plan the heroes before a battle, at any level. */
+  private showPlans(level: number, onBack: () => void): void {
+    const { plans, party } = this.save;
+    openParty({ level, plans, party, hero: party[0] as ClassName, figure: outfit => this.image('figure', 96, figure(outfit, this.stage)), onBack, onApply: (plans, party) => { Object.assign(this.save, { plans, party }); this.store(); onBack(); } });
   }
 
   private showReactions(): void {
@@ -458,8 +475,8 @@ class Game {
   private showParty(): void {
     const { active } = this.battle;
     openParty({
-      level: this.battle.level, builds: this.save.builds, custom: this.save.custom, party: this.save.party, hero: (active.hostile ? this.save.party[0] : active.name) as ClassName,
-      onApply: (builds, custom, party) => { Object.assign(this.save, { builds, custom, party }); this.start(this.save.level, this.save.difficulty, this.save.map, this.battle.variant); }, portrait: name => this.picture(name),
+      level: this.battle.level, plans: this.save.plans, party: this.save.party, hero: (active.hostile ? this.save.party[0] : active.name) as ClassName,
+      onApply: (plans, party, restart) => { Object.assign(this.save, { plans, party }); this.store(); if (restart) this.start(this.save.level, this.save.difficulty, this.save.map, this.battle.variant); }, figure: outfit => this.image('figure', 96, figure(outfit, this.stage)),
     });
   }
 

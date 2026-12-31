@@ -29,7 +29,8 @@ export const ACTION_TEXT: Record<string, string> = {
   Shield: 'Cantrip. A shield of force gives +1 AC until your next turn and can block one hit.',
   'Force Bolt': 'Focus spell. An unerring bolt of force.',
   'Telekinetic Projectile': 'Cantrip. Spell attack with a hurled object.',
-  'Drain Bonded Item': 'Free action. Cast a spell you have already cast today without a slot.',
+  'Drain Bonded Item': 'Free action, once per battle. Cast a spell you have already cast from a slot again, without a slot. With Unified Magical Theory it works once for each spell rank.',
+  'Shifted Claw': 'Strike with the claws of Shifting Form: 1d8 slashing, agile and finesse, with the extra dice of your weapon.',
   'Recall Knowledge': 'Identify a creature. Success tells the whole party the AC and saves of its kind. After a failure, you can’t try that kind again this battle.',
   Shove: 'Athletics against Fortitude DC. Push the target 5 feet, or 10 on a critical success. Counts as an attack.',
   Grapple: 'Athletics against Fortitude DC. Success holds the target until the end of your next turn, off-guard and unable to move. A critical success also stops it attacking. Counts as an attack.',
@@ -44,6 +45,13 @@ export const ACTION_TEXT: Record<string, string> = {
   Evangelize: 'Diplomacy against Will DC within 30 feet. Makes the foe stupefied for a round.',
   'Disturbing Knowledge': 'Occultism against Will DC within 30 feet. Frightens the foe, and confuses it for a round on a critical success.',
   'Automatic Knowledge': 'Recall Knowledge for free with a fixed result, once per round.',
+  'Expeditious Inspection': 'Recall Knowledge for free, once per battle.',
+  'Pointed Question': 'Diplomacy against the Will DC of a foe that speaks Common. On a success it is off-guard to a stratagem Strike this turn. Once per battle for each foe.',
+  'Quick Tincture: Elixir of Life': 'Brew an elixir from a vial and give it to yourself or an adjacent ally. Restores 1d6 HP, 3d6+6 from level 5, or 5d6+12 from level 9.',
+  'Quick Tincture: Numbing Tonic': 'Brew a tonic from a vial for yourself or an adjacent ally. Gives 2 temporary HP now and at the start of each turn for a minute. 5 from level 5, 10 from level 9.',
+  'Quick Tincture: Soothing Tonic': 'Brew a tonic from a vial for yourself or an adjacent ally. Restores 1 HP at the start of each turn for a minute. 3 from level 5, 5 from level 10.',
+  "Quick Tincture: Cheetah's Elixir": 'Brew an elixir from a vial for yourself or an adjacent ally. +5 feet of Speed for a minute, or +10 from level 5.',
+  'Quick Tincture: Mistform Elixir': 'Brew an elixir from a vial for yourself or an adjacent ally. Conceals the drinker, so attacks need a DC 5 flat check. Lasts 3 rounds, or a minute from level 6.',
   'Battle Medicine': 'Medicine against DC 15 to heal yourself or an adjacent ally for 2d8 Hit Points. Once per battle for each hero.',
   'Battle Medicine (Expert)': 'Medicine against DC 20 to heal 2d8+10. Once per battle for each hero.',
   'Battle Medicine (Master)': 'Medicine against DC 30 to heal 2d8+30. Once per battle for each hero.',
@@ -104,6 +112,21 @@ export const ACTION_TEXT: Record<string, string> = {
   'Debilitate: Throw Off Balance': 'Your sneak attacks leave the foe off-guard to everyone.',
   'Debilitate: Batter': 'Your sneak attacks make the foe weak to physical damage (5).',
   'Debilitate: Unsteady': 'Your sneak attacks make the foe clumsy 1.',
+
+  // Champion
+
+  // Monk
+  'Flurry of Blows': 'Two Strikes for one action, with your stance’s attack, a fist, or a monk weapon you trained with. Pick a second foe, or the same one twice. Hits on one foe add up before its defenses apply. Flourish: once per turn.',
+  Flurry: 'A Flurry of Blows with maneuvers. Each part takes the usual penalty for earlier attacks. The second part is lost if the first one puts the foe out of reach. Flourish: once per turn.',
+  'Fist Strike': 'Strike with a fist instead: 1d6 bludgeoning, agile, finesse.',
+  'One-inch Punch (3 actions)': 'One Strike with two more weapon dice, or four more from level 10.',
+
+  // Ranger
+  'Hunt Prey': 'Mark one foe you can see as your prey. Your hunter’s edge works against it, and shots in the second range increment take no penalty. A new prey replaces the last.',
+  'Claws Strike': 'Strike with your claws: 1d6 slashing for each of your weapon’s damage dice, agile and finesse.',
+  'Jaws Strike': 'Strike with your jaws: 1d8 piercing for each of your weapon’s damage dice.',
+  'Haft Strike': 'Strike with the haft of your weapon: 1d4 bludgeoning for each of its damage dice, agile and finesse.',
+  "Hunter's Luck": 'Warden spell, free. Your next Recall Knowledge rolls twice and keeps the better result.',
 };
 
 /** One line on each class, for the party sheet. */
@@ -117,4 +140,7 @@ export const CLASS_TEXT: Record<ClassName, string> = {
   Rogue: 'A nimble opportunist who strikes hardest when a foe’s guard is down.',
   Druid: 'A primal caster who commands storms, stone and growth, or fights as a beast.',
   Kineticist: 'A living gate to the elements who shapes blasts, waves and storms without spells.',
+  Champion: 'A holy warrior in heavy armor whose reactions punish those who hurt the party.',
+  Monk: 'A swift, unarmored fighter who lands two blows for one action and flows between stances.',
+  Ranger: 'A hunter who marks one prey and brings it down with blades, bow and wild magic.',
 };

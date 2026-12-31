@@ -4,7 +4,7 @@ import type { Combatant } from './combatant';
 import type { DamageKind } from './defenses';
 import { afflict, type Condition, cure, frighten, ignite } from './effects';
 import type { Encounter } from './encounter';
-import { VULNERABLE, type Weapon, WEAPON_RUNES } from './gear';
+import { aimOf, driveOf, VULNERABLE, type Weapon, WEAPON_RUNES } from './gear';
 import { push } from './maneuvers';
 import type { EnemyAttack } from './types';
 
@@ -23,6 +23,15 @@ export const mainProfile = (a: Combatant): EnemyAttack => ({
   isAgile: a.agile, actionCost: 1, effect: null, weapon: a.weapon ?? undefined,
 });
 
+/** Statistics of a Strike with any weapon or unarmed attack. It shares the main weapon's training and runes. */
+export function profileFor(a: Combatant, weapon: Weapon): EnemyAttack {
+  const main = a.weapon ?? weapon;
+  return {
+    name: weapon.name, attackBonus: a.attack - aimOf(main, a) + aimOf(weapon, a), dice: a.dice, sides: weapon.sides, bonus: a.bonus - driveOf(main, a) + driveOf(weapon, a), damageType: 'Physical',
+    reach: weapon.rangeIncrement > 0 ? 0 : weapon.reach + a.level('longReach'), rangeIncrement: weapon.rangeIncrement, isAgile: weapon.agile, actionCost: 1, effect: null, weapon,
+  };
+}
+
 /** Statistics of a Strike with the weapon in the other hand. It shares the main weapon's runes. */
 export function offhandProfile(a: Combatant): EnemyAttack {
   const weapon = a.offhand!;
@@ -36,7 +45,7 @@ export function offhandProfile(a: Combatant): EnemyAttack {
 export function thrownProfile(a: Combatant, offhand: boolean): EnemyAttack {
   const held = offhand ? offhandProfile(a) : mainProfile(a), weapon = held.weapon!;
   const swing = weapon.finesse ? Math.max(a.str, a.dex) : a.str, driven = a.subclass === 'Thief' && weapon.finesse ? swing : a.str;
-  return { ...held, attackBonus: held.attackBonus - swing + a.dex, bonus: held.bonus - driven + a.str, reach: 0, rangeIncrement: weapon.thrown };
+  return { ...held, attackBonus: held.attackBonus - swing + a.dex, bonus: held.bonus - driven + a.str, reach: 0, rangeIncrement: weapon.thrown * a.farther };
 }
 
 /** Circumstance bonus to an attack from the sweep and backswing traits. */
@@ -57,7 +66,7 @@ export function forcefulDamage(e: Encounter, w: Weapon, dice: number): number {
 export const criticalDice = (e: Encounter, w: Weapon): number => (w.deadly > 0 ? e.roll(w.deadly) : 0) + (w.fatal > 0 ? e.roll(w.fatal) : 0);
 
 /** The property runes that work on a weapon. */
-export const runesOn = (a: Combatant, w: Weapon): string[] => a.weaponRunes.filter(name => WEAPON_RUNES.find(r => r.name === name)?.fits(w));
+export const runesOn = (a: Combatant, w: Weapon): string[] => (w.plain ? [] : a.weaponRunes.filter(name => WEAPON_RUNES.find(r => r.name === name)?.fits(w)));
 
 /** Runes that add dice of one damage type to every hit. */
 const RUNE_DICE: Record<string, [kind: DamageKind, sides: number]> = {
@@ -120,7 +129,7 @@ export function specializes(e: Encounter, a: Combatant, w: Weapon, sneaky: boole
 export function specialize(e: Encounter, a: Combatant, t: Combatant, w: Weapon, { total, dice }: { total: number; dice: number }): void {
   const grievous = runesOn(a, w).includes('Grievous'), name = 'Critical specialization';
   const classDc = Math.max(a.classDc, a.name === 'Cleric' ? a.dc : 0) - a.shaken;
-  const resists = (which: 'fort' | 'reflex') => e.check(e.roll(20), t.save(which), classDc, t, which, true) >= Degree.Success;
+  const resists = (which: 'fort' | 'reflex', penalty = 0) => e.check(e.roll(20), t.save(which) - penalty, classDc, t, which, true) >= Degree.Success;
   const topple = () => { t.prone = true; e.history.push(`${t.name} · Prone`); };
   if (w.group === 'axe') {
     const near = e.order.filter(u => u !== t && u.hostile && u.hp > 0 && u.at.feet(t.at) <= 5 && a.at.inReach(u.at, Math.max(a.reach, w.reach)) && u.ac < total);
@@ -133,6 +142,8 @@ export function specialize(e: Encounter, a: Combatant, t: Combatant, w: Weapon, 
       ignite(e, t, { kind: 'Bleed', dice: 1, sides: 6, flat: weaponPotency(e.level) });
       if (grievous) afflict(e, t, 'speedPenalty', 5, 'minute', { source: a, name });
       break;
+    case 'brawling': if (!resists('fort', grievous ? 4 : 0)) afflict(e, t, 'slowed', 1, 'end', { source: a, name }); break;
+    case 'dart': ignite(e, t, { kind: 'Bleed', dice: grievous ? 2 : 1, sides: 6, flat: weaponPotency(e.level) }); break;
     case 'club': push(e, a, t, grievous ? 3 : 2); break;
     case 'spear': afflict(e, t, 'clumsy', 1, grievous ? 2 : 'start', { source: a, name }); break;
     case 'polearm': case 'shield': push(e, a, t, grievous ? 2 : 1); break;
@@ -157,6 +168,8 @@ export function unnervedPenalty(a: Combatant, t: Combatant, melee: boolean): num
   return 1;
 }
 
-const NATURAL = /^(Fist|Jaws|Claw|Horn|Talon|Beak|Fangs|Stinger|Tail|Wing|Snake Fangs|Rock|Icicle|Flame)$/;
+export const NATURAL = /^(Fist|Jaws|Claw|Horn|Talon|Beak|Fangs|Stinger|Tail|Wing|Snake Fangs|Rock|Icicle|Flame)$/;
+/** Whether a creature strikes with its own body. */
+export const natural = (s: EnemyAttack): boolean => !/^(Rock|Icicle|Flame)$/.test(s.name) && NATURAL.test(s.name);
 /** The weapon a creature can be disarmed of, if it holds one. */
 export const heldWeapon = (u: Combatant): EnemyAttack | undefined => u.monster?.attacks.find(s => !NATURAL.test(s.name));

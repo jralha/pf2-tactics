@@ -1,6 +1,6 @@
 # Working on PF2 Tactics
 
-A Pathfinder 2e tactics game in TypeScript and Three.js. See README.md for the layout and commands.
+A Pathfinder 2e tactics game in TypeScript and Three.js. See README.md for the layout and commands, and CONTRIBUTING.md for how to send changes.
 
 - **Rules come from Archives of Nethys.** Check the page before changing a rule, and don't invent mechanics. Always use the newest printing of a monster, spell, feat or rule.
 - **`src/rules/` never imports from `src/view/`** and never uses `Math.random`. All dice go through `Encounter.roll`, so a battle replays from its seed and choices.
@@ -8,8 +8,10 @@ A Pathfinder 2e tactics game in TypeScript and Three.js. See README.md for the l
 - **Hero reactions go through `reacts`** in `src/rules/reactions.ts`, and are listed in `reactionsOf`, so the player's reaction modes apply. Decide before rolling or changing anything.
 - **Rolls against a creature pass it to `Encounter.check`**, with the save if it isn't AC. That keeps unknown numbers out of the log and narrows down what the party knows.
 - **Stored callbacks never hold on to the battle.** Reaction prompts and forecasts copy it, so an effect's `pulse` or a zone's `hazard` uses the battle and unit it is given, finds others by id, and keeps its state in `memo` or the zone.
-- **Every hero comes from `resolve`** in `src/rules/character.ts`, which drops choices that are not legal and says why. New choices belong in `Build`, in `resolve` and in the random builds of `tests/support/play.ts`.
+- **Every hero comes from `resolve`** in `src/rules/character.ts`, which drops choices that are not legal and says why. New choices belong in `Build`, in `resolve` and in the random builds of `tests/support/play.ts`. Class choices beside the subclass go in `CHOICES` in `src/rules/subclasses.ts`. The player's choices are saved per level through `src/rules/plans.ts`.
+- **New class rules plug in through `src/rules/hooks.ts`** as a `ClassRules` object, rather than as more calls in `combat.ts` and `encounter.ts`.
 - **The view reads the battle log** (`Encounter.history`) to animate. A new kind of log line may need a case in `src/view/director.ts`.
-- **Assets must be CC0**, with the source and licence recorded in `CREDITS.md`. Never use generative models for art or sound. Code-made assets are fine.
+- **Assets must be free to use and share in a free game.** CC0 is simplest; CC-BY and non-commercial licences are fine too, because the game is not sold. Record the source and licence in `CREDITS.md`. If the licence asks for credit, also add the model to `src/data/legal.json`, which the game shows. Never use generative models for art or sound. Code-made assets are fine.
+- **Heroes are dressed in `src/view/heroes.ts`** from the parts in `heroes.glb`. A new class, armor or weapon needs a look there or in `src/view/weapons.ts`; `tests/looks.test.ts` checks this.
 - Run `npm run typecheck` and `npm test` before committing. For visible changes, also look at the game.
 - No AI attribution in commits, pull requests, code or docs.

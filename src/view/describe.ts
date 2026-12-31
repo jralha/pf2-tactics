@@ -11,30 +11,39 @@ export type Category = 'Move' | 'Attack' | 'Class' | 'Spells' | 'Skills';
 export const CATEGORIES: Category[] = ['Attack', 'Move', 'Class', 'Spells', 'Skills'];
 
 const MOVES = /^(Stride|Step|Sneak|Mobile Step|Advance|Kip Up|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly|Junction Stride|Junction Step|Steam Leap|Four Winds: .+)$/;
-const SKILLS = /^(Demoralize|Recall Knowledge|Automatic Knowledge|Grapple|Disarm|Reposition|Bon Mot|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Evangelize|Disturbing Knowledge|Battle Medicine|First Aid: |Aid$|Parry$|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit|Eat Produce|Reload Ballista)/;
+const SKILLS = /^(Demoralize|Recall Knowledge|Automatic Knowledge|Expeditious Inspection|Pointed Question|Quick Tincture: .+|Grapple|Disarm|Reposition|Bon Mot|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Evangelize|Disturbing Knowledge|Battle Medicine|First Aid: |Aid$|Parry$|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit|Eat Produce|Reload Ballista)/;
 /** Cantrips and shapes that are not in the spell list. */
 const OWN_SPELLS = /^(Divine Lance|Daze|Void Warp|Shield|Telekinetic Projectile|Heal touch|Heal \(3-Action\)|Directed Channel Heal|Pop Blister|Force Bolt|Dismiss Form)$/;
 /** Attacks that do not say so in their name. */
 const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple Shot', 'Twin Feint', 'Slam Down', 'Crashing Slam', 'Combat Grab', 'Dual-Handed Assault', 'Lunge', 'Proud Nail',
   'Twist The Knife', 'Underhanded Assault', 'Head Stomp', 'Sudden Charge', 'Juggernaut Charge', 'Combat Assessment', 'Assisting Shot', 'Debilitating Shot', 'Incredible Aim', 'Dazing Blow',
   'Advantageous Assault', 'Positioning Assault', 'Parting Shot', 'Rip and Tear', 'Brutal Crush', 'Force Fling', 'Shooting Star', 'Shield Wallop', 'Flying Tackle', 'Recharging Flurry',
-  'Spinning Staff', 'Dimensional Assault', 'Brutish Shove', 'Quick Reversal', 'Shatter Defenses', 'Sleek Reposition', 'Spear Dancer', 'Mobile Shot', 'Stomp Ground', 'Shoulder Check']);
+  'Spinning Staff', 'Dimensional Assault', 'Brutish Shove', 'Quick Reversal', 'Shatter Defenses', 'Sleek Reposition', 'Spear Dancer', 'Mobile Shot', 'Stomp Ground', 'Shoulder Check',
+  // Champion
+
+  // Monk
+  'Flurry of Blows', 'Flurry: Grapple and Trip', 'Flying Kick', 'Whirling Throw', 'Gorilla Pound', 'Momentous Charge', 'Tiger Slash', 'Wolf Drag', 'Blazing Streak', 'Cobra Envenom', 'Peafowl Strut', 'One-inch Punch', 'One-inch Punch (3 actions)',
+  'Stand Still', 'Crane Flutter', 'Return Fire', 'Projectile Snatching', 'Mixed Maneuver: Grapple and Trip', 'Mixed Maneuver: Trip and Shove', 'Mixed Maneuver: Grapple and Reposition', 'Sleeper Hold',
+
+  // Ranger
+  'Twin Takedown', 'Hunted Shot', "Hunter's Aim", 'Deadly Aim', 'Penetrating Shot', 'Haft Beatdown',
+]);
 
 /** A spell option's name without its source, actions and rank. */
-export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
+export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Echo|Staff|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
 /** The spell an action casts, if any. */
 export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test(name) ? undefined : spellNamed(spellName(name)));
 
 export function categoryOf(name: string): Category {
   if (MOVES.test(name) && !/ R\d$/.test(name)) return 'Move';
   if (SKILLS.test(name)) return 'Skills';
-  if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Sustain|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
+  if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Echo|Staff|Sustain|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
   if (/Strike\b|^Throw |Spellstrike|Swipe|Smite|Fist$|Fang$|Blast( \(|$)|^(Lightning Rod|Fire Ballista)$/.test(name) || ATTACKS.has(name)) return 'Attack';
   return 'Class';
 }
 
 /** Spell names as players read them. */
-export const prettyName = (name: string) => name.replace(/ \(2 actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift): /, '');
+export const prettyName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift): /, '');
 
 const DEFENSES = { AutoHit: 'no roll', SpellAttack: 'spell attack', Reflex: 'Reflex save', Fortitude: 'Fortitude save', Will: 'Will save', ReflexOrWill: 'Reflex or Will save', None: 'no roll' };
 
@@ -88,6 +97,7 @@ export function describeAction(battle: Encounter, unit: Combatant, name: string)
   if (natural) return `${natural.dice}d${natural.sides}+${natural.bonus} ${natural.damageType}, reach ${natural.reach} feet${natural.isAgile ? ', agile' : ''}${natural.effect ? `, ${natural.effect}` : ''}.`;
   const off = unit.offhand && name === `${unit.offhand.name} Strike` ? unit.offhand : null;
   if (off) return `Strike with your other weapon: d${off.sides}${off.agile ? ', agile, so later attacks take a smaller penalty' : ''}.`;
+  if (unit.inHand && name === `${unit.inHand.name} Strike`) return `Strike with your weapon instead of your stance: d${unit.inHand.sides}.`;
   if (name.startsWith('Throw ')) return THROW_TEXT;
   const assured = name.match(/^(.+) \(Assurance\)$/)?.[1];
   if (assured) return `${ACTION_TEXT[assured]} Uses a fixed result of 10 plus your proficiency instead of a roll, so the penalty for earlier attacks does not matter.`;

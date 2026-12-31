@@ -68,14 +68,21 @@ export function* rogueOptions(e: Encounter): Generator<Option> {
   if (a.has('Shove Down') && last?.shoved) yield { name: 'Shove Down', cost: 0, targets: at(foes.filter(u => u.id === last.id && !u.prone)) };
   if (a.has('Skirmish Strike') && !e.flourished) yield { name: 'Skirmish Strike', cost: 1, targets: at(foes.filter(u => canStrike(e, a, u, 6))) };
   if (a.has('Twist The Knife') && last?.sneak && last.melee) yield { name: 'Twist The Knife', cost: 1, targets: at(foes.filter(u => u.id === last.id)) };
-  if (a.has('Dazzling Display')) yield { name: 'Dazzling Display', cost: 1, targets: foes.some(u => dazzles(e, a, u)) ? [a.at] : [] };
+  if (a.has('Dazzling Display')) yield { name: 'Dazzling Display', cost: 1, targets: foes.some(u => canDazzle(e, a, u)) ? [a.at] : [] };
   if (e.level >= 9) for (const [name, feat] of Object.entries(DEBILITATIONS))
     if (name !== r.debilitation && (!feat || a.has(feat))) yield { name: `Debilitate: ${name}`, cost: 0, targets: [a.at] };
 }
 
 const beside = (e: Encounter, a: Combatant, foe: Combatant): boolean => e.order.some(u => !u.hostile && u !== a && u.hp > 0 && u.at.feet(foe.at) <= 5);
 const sneakFeet = (e: Encounter, a: Combatant): number => Math.trunc(e.speedOf(a) / 10) * 5;
-const dazzles = (e: Encounter, a: Combatant, u: Combatant): boolean => !e.rogue.dazzledIds.has(u.id) && u.at.feet(a.at) <= 30 && e.board.lineOfEffect(a.at, u.at);
+/** Whether Dazzling Display works on a foe. Each falls for it once. */
+export const canDazzle = (e: Encounter, a: Combatant, u: Combatant): boolean => !e.rogue.dazzledIds.has(u.id) && u.at.feet(a.at) <= 30 && e.board.lineOfEffect(a.at, u.at);
+
+/** Dazzling Display: Demoralize every foe nearby. */
+export function dazzle(e: Encounter, a: Combatant): void {
+  const bonus = e.previous && (e.previous.crit || e.previous.felled) ? 1 : 0;
+  for (const u of e.order.filter(x => x.hostile && x.hp > 0 && canDazzle(e, a, x))) { e.rogue.dazzledIds.add(u.id); demoralize(e, a, u, bonus); }
+}
 
 const OWN_ACTIONS = new Set(['Twin Feint', 'Underhanded Assault', 'Head Stomp', 'Poison Weapon', 'Predictable!', 'Analyze Weakness', 'Shove Down', 'Skirmish Strike', 'Twist The Knife', 'Dazzling Display']);
 
@@ -97,8 +104,7 @@ export function rogueAct(e: Encounter, name: string, at: Square): boolean {
   }
   if (name === 'Dazzling Display') {
     e.history.push(`${a.name} · Dazzling Display`);
-    const bonus = e.previous && (e.previous.crit || e.previous.felled) ? 1 : 0;
-    for (const u of e.order.filter(x => x.hostile && x.hp > 0 && dazzles(e, a, x))) { r.dazzledIds.add(u.id); demoralize(e, a, u, bonus); }
+    dazzle(e, a);
     return true;
   }
   const t = targetAt(e, at);

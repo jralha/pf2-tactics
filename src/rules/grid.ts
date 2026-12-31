@@ -63,6 +63,9 @@ export class Grid {
   /** Whether a step from one square to the next counts as difficult terrain for the creature now moving. */
   drag: ((from: Square, to: Square) => boolean) | null = null;
 
+  /** The creature now moving ignores the first difficult square of its Stride. */
+  glide = false;
+
   constructor(readonly width: number, readonly depth: number) {}
 
   /** Take obstacles and difficult terrain from the map the view draws. */
@@ -124,13 +127,13 @@ export class Grid {
     const result = new Map<Square, Travel>();
     const seen = new Set<string>();
     // Costs are multiples of five feet, so one first-in first-out bucket per cost is a stable priority queue.
-    const buckets: { cell: Square; odd: boolean }[][] = [[{ cell: origin, odd }]];
+    const buckets: { cell: Square; odd: boolean; spare: boolean }[][] = [[{ cell: origin, odd, spare: this.glide }]];
     for (let step = 0; step < buckets.length; step++) {
       const bucket = buckets[step];
       if (!bucket) continue;
       const cost = step * 5;
-      for (const { cell, odd: parity } of bucket) {
-        const key = `${cell.x},${cell.y},${parity}`;
+      for (const { cell, odd: parity, spare } of bucket) {
+        const key = `${cell.x},${cell.y},${parity},${spare}`;
         if (seen.has(key)) continue;
         seen.add(key);
         if (cell !== origin && !allies.has(cell) && !result.has(cell)) result.set(cell, { feet: cost, odd: parity });
@@ -141,8 +144,9 @@ export class Grid {
             if (!this.open(x, y) || foes.has(sq(x, y))) continue;
             const diagonal = dx !== 0 && dy !== 0;
             if (diagonal && (!this.open(x, cell.y) || !this.open(cell.x, y))) continue;
-            const next = cost + (diagonal && parity ? 10 : 5) + (ignores(sq(x, y)) ? 0 : Math.max(this.rough.has(sq(x, y)) ? 5 : 0, this.mire.get(sq(x, y)) ?? 0, this.drag?.(cell, sq(x, y)) ? 5 : 0));
-            if (next <= speed) (buckets[next / 5] ??= []).push({ cell: sq(x, y), odd: parity !== diagonal });
+            const slow = ignores(sq(x, y)) ? 0 : Math.max(this.rough.has(sq(x, y)) ? 5 : 0, this.mire.get(sq(x, y)) ?? 0, this.drag?.(cell, sq(x, y)) ? 5 : 0);
+            const next = cost + (diagonal && parity ? 10 : 5) + (spare ? 0 : slow);
+            if (next <= speed) (buckets[next / 5] ??= []).push({ cell: sq(x, y), odd: parity !== diagonal, spare: spare && slow === 0 });
           }
       }
     }

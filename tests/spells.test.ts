@@ -5,7 +5,7 @@ import { sq } from '../src/rules/grid';
 import { GRIMOIRE } from '../src/rules/grimoire';
 import { MORE_SPELLS } from '../src/rules/grimoire2';
 import { costsOf, type SpellSpec } from '../src/rules/spec';
-import { optionName } from '../src/rules/spells';
+import { optionName, pushAway } from '../src/rules/spells';
 import { faults } from './support/play';
 import { fixDice, offered, scene } from './support/scene';
 
@@ -338,6 +338,20 @@ describe('zones', () => {
 });
 
 describe('movement', () => {
+  test('a push goes straight away, as far as it says', () => {
+    const push = (from: [number, number], feet: number) => {
+      const { e, foes: [foe] } = scene(3, {}, 'Wizard', { Wizard: [4, 4], foe0: from });
+      // Nobody else in the way.
+      e.order.filter(u => u !== foe).forEach((u, i) => { u.at = sq(i, 0); });
+      pushAway(e, sq(4, 4), foe, feet / 5);
+      return [foe.at.x, foe.at.y];
+    };
+    expect([push([5, 4], 10), push([4, 5], 10), push([4, 3], 5)]).toEqual([[7, 4], [4, 7], [4, 2]]);
+    // The second diagonal costs 10 feet, so 10 feet cover one diagonal and one straight square.
+    expect(push([5, 5], 5)).toEqual([6, 6]);
+    expect(Math.max(...push([5, 5], 10).map(n => n - 5))).toBe(2);
+    expect(push([5, 5], 15)).toEqual([7, 7]);
+  });
   test('Jump, Translocate and Time Jump put the caster on the chosen square', () => {
     for (const [name, to] of [['Jump', [4, 1]], ['Translocate', [0, 9]], ['Time Jump', [2, 1]]] as const) {
       const { e, hero, cast, foe } = ready(name);

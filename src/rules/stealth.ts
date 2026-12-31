@@ -3,6 +3,7 @@ import type { Combatant } from './combatant';
 import { afflict } from './effects';
 import { Degree } from './checks';
 import type { Encounter } from './encounter';
+import { skillBonus } from './hooks';
 import { perceptionDc, skillMod } from './maneuvers';
 import type { Option } from './types';
 
@@ -20,7 +21,7 @@ function shelter(e: Encounter, foe: Combatant, hero: Combatant, at = hero.at): n
   hero.at = at;
   try {
     const cover = e.board.lineOfEffect(foe.at, at) ? coverBonus(e, foe.at, hero, true) : 4;
-    return cover >= 2 ? cover : concealedFrom(e, foe, hero) ? 0 : null;
+    return cover >= 2 ? cover : concealedFrom(e, foe, hero) || hero.has('Camouflage') ? 0 : null;
   } finally { hero.at = from; }
 }
 
@@ -46,7 +47,7 @@ export function settleHiding(e: Encounter): void {
 export function* stealthOptions(e: Encounter): Generator<Option> {
   const a = e.active, foes = watchers(e), lost = foes.filter(u => hiddenFrom(u, a));
   yield { name: 'Hide', cost: 1, targets: foes.some(u => !lost.includes(u) && shelter(e, u, a) !== null) ? [a.at] : [] };
-  const feet = a.has('Swift Sneak') ? Infinity : Math.trunc(e.speedOf(a) / 10) * 5;
+  const feet = a.has('Swift Sneak') || a.has('Nature Prowler') ? Infinity : Math.trunc(e.speedOf(a) / 10) * 5;
   yield { name: 'Sneak', cost: 1, targets: a.prone || lost.length === 0 ? [] : [...e.moves()].filter(([at, travel]) => travel.feet <= feet && lost.some(u => shelter(e, u, a, at) !== null)).map(([at]) => at) };
 }
 
@@ -56,7 +57,7 @@ export function stealth(e: Encounter, a: Combatant, sneaking: boolean): void {
   if (foes.length === 0) return;
   const die = e.roll(20), mod = skillMod(e, a, 'Stealth');
   for (const { foe, bonus } of foes) {
-    const unseen = e.check(die, mod + bonus!, perceptionDc(foe)) >= Degree.Success;
+    const unseen = e.check(die, mod + Math.max(bonus!, skillBonus(e, a, foe, 'Stealth')), perceptionDc(foe)) >= Degree.Success;
     if (!unseen) { if (sneaking) { forget(foe, a); e.history.push(`${foe.name} · Spots ${a.name}`); } continue; }
     if (sneaking) continue;
     afflict(e, foe, 'offGuardTo', 1, 'battle', { source: a, name: LOST });

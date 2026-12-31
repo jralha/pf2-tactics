@@ -9024,5 +9024,3224 @@
       "combatRule": "With your aura inactive, become an elemental for a minute: 29 AC at level 10, 10 temporary HP and its own Strike. You can’t use impulses in this shape. Once per battle.",
       "grantsAction": "Elemental Transformation"
     }
+  },
+  {
+    "className": "Champion",
+    "name": "Brilliant Flash",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Flash of Grandeur also leaves the foe off-guard until its next turn starts.",
+    "prerequisiteText": "grandeur cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Grandeur Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5881",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Flash of Grandeur also leaves the foe off-guard until its next turn starts."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Defensive Advance",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Champion",
+      "Flourish",
+      "Guardian"
+    ],
+    "description": "Raise your shield and Stride. If you end with a foe in reach, Strike it. With several, you Strike the weakest. Needs a shield.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5882",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Raise your shield and Stride. If you end with a foe in reach, Strike it. With several, you Strike the weakest. Needs a shield.",
+      "grantsAction": "Defensive Advance"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Learn Healer’s Blessing, from the healing domain: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point. Other domains are not in the game.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Healer’s Blessing, from the healing domain: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point. Other domains are not in the game.",
+      "grantsAction": "Deity's Domain"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Desperate Prayer",
+    "level": 1,
+    "actionCost": "Free",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Once per battle, when you start a turn without Focus Points, gain one for free. It is lost if you do not spend it this turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5884",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Once per battle, when you start a turn without Focus Points, gain one for free. It is lost if you do not spend it this turn.",
+      "grantsAction": "Desperate Prayer"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Iron Repercussions",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "A foe that refuses your Iron Command takes persistent mental damage instead of a single burst, unless the burst could finish it.",
+    "prerequisiteText": "obedience cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Obedience Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5886",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A foe that refuses your Iron Command takes persistent mental damage instead of a single burst, unless the burst could finish it."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Nimble Reprisal",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Retributive Strike can use a ranged weapon. In melee, you can Step first if the foe is up to 5 feet out of reach.",
+    "prerequisiteText": "justice cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Justice Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5887",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Retributive Strike can use a ranged weapon. In melee, you can Step first if the foe is up to 5 feet out of reach."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Ongoing Selfishness",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Uncommon"
+    ],
+    "description": "After Selfish Shield, keep half its resistance against that foe until the end of the turn.",
+    "prerequisiteText": "desecration cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Desecration Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5888",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After Selfish Shield, keep half its resistance against that foe until the end of the turn."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Unimpeded Step",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "The Step from Liberating Step ignores difficult terrain.",
+    "prerequisiteText": "liberation cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Liberation Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5889",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The Step from Liberating Step ignores difficult terrain."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Vicious Vengeance",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Uncommon"
+    ],
+    "description": "Destructive Vengeance deals 1 more damage to the foe for each of its dice.",
+    "prerequisiteText": "iniquity cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Iniquity Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5890",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Destructive Vengeance deals 1 more damage to the foe for each of its dice."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Weight of Guilt",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Glimpse of Redemption makes a foe that is already enfeebled 2 stupefied 2 instead.",
+    "prerequisiteText": "redemption cause",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Redemption Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5891",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Glimpse of Redemption makes a foe that is already enfeebled 2 stupefied 2 instead."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Divine Grace",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Champion"
+    ],
+    "description": "+2 to a save against a spell, decided before you roll.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5892",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "+2 to a save against a spell, decided before you roll.",
+      "grantsAction": "Divine Grace"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Divine Health",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "+2 to saves against poison and to the flat check that ends persistent poison, and your successes on those saves are critical. Allies in your aura get +1. From level 9, your critical failures are only failures.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5893",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+2 to saves against poison and to the flat check that ends persistent poison, and your successes on those saves are critical. Allies in your aura get +1. From level 9, your critical failures are only failures."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Oath of the Avenger",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Oath"
+    ],
+    "description": "You can use Lay on Hands to harm a foe that has hurt an ally: 1d6 spirit per rank, with a basic Fortitude save.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Divine Mysteries pg. 276",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7517",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You can use Lay on Hands to harm a foe that has hurt an ally: 1d6 spirit per rank, with a basic Fortitude save."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Oath of the Defender",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Oath"
+    ],
+    "description": "Sworn against dragons, wyverns included. Allies in your aura resist 2 damage from them, or 3 from level 7. A reaction that resists damage from one resists 5 more.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Divine Mysteries pg. 276",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7518",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Sworn against dragons, wyverns included. Allies in your aura resist 2 damage from them, or 3 from level 7. A reaction that resists damage from one resists 5 more."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Oath of the Slayer",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Oath"
+    ],
+    "description": "Sworn against dragons, wyverns included. Your Strikes and harmful devotion spells deal 1 more spirit damage to them, or 2 from level 7. Your champion’s reaction doubles that until the end of your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Divine Mysteries pg. 276",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7519",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Sworn against dragons, wyverns included. Your Strikes and harmful devotion spells deal 1 more spirit damage to them, or 2 from level 7. Your champion’s reaction doubles that until the end of your next turn."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Accelerating Touch",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Whoever your Lay on Hands heals gains +10 feet of Speed until the end of their next turn.",
+    "prerequisiteText": "devotion spell (lay on hands)",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Lay on Hands"
+    ],
+    "sourceBook": "Advanced Player's Guide pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1671",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Whoever your Lay on Hands heals gains +10 feet of Speed until the end of their next turn."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Aura of Courage",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Whenever you become frightened, the value is 1 lower. At the end of your turn, allies in your aura become less frightened by 1.",
+    "prerequisiteText": "champion’s aura, holy",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5894",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Whenever you become frightened, the value is 1 lower. At the end of your turn, allies in your aura become less frightened by 1."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Aura of Despair",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Uncommon"
+    ],
+    "description": "Foes in your aura take −1 to saves against fear, and stay at least frightened 1 if they end their turn there frightened.",
+    "prerequisiteText": "champion’s aura, unholy",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Unholy"
+    ],
+    "sourceBook": "Player Core 2 pg. 94",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5895",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Foes in your aura take −1 to saves against fear, and stay at least frightened 1 if they end their turn there frightened."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Cruelty",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cast Touch of the Void with two actions to also make a foe that fails its save enfeebled 1 for a minute, or 2 on a critical failure.",
+    "prerequisiteText": "touch of the void",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Touch of the Void"
+    ],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5896",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Touch of the Void with two actions to also make a foe that fails its save enfeebled 1 for a minute, or 2 on a critical failure."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Mercy (Body)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cast Lay on Hands with two actions to also try to end one condition: blinded, dazzled, enfeebled or sickened. The counteract check uses your spell attack modifier.",
+    "prerequisiteText": "lay on hands",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Lay on Hands"
+    ],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5897",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Lay on Hands with two actions to also try to end one condition: blinded, dazzled, enfeebled or sickened. The counteract check uses your spell attack modifier."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Mercy (Grace)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cast Lay on Hands with two actions to also try to end one condition: clumsy, grabbed or paralyzed. The counteract check uses your spell attack modifier.",
+    "prerequisiteText": "lay on hands",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Lay on Hands"
+    ],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5897",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Lay on Hands with two actions to also try to end one condition: clumsy, grabbed or paralyzed. The counteract check uses your spell attack modifier."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Mercy (Mind)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cast Lay on Hands with two actions to also try to end one condition: fleeing, frightened or stupefied. The counteract check uses your spell attack modifier.",
+    "prerequisiteText": "lay on hands",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Lay on Hands"
+    ],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5897",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Lay on Hands with two actions to also try to end one condition: fleeing, frightened or stupefied. The counteract check uses your spell attack modifier."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Security",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cast Shields of the Spirit with two actions to also give one ally in your aura a spirit shield of their own for a minute.",
+    "prerequisiteText": "shields of the spirit",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shields of the Spirit"
+    ],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5898",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Shields of the Spirit with two actions to also give one ally in your aura a spirit shield of their own for a minute."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Expand Aura",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Champion",
+      "Concentrate"
+    ],
+    "description": "Your aura reaches 30 feet until your next turn starts. From level 10 it lasts a minute.",
+    "prerequisiteText": "champion’s aura",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 95",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5899",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Your aura reaches 30 feet until your next turn starts. From level 10 it lasts a minute.",
+      "grantsAction": "Expand Aura"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Litany Against Wrath",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Learn the litany, which punishes a foe for hurting anyone: 1d6 spirit per rank each time. One more Focus Point.",
+    "prerequisiteText": "devotion spells; tenets of good",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy"
+    ],
+    "sourceBook": "Core Rulebook pg. 112",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=227",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn the litany, which punishes a foe for hurting anyone: 1d6 spirit per rank each time. One more Focus Point.",
+      "grantsAction": "Litany Against Wrath"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Reactive Strike",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Barbarian",
+      "Champion",
+      "Commander",
+      "Exemplar",
+      "Guardian",
+      "Magus",
+      "Swashbuckler"
+    ],
+    "description": "Strike a foe that moves, shoots or handles its weapon within your melee reach.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5832",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Strike a foe that moves, shoots or handles its weapon within your melee reach.",
+      "grantsAction": "Reactive Strike"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Shield Warden",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Commander",
+      "Fighter"
+    ],
+    "description": "With your shield raised, use Shield Block for an adjacent ally.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4807",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "With your shield raised, use Shield Block for an adjacent ally."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Smite",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Champion",
+      "Concentrate"
+    ],
+    "description": "+3 damage to your Strikes against one foe until your next turn starts. It lasts to the end of the foe’s next turn whenever the foe attacks or hurts someone.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5901",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "+3 damage to your Strikes against one foe until your next turn starts. It lasts to the end of the foe’s next turn whenever the foe attacks or hurts someone.",
+      "grantsAction": "Smite"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Learn Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point.",
+      "grantsAction": "Advanced Deity's Domain"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Greater Cruelty",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cruelty can make the foe clumsy or stupefied instead of enfeebled.",
+    "prerequisiteText": "Cruelty",
+    "requiredFeats": [
+      "Cruelty"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5903",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cruelty can make the foe clumsy or stupefied instead of enfeebled."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Greater Mercy",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Each mercy you have can end more conditions. Body: drained and slowed. Grace: immobilized, restrained and slowed. Mind: confused and slowed.",
+    "prerequisiteText": "Mercy",
+    "requiredFeats": [
+      "Mercy (Body)|Mercy (Grace)|Mercy (Mind)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5904",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Each mercy you have can end more conditions. Body: drained and slowed. Grace: immobilized, restrained and slowed. Mind: confused and slowed."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Greater Security",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "While your shield is raised, the ally with your spirit shield gets its bonus to AC too, and you can Shield Block for them from anywhere.",
+    "prerequisiteText": "Security",
+    "requiredFeats": [
+      "Security"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5905",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "While your shield is raised, the ally with your spirit shield gets its bonus to AC too, and you can Shield Block for them from anywhere."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Quick Shield Block",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Fighter"
+    ],
+    "description": "One more reaction each round, only for Shield Block.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4816",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "One more reaction each round, only for Shield Block."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Second Blessing (Armament)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Gain Blessed Armament as a second blessing.",
+    "prerequisiteText": "blessing of the devoted",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Blessed Shield|Blessed Swiftness"
+    ],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5907",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gain Blessed Armament as a second blessing."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Second Blessing (Shield)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Gain Blessed Shield as a second blessing.",
+    "prerequisiteText": "blessing of the devoted",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Blessed Armament|Blessed Swiftness"
+    ],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5907",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gain Blessed Shield as a second blessing."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Second Blessing (Swiftness)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Gain Blessed Swiftness as a second blessing.",
+    "prerequisiteText": "blessing of the devoted",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Blessed Armament|Blessed Shield"
+    ],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5907",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gain Blessed Swiftness as a second blessing."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Sense Unholiness",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Sense unholy creatures within 120 feet.",
+    "prerequisiteText": "holy",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy"
+    ],
+    "sourceBook": "Divine Mysteries pg. 277",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7521",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Sense unholy creatures within 120 feet."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Litany Against Sloth",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Learn the litany, which takes away a foe’s reactions for a round and can slow it. One more Focus Point.",
+    "prerequisiteText": "devotion spells; tenets of good",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Holy"
+    ],
+    "sourceBook": "Core Rulebook pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=239",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn the litany, which takes away a foe’s reactions for a round and can slow it. One more Focus Point.",
+      "grantsAction": "Litany Against Sloth"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Radiant Armament",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "The rune from Blessed Armament becomes Astral: 1d6 more spirit damage on every hit.",
+    "prerequisiteText": "blessed armament",
+    "requiredFeats": [
+      "Blessed Armament|Second Blessing (Armament)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5909",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The rune from Blessed Armament becomes Astral: 1d6 more spirit damage on every hit."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Resilient Touch",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "An ally your Lay on Hands heals gains +1 to saves until the end of their next turn.",
+    "prerequisiteText": "devotion spell (lay on hands)",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Lay on Hands"
+    ],
+    "sourceBook": "Advanced Player's Guide pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1682",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "An ally your Lay on Hands heals gains +1 to saves until the end of their next turn."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Shield of Reckoning",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Once a round, when a foe strikes an ally you could shield, use Shield Block and your champion’s reaction together for one reaction.",
+    "prerequisiteText": "Shield Warden; blessed shield, champion’s reaction",
+    "requiredFeats": [
+      "Shield Warden",
+      "Blessed Shield|Second Blessing (Shield)"
+    ],
+    "requiredFeatures": [
+      "Justice Cause|Liberation Cause|Redemption Cause|Grandeur Cause"
+    ],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5910",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Once a round, when a foe strikes an ally you could shield, use Shield Block and your champion’s reaction together for one reaction.",
+      "grantsAction": "Shield of Reckoning"
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Spectral Advance",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Concentrate",
+      "Divine",
+      "Teleportation"
+    ],
+    "description": "Learn Spectral Advance: Stride to a foe with one action, or twice with two, without setting off reactions. One more Focus Point.",
+    "prerequisiteText": "blessed swiftness",
+    "requiredFeats": [
+      "Blessed Swiftness|Second Blessing (Swiftness)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 97",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5911",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Spectral Advance: Stride to a foe with one action, or twice with two, without setting off reactions. One more Focus Point.",
+      "grantsAction": "Spectral Advance"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Hunted Shot",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Ranger"
+    ],
+    "description": "Two quick shots at your prey for one action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4861",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Two Strikes with your bow against your prey, each with the usual multiple attack penalty. If both hit, their damage counts as one blow. Flourish.",
+      "grantsAction": "Hunted Shot"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Initiate Warden (Gravity Weapon)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Gravity Weapon and gain a Focus Point.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4862",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and one action, your first weapon Strike each round deals 2 more damage per damage die for a minute."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Initiate Warden (Distracting Decoy)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Distracting Decoy and gain a Focus Point.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4862",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and one action, a foe within 10 feet makes a Will save or is off-guard until your next turn."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Initiate Warden (Slime Spit)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Slime Spit and gain a Focus Point.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4862",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, spit 2d6 poison per rank at a foe within 30 feet, and dazzle or blind it."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Monster Hunter",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Size up your prey as you mark it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4863",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Hunt Prey includes a try to Recall Knowledge about the prey. When you critically succeed at that, you and every ally gain +1 to the next attack roll against it. Once for each creature."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Twin Takedown",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Ranger"
+    ],
+    "description": "Strike your prey with both weapons for one action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 157",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4864",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A Strike with each of your two melee weapons against your prey, each with the usual multiple attack penalty. If both hit, their damage counts as one blow. Flourish.",
+      "grantsAction": "Twin Takedown"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Animal Empathy (Ranger)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Speak with animals in a simple way.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 158",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4865",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You can ask simple things of friendly animals. Those on the battlefield are past listening."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Favored Terrain",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Difficult ground does not slow you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 158",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4866",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You ignore difficult terrain that belongs to the map, such as shallow water and thorns, but not what magic makes. Every battlefield counts as your favored terrain."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Hunter's Aim",
+    "level": 2,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Concentrate",
+      "Ranger"
+    ],
+    "description": "Take your time over one shot.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 158",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4867",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A Strike with your bow against your prey, with +2 to hit. It ignores concealment and the cover that creatures in the way give.",
+      "grantsAction": "Hunter's Aim"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Monster Warden",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Warn the party how your prey fights.",
+    "prerequisiteText": "Monster Hunter",
+    "requiredFeats": [
+      "Monster Hunter"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4868",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Whoever gains the bonus from Monster Hunter also gains +2 AC against that creature’s next attack on them. The choice to protect a saving throw instead is left out."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Quick Draw",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Gunslinger",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Draw and strike in one motion.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4869",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Throwing a weapon takes one action, because drawing the next is part of it."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Advanced Warden (Animal Feature)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Animal Feature and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4870",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and one action, grow claws or jaws to strike with for a minute, or wings from level 7."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Advanced Warden (Hunter's Luck)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Hunter's Luck and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4870",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and no action, your next Recall Knowledge rolls twice and keeps the better result."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Advanced Warden (Soothing Mist)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Soothing Mist and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4870",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, restore 2d8 HP to someone within 30 feet, plus 1d8 per rank above 2nd, and end one kind of persistent damage."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Disrupt Prey",
+    "level": 4,
+    "actionCost": "Reaction",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Strike your prey when it tries to slip away.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4872",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When your prey within reach moves or handles its weapon, make a melee Strike against it. A critical hit stops what it was doing.",
+      "grantsAction": "Disrupt Prey"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Far Shot",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Your shots carry further.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4873",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The range increments of your bows and thrown weapons double."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Favored Prey (Animals)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Hunt animals from the first moment.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4874",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When the battle starts, the nearest foe that is an animal, such as a wolf or an owlbear becomes your prey for free."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Favored Prey (Beasts)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Hunt beasts from the first moment.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4874",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When the battle starts, the nearest foe that is a beast, such as a gargoyle, a minotaur or a winter wolf becomes your prey for free."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Favored Prey (Dragons)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Hunt dragons from the first moment.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4874",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When the battle starts, the nearest foe that is a dragon, such as a wyvern becomes your prey for free."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Haft Striker Stance",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Ranger",
+      "Rogue",
+      "Stance"
+    ],
+    "description": "Fight with both ends of a long weapon.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 59",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7237",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "With a two-handed hammer, spear or polearm, you can also strike with its haft: 1d4 bludgeoning, agile and finesse. It counts as your second weapon for feats such as Twin Takedown, but shares no property runes.",
+      "grantsAction": "Haft Striker Stance"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Scout's Warning",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Warn your allies of danger.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4876",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your allies gain +1 to initiative, unless something already gives them more."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Twin Parry",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Ranger"
+    ],
+    "description": "Guard yourself with both weapons.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 144",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4796",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "With two melee weapons, gain +1 AC until your next turn, or +2 if one of them has the parry trait.",
+      "grantsAction": "Twin Parry"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Additional Recollection",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "One discovery leads to another.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4877",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When you succeed at Recall Knowledge about your prey, you also try to Recall Knowledge about the nearest foe of an unknown kind."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Animal Strength",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Your claws and jaws tear.",
+    "prerequisiteText": "Animal Feature warden spell",
+    "requiredFeats": [
+      "Advanced Warden (Animal Feature)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Howl of the Wild pg. 59",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5410",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Critical hits with the claws or jaws from Animal Feature also deal 1d6 persistent bleed. They share your weapon’s runes with or without this feat."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Masterful Warden (Ranger's Bramble)",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Ranger's Bramble and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4878",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, fill a 5-foot burst with brambles that slow, hold and bleed whoever stays there."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Masterful Warden (Threatening Mimicry)",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Threatening Mimicry and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4878",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, frighten every foe within 10 feet that fails a Will save, and most that do not."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Masterful Warden (Warning Stripes)",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Warning Stripes and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 159",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4878",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and one action, foes that hit you with their bodies take 2d8 poison for a minute."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Nature Prowler",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Stalk your prey unseen.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Howl of the Wild pg. 59",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5411",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You Sneak at full Speed. If your prey has lost sight of you when your turn starts, it is off-guard to you for the whole turn."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Skirmish Strike",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Move and strike as one.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 160",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4880",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike and then Step for free, or Step first when the foe is just out of reach. Flourish.",
+      "grantsAction": "Skirmish Strike"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Snap Shot",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Use your bow for reactions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 160",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4881",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You can use Disrupt Prey with a bow against a foe right beside you."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Blind-Fight",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Investigator",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Fight what you cannot see.",
+    "prerequisiteText": "master in Perception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Perception"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4809",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You need no flat check against concealed foes, and only a DC 5 one against hidden foes."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Deadly Aim",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Ranger"
+    ],
+    "description": "A harder shot at a weak spot.",
+    "prerequisiteText": "weapon specialization",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Weapon Specialization"
+    ],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4883",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A Strike with your bow against your prey, with −2 to hit and 4 more damage. Flourish.",
+      "grantsAction": "Deadly Aim"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Eerie Environs",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid",
+      "Ranger"
+    ],
+    "description": "Frighten foes from hiding.",
+    "prerequisiteText": "Trained in Intimidation; Trained in Stealth",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Intimidation",
+      "Trained in Stealth"
+    ],
+    "sourceBook": "Dark Archive (Remastered) pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=8419",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You can Demoralize without giving away where you hide. A foe that has lost sight of you needs no common language."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Hazard Finder",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Sense traps and hazards.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4884",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+1 to notice hazards and to AC and saves against them."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Terrain Master",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Adapt to any natural terrain.",
+    "prerequisiteText": "Master in Survival; Favored Terrain",
+    "requiredFeats": [
+      "Favored Terrain"
+    ],
+    "requiredFeatures": [
+      "Master in Survival"
+    ],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4885",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "An hour of practice makes your surroundings your favored terrain."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Warden's Boon",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Share your hunt with an ally.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4886",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "An ally gains the benefits of Hunt Prey and your hunter’s edge against your prey until the end of their next turn.",
+      "grantsAction": "Warden's Boon"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Camouflage",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Vanish in plain sight.",
+    "prerequisiteText": "Master in Stealth",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Stealth"
+    ],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4887",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You can Hide and Sneak without cover or concealment. Every battlefield counts as natural terrain."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Dazzling Display",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Ranger",
+      "Rogue",
+      "Swashbuckler"
+    ],
+    "description": "Unnerve every foe with a flourish of your weapon.",
+    "prerequisiteText": "Expert in Intimidation",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert in Intimidation"
+    ],
+    "sourceBook": "Firebrands pg. 77",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4131",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Demoralize every foe within 30 feet, with +1 if your last action was a critical hit or felled a foe. Works once on each foe.",
+      "grantsAction": "Dazzling Display"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Haft Beatdown",
+    "level": 10,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Fighter",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "A long, brutal routine.",
+    "prerequisiteText": "Haft Striker Stance",
+    "requiredFeats": [
+      "Haft Striker Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 59",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7238",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Haft Striker Stance, strike a foe with your weapon and its haft, then again with both. The penalty only grows after each pair. Once a minute.",
+      "grantsAction": "Haft Beatdown"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Master Monster Hunter",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "You know every creature.",
+    "prerequisiteText": "Master in Nature; Monster Hunter",
+    "requiredFeats": [
+      "Monster Hunter"
+    ],
+    "requiredFeatures": [
+      "Master in Nature"
+    ],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4889",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You use Nature to Recall Knowledge about any creature, and Monster Hunter and Monster Warden also work on an ordinary success."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Peerless Warden (Gluttonous Growth)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Gluttonous Growth and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4890",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, fill a 20-foot burst with plants that grab whoever stays there and bite when you Sustain them."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Peerless Warden (Hunter's Vision)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Hunter's Vision and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4890",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and one action, mist and other concealment no longer hide your prey from its hunters."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Peerless Warden (Pack Breaker)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Pack Breaker and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4890",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, make a foe doubt its friends: it stops flanking and may lash out at anyone."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Peerless Warden (Pulverizing Wake)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Pulverizing Wake and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4890",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, make a melee Strike with 3d8 more sonic damage and blast a cone behind the foe."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Peerless Warden (Terrain Transposition)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Learn the warden spell Terrain Transposition and gain a Focus Point.",
+    "prerequisiteText": "Initiate Warden",
+    "requiredFeats": [
+      "Initiate Warden (Gravity Weapon)|Initiate Warden (Distracting Decoy)|Initiate Warden (Slime Spit)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4890",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "For a Focus Point and two actions, teleport up to 90 feet."
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Penetrating Shot",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Shoot through one foe to hit your prey.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4891",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Aim at a foe that stands between you and your prey. One roll with your bow hits both or either, with one damage roll. Counts as two attacks.",
+      "grantsAction": "Penetrating Shot"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Twin Riposte",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter",
+      "Ranger"
+    ],
+    "description": "Punish a clumsy attack.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 148",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4831",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "While you use Twin Parry, Strike a foe in reach that critically misses you in melee.",
+      "grantsAction": "Twin Riposte"
+    }
+  },
+  {
+    "className": "Ranger",
+    "name": "Warden's Step",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Ranger"
+    ],
+    "description": "Lead your allies quietly.",
+    "prerequisiteText": "Master in Stealth",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Stealth"
+    ],
+    "sourceBook": "Player Core pg. 161",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4892",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your allies can avoid notice with you while exploring."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Crane Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Crane wing attacks: 1d6 bludgeoning, agile, finesse. +1 AC. No other Strikes. Needs no armor. You also Leap 5 feet farther.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5976",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Crane wing attacks: 1d6 bludgeoning, agile, finesse. +1 AC. No other Strikes. Needs no armor. You also Leap 5 feet farther.",
+      "grantsAction": "Crane Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Dragon Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Dragon tail attacks: 1d10 bludgeoning, backswing. The first square of difficult terrain in each Stride does not slow you. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5977",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Dragon tail attacks: 1d10 bludgeoning, backswing. The first square of difficult terrain in each Stride does not slow you. Needs no armor.",
+      "grantsAction": "Dragon Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Gorilla Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Gorilla slam attacks: 1d8 bludgeoning, backswing, forceful, and usable to Grapple. No other Strikes.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Advanced Player's Guide pg. 128",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1733",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Gorilla slam attacks: 1d8 bludgeoning, backswing, forceful, and usable to Grapple. No other Strikes.",
+      "grantsAction": "Gorilla Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Monastic Archer Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Use Flurry of Blows with a longbow or shortbow at any range. One-inch Punch and Knockback Strike work with it within half its range. No other Strikes. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5978",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Use Flurry of Blows with a longbow or shortbow at any range. One-inch Punch and Knockback Strike work with it within half its range. No other Strikes. Needs no armor.",
+      "grantsAction": "Monastic Archer Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Monastic Weaponry",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Trains you with monk weapons, such as the staff, the bo staff and the temple sword. Flurry of Blows and your other Monk feats work with the ones for melee.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5979",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Trains you with monk weapons, such as the staff, the bo staff and the temple sword. Flurry of Blows and your other Monk feats work with the ones for melee."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Mountain Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Falling stone attacks: 1d8 bludgeoning, forceful. +4 item bonus to AC, but no Dexterity. +2 to your DC against being tripped, and −5 feet of Speed. No other Strikes. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 118",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5980",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Falling stone attacks: 1d8 bludgeoning, forceful. +4 item bonus to AC, but no Dexterity. +2 to your DC against being tripped, and −5 feet of Speed. No other Strikes. Needs no armor.",
+      "grantsAction": "Mountain Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Qi Spells (Inner Upheaval)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn inner upheaval: one action for a Flurry of Blows with +1 to hit and 1d6 more damage per hit. Gives 1 Focus Point.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5981",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn inner upheaval: one action for a Flurry of Blows with +1 to hit and 1d6 more damage per hit. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Qi Spells (Qi Rush)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn qi rush: one action to Stride twice, and you are concealed until your next turn. Gives 1 Focus Point.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5981",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn qi rush: one action to Stride twice, and you are concealed until your next turn. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Reflective Ripple Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance",
+      "Water"
+    ],
+    "description": "Stance. Flowing wave attacks: 1d6 bludgeoning, agile, finesse, and usable to Disarm and Trip. +1 to those checks, and +2 to your DC against being tripped. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rival Academies pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7493",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Flowing wave attacks: 1d6 bludgeoning, agile, finesse, and usable to Disarm and Trip. +1 to those checks, and +2 to your DC against being tripped. Needs no armor.",
+      "grantsAction": "Reflective Ripple Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Rushing Goat Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Ramming horn attacks: 1d8 bludgeoning, forceful, and usable to Shove. The first one after a Stride deals 1 more damage per weapon die. No other Strikes. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Tian Xia Character Guide pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7106",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Ramming horn attacks: 1d8 bludgeoning, forceful, and usable to Shove. The first one after a Stride deals 1 more damage per weapon die. No other Strikes. Needs no armor.",
+      "grantsAction": "Rushing Goat Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Stoked Flame Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance",
+      "Fire"
+    ],
+    "description": "Stance. Flashing spark attacks: 1d8 slashing, forceful, sweep. +5 feet of Speed. From level 5 a critical hit sets a foe alight for 1d6, or slows one that burns already. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Secrets of Magic pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2981",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Flashing spark attacks: 1d8 slashing, forceful, sweep. +5 feet of Speed. From level 5 a critical hit sets a foe alight for 1d6, or slows one that burns already. Needs no armor.",
+      "grantsAction": "Stoked Flame Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Stumbling Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Stumbling swing attacks: 1d8 bludgeoning, agile, backstabber, finesse. +1 to Feint. A foe that hits you in melee is off-guard against your next swing. No other Strikes.",
+    "prerequisiteText": "trained in Deception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Deception"
+    ],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5982",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Stumbling swing attacks: 1d8 bludgeoning, agile, backstabber, finesse. +1 to Feint. A foe that hits you in melee is off-guard against your next swing. No other Strikes.",
+      "grantsAction": "Stumbling Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Tiger Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Tiger claw attacks: 1d8 slashing, agile, finesse. A critical hit also deals 1d4 persistent bleed. You can Step 10 feet. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5983",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Tiger claw attacks: 1d8 slashing, agile, finesse. A critical hit also deals 1d4 persistent bleed. You can Step 10 feet. Needs no armor.",
+      "grantsAction": "Tiger Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Twisting Petal Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Gale blossom attacks: 1d6 slashing, agile, finesse, and usable to Shove. +1 to Shove and to Feint. Needs no armor.",
+    "prerequisiteText": "trained in Deception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Deception"
+    ],
+    "sourceBook": "Tian Xia Character Guide pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7107",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Gale blossom attacks: 1d6 slashing, agile, finesse, and usable to Shove. +1 to Shove and to Feint. Needs no armor.",
+      "grantsAction": "Twisting Petal Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Wolf Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Wolf jaw attacks: 1d8 piercing, agile, backstabber, finesse. They help you Trip a foe you flank. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5984",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Wolf jaw attacks: 1d8 piercing, agile, backstabber, finesse. They help you Trip a foe you flank. Needs no armor.",
+      "grantsAction": "Wolf Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Crushing Grab",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Your successful Grapples also deal bludgeoning damage equal to your Strength modifier.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 119",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5985",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Your successful Grapples also deal bludgeoning damage equal to your Strength modifier."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Dancing Leaf",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "You Leap 5 feet farther, which only matters for Flying Kick here.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5986",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You Leap 5 feet farther, which only matters for Flying Kick here."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Elemental Fist",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Inner upheaval can deal its extra damage as electricity, fire or cold. It picks what hurts the foe most.",
+    "prerequisiteText": "Qi Spells (Inner Upheaval)",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5987",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Inner upheaval can deal its extra damage as electricity, fire or cold. It picks what hurts the foe most."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Shooting Stars Stance",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Use Flurry of Blows and your other Monk feats with shuriken.",
+    "prerequisiteText": "Monastic Weaponry",
+    "requiredFeats": [
+      "Monastic Weaponry"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5988",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Use Flurry of Blows and your other Monk feats with shuriken.",
+      "grantsAction": "Shooting Stars Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Stunning Blows",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "When both Strikes of a Flurry of Blows go to one foe and either one hurts it, it must succeed at a Fortitude save or be stunned 1, or 3 on a critical failure. A foe of a higher level than you saves one degree better.",
+    "prerequisiteText": "Flurry of Blows",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Flurry of Blows"
+    ],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5989",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "When both Strikes of a Flurry of Blows go to one foe and either one hurts it, it must succeed at a Fortitude save or be stunned 1, or 3 on a critical failure. A foe of a higher level than you saves one degree better."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Cobra Stance",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Cobra fang attacks: 1d4 piercing, agile, deadly d10, finesse, and 1 persistent poison on a hit. +1 to Fortitude saves, and resistance to poison equal to half your level. No other Strikes.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5990",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Cobra fang attacks: 1d4 piercing, agile, deadly d10, finesse, and 1 persistent poison on a hit. +1 to Fortitude saves, and resistance to poison equal to half your level. No other Strikes.",
+      "grantsAction": "Cobra Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Deflect Projectile",
+    "level": 4,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "+4 AC against a physical ranged attack, with a free hand. Not against boulders, or when you are off-guard.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5991",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "+4 AC against a physical ranged attack, with a free hand. Not against boulders, or when you are off-guard.",
+      "grantsAction": "Deflect Projectile"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Flurry of Maneuvers",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Use Grapple, Reposition, Shove or Trip in place of the Strikes of a Flurry of Blows. The game offers the five most useful pairs, against one foe.",
+    "prerequisiteText": "expert in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert in Athletics"
+    ],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5992",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Use Grapple, Reposition, Shove or Trip in place of the Strikes of a Flurry of Blows. The game offers the five most useful pairs, against one foe."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Flying Kick",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Leap beside a foe and Strike it. You jump 10 feet, or 15 with a Speed of 30, over whatever is in between.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5993",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Leap beside a foe and Strike it. You jump 10 feet, or 15 with a Speed of 30, over whatever is in between.",
+      "grantsAction": "Flying Kick"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Guarded Movement",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "+4 AC against reactions that your movement triggers.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5994",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+4 AC against reactions that your movement triggers."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Harmonize Self",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn harmonize self: one action to regain 8 HP per rank above 1, or to counteract a poison. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5995",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn harmonize self: one action to regain 8 HP per rank above 1, or to counteract a poison. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Peafowl Stance",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Once per round, after you hit with a one-handed monk sword such as the temple sword, you can Step for free. No other Strikes.",
+    "prerequisiteText": "Monastic Weaponry",
+    "requiredFeats": [
+      "Monastic Weaponry"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Advanced Player's Guide pg. 128",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1739",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Once per round, after you hit with a one-handed monk sword such as the temple sword, you can Step for free. No other Strikes.",
+      "grantsAction": "Peafowl Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Stand Still",
+    "level": 4,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Strike a foe in reach that is about to move. A critical hit stops it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5996",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Strike a foe in reach that is about to move. A critical hit stops it.",
+      "grantsAction": "Stand Still"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Advanced Qi Spells (Qi Blast)",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn qi blast: a cone of force that hurts and pushes. It grows with the actions you spend. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5998",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn qi blast: a cone of force that hurts and pushes. It grows with the actions you spend. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Advanced Qi Spells (Shrink the Span)",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn shrink the span: one action to teleport up to your Speed. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5998",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn shrink the span: one action to teleport up to your Speed. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Align Qi",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "After you cast a qi spell, regain HP equal to your level plus your Wisdom modifier. Once per battle.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5999",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "After you cast a qi spell, regain HP equal to your level plus your Wisdom modifier. Once per battle.",
+      "grantsAction": "Align Qi"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Crane Flutter",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Crane Stance: your bonus to AC becomes +3 against one attack. If it misses and the attacker is in reach, Strike back at −2.",
+    "prerequisiteText": "Crane Stance",
+    "requiredFeats": [
+      "Crane Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6000",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "In Crane Stance: your bonus to AC becomes +3 against one attack. If it misses and the attacker is in reach, Strike back at −2.",
+      "grantsAction": "Crane Flutter"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Dragon Roar",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Auditory",
+      "Emotion",
+      "Fear",
+      "Mental"
+    ],
+    "description": "In Dragon Stance: foes within 15 feet make a Will save or are frightened 1, or 2 on a critical failure. Beside you they do not calm down. Your next hit on a frightened foe deals 4 more damage. Ready again after 1d4 rounds, and only once for each foe.",
+    "prerequisiteText": "Dragon Stance",
+    "requiredFeats": [
+      "Dragon Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 121",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6001",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Dragon Stance: foes within 15 feet make a Will save or are frightened 1, or 2 on a critical failure. Beside you they do not calm down. Your next hit on a frightened foe deals 4 more damage. Ready again after 1d4 rounds, and only once for each foe.",
+      "grantsAction": "Dragon Roar"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Gorilla Pound",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Emotion",
+      "Flourish",
+      "Mental"
+    ],
+    "description": "In Gorilla Stance: Demoralize a foe in reach, then Strike it for 3 more damage per point of frightened.",
+    "prerequisiteText": "expert in Intimidation; Gorilla Stance",
+    "requiredFeats": [
+      "Gorilla Stance"
+    ],
+    "requiredFeatures": [
+      "Expert in Intimidation"
+    ],
+    "sourceBook": "Advanced Player's Guide pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1741",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Gorilla Stance: Demoralize a foe in reach, then Strike it for 3 more damage per point of frightened.",
+      "grantsAction": "Gorilla Pound"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Inner Fire",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Stoked Flame Stance you resist cold and fire, half your level each. A foe that hits you with a part of its body takes fire damage equal to your Wisdom modifier, at least 1, once per turn.",
+    "prerequisiteText": "Stoked Flame Stance",
+    "requiredFeats": [
+      "Stoked Flame Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Secrets of Magic pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2982",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "In Stoked Flame Stance you resist cold and fire, half your level each. A foe that hits you with a part of its body takes fire damage equal to your Wisdom modifier, at least 1, once per turn."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Momentous Charge",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Rushing Goat Stance: Stride, then Strike. A hit pushes the foe 10 feet, and a critical hit also stuns it 1.",
+    "prerequisiteText": "Rushing Goat Stance",
+    "requiredFeats": [
+      "Rushing Goat Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Tian Xia Character Guide pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7109",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Rushing Goat Stance: Stride, then Strike. A hit pushes the foe 10 feet, and a critical hit also stuns it 1.",
+      "grantsAction": "Momentous Charge"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Mountain Stronghold",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Mountain Stance: +2 AC until your next turn. The stance also lets 1 point of Dexterity count for AC.",
+    "prerequisiteText": "Mountain Stance",
+    "requiredFeats": [
+      "Mountain Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 122",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6002",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Mountain Stance: +2 AC until your next turn. The stance also lets 1 point of Dexterity count for AC.",
+      "grantsAction": "Mountain Stronghold"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "One-inch Punch",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "One Strike with one more weapon die, or two more for three actions. Twice as many from level 10.",
+    "prerequisiteText": "expert strikes",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert Strikes"
+    ],
+    "sourceBook": "Player Core 2 pg. 122",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6003",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "One Strike with one more weapon die, or two more for three actions. Twice as many from level 10.",
+      "grantsAction": "One-inch Punch"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Return Fire",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Monastic Archer Stance: when Deflect Projectile stops an arrow, shoot it back with your own bow.",
+    "prerequisiteText": "Deflect Projectile; Monastic Archer Stance",
+    "requiredFeats": [
+      "Deflect Projectile",
+      "Monastic Archer Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 122",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6004",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "In Monastic Archer Stance: when Deflect Projectile stops an arrow, shoot it back with your own bow."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Stumbling Feint",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Stumbling Stance: Feint for free before a Flurry of Blows, unless the foe is off-guard already. Success leaves it off-guard to both Strikes.",
+    "prerequisiteText": "Stumbling Stance; expert in Deception",
+    "requiredFeats": [
+      "Stumbling Stance"
+    ],
+    "requiredFeatures": [
+      "Expert in Deception"
+    ],
+    "sourceBook": "Player Core 2 pg. 122",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6005",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "In Stumbling Stance: Feint for free before a Flurry of Blows, unless the foe is off-guard already. Success leaves it off-guard to both Strikes."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Tiger Slash",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Tiger Stance: one claw Strike with two more dice that also pushes the foe 5 feet, if it is not too large to Shove. On a critical hit your Strength adds to the bleeding.",
+    "prerequisiteText": "Tiger Stance",
+    "requiredFeats": [
+      "Tiger Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6006",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Tiger Stance: one claw Strike with two more dice that also pushes the foe 5 feet, if it is not too large to Shove. On a critical hit your Strength adds to the bleeding.",
+      "grantsAction": "Tiger Slash"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Water Step",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Shallow water does not slow your Strides.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6007",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Shallow water does not slow your Strides."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Whirling Throw",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Attack"
+    ],
+    "description": "Throw a foe you have grabbed 10 feet, plus 5 per point of Strength, with an Athletics check. It takes your Strength plus 1d6 damage per 10 feet, and lands prone on a critical success.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6008",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Throw a foe you have grabbed 10 feet, plus 5 per point of Strength, with an Athletics check. It takes your Strength plus 1d6 damage per 10 feet, and lands prone on a critical success.",
+      "grantsAction": "Whirling Throw"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Wolf Drag",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Wolf Stance: one wolf jaw Strike that is fatal d12 and knocks the foe prone.",
+    "prerequisiteText": "Wolf Stance",
+    "requiredFeats": [
+      "Wolf Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6009",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Wolf Stance: one wolf jaw Strike that is fatal d12 and knocks the foe prone.",
+      "grantsAction": "Wolf Drag"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Clinging Shadows Initiate",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn the clinging shadows stance, a qi spell. Shadow grasp attacks: 1d4 void, agile, with a reach of 10 feet that also works for Grapple. +2 to Grapple. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6010",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn the clinging shadows stance, a qi spell. Shadow grasp attacks: 1d4 void, agile, with a reach of 10 feet that also works for Grapple. +2 to Grapple. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Ironblood Stance",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Iron sweep attacks: 1d8 bludgeoning, sweep, and usable to Parry. Resistance 2 to all damage. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6011",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Iron sweep attacks: 1d8 bludgeoning, sweep, and usable to Parry. Resistance 2 to all damage. Needs no armor.",
+      "grantsAction": "Ironblood Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Mixed Maneuver",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Two different maneuvers against one foe or two, both without the penalty of the other. The game offers the three most useful pairs.",
+    "prerequisiteText": "master in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Athletics"
+    ],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6012",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Two different maneuvers against one foe or two, both without the penalty of the other. The game offers the three most useful pairs.",
+      "grantsAction": "Mixed Maneuver"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Pinning Fire",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "When both shots of a Flurry of Blows with a bow or shuriken hit one foe, it must succeed at a Reflex save or be pinned in place until it Escapes (DC 10).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6013",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When both shots of a Flurry of Blows with a bow or shuriken hit one foe, it must succeed at a Reflex save or be pinned in place until it Escapes (DC 10).",
+      "grantsAction": "Pinning Fire"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Projectile Snatching",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "When Deflect Projectile stops an attack, throw the projectile back at the attacker.",
+    "prerequisiteText": "Deflect Projectile",
+    "requiredFeats": [
+      "Deflect Projectile"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6014",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "When Deflect Projectile stops an attack, throw the projectile back at the attacker."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Rippling Spin",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk",
+      "Flourish",
+      "Occult",
+      "Water"
+    ],
+    "description": "In Reflective Ripple Stance: after a physical melee hit, Step around the attacker and Trip it, or Disarm it if it is down.",
+    "prerequisiteText": "Reflective Ripple Stance",
+    "requiredFeats": [
+      "Reflective Ripple Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Rival Academies pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7499",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "In Reflective Ripple Stance: after a physical melee hit, Step around the attacker and Trip it, or Disarm it if it is down.",
+      "grantsAction": "Rippling Spin"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Scattering in Spring",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "In Twisting Petal Stance: +2 AC against a melee attack from a foe in reach. If it misses, Shove the foe, or Feint when it is too large, and a success counts as a critical success.",
+    "prerequisiteText": "Twisting Petal Stance",
+    "requiredFeats": [
+      "Twisting Petal Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Tian Xia Character Guide pg. 120",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7111",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "In Twisting Petal Stance: +2 AC against a melee attack from a foe in reach. If it misses, Shove the foe, or Feint when it is too large, and a success counts as a critical success.",
+      "grantsAction": "Scattering in Spring"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Tangled Forest Stance",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Stance"
+    ],
+    "description": "Stance. Lashing branch attacks: 1d8 slashing, agile, finesse. A foe in reach that moves away must succeed at a Reflex save or an Athletics check, or lose that action. Needs no armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 123",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6015",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Lashing branch attacks: 1d8 slashing, agile, finesse. A foe in reach that moves away must succeed at a Reflex save or an Athletics check, or lose that action. Needs no armor.",
+      "grantsAction": "Tangled Forest Stance"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Wall Run",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Run up walls at your full Speed.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6016",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Run up walls at your full Speed."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Wild Winds Initiate",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn the wild winds stance, a qi spell. Wind crash attacks: ranged Strikes within 30 feet for 1d6 bludgeoning that ignore cover. +2 AC against ranged attacks. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6017",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn the wild winds stance, a qi spell. Wind crash attacks: ranged Strikes within 30 feet for 1d6 bludgeoning that ignore cover. +2 AC against ranged attacks. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Blazing Streak",
+    "level": 10,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Monk",
+      "Flourish"
+    ],
+    "description": "In Stoked Flame Stance: run up to twice your Speed and Strike up to four foes on the way. Those Strikes deal fire damage. You choose the first foe, and the others follow by distance.",
+    "prerequisiteText": "Stoked Flame Stance",
+    "requiredFeats": [
+      "Stoked Flame Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Secrets of Magic pg. 202",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2984",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Stoked Flame Stance: run up to twice your Speed and Strike up to four foes on the way. Those Strikes deal fire damage. You choose the first foe, and the others follow by distance.",
+      "grantsAction": "Blazing Streak"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Cobra Envenom",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Poison"
+    ],
+    "description": "In Cobra Stance: a Strike with 5 feet more reach. A hit deals 1d4 persistent poison per weapon die. Once per battle. The stance also gives +2 to Fortitude saves instead of +1.",
+    "prerequisiteText": "Cobra Stance; expert in unarmed attacks",
+    "requiredFeats": [
+      "Cobra Stance"
+    ],
+    "requiredFeatures": [
+      "Expert Strikes"
+    ],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6018",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Cobra Stance: a Strike with 5 feet more reach. A hit deals 1d4 persistent poison per weapon die. Once per battle. The stance also gives +2 to Fortitude saves instead of +1.",
+      "grantsAction": "Cobra Envenom"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Knockback Strike",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Monk",
+      "Concentrate"
+    ],
+    "description": "Strike, and on a hit Shove the foe with the same penalty. The Shove does not make later attacks harder.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6019",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike, and on a hit Shove the foe with the same penalty. The Shove does not make later attacks harder.",
+      "grantsAction": "Knockback Strike"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Peafowl Strut",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Flourish"
+    ],
+    "description": "In Peafowl Stance: Step up to twice, then Strike.",
+    "prerequisiteText": "Peafowl Stance",
+    "requiredFeats": [
+      "Peafowl Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Advanced Player's Guide pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1748",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "In Peafowl Stance: Step up to twice, then Strike.",
+      "grantsAction": "Peafowl Strut"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Prevailing Position",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Leave your stance for +4 AC against one attack, or +4 to a Reflex save against damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6020",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Leave your stance for +4 AC against one attack, or +4 to a Reflex save against damage.",
+      "grantsAction": "Prevailing Position"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Sleeper Hold",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk",
+      "Incapacitation"
+    ],
+    "description": "An Athletics check to Grapple a foe you already hold. A critical success puts it to sleep for a minute, or until something hurts it. A success makes it clumsy 1. One degree worse against a foe of a higher level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6021",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "An Athletics check to Grapple a foe you already hold. A critical success puts it to sleep for a minute, or until something hurts it. A success makes it clumsy 1. One degree worse against a foe of a higher level.",
+      "grantsAction": "Sleeper Hold"
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Wind Jump",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Learn wind jump: one action to fly at your Speed for a minute. Gives 1 Focus Point.",
+    "prerequisiteText": "Qi Spells",
+    "requiredFeats": [
+      "Qi Spells (Inner Upheaval)|Qi Spells (Qi Rush)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6022",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn wind jump: one action to fly at your Speed for a minute. Gives 1 Focus Point."
+    }
+  },
+  {
+    "className": "Monk",
+    "name": "Winding Flow",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Monk"
+    ],
+    "description": "Step and Stride with one action, or Stand and Stride when prone. Once per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 124",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6023",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Step and Stride with one action, or Stand and Stride when prone. Once per round.",
+      "grantsAction": "Winding Flow"
+    }
   }
 ]

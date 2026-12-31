@@ -12,6 +12,8 @@ export interface ModelSpec {
   tint: string | null;
   /** Materials of parts to leave off, such as a weapon. */
   without?: string[];
+  /** Other models fixed to its bones. `at` is measured in board tiles from between its feet. */
+  wearing?: { file: string; bone: string; height: number; at: number[] }[];
   clips: Partial<Record<ClipName, string>>;
 }
 export type ClipName = 'idle' | 'walk' | 'attack' | 'cast' | 'hit' | 'death';

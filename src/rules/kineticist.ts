@@ -875,7 +875,7 @@ function follow(e: Encounter, a: Combatant, name: string, at: Square): boolean {
   if (!FOLLOW.test(name)) return false;
   const k = e.kineticist, moving = e.order.find(u => name.endsWith(`: ${u.name}`)) ?? a;
   const walk = (u: Combatant, word: string, careful: boolean) => {
-    if (!careful && provoke(e, u, false)) return;
+    if (!careful && provoke(e, u, false, false, true)) return;
     const from = u.at;
     u.at = at;
     e.history.push(`${u.name} · ${word} ${from.feet(at)} ft`);
@@ -1128,7 +1128,7 @@ export function kineticistAct(e: Encounter, name: string, at: Square): boolean {
       return true;
     case 'Steam Leap': {
       e.history.push(`${a.name} · Steam Leap`);
-      if (provoke(e, a, false)) return true;
+      if (provoke(e, a, false, false, true)) return true;
       const from = a.at, passed = between(e, from, at);
       a.at = at;
       e.history.push(`${a.name} · Stride ${from.feet(at)} ft`);

@@ -1,16 +1,22 @@
+import { type Outfit, outfitOf } from './heroes';
 import { CLASS_TEXT } from '../data/actions';
-import { adaptedCantrips, armorTraining, attributeOrder, attributesOf, completeBuild, openChoices, resolve, type Resolved, skillBonus, skillPicks, startProblem } from '../rules/character';
-import { attributesAt, automaticBonuses } from '../rules/chassis';
+import { adaptedCantrips, armorTraining, attributeOrder, attributesOf, keyAttributes, openChoices, resolve, type Resolved, skillBonus, skillPicks, startProblem } from '../rules/character';
+import { attributesAt, automaticBonuses, chassisFor } from '../rules/chassis';
+import { blessedSpeed } from '../rules/champion';
 import { signed } from '../rules/checks';
 import type { Build, Builds } from '../rules/encounter';
-import { featsFor, featSlots, MAX_FEAT_LEVEL, validateSelection } from '../rules/feats';
+import { featsFor, MAX_FEAT_LEVEL, roomFor, validateSelection } from '../rules/feats';
 import {
   type Armor, armorChoices, armorLimit, armorRunesFor, BOSS, BOTH_HANDS, describeWeapon, FREE_HAND, otherHandChoices, STEEL_SHIELD, type Weapon, weaponChoices, weaponRunesFor, WEAPONS, worn,
 } from '../rules/gear';
+import { incredibleMovement } from '../rules/monk';
 import { ancestrySlots, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, type OriginFeat, placeOrigins, SKILL_FEATS } from '../rules/origins';
+import { amend, buildAt, buildsAt, forget, type Plan, planAt, type Plans, PLAN_LEVELS, sourceLevel, spread } from '../rules/plans';
 import { type Attribute, ATTRIBUTES, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
 import { adaptable, builtInCantrips, cantripChoices, cantripList, cantripsFor, isCaster, slotList, slotsFor, spellNamed, type SpellSpec, spellsFor } from '../rules/spells';
-import { SUBCLASSES } from '../rules/subclasses';
+import { curriculumFor, schoolRanks, schoolSpell } from '../rules/schools';
+import { choicesFor, SUBCLASSES } from '../rules/subclasses';
+import { ATTUNEMENT, BLENDING, blendsOf, NEXUS, openBlends, staffCharges, staffOf } from '../rules/theses';
 import { CLASS_NAMES, type ClassName, type FeatActionCost } from '../rules/types';
 import { spellText } from './describe';
 import { h, pips } from './dom';
@@ -37,14 +43,32 @@ const NO_EFFECT: Record<string, string> = {
   'Blind-Fight': 'Little effect here: it only helps you see through your own party’s mist.',
   'Shield your Eyes': 'Only a medusa uses visual effects.',
   'Person of Interest': 'Little effect here: it only names a lead, because Devise a Stratagem is always free.',
+
+  // Champion
+  'Divine Grace': 'Little effect here: only your own party’s spells could catch you.',
+  'Oath of the Defender': 'Only helps against Young Cinder Dragons and wyverns.',
+  'Oath of the Slayer': 'Only helps against Young Cinder Dragons and wyverns.',
+  'Sense Unholiness': 'No effect here: no enemy is unholy.',
+
+  // Monk
+  'Wall Run': 'No effect here: there are no walls to climb.',
+  'Elemental Fist': 'Matters against foes that are weak to electricity, fire or cold.',
+  'Water Step': 'Only matters on maps with shallow water.',
+  'Projectile Snatching': 'Only matters against foes that shoot or throw.',
+  'Deflect Projectile': 'Only matters against foes that shoot or throw.',
+  'Return Fire': 'Only matters against foes with bows.',
+
+  // Ranger
+  'Animal Empathy (Ranger)': 'No effect here: the wolves have made up their minds.',
+  'Hazard Finder': 'No effect here: there are no traps or hazards.',
+  'Terrain Master': 'No effect here: every battlefield already counts as your favored terrain.',
+  "Warden's Step": 'No effect here: it helps while exploring.',
+  'Far Shot': 'Little effect here: only thrown weapons and shortbows ever shoot past their range on this board.',
+  "Peerless Warden (Hunter's Vision)": 'Little effect here: it only helps you see through your own party’s mist.',
 };
 
 const COSTS: Record<FeatActionCost, string | number> = { Passive: 'Passive', Free: 0, Reaction: 'Reaction', OneAction: 1, TwoActions: 2, ThreeActions: 3 };
 const costMark = (cost: FeatActionCost) => (typeof COSTS[cost] === 'number' ? pips(COSTS[cost] as number) : h('span', { className: 'cost' }, COSTS[cost]));
-
-/** A legal hero for every class: hand-picked where the player chose, suggested otherwise. */
-export const partyBuilds = (level: number, builds: Builds, custom: readonly string[]): Builds =>
-  Object.fromEntries(CLASS_NAMES.map(name => [name, completeBuild(name, level, builds[name] ?? {}, custom.includes(name) ? builds[name]?.feats ?? [] : null)]));
 
 const openIn = (name: string, level: number, build: Build): number => Object.values(openChoices(name, level, build)).reduce((sum, n) => sum + n, 0);
 /** Feats and skills the party has not chosen yet. */
@@ -54,16 +78,22 @@ const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins
 type Tab = keyof typeof TABS;
 /** The choices each tab's reset button clears. */
 const RESETS: Partial<Record<Tab, (keyof Build)[]>> = {
-  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips'],
+  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats'],
 };
-const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate' };
+const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
   str: ['Strength', 'Melee attacks and damage, Athletics, and wearing heavier armor without penalties.'], dex: ['Dexterity', 'AC, Reflex saves, ranged and finesse attacks, Acrobatics, Stealth and Thievery.'],
   con: ['Constitution', 'Hit Points and Fortitude saves.'], int: ['Intelligence', 'More trained skills, Arcana, Occultism and Society.'],
   wis: ['Wisdom', 'Will saves, Perception, Medicine, Nature and Religion.'], cha: ['Charisma', 'Deception, Diplomacy, Intimidation and Performance.'],
 };
 
-interface PartyOptions { level: number; builds: Builds; custom: string[]; party: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[], party: string[]) => void; portrait: (name: string) => HTMLElement; /** Set while preparing a battle, to return there instead of restarting one. */ onBack?: () => void }
+interface PartyOptions {
+  level: number; plans: Plans; party: string[]; hero: ClassName; /** Draw a hero from head to toe. */ figure: (outfit: Outfit) => HTMLElement;
+  /** `restart` says whether the heroes of the battle being fought have changed. */
+  onApply: (plans: Plans, party: string[], restart: boolean) => void;
+  /** Set while preparing a battle, to return there instead of restarting one. */
+  onBack?: () => void;
+}
 
 /** A drop-down list. Groups become headings inside it. */
 function picker(label: string, value: string, groups: [title: string, options: [value: string, text: string][]][], onPick: (value: string) => void): HTMLElement {
@@ -73,59 +103,64 @@ function picker(label: string, value: string, groups: [title: string, options: [
 }
 const plain = (names: readonly string[]): [string, [string, string][]][] => [['', names.map(n => [n, n])]];
 
-/** Everything a player can choose for each hero. */
-export function openParty({ level, builds, custom, party, hero, onApply, portrait, onBack }: PartyOptions): void {
+/** Everything a player can choose for each hero, at each level. */
+export function openParty({ level: start, plans, party, hero, onApply, figure, onBack }: PartyOptions): void {
   // The player's own choices. Everything else is suggested, and follows from them.
-  const draft: Record<string, Partial<Build>> = structuredClone(builds), picked = new Set(custom), members = [...party];
-  let current: string = hero, preview = level, tab: Tab = 'gear', changed = false;
-  let build: Build, now: Resolved;
+  const draft: Plans = structuredClone(plans), members = [...party];
+  // `shown` can go beyond the levels that can be planned. Its numbers follow the last of those.
+  let current: string = hero, shown = start, level = start, tab: Tab = 'gear', changed = false;
+  let build: Build, now: Resolved, plan: Plan, last = '';
 
-  const own = () => (draft[current] ??= {});
-  const complete = (at: number) => completeBuild(current, at, draft[current] ?? {}, picked.has(current) ? draft[current]?.feats ?? [] : null);
-  /** Record a choice and redraw. */
-  const choose = (change: Partial<Build>) => { Object.assign(own(), change); changed = true; draw(); };
+  /** The heroes of the battle being fought, to tell whether it has to restart. */
+  const fighters = () => { const builds = buildsAt(draft, start); return JSON.stringify(members.map(name => [name, builds[name]])); };
+  const before = onBack ? '' : fighters();
+  /** Record a change to the hero at this level and redraw. */
+  const edit = (change: (plan: Plan) => void) => { amend(draft, current, level, change); changed = true; draw(); };
+  const choose = (change: Plan) => edit(p => Object.assign(p, change));
+  const drop = (keys: (keyof Build)[]) => edit(p => { for (const key of keys) delete p[key]; });
 
   const draw = () => {
-    const scroll = dialogScroll('.feat-list');
-    build = complete(level);
+    // Keep the place in a list while changing it, but start other lists from the top.
+    const scroll = dialogScroll('.feat-list'), here = `${current} ${tab}`, same = here === last;
+    last = here;
+    level = Math.min(shown, PLAN_LEVELS);
+    plan = planAt(draft, current, level);
+    build = buildAt(draft, current, level);
     now = resolve(current, level, build);
-    const c = preview === level ? now.sheet : resolve(current, preview, complete(preview)).sheet;
+    const beyond = shown > PLAN_LEVELS, c = beyond ? resolve(current, shown, buildAt(draft, current, shown)).sheet : now.sheet;
     const slots = Object.values(c.spellSlots), open = openChoices(current, level, build);
     if (tab === 'spells' && !isCaster(current)) tab = 'feats';
+    const page: Tab = beyond ? 'progress' : tab, restart = !onBack && changed && fighters() !== before;
     const waiting: Partial<Record<Tab, number>> = { feats: open.feats, origins: open.ancestry + open.general, skills: open.trained };
-    const { weapon, offhand } = c.loadout, dice = automaticBonuses(preview).dice;
+    const { weapon, offhand } = c.loadout, dice = automaticBonuses(shown).dice;
     const strike = (w: Weapon, attack: number, flat: number) => h('p', {}, h('b', {}, w.name), ` ${signed(attack)}, ${dice}d${w.sides}${flat ? signed(flat) : ''}`);
-    const reset = RESETS[tab];
+    const reset = RESETS[page];
     openDialog(`sheet party${onBack ? ' first' : ''}`,
       heading('Party', h('div', { className: 'tabs', role: 'tablist' }, CLASS_NAMES.map(name =>
         h('button', { className: `${name === current ? 'on' : ''}${members.includes(name) ? '' : ' away'}`, title: members.includes(name) ? '' : 'Not in the party', role: 'tab', ariaSelected: String(name === current), onClick: () => { current = name; draw(); } }, name)))),
       h('div', { className: 'sheet-body' },
         h('section', { className: 'summary' },
-          h('div', { className: 'identity' }, portrait(current), h('div', {}, h('h3', {}, current), h('p', {}, CLASS_TEXT[current as ClassName]))),
+          h('div', { className: 'identity' }, figure(outfitOf(current, now.build, c)), h('div', {}, h('h3', {}, current), h('p', {}, CLASS_TEXT[current as ClassName]))),
           membership(),
+          levelPicker(),
           SUBCLASSES[current] && subclassPicker(),
-          h('div', { className: 'stepper' },
-            h('button', { ariaLabel: 'Lower level', disabled: preview === 1, onClick: () => { preview--; draw(); } }, '−'),
-            h('strong', {}, `Level ${preview}`),
-            h('button', { ariaLabel: 'Higher level', disabled: preview === 20, onClick: () => { preview++; draw(); } }, '+')),
-          h('dl', { className: 'stats' }, stat('HP', c.maxHp), stat('AC', c.ac), stat('Speed', c.speed), stat('Class DC', c.classDc),
+          h('dl', { className: 'stats' }, stat('HP', c.maxHp), stat('AC', c.ac), stat('Speed', c.speed + (current === 'Monk' ? incredibleMovement(shown, c.armor.name) : current === 'Champion' ? blessedSpeed(build) : 0)), stat('Class DC', c.classDc),
             stat('Fortitude', signed(c.fort)), stat('Reflex', signed(c.reflex)), stat('Will', signed(c.will)), stat('Perception', signed(c.perception))),
           h('dl', { className: 'stats abilities' }, ATTRIBUTES.map(a => stat(a[0].toUpperCase() + a.slice(1), signed(c[a])))),
           h('div', { className: 'strikes' }, strike(weapon, c.attack, c.damage), offhand && strike(offhand, c.offhandAttack, c.offhandDamage), h('p', {}, `Wears ${c.armor.name.toLowerCase()}.`)),
           c.spellDc > 0 && slots.length > 0 && h('p', { className: 'slots' }, `Spell DC ${c.spellDc}, spell attack ${signed(c.spellAttack)}. Slots by rank: ${slots.join(', ')}.`)),
         h('section', { className: 'choices' },
-          h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => t !== 'spells' || isCaster(current)).map(t =>
-            h('button', { className: tab === t ? 'on' : '', onClick: () => { tab = t; draw(); } }, TABS[t], (waiting[t] ?? 0) > 0 && h('small', { title: `${waiting[t]} left to choose` }, ` +${waiting[t]}`)))),
-          h('div', { className: `feat-list ${tab}` }, PAGES[tab](),
-            reset && h('button', { className: 'reset', disabled: !reset.some(key => draft[current]?.[key]), onClick: () => { for (const key of reset) delete own()[key]; changed = true; draw(); } }, 'Use the suggestions'),
-            tab === 'feats' && h('button', { className: 'reset', disabled: !picked.has(current), onClick: () => { picked.delete(current); changed = true; draw(); } }, 'Use the suggestions')))),
+          h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => beyond ? t === 'progress' : t !== 'spells' || isCaster(current)).map(t =>
+            h('button', { className: page === t ? 'on' : '', onClick: () => { tab = t; draw(); } }, TABS[t], (waiting[t] ?? 0) > 0 && h('small', { title: `${waiting[t]} left to choose` }, ` +${waiting[t]}`)))),
+          h('div', { className: `feat-list ${page}` }, PAGES[page](),
+            reset && h('button', { className: 'reset', disabled: !reset.some(key => plan[key]), onClick: () => drop(reset) }, 'Use the suggestions')))),
       h('footer', { className: 'sheet-foot' },
         onBack && h('button', { onClick: onBack }, 'Back'),
-        h('button', { onClick: () => { picked.clear(); for (const name of Object.keys(draft)) draft[name] = { subclass: draft[name].subclass }; changed = true; draw(); } }, 'Use suggestions for everyone'),
+        h('button', { disabled: Object.keys(draft).length === 0, onClick: () => { for (const at of Object.keys(draft)) delete draft[Number(at)]; changed = true; draw(); } }, 'Use suggestions for every hero and level'),
         h('span', { className: 'spacer' }),
-        h('button', { className: 'primary', disabled: !changed, onClick: () => { if (!onBack) closeDialog(); onApply(draft as Builds, [...picked], members); } }, onBack ? 'Save' : 'Save and restart battle')));
+        h('button', { className: 'primary', disabled: !changed, onClick: () => { if (!onBack) closeDialog(); onApply(draft, members, restart); } }, restart ? 'Save and restart battle' : 'Save')));
     if (onBack) document.querySelector('#dialog .close')!.remove();
-    scroll();
+    if (same) scroll();
   };
 
   /** Whether this class is in the party, and who it would replace. */
@@ -136,9 +171,26 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
       h('button', { onClick: () => { members[members.indexOf(out.value)] = current; changed = true; draw(); } }, 'Join party'));
   };
 
-  const subclassPicker = () => h('label', { className: 'subclass' }, h('span', {}, LABELS[current]),
-    picker(LABELS[current], build.subclass!, plain(SUBCLASSES[current].map(s => s.name)), subclass => choose({ subclass })),
-    h('small', {}, SUBCLASSES[current].find(s => s.name === build.subclass)!.text));
+  /** Which level is being planned, and where its choices come from. */
+  const levelPicker = () => {
+    const from = sourceLevel(draft, current, level), pick = (at: number) => h('button', {
+      className: `${at === shown ? 'on' : ''}${draft[at]?.[current] ? ' own' : ''}`, ariaPressed: String(at === shown),
+      title: at > PLAN_LEVELS ? 'Numbers only. Battles go up to level 10.' : draft[at]?.[current] ? 'Has its own build' : '', onClick: () => { shown = at; draw(); },
+    }, at);
+    const row = (first: number, label: string) => h('div', { className: `segments levels${first > 1 ? ' later' : ''}`, role: 'group', ariaLabel: label }, Array.from({ length: 10 }, (_, i) => pick(first + i)));
+    return h('section', { className: 'plan' }, h('h4', {}, `Level ${shown}`), row(1, 'Level to edit'), row(11, 'Later levels, numbers only'),
+      h('p', { className: 'note' }, shown > PLAN_LEVELS ? 'Battles go up to level 10. These are the numbers only.' : from === null ? 'The suggested build. Change anything to make your own.'
+        : from === level ? `Level ${level} has its own build. Levels without one follow the nearest below.` : `Follows your level ${from} build. Changes here only count for level ${level}${level < PLAN_LEVELS ? ' and later levels without their own' : ''}.`),
+      shown <= PLAN_LEVELS && from !== null && h('div', { className: 'plan-actions' },
+        h('button', { onClick: () => { spread(draft, current, level); changed = true; draw(); } }, 'Use for every level'),
+        h('button', { disabled: from !== level, onClick: () => { forget(draft, current, level); changed = true; draw(); } }, 'Clear this level')));
+  };
+
+  const choicePicker = (label: string, value: string, options: { name: string; text: string }[], onPick: (value: string) => void) => h('label', { className: 'subclass' }, h('span', {}, label),
+    picker(label, value, plain(options.map(o => o.name)), onPick), h('small', {}, options.find(o => o.name === value)!.text));
+  /** The subclass, and the class choices beside it. */
+  const subclassPicker = () => h('div', { className: 'subclasses' }, choicePicker(LABELS[current], build.subclass!, SUBCLASSES[current], subclass => choose({ subclass })),
+    choicesFor(current, build.subclass!, level).map(({ key, label, options }) => choicePicker(label, build.choices![key], options, value => choose({ choices: { ...build.choices, [key]: value } }))));
 
   /** One drop-down with an explanation beside it. */
   const row = (label: string, control: HTMLElement, ...text: (string | false | undefined)[]) => h('div', { className: 'choice' }, h('span', {}, label), control, h('p', { className: 'feat-text' }, text.filter(Boolean).join(' ')));
@@ -146,12 +198,12 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
 
   // --- Attributes ---
   const attributes = () => {
-    const subclass = build.subclass!, order = attributeOrder(current, subclass), [key] = order;
-    const start = draft[current]?.start ?? attributesAt(order, 1), total = ATTRIBUTES.reduce((sum, a) => sum + start[a], 0), problem = startProblem(current, subclass, start);
+    const subclass = build.subclass!, order = attributeOrder(current, subclass), keys = keyAttributes(current, subclass);
+    const start = plan.start ?? attributesAt(order, 1), total = ATTRIBUTES.reduce((sum, a) => sum + start[a], 0), problem = startProblem(current, subclass, start);
     const set = (a: Attribute, by: number) => choose({ start: { ...start, [a]: start[a] + by } });
     const boosts = (at: 5 | 10, field: 'five' | 'ten') => {
       if (level < at) return h('p', { className: 'note' }, `Four more boosts come at level ${at}.`);
-      const chosen = draft[current]?.[field] ?? order, left = 4 - chosen.length;
+      const chosen = plan[field] ?? order, left = 4 - chosen.length;
       return h('section', {}, h('h4', {}, `Boosts at level ${at}`), h('div', { className: 'segments boosts', role: 'group', ariaLabel: `Boosts at level ${at}` }, ATTRIBUTES.map(a => {
         const on = chosen.includes(a);
         return h('button', { className: on ? 'on' : '', ariaPressed: String(on), disabled: !on && left <= 0, onClick: () => choose({ [field]: on ? chosen.filter(x => x !== a) : [...chosen, a] }) }, ATTRIBUTE_TEXT[a][0]);
@@ -161,8 +213,8 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
     return [h('p', { className: 'note' }, 'Level 1 boosts come from ancestry, background, class and four free ones. From +4, two boosts are needed for the next step.'),
       h('div', { className: 'scores' }, h('span', {}), h('span', {}, 'Level 1'), h('span', {}, `Level ${level}`), h('span', {}), ATTRIBUTES.flatMap(a => [
         h('b', {}, ATTRIBUTE_TEXT[a][0]),
-        h('span', { className: 'stepper' }, h('button', { ariaLabel: `Lower ${ATTRIBUTE_TEXT[a][0]}`, disabled: start[a] <= (a === key ? 1 : 0), onClick: () => set(a, -1) }, '−'), h('strong', {}, signed(start[a])),
-          h('button', { ariaLabel: `Raise ${ATTRIBUTE_TEXT[a][0]}`, disabled: total >= 9 || start[a] >= (a === key ? 4 : 3), onClick: () => set(a, 1) }, '+')),
+        h('span', { className: 'stepper' }, h('button', { ariaLabel: `Lower ${ATTRIBUTE_TEXT[a][0]}`, disabled: start[a] <= (keys.length === 1 && a === keys[0] ? 1 : 0), onClick: () => set(a, -1) }, '−'), h('strong', {}, signed(start[a])),
+          h('button', { ariaLabel: `Raise ${ATTRIBUTE_TEXT[a][0]}`, disabled: total >= 9 || start[a] >= (keys.includes(a) ? 4 : 3), onClick: () => set(a, 1) }, '+')),
         h('strong', { title: halves.has(a) ? 'Halfway to the next step' : '' }, `${signed(modifiers[a])}${halves.has(a) ? '½' : ''}`),
         h('span', { className: 'feat-text' }, ATTRIBUTE_TEXT[a][1])])),
       problem ? h('p', { className: 'feat-why' }, `${problem} Until this adds up, the suggested attributes apply.`) : h('p', { className: 'note' }, 'All nine boosts are spent.'),
@@ -179,7 +231,7 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
     return `${a.type === 'unarmored' ? 'No armor' : `${a.type[0].toUpperCase()}${a.type.slice(1)} armor`}: +${a.ac} AC, and at most +${a.dexCap} from Dexterity.${suit.speed > 0 ? ` Slows you by ${suit.speed} feet.` : ''}${suit.check > 0 ? ` −${suit.check} to Strength and Dexterity skills without Strength +${a.strength}.` : ''}${a.bulwark ? ' At least +3 on Reflex saves against damage.' : ''}`;
   };
   const gear = () => {
-    const subclass = build.subclass!, { loadout, armor } = now.sheet, general = build.general ?? [], trained = weaponChoices(current, level, subclass, general);
+    const subclass = build.subclass!, { loadout, armor } = now.sheet, general = build.general ?? [], trained = weaponChoices(current, level, subclass, [...general, ...build.feats]);
     const base = WEAPONS[loadout.weapon.name], hands = otherHandChoices(current, subclass, base.name, trained);
     const group = (title: string, test: (w: Weapon) => boolean): [string, [string, string][]] => [title, trained.filter(n => test(WEAPONS[n])).map(n => [n, n])];
     const suits = armorChoices(armorLimit(armorTraining(current, subclass), general), level), bonus = automaticBonuses(level);
@@ -252,15 +304,14 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
 
   // --- Class feats ---
   const feats = () => {
-    const subclass = build.subclass!, picks = build.feats, extra = build.ancestry?.includes('Natural Ambition') ? 1 : 0, total = featSlots(current, level, extra).length, { ranks } = now.sheet;
-    const legal = (names: string[]) => validateSelection(current, level, names, subclass, ranks, extra);
+    const subclass = build.subclass!, picks = build.feats, extra = build.ancestry?.includes('Natural Ambition') ? 1 : 0, choices = build.choices ?? {}, total = roomFor(current, level, subclass, choices, extra), { ranks } = now.sheet;
+    const legal = (names: string[]) => validateSelection(current, level, names, subclass, ranks, extra, choices);
     return [h('p', { className: 'note' }, total === 0 ? 'The first class feat comes at level 2.' : `${picks.length} of ${total} chosen for level ${level}.`),
       ...featsFor(current, MAX_FEAT_LEVEL).map(feat => {
         const chosen = picks.includes(feat.name), { valid, errors } = legal([...picks, feat.name]);
         const toggle = () => {
           const kept: string[] = [];
           for (const name of chosen ? picks.filter(p => p !== feat.name) : [...picks, feat.name]) if (legal([...kept, name]).valid) kept.push(name);
-          picked.add(current);
           choose({ feats: kept });
         };
         return h('label', { className: `feat ${chosen ? 'picked' : valid ? '' : 'locked'}` },
@@ -277,7 +328,7 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
   // --- Spells ---
   /** A spell for each slot, then the cantrips. */
   const spells = () => {
-    const known = cantripList(current, build.cantrips), limit = cantripChoices(current), fixed = builtInCantrips(current), spare = adaptedCantrips(now.sheet);
+    const known = cantripList(current, build.cantrips), limit = cantripChoices(current, build), fixed = builtInCantrips(current), spare = adaptedCantrips(now.sheet);
     const foreign = adaptable(current), borrowed = known.filter(n => foreign.some(s => s.name === n));
     const cantrip = (spec: SpellSpec, away = false) => {
       const on = known.includes(spec.name), kin = !away || borrowed.length === 0 || spec.traditions.some(t => spellNamed(borrowed[0])!.traditions.includes(t));
@@ -286,19 +337,54 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
         h('input', { type: 'checkbox', checked: on, disabled: full, onChange: () => choose({ cantrips: on ? known.filter(n => n !== spec.name) : [...known, spec.name] }) }),
         h('span', { className: 'feat-name' }, spec.name, pips(spec.actions)), h('span', {}), h('span', { className: 'feat-text' }, spellText(spec)));
     };
-    return [h('p', { className: 'note' }, 'Pick a spell for every slot. The same spell can fill several.'),
-      ...Object.entries(slotsFor(current, level, build.subclass!)).map(([rank, slots]) => {
+    const taught = schoolRanks(current, build.subclass!, level), highest = top();
+    /** The Wizard's extra slot for a rank, or cantrip, from the school's curriculum. */
+    const lesson = (rank: number) => {
+      const legal = curriculumFor(build.subclass!, rank), name = schoolSpell(build.subclass!, rank, build.school).name;
+      return h('div', { className: 'slot' }, picker(rank === 0 ? 'Curriculum cantrip' : `Rank ${rank}, curriculum slot`, name, [['Curriculum', legal.map((s): [string, string] => [s.name, rank > s.baseRank && rank > 0 ? `${s.name} (${s.baseRank})` : s.name])]],
+        value => choose({ school: { ...build.school, [rank]: value } })), h('span', { className: 'feat-text' }, h('b', {}, 'Curriculum. '), spellText(spellNamed(name)!, rank || highest)));
+    };
+    return [h('p', { className: 'note' }, 'Pick a spell for every slot. The same spell can fill several.'), current === 'Wizard' && thesis(),
+      ...Object.entries(slotsFor(current, level, build.subclass!, build)).map(([rank, slots]) => {
         const chosen = slotList(current, Number(rank), slots, build.spells?.[rank]), pool = spellsFor(current, Number(rank));
         const group = (title: string, test: (s: SpellSpec) => boolean): [string, [string, string][]] => [title, pool.filter(test).map(s => [s.name, s.baseRank < Number(rank) ? `${s.name} (${s.baseRank})` : s.name])];
         const harms = (s: SpellSpec) => s.aim === 'foe' && s.defense !== 'None';
         return h('section', {}, h('h4', {}, `Rank ${rank}`), chosen.map((name, i) => h('div', { className: 'slot' },
           picker(`Rank ${rank}, slot ${i + 1}`, name, [group('Against foes', harms), group('Help and terrain', s => !harms(s))], value => choose({ spells: { ...build.spells, [rank]: swap(chosen, i, value) } })),
-          h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))));
+          h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))), taught.includes(Number(rank)) && lesson(Number(rank)));
       }),
-      h('section', {}, h('h4', {}, 'Cantrips'), h('p', { className: 'note' }, `${known.length} of ${limit} chosen.${fixed.length > 0 ? ` Always has ${fixed.join(' and ')}.` : ''}`), cantripsFor(current).map(s => cantrip(s))),
+      h('section', {}, h('h4', {}, 'Cantrips'), h('p', { className: 'note' }, `${known.length} of ${limit} chosen.${fixed.length > 0 ? ` Always has ${fixed.join(' and ')}.` : ''}`), taught.includes(0) && lesson(0), cantripsFor(current).map(s => cantrip(s))),
       spare > 0 && h('section', {}, h('h4', {}, 'Adapted cantrips'), h('p', { className: 'note' }, `${borrowed.length} of ${spare} chosen, from another tradition. They count towards your cantrips.`), foreign.map(s => cantrip(s, true)))];
   };
 
-  const PAGES: Record<Tab, () => (Node | string | false | null)[]> = { attributes, gear, skills, origins, feats, spells, progress: () => [h('ul', { className: 'features' }, now.sheet.features.map(f => h('li', {}, f)))] };
+  /** What the Wizard's thesis does to the slots. */
+  const thesis = () => {
+    const name = build.choices!.thesis, subclass = build.subclass!, box = (...content: (Node | string | false)[]) => h('section', {}, h('h4', {}, name), content);
+    if (name === ATTUNEMENT) return box(h('p', { className: 'note' }, `The familiar gives you one more cantrip${level >= 7 ? ' and one more slot, three ranks below your highest' : ', and one more slot from level 7'}.`));
+    if (name === BLENDING) {
+      const { kept } = blendsOf(current, level, subclass, build), more = openBlends(current, level, subclass, build), label = ([from, to]: [number, number]) => `Two rank ${from} slots for one of rank ${to}`;
+      return box(h('p', { className: 'note' }, level < 3 ? 'There is nothing to trade before level 3.' : 'Trade two slots of one rank for one slot up to two ranks higher.'),
+        h('div', { className: 'plan-actions' }, kept.map((trade, i) => h('button', { className: 'on', title: 'Undo this trade', onClick: () => choose({ blend: kept.filter((_, j) => j !== i) }) }, `${label(trade)} ×`)),
+          more.map(trade => h('button', { onClick: () => choose({ blend: [...kept, trade] }) }, label(trade)))));
+    }
+    if (name !== NEXUS) return false;
+    const { staff } = staffOf(current, level, build), ranks = Array.from({ length: top() }, (_, i) => String(i + 1)), held = now.sheet.loadout.weapon.name === 'Staff';
+    const set = (change: Build['staff']) => choose({ staff: { ...build.staff, ...change } }), charges = staff!.charge.reduce((sum, rank) => sum + rank, 0);
+    return box(!held && h('p', { className: 'feat-why' }, 'Choose a staff as your main weapon to use it.'),
+      row('Spell', picker('Spell in the staff', staff!.spell, plain(spellsFor(current, 1).map(s => s.name)), spell => set({ spell })), spellText(spellNamed(staff!.spell)!, 1)),
+      row('Cantrip', picker('Cantrip in the staff', staff!.cantrip, plain(cantripsFor(current).map(s => s.name)), cantrip => set({ cantrip })), spellText(spellNamed(staff!.cantrip)!)),
+      ...Array.from({ length: staffCharges(level) }, (_, i) => row(`Slot ${i + 1} given up`, picker(`Slot ${i + 1} given up for charges`, String(staff!.charge[i] ?? ''), [['', [['', 'None'], ...ranks.map((r): [string, string] => [r, `Rank ${r}`])]]],
+        value => set({ charge: [...staff!.charge.slice(0, i), ...(value ? [Number(value)] : []), ...staff!.charge.slice(i + 1)] })), i === 0 && `Gives charges equal to its rank. The staff has ${charges}, and each casts its spell once.`)));
+  };
+  const top = () => Math.trunc((level + 1) / 2);
+
+  // --- Features ---
+  /** What each level adds, up to 20. */
+  const progress = () => Array.from({ length: 20 }, (_, i) => i + 1).map(at => {
+    const before = at > 1 ? chassisFor(current, at - 1, build.subclass).features : [], gained = chassisFor(current, at, build.subclass).features.filter(f => !before.includes(f));
+    return gained.length > 0 && h('section', { className: at > shown ? 'ahead' : '' }, h('h4', {}, `Level ${at}`), h('p', {}, gained.join(', ')));
+  });
+
+  const PAGES: Record<Tab, () => (Node | string | false | null)[]> = { attributes, gear, skills, origins, feats, spells, progress };
   draw();
 }

@@ -8,21 +8,25 @@ import { adjust, attack, canStrike, damage, provoke, type Recent, spellTargetsFo
 import { Combatant } from './combatant';
 import { cure, rouse, runHazards, tickEffects, type Zone } from './effects';
 import { DruidState, druidAct, druidOptions, druidSetup, druidTurnStart, eatFruit, fruitOptions, ignoresRough } from './druid';
-import { FighterState, fighterAct, fighterBeforeEnemy, fighterOptions, fighterTurnStart, settleNerves } from './fighter';
+import { FighterState, fighterAct, fighterOptions, fighterTurnStart, settleNerves } from './fighter';
 import { heldWeapon, offhandProfile, type Swing } from './arms';
-import { advanceSquares, battleCries, demoralize, DIVERSION, dropHolds, maneuver, maneuverOptions, skillMod, stepSquares } from './maneuvers';
+import { advanceSquares, battleCries, demoralize, DIVERSION, dropHolds, maneuver, maneuverOptions, skillMod, longStep, stepSquares } from './maneuvers';
 import { RogueState, rogueAct, rogueOptions, rogueTurnEnd, rogueTurnStart } from './rogue';
 import { reveal, settleHiding, stealth } from './stealth';
 import { type DamageKind, spellKind } from './defenses';
-import { evaluateFeats } from './feats';
+import { blessedRune, blessedShield, ChampionState } from './champion';
+import { evaluateFeats, grantedFeats } from './feats';
 import { worn } from './gear';
 import { Grid, sq, type Square, type Travel } from './grid';
 import { GuardianState, guardianAct, guardianIsImmobilized, guardianMoves, guardianOnAfterMove, guardianOnTurnEnd, guardianOnTurnStart, guardianOptions } from './guardian';
+import { beforeEnemy, classAct, classOptions, onMoved, onSetup, onTurnEnd, onTurnStart, quenchBonus, speedChange, surefooted } from './hooks';
 import { InvestigatorState, investigatorAct, investigatorBlocksStrike, investigatorEndTurnTick, investigatorOptions, investigatorStartTurn } from './investigator';
 import { conjuredAct, conjuredOptions, kineticistAct, kineticistAfterAction, kineticistBesiege, kineticistDrag, kineticistOnMove, kineticistOptions, kineticistSpeed, KineticistState, kineticistTurnEnd, kineticistTurnStart } from './kineticist';
 import { deduce, type Defense, type Range, recall, recallTargets } from './knowledge';
-import { MagusState, magusAct, magusBeforeEnemyMove, magusBeforeEnemyRanged, magusEnterCascade, magusOnTurnEnd, magusOnTurnStart, magusOptions, magusRoundStart, magusSpeedBonus } from './magus';
+import { MagusState, magusAct, magusEnterCascade, magusOnTurnEnd, magusOnTurnStart, magusOptions, magusRoundStart, magusSpeedBonus } from './magus';
+import { MonkState, monkLimit } from './monk';
 import { afterMonsterStrike, frozenTurnEnd, monsterSpecial, recoverGrip, strikeLabel } from './monsters';
+import { RangerState } from './ranger';
 import { Question, type ReactionMode } from './reactions';
 import { Rng } from './rng';
 import { settleSave } from './saves';
@@ -97,6 +101,9 @@ export class Encounter {
   readonly rogue = new RogueState();
   readonly druid = new DruidState();
   readonly kineticist = new KineticistState();
+  readonly champion = new ChampionState();
+  readonly monk = new MonkState();
+  readonly ranger = new RangerState();
   /** A flourish was used this turn. */
   flourished = false;
   /** Areas changed by spells. */
@@ -163,9 +170,11 @@ export class Encounter {
     });
     this.order.sort((a, b) => b.initiative - a.initiative || Number(b.hostile) - Number(a.hostile));
     druidSetup(this);
+    onSetup(this);
     this.history.push(`Round 1 · ${this.active.name} acts first`);
     fighterTurnStart(this, this.active);
     battleCries(this);
+    onTurnStart(this, this.active);
   }
 
   private createHero(name: string, choices: Build): Combatant {
@@ -173,18 +182,19 @@ export class Encounter {
     const { sheet: c, build: chosen, errors } = resolve(name, level, choices);
     if (errors.length > 0) throw new Error(errors.join(' '));
     const subclass = chosen.subclass!, { weapon, offhand } = c.loadout, extras = new Set(c.extras);
-    const build = evaluateFeats(name, level, chosen.feats, subclass);
+    const build = evaluateFeats(name, level, [...grantedFeats(name, chosen.choices), ...chosen.feats], subclass);
     const harmful = subclass.endsWith(HARMFUL);
     const fontSlots = name === 'Cleric' ? Object.values(c.bonusSpellSlots).reduce((sum, n) => sum + n, 0) : 0;
     // Emblazon Armament tracks a Cleric's shield itself.
     const hardness = !weapon.shield || chosen.feats.includes('Emblazon Armament') ? 0 : level >= 10 ? 13 : level >= 7 ? 10 : level >= 4 ? 8 : 5;
+    const holy = blessedShield(chosen, level, hardness);
     const hero = new Combatant({
       id: this.order.length, name, hostile: false, at: HERO_STARTS[this.order.length], maxHp: c.maxHp, baseAc: c.ac, attack: c.attack, speed: c.speed, initiative: 0,
       fort: c.fort, reflex: c.reflex, will: c.will, perception: c.perception, dc: name === 'Kineticist' ? c.classDc : c.spellDc, classDc: c.classDc, str: c.str, con: c.con, int: c.int, wis: c.wis, dex: c.dex, cha: c.cha,
-      weapon, offhand, swing: c.swing, offhandAttack: c.offhandAttack, offhandBonus: c.offhandDamage, weaponRunes: chosen.weaponRunes, armorRunes: chosen.armorRunes, suit: { name: c.armor.name, ...worn(c.armor, c.str, c.dex) },
-      ranks: c.ranks, skillItem: c.skillItem, checkPenalty: c.checkPenalty, extras: c.extras, bulwark: c.armor.bulwark,
+      weapon, offhand, swing: c.swing, offhandAttack: c.offhandAttack, offhandBonus: c.offhandDamage, weaponRunes: [...chosen.weaponRunes ?? [], ...blessedRune(chosen, weapon)], armorRunes: chosen.armorRunes, suit: { name: c.armor.name, ...worn(c.armor, c.str, c.dex) },
+      choices: chosen.choices, ranks: c.ranks, skillItem: c.skillItem, checkPenalty: c.checkPenalty, extras: c.extras, bulwark: c.armor.bulwark,
       blocks: c.features.includes('Shield Block') || extras.has('Shield Block') || subclass === 'Sparkling Targe',
-      build, hardness: hardness > 0 ? hardness + build.shieldHardnessBonus : 0, shieldMax: hardness * (level >= 4 ? 8 : 4),
+      build, hardness: hardness > 0 ? (holy?.hardness ?? hardness) + build.shieldHardnessBonus : 0, shieldMax: holy?.hp ?? hardness * (level >= 4 ? 8 : 4),
       dice: level >= 4 ? 2 : 1, sides: weapon.sides, reach: weapon.reach, rangeIncrement: weapon.rangeIncrement, bonus: c.damage,
       font: harmful ? 0 : fontSlots,
     });
@@ -195,6 +205,7 @@ export class Encounter {
     if (harmful) hero.slots[this.rank] += fontSlots;
     hero.chosenSpells = chosen.spells ?? {};
     hero.chosenCantrips = chosen.cantrips ?? null;
+    hero.chosenSchool = chosen.school ?? {};
     this.builds[name] = chosen;
     return hero;
   }
@@ -285,6 +296,7 @@ export class Encounter {
     if (this.result) return;
     rogueTurnEnd(this, this.active);
     kineticistTurnEnd(this, this.active);
+    onTurnEnd(this, this.active);
     if (this.result) return;
     sustainEnd(this, this.active);
     this.freeStep = this.advance = this.recalled = this.glided = false;
@@ -333,11 +345,12 @@ export class Encounter {
     if (this.active.level('regeneration') > 0) this.active.hp = Math.min(this.active.maxHp, this.active.hp + this.active.level('regeneration'));
     runHazards(this, this.active, 'start');
     kineticistTurnStart(this, this.active);
+    onTurnStart(this, this.active);
   }
 
   /** The flat check that ends persistent damage. A Quenching rune helps against fire and acid. */
   private quenchDc(unit: Combatant, kind: DamageKind): number {
-    return (kind === 'Fire' || kind === 'Acid') && unit.armorRunes.includes('Quenching') ? (this.level >= 10 ? 10 : 12) : 15;
+    return ((kind === 'Fire' || kind === 'Acid') && unit.armorRunes.includes('Quenching') ? (this.level >= 10 ? 10 : 12) : 15) - quenchBonus(this, unit, kind);
   }
 
   /** Persistent damage other than fire, and the flat check that ends each kind. */
@@ -397,7 +410,8 @@ export class Encounter {
     const allies = new Set(this.order.filter(u => (u.hostile === a.hostile && u.hp > 0) || (!u.hostile && u.hp <= 0)).map(u => u.at));
     const foes = new Set(this.order.filter(u => u.hostile !== a.hostile && u.hp > 0).map(u => u.at));
     this.board.drag = kineticistDrag(this, a);
-    try { return guardianMoves(this, a, speed, this.odd, allies, foes, ignoresRough(a, this)); } finally { this.board.drag = null; }
+    this.board.glide = a.stance?.name === 'Dragon Stance' && !a.prone;
+    try { return guardianMoves(this, a, speed, this.odd, allies, foes, surefooted(this, a, ignoresRough(a, this))); } finally { this.board.drag = null; this.board.glide = false; }
   }
 
   /** How far a prone creature crawls. Nimble Crawl allows half its Speed, or all of it for a master. */
@@ -409,7 +423,7 @@ export class Encounter {
   /** Speed with every bonus and penalty, never below 5 feet. */
   speedOf(a: Combatant): number {
     const bonus = Math.max(a.heroic ? 5 : 0, magusSpeedBonus(a), a.level('speedBonus'));
-    return Math.max(5, kineticistSpeed(this, a, a.speed + bonus - Math.max(clericSpeedPenalty(this, a), a.level('speedPenalty'))));
+    return Math.max(5, kineticistSpeed(this, a, a.speed + bonus + speedChange(this, a) - Math.max(clericSpeedPenalty(this, a), a.level('speedPenalty'))));
   }
 
   /** Whether an action can be paid for, counting a hasted action for a Strike or Stride. */
@@ -433,6 +447,7 @@ export class Encounter {
       // Shove Down follows a Shove without costing an action.
       if (a.name === 'Rogue') for (const option of rogueOptions(this)) if (option.cost === 0) yield option;
       if (a.name === 'Kineticist') for (const option of kineticistOptions(this)) if (option.cost === 0) yield option;
+      if (!a.hostile && !a.form) for (const option of classOptions(this, a)) if (option.cost === 0) yield option;
       return;
     }
     for (const option of this.listActions()) if (this.affords(option.name, option.cost)) yield option;
@@ -447,7 +462,7 @@ export class Encounter {
     const moves = this.moves();
     yield { name: a.prone ? 'Crawl' : 'Stride', cost: 1, targets: [...moves.keys()] };
     if (!a.prone && !a.hostile)
-      yield { name: 'Step', cost: 1, targets: a.has('Feather Step') ? stepSquares(this, a) : [...moves].filter(([cell, travel]) => travel.feet === 5 && !this.board.rough.has(cell)).map(([cell]) => cell) };
+      yield { name: 'Step', cost: 1, targets: a.has('Feather Step') || longStep(this, a) ? stepSquares(this, a) : [...moves].filter(([cell, travel]) => travel.feet === 5 && !this.board.rough.has(cell)).map(([cell]) => cell) };
     if (a.holds.length > 0) yield { name: 'Escape', cost: 1, targets: [a.at] };
     if (a.prone && !guardianIsImmobilized(this, a) && !a.held) yield a.has('Kip Up') ? { name: 'Kip Up', cost: 0, targets: [a.at] } : { name: 'Stand', cost: 1, targets: [a.at] };
     if (a.form) {
@@ -512,6 +527,7 @@ export class Encounter {
         break;
       }
     }
+    yield* classOptions(this, a);
     yield* spellOptions(this);
   }
 
@@ -548,7 +564,7 @@ export class Encounter {
       if (this.attacks > attacksBefore || !a.takingCover) a.coverSquare = null;
       this.shape = '';
       // Doing anything but a Step gives a hidden hero away.
-      if (!asked && !a.hostile && !/Step$|^(Hide|Sneak)$/.test(name)) reveal(this, a);
+      if (!asked && !a.hostile && !/Step$|^(Hide|Sneak)$/.test(name) && !(name === 'Demoralize' && a.has('Eerie Environs'))) reveal(this, a);
       if (!a.hostile && !/Step$|^(Create a Diversion|Hide|Sneak)$/.test(name) && option.cost > 0)
         for (const foe of this.order) foe.effects = foe.effects.filter(x => x.name !== DIVERSION || x.source !== a.id);
       wizardAfterAction(this);
@@ -579,6 +595,7 @@ export class Encounter {
     if (a.name === 'Rogue' && rogueAct(this, name, at)) return true;
     if (a.name === 'Druid' && druidAct(this, name, at)) return true;
     if (a.name === 'Kineticist' && kineticistAct(this, name, at)) return true;
+    if (!a.hostile && classAct(this, name, at)) return true;
     if (conjuredAct(this, name)) return true;
     if (name === 'Eat Fruit') { eatFruit(this); return true; }
     if (maneuver(this, name, at)) return true;
@@ -590,14 +607,14 @@ export class Encounter {
       return true;
     }
     const sneaking = name === 'Sneak', move = sneaking || name === 'Stride' || name === 'Crawl' || name === 'Stand';
-    if (a.hostile && move && (magusBeforeEnemyMove(this, a) || fighterBeforeEnemy(this, a, 'move'))) return true;
+    if (a.hostile && move && beforeEnemy(this, a, 'move')) return true;
     const casting = a.hostile ? null : findSpell(this, name);
     const manipulate = MANIPULATE_ACTIONS.has(name) || (casting !== null && !name.startsWith('Sustain') && !casting.spell.traits.includes('verbal'));
     const shot = a.rangeIncrement > 0 && name === 'Strike' && this.fighter.stance !== 'Mobile Shot Stance';
     const travelled = name === 'Stride' ? this.moves().get(at)?.feet ?? 0 : Infinity;
     // Mobility and Shielded Stride let a hero slip away at half Speed.
     const careful = travelled * 2 <= this.speedOf(a) && (a.has('Mobility') || (a.has('Shielded Stride') && a.shield > 0));
-    if (!a.hostile && ((move && !careful) || manipulate || shot) && provoke(this, a, manipulate, sneaking)) {
+    if (!a.hostile && ((move && !careful) || manipulate || shot) && provoke(this, a, manipulate, sneaking, move)) {
       if (name === 'Spellstrike') a.charged = false;
       if (name === 'Heal' || name === 'Heal touch') a.font--;
       loseSpell(this, name);
@@ -612,6 +629,7 @@ export class Encounter {
       this.history.push(`${a.name} · ${name} ${travel.feet} ft`);
       if (name !== 'Step') { guardianOnAfterMove(this, a, from); runHazards(this, a, 'enter', from); }
       kineticistOnMove(this, a, from, name !== 'Stride' && !sneaking);
+      onMoved(this, a, from, name === 'Step');
       if (sneaking && a.hp > 0) stealth(this, a, true);
       return true;
     }
@@ -677,6 +695,8 @@ export class Encounter {
   targetLimit(name: string): number {
     if (name === 'Electric Arc' || name === 'Swipe') return 2;
     if (name === 'Double Shot') return 2;
+    const strikes = monkLimit(this, name);
+    if (strikes > 0) return strikes;
     const match = findSpell(this, name);
     if (!match) return 1;
     if (match.spell.area === 'TwoTargets') return 2;
@@ -708,12 +728,13 @@ export class Encounter {
     if ((this.actions === 0 && !this.extraAction) || a.hp <= 0) { this.endTurn(); return; }
     if (this.obeyFear(a)) return;
     const tauntOrder = (u: Combatant) => (a.taunted && u.name === 'Guardian' ? 0 : 1);
-    const heroes = this.order.filter(u => !u.hostile && u.hp > 0 && !petrified(this, u))
+    const heroes = this.order.filter(u => !u.hostile && u.hp > 0 && !petrified(this, u) && !a.from('charmed', u))
       .sort((x, y) => tauntOrder(x) - tauntOrder(y) || a.at.feet(x.at) - a.at.feet(y.at) || x.hp - y.hp);
     const { held } = a;
+    if (heroes.length === 0) { this.endTurn(); return; }
     if (a.level('restrained') > 0) { if (a.holds.length > 0) this.act('Escape', a.at); else this.endTurn(); return; }
     if (rampage(this, a)) return;
-    if ((a.gripLost || a.level('disarmed') > 0) && recoverGrip(this)) { fighterBeforeEnemy(this, a, 'handle'); return; }
+    if ((a.gripLost || a.level('disarmed') > 0) && recoverGrip(this)) { beforeEnemy(this, a, 'handle'); return; }
     if (a.prone && !held && !guardianIsImmobilized(this, a)) { this.act('Stand', a.at); return; }
     if (!a.taunted && tryFocusGaze(this, heroes)) return;
     if (monsterSpecial(this, heroes)) return;
@@ -721,7 +742,7 @@ export class Encounter {
       const strike = this.bestStrike(a, hero);
       if (!strike) continue;
       this.actions -= strike.actionCost;
-      if (strike.rangeIncrement > 0 && (magusBeforeEnemyRanged(this, a) || fighterBeforeEnemy(this, a, 'ranged'))) return;
+      if (strike.rangeIncrement > 0 && beforeEnemy(this, a, 'ranged')) return;
       this.history.push(`${a.name} · ${strikeLabel(a, strike.name)} → ${hero.name}`);
       afterMonsterStrike(this, a, hero, strike, attack(this, hero, 'Strike', strike));
       return;

@@ -24,13 +24,16 @@ export type Ranks = Partial<Record<Skill, number>>;
 
 /** Skills each class starts trained in, and how many more it picks before Intelligence. */
 const TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
-  Guardian: [['Athletics'], 3], Investigator: [['Society', 'Medicine'], 4], Cleric: [['Religion'], 3], Magus: [['Arcana'], 2], Wizard: [['Arcana'], 2],
+  Guardian: [['Athletics'], 3], Investigator: [['Society'], 4], Cleric: [['Religion'], 3], Magus: [['Arcana'], 2], Wizard: [['Arcana'], 2],
   // The Fighter picks Acrobatics or Athletics.
   Fighter: [[], 4], Rogue: [['Stealth'], 7], Druid: [['Nature'], 2], Kineticist: [['Nature'], 3],
+  // A Champion's third pick stands for the skill of their deity.
+  Champion: [['Religion'], 3], Monk: [[], 4], Ranger: [['Nature', 'Survival'], 4],
 };
 const SUBCLASS_TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Thief: [['Thievery'], 0], Scoundrel: [['Deception', 'Diplomacy'], 0], Ruffian: [['Intimidation'], 0], Mastermind: [['Society'], 1],
   Storm: [['Acrobatics'], 0], Untamed: [['Intimidation'], 0], Leaf: [['Diplomacy'], 0], Flame: [['Acrobatics'], 0], Wave: [['Medicine'], 0],
+  'Forensic Medicine': [['Medicine'], 0], Empiricism: [[], 1], Interrogation: [['Diplomacy'], 0], 'Alchemical Sciences': [['Crafting'], 0],
 };
 /** The skills a build raises first, then the ones it trains. */
 const PLANS: Record<string, Skill[]> = {
@@ -46,6 +49,12 @@ const PLANS: Record<string, Skill[]> = {
   Ruffian: ['Athletics', 'Intimidation', 'Medicine', 'Acrobatics', 'Deception', 'Thievery', 'Diplomacy', 'Nature', 'Society', 'Stealth'],
   Mastermind: ['Society', 'Arcana', 'Nature', 'Stealth', 'Deception', 'Acrobatics', 'Medicine', 'Diplomacy', 'Athletics', 'Thievery', 'Intimidation', 'Occultism'],
   Druid: ['Nature', 'Medicine', 'Athletics', 'Intimidation', 'Acrobatics', 'Diplomacy'],
+  Interrogation: ['Diplomacy', 'Society', 'Arcana', 'Nature', 'Medicine', 'Deception', 'Athletics', 'Acrobatics', 'Stealth', 'Thievery', 'Intimidation', 'Occultism'],
+  Empiricism: ['Arcana', 'Nature', 'Society', 'Medicine', 'Deception', 'Athletics', 'Acrobatics', 'Diplomacy', 'Stealth', 'Thievery', 'Intimidation', 'Occultism'],
+  Champion: ['Athletics', 'Intimidation', 'Medicine', 'Diplomacy', 'Religion', 'Society'],
+  Monk: ['Athletics', 'Acrobatics', 'Medicine', 'Stealth', 'Intimidation', 'Nature'],
+  Dragon: ['Intimidation', 'Athletics', 'Medicine', 'Acrobatics', 'Stealth', 'Nature'],
+  Ranger: ['Nature', 'Stealth', 'Athletics', 'Medicine', 'Acrobatics', 'Intimidation', 'Survival'],
   Kineticist: ['Nature', 'Athletics', 'Medicine', 'Intimidation', 'Acrobatics'],
 };
 

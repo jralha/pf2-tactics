@@ -2,6 +2,7 @@ import type { Combatant } from '../rules/combatant';
 import type { Option } from '../rules/types';
 import { attackPenalty } from '../rules/checks';
 import type { Encounter } from '../rules/encounter';
+import { classPenalty, focusPool } from '../rules/hooks';
 import { ELEMENTS } from '../rules/gates';
 import { describeRange } from '../rules/knowledge';
 import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
@@ -24,8 +25,8 @@ interface Handlers {
 }
 
 /** The name without its action count, for spells offered at one, two and three actions. */
-const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R').replace(/ \(2 actions\)$/, '');
-const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells', Channel: 'Stances', 'Crawling Fire': 'Crawling fire' };
+const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R').replace(/ \([23] actions\)$/, '');
+const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Echo: 'Overheard', Staff: 'Staff', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells', Channel: 'Stances', 'Crawling Fire': 'Crawling fire' };
 const FONT = /^(Heal|Heal touch|Heal \(3-Action\)|Directed Channel Heal)$/;
 
 /** The heading a spell is listed under. */
@@ -44,7 +45,7 @@ function headingOf(name: string): string {
 /** The headings of the Skills menu, in order. */
 const SKILL_GROUPS: [string, RegExp][] = [
   ['Maneuvers', /^(Trip|Shove|Grapple|Disarm|Reposition|Escape|Strategic (Shove|Trip))/], ['Tricks', /^(Feint|Create a Diversion|Hide$|Distracting Performance|Dirty Trick)/],
-  ['Words', /^(Demoralize|Bon Mot|Evangelize|Disturbing Knowledge|Dazzling Display|Deimatic Display)/], ['Knowledge', /Knowledge|Analy/], ['Medicine', /^(Battle Medicine|First Aid|Eat Fruit)/], ['Defense and aid', /./],
+  ['Words', /^(Demoralize|Bon Mot|Evangelize|Disturbing Knowledge|Pointed Question|Dazzling Display|Deimatic Display)/], ['Knowledge', /Knowledge|Analy|Inspection/], ['Medicine', /^(Battle Medicine|First Aid|Quick Tincture|Eat Fruit)/], ['Defense and aid', /./],
 ];
 const usable = (option: Option) => option.targets.length > 0;
 
@@ -73,7 +74,7 @@ function groupsOf(category: Category, options: Option[], unit: Combatant, focus:
   const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : title === 'Order spells' ? 2 : title === 'Shapes' ? 3 : rankOf(title) ? 3 + rankOf(title) : 20;
   return [...groups].sort(([a], [b]) => order(a) - order(b)).map(([title, list]) => {
     const left = title === 'Divine font' ? unit.font : title === 'Order spells' || title === 'Shapes' ? focus : unit.slots[rankOf(title)] ?? 0;
-    return { title: title === 'Order spells' && unit.name === 'Wizard' ? 'Focus spells' : title, note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
+    return { title: title === 'Order spells' && unit.name !== 'Druid' ? 'Focus spells' : title, note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
   });
 }
 
@@ -108,7 +109,7 @@ export class ActionMenu {
   }
 
   /** Focus Points left for the spells in this menu. */
-  private get focus(): number { return this.battle.active.name === 'Druid' ? this.battle.druid.focus : this.battle.active.name === 'Wizard' ? this.battle.wizard.focus : 0; }
+  private get focus(): number { return focusPool(this.battle, this.battle.active)?.focus ?? 0; }
 
   /** Number keys open a menu when none is open and choose from it otherwise. */
   digit(number: number): void {
@@ -136,12 +137,12 @@ export class ActionMenu {
 
   private drawBar(): void {
     const { battle, bar } = this, a = battle.active, idle = this.busy || a.hostile || !!battle.result;
-    const penalty = attackPenalty(battle.attacks), share = Math.max(0, a.hp / a.maxHp);
+    const penalty = attackPenalty(battle.attacks), hunted = Math.max(penalty, ...battle.order.filter(u => u.hostile && u.hp > 0).map(u => classPenalty(battle, a, u, false, penalty))), share = Math.max(0, a.hp / a.maxHp);
     const facts = [
       a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
       a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
       a.name === 'Kineticist' && battle.kineticist.overflowed && 'Overflow spent',
-      !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}`,
+      !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}${hunted > penalty ? ` (−${-hunted} against your prey)` : ''}`,
     ].filter((x): x is string => !!x);
     bar.classList.toggle('waiting', idle);
     bar.replaceChildren(

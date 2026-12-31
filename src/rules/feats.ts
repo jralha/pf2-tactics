@@ -2,7 +2,7 @@ import catalogue from '../data/feats.json';
 import { chassisFor } from './chassis';
 import { GATE_BUILDS, gateErrors, gateFeatures, KINETICIST_SLOTS } from './gates';
 import { RANK_NAMES, type Ranks, suggestSkills, rankSkills, trainedPicks } from './skills';
-import { baseSubclass, defaultSubclass, HARMFUL, SUBCLASSES } from './subclasses';
+import { baseSubclass, choicesFor, defaultSubclass, HARMFUL, SUBCLASSES } from './subclasses';
 import { CLASS_NAMES, type FeatActionCost, type FeatEffectKind } from './types';
 
 /** What a feat changes in combat. Omitted numbers are 0 and omitted flags are false. */
@@ -83,11 +83,32 @@ export const findFeat = (className: string, name: string) => FEATS.find(f => f.c
 /** The levels at which a class has gained a class feat. */
 export function featSlots(className: string, level: number, extra = 0): number[] {
   if (className === 'Kineticist') return [...Array.from({ length: extra }, () => 1), ...KINETICIST_SLOTS.filter(slot => slot <= level)];
-  const early = [...(['Guardian', 'Investigator', 'Fighter', 'Rogue'].includes(className) ? [1] : []), ...Array.from({ length: extra }, () => 1)];
+  const early = [...(['Guardian', 'Investigator', 'Fighter', 'Rogue', 'Champion', 'Monk', 'Ranger'].includes(className) ? [1] : []), ...Array.from({ length: extra }, () => 1)];
   const slots = [...early, 2, 4, 6, 8, 10].filter(slot => slot <= level);
   // Combat Flexibility: a Fighter can use one more feat of up to 8th level each day.
   if (className === 'Fighter' && level >= 9) slots.splice(slots.indexOf(8), 0, 8);
   return slots;
+}
+
+/** Class choices beside the subclass, by key. */
+export type Choices = Readonly<Record<string, string>>;
+
+/** Feats a choice grants outside the usual slots. */
+export const grantedFeats = (className: string, choices: Choices = {}): string[] =>
+  (className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : []);
+
+/** Extra slots a class choice gives: ordinary ones at level 1, and ones that only hold a spellshape, by level. */
+export function bonusSlots(className: string, level: number, subclass: string, choices: Choices = {}): { extra: number; shapes: number[] } {
+  const extra = subclass === 'Unified Magical Theory' ? 1 : 0;
+  if (className !== 'Wizard' || choices.thesis !== 'Experimental Spellshaping') return { extra, shapes: [] };
+  // From level 4 it prepares a second one each day, of up to half the Wizard's level.
+  return { extra, shapes: level >= 4 ? [1, Math.trunc(level / 2)] : [1] };
+}
+
+/** How many class feats a hero has room for. `ambition` counts Natural Ambition. */
+export function roomFor(className: string, level: number, subclass: string, choices: Choices, ambition = 0): number {
+  const { extra, shapes } = bonusSlots(className, level, subclass, choices);
+  return featSlots(className, level, ambition + extra).length + shapes.length;
 }
 
 const SUGGESTED: Record<string, string[]> = {
@@ -123,12 +144,50 @@ const SUGGESTED_FOR: Record<string, string[]> = {
   Stone: ['Reach Spell', 'Order Explorer (Storm)', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Harden Flesh'],
   Wave: ['Reach Spell', 'Widen Spell', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Current Spell'],
   'Twofold Tine': ['Force Fang', 'Running Recharge', 'Reactive Strike', 'Capture Magic', 'Split Spellstrike'],
+  'Forensic Medicine': ['Known Weaknesses', 'Shared Stratagem', "Scalpel's Point", 'Thorough Research', 'Defensive Stratagem', 'Ongoing Strategy'],
+  'Alchemical Sciences': ['Known Weaknesses', 'Shared Stratagem', 'Strategic Assessment', 'Predictive Purchase', 'Defensive Stratagem', 'Ongoing Strategy'],
+  ...Object.fromEntries(['The Boundary', 'Civic Wizardry', 'Mentalism', 'Protean Form', 'Breathtaking Influence', 'Nexian Spaces', 'Quantic Control'].map(school =>
+    [school, ['Familiar', 'Linked Focus', 'Split Slot', 'Advanced School Spell', 'Quickened Casting']])),
+  'Ars Grammatica': ['Familiar', 'Linked Focus', 'Split Slot', 'Knowledge Is Power', 'Quickened Casting'],
+  'Keen Inquiry': ['Reach Spell', 'Bespell Strikes', 'Split Slot', 'Advanced School Spell', 'Quickened Casting'],
+  'Unified Magical Theory': ['Familiar', 'Reach Spell', 'Bespell Strikes', 'Split Slot', 'Advanced School Spell', 'Quickened Casting'],
+  // Champion
+  Justice: ['Nimble Reprisal', 'Defensive Advance', 'Aura of Courage', 'Reactive Strike', 'Quick Shield Block', 'Litany Against Sloth'],
+  Liberation: ['Unimpeded Step', 'Defensive Advance', 'Aura of Courage', 'Expand Aura', 'Quick Shield Block', 'Litany Against Sloth'],
+  Redemption: ['Weight of Guilt', 'Divine Health', 'Aura of Courage', 'Shield Warden', 'Quick Shield Block', 'Litany Against Sloth'],
+  Grandeur: ['Brilliant Flash', 'Divine Health', 'Aura of Courage', 'Litany Against Wrath', 'Quick Shield Block', 'Litany Against Sloth'],
+  Obedience: ['Iron Repercussions', 'Defensive Advance', 'Aura of Courage', 'Smite', 'Quick Shield Block', 'Reactive Strike'],
+  Desecration: ['Ongoing Selfishness', 'Defensive Advance', 'Aura of Despair', 'Smite', 'Quick Shield Block', 'Reactive Strike'],
+  Iniquity: ['Vicious Vengeance', 'Defensive Advance', 'Aura of Despair', 'Smite', 'Quick Shield Block', 'Reactive Strike'],
+
+  // Monk
+  Tiger: ['Tiger Stance', 'Stunning Blows', 'Stand Still', 'Tiger Slash', 'Mixed Maneuver', 'Winding Flow'],
+  Dragon: ['Dragon Stance', 'Stunning Blows', 'Stand Still', 'Dragon Roar', 'Ironblood Stance', 'Knockback Strike'],
+  Crane: ['Crane Stance', 'Stunning Blows', 'Deflect Projectile', 'Crane Flutter', 'Projectile Snatching', 'Winding Flow'],
+  Wolf: ['Wolf Stance', 'Stunning Blows', 'Flurry of Maneuvers', 'Wolf Drag', 'Mixed Maneuver', 'Winding Flow'],
+  Mountain: ['Mountain Stance', 'Crushing Grab', 'Stand Still', 'Mountain Stronghold', 'Mixed Maneuver', 'Knockback Strike'],
+  'Open Hand': ['Reflective Ripple Stance', 'Crushing Grab', 'Flurry of Maneuvers', 'Whirling Throw', 'Rippling Spin', 'Sleeper Hold'],
+  'Qi Adept': ['Qi Spells (Inner Upheaval)', 'Elemental Fist', 'Harmonize Self', 'Advanced Qi Spells (Qi Blast)', 'Wild Winds Initiate', 'Wind Jump'],
+  'Monastic Weapons': ['Monastic Weaponry', 'Stunning Blows', 'Stand Still', 'One-inch Punch', 'Guarded Movement', 'Winding Flow'],
+
+  // Ranger
+  Flurry: ['Twin Takedown', 'Initiate Warden (Gravity Weapon)', 'Disrupt Prey', 'Advanced Warden (Soothing Mist)', "Warden's Boon", 'Peerless Warden (Pulverizing Wake)'],
+  Precision: ['Hunted Shot', 'Initiate Warden (Gravity Weapon)', 'Advanced Warden (Soothing Mist)', 'Skirmish Strike', 'Deadly Aim', 'Penetrating Shot'],
+  Outwit: ['Monster Hunter', 'Monster Warden', 'Disrupt Prey', 'Additional Recollection', "Warden's Boon", 'Master Monster Hunter'],
+
   ...GATE_BUILDS,
 };
+/** What fills the slots a Wizard's school or thesis adds. */
+const SPARE_WIZARD = ['Widen Spell', 'Reach Spell', 'Energy Ablation', 'Elemental Defense', 'Cantrip Expansion', 'Linked Focus', 'Detonating Spell'];
 
 /** A ready-made build that fills every slot at this level. */
-export const suggestedFeats = (className: string, level: number, subclass = defaultSubclass(className)) =>
-  (SUGGESTED_FOR[subclass] ?? SUGGESTED[className]).slice(0, featSlots(className, level).length);
+export const suggestedFeats = (className: string, level: number, subclass = defaultSubclass(className), choices: Choices = {}): string[] => {
+  const list = SUGGESTED_FOR[subclass] ?? SUGGESTED[className] ?? [];
+  if (className !== 'Wizard') return list.slice(0, featSlots(className, level).length);
+  const picks: string[] = [], room = roomFor(className, level, subclass, choices);
+  for (const name of [...list, ...SPARE_WIZARD]) if (picks.length < room && validateSelection(className, level, [...picks, name], subclass, undefined, 0, choices).valid) picks.push(name);
+  return picks;
+}
 
 /** Skill ranks a class has when the player has chosen none. */
 function usualRanks(className: string, level: number, subclass: string): Ranks {
@@ -137,11 +196,13 @@ function usualRanks(className: string, level: number, subclass: string): Ranks {
 }
 
 /** Features and proficiencies that count towards feat prerequisites. */
-export function defaultFeatures(className: string, level: number, subclass = defaultSubclass(className), ranks = usualRanks(className, level, subclass)): string[] {
+export function defaultFeatures(className: string, level: number, subclass = defaultSubclass(className), ranks = usualRanks(className, level, subclass), choices: Choices = {}): string[] {
   const features = [...chassisFor(className, level, subclass).features];
   for (const [skill, rank] of Object.entries(ranks)) for (let r = 1; r <= rank; r++) features.push(`${RANK_NAMES[r]} in ${skill}`);
+  features.push(...Object.values(choices));
   switch (className) {
     case 'Investigator':
+      features.push(`${subclass} Methodology`);
       features.push('Strategic Strike');
       if (level >= 7) features.push('Master in Perception');
       break;
@@ -153,7 +214,14 @@ export function defaultFeatures(className: string, level: number, subclass = def
       features.push(subclass.endsWith(HARMFUL) ? 'Harmful Font' : 'Healing Font', 'Holy or Unholy Trait', 'Deity With Simple or Unarmed Favored Weapon', "Trained in Deity's Favored Weapon");
       break;
     case 'Magus': features.push('Focus Pool', `${subclass} Hybrid Study`); break;
-    case 'Wizard': features.push('Focus Pool'); break;
+    case 'Wizard': features.push('Focus Pool', `School of ${subclass}`); break;
+    case 'Champion':
+      features.push('Focus Pool', `${subclass} Cause`, ...choicesFor(className, subclass, level).filter(c => !choices[c.key]).map(c => c.options[0].name));
+      // Some causes belong to one side. The others can be sworn to either.
+      if (!['Desecration', 'Iniquity'].includes(subclass)) features.push('Holy');
+      if (!['Redemption', 'Grandeur'].includes(subclass)) features.push('Unholy');
+      break;
+    case 'Ranger': features.push(`${subclass} Edge`); if (level >= 7) features.push('Master in Perception'); break;
     case 'Fighter':
       if (level >= 7) features.push('Master in Perception');
       break;
@@ -185,7 +253,7 @@ function unmetPrerequisite(feat: Feat, level: number, otherFeats: string[], feat
 }
 
 /** Check a set of feat choices: real feats, no duplicates, enough slots, prerequisites met. */
-export function validateSelection(className: string, level: number, names: string[], subclass = defaultSubclass(className), ranks?: Ranks, extra = 0): { valid: boolean; errors: string[] } {
+export function validateSelection(className: string, level: number, names: string[], subclass = defaultSubclass(className), ranks?: Ranks, extra = 0, choices: Choices = {}): { valid: boolean; errors: string[] } {
   if (!(CLASS_NAMES as readonly string[]).includes(className)) throw new Error(`Unknown class '${className}'.`);
   const errors: string[] = [];
   if (subclass !== defaultSubclass(className) && !SUBCLASSES[className]?.some(s => s.name === subclass))
@@ -197,15 +265,23 @@ export function validateSelection(className: string, level: number, names: strin
     else if (feats.includes(feat)) errors.push(`${name} is already selected.`);
     else feats.push(feat);
   }
-  const slots = featSlots(className, level, extra);
+  const bonus = bonusSlots(className, level, subclass, choices), granted = grantedFeats(className, choices);
+  for (const name of granted) if (names.includes(name)) errors.push(`You already have ${name}.`);
+  const slots = featSlots(className, level, extra + bonus.extra);
   // Give each feat the lowest slot that can hold it.
   const free = [...slots];
-  if (className !== 'Kineticist') for (const feat of [...feats].sort((a, b) => a.level - b.level)) {
+  const placed = new Set<Feat>();
+  // A slot for spellshapes takes the highest one that fits, which leaves the most room elsewhere.
+  for (const slot of bonus.shapes) {
+    const shape = feats.filter(f => f.traits.includes('Spellshape') && f.level <= slot && !placed.has(f)).sort((a, b) => b.level - a.level)[0];
+    if (shape) placed.add(shape);
+  }
+  if (className !== 'Kineticist') for (const feat of feats.filter(f => !placed.has(f)).sort((a, b) => a.level - b.level)) {
     const slot = free.findIndex(s => s >= feat.level);
     if (slot < 0) { errors.push(`No class feat slot is left for ${feat.name}.`); break; }
     free.splice(slot, 1);
   }
-  const features = defaultFeatures(className, level, subclass, ranks);
+  const features = defaultFeatures(className, level, subclass, ranks, choices);
   if (className === 'Druid') for (const { name } of feats) {
     // Joining another order counts as belonging to it.
     const order = name.match(/^Order Explorer \((.+)\)$/)?.[1];
@@ -213,9 +289,12 @@ export function validateSelection(className: string, level: number, names: strin
     if (order) features.push(`${order} order`);
     if (name === 'Order Magic (Storm)') features.push('Tempest Surge');
   }
+  if (feats.filter(f => f.traits.includes('Oath')).length > 1) errors.push('You can swear only one oath.');
+  if (['Holy', 'Unholy'].every(side => feats.some(f => f.requiredFeatures.includes(side)))) errors.push('You can be holy or unholy, not both.');
+  if (feats.filter(f => f.name.startsWith('Second Blessing')).length > 1) errors.push('You can gain only one second blessing.');
   if (className === 'Kineticist') features.push(...gateFeatures(subclass, names));
   for (const feat of feats) {
-    const reason = unmetPrerequisite(feat, level, feats.filter(f => f !== feat).map(f => f.name), features);
+    const reason = unmetPrerequisite(feat, level, [...granted, ...feats.filter(f => f !== feat).map(f => f.name)], features);
     if (reason) errors.push(`${feat.name}: ${reason}`);
   }
   if (className === 'Kineticist' && errors.length === 0) errors.push(...gateErrors(level, subclass, feats, extra, FEATS.filter(f => f.className === className && f.traits.includes('Impulse'))));

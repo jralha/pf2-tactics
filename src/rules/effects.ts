@@ -11,6 +11,15 @@ export type Condition =
   | 'acStatus' | 'acCircumstance' | 'attackStatus' | 'attackPenalty' | 'saveStatus' | 'damageStatus' | 'reflexPenalty' | 'vitalStrikes'
   | 'resistPhysical' | 'resistFire' | 'resistPoison' | 'resistEnergy' | 'fireWeakness' | 'weakness' | 'precisionWeakness' | 'assisted' | 'warded' | 'guided' | 'shockWeakness' | 'sureStrike' | 'duped' | 'dread' | 'runic' | 'sobbing' | 'blistered' | 'longReach'
   | 'willPenalty' | 'restrained' | 'confused' | 'disarmed' | 'unnerved' | 'coldWeakness' | 'acidWeakness' | 'sonicWeakness' | 'acPenalty' | 'fatigued' | 'asleep' | 'calm' | 'resistAll' | 'lingering'
+  | 'cowed' | 'charmed' | 'clawed' | 'swayed' | 'forceWeakness'
+  // Champion
+  | 'wrath' | 'sworn' | 'smitten' | 'litany' | 'revealed' | 'spiritShield' | 'companion' | 'selfish' | 'wideAura'
+  // Monk
+  | 'stance' | 'resistCold' | 'roaring'
+
+  // Ranger
+  | 'hunted' | 'hunting' | 'studied' | 'guarded' | 'gravity' | 'claws' | 'jaws' | 'toxic' | 'mimicry' | 'revealed'
+
   | 'armor' | 'rusted' | 'reflexStatus' | 'metalSkin' | 'spikeSkin' | 'rodded' | 'muddy' | 'kindled' | 'produce';
 
 /** One timed effect on a combatant. It ends after `turns` more starts or ends of its owner's turn. */
@@ -77,9 +86,9 @@ export function afflict(e: Encounter, target: Combatant, kind: Condition, value:
   if (label) e.history.push(`${target.name} · ${label}`);
 }
 
-/** Frighten a combatant. A Fighter's Bravery reduces the value by 1. */
+/** Frighten a combatant. A Fighter's Bravery and a Champion's Aura of Courage reduce the value by 1. */
 export function frighten(e: Encounter, target: Combatant, value: number): void {
-  const felt = target.name === 'Fighter' && e.level >= 3 ? value - 1 : value;
+  const felt = value - ((target.name === 'Fighter' && e.level >= 3) || target.has('Aura of Courage') ? 1 : 0);
   if (felt <= target.frightened || target.hp <= 0) return;
   target.frightened = felt;
   e.history.push(`${target.name} · Frightened ${felt}`);
@@ -150,7 +159,7 @@ export function ignite(e: Encounter, unit: Combatant, damage: Persistent): void 
     if (known && average(known) >= average(damage)) return;
     unit.persistent = [...unit.persistent.filter(p => p !== known), damage];
   }
-  e.history.push(`${unit.name} · Persistent ${damage.kind.toLowerCase()} ${damage.dice > 0 ? `${damage.dice}d${damage.sides}` : ''}${damage.flat > 0 ? damage.flat : ''}`);
+  e.history.push(`${unit.name} · Persistent ${damage.kind.toLowerCase()} ${damage.dice > 0 ? `${damage.dice}d${damage.sides}` : ''}${damage.flat > 0 ? `${damage.dice > 0 ? '+' : ''}${damage.flat}` : ''}`);
 }
 
 /** Squares changed by a spell: harder to cross, hidden from sight, or harmful to stand in. */

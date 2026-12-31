@@ -11,15 +11,17 @@ export interface Weapon {
   shield: boolean;
   hands: 1 | 2;
   /** Weapon group, which decides the critical specialization effect. */
-  group: 'sword' | 'knife' | 'club' | 'bow' | 'polearm' | 'spear' | 'hammer' | 'axe' | 'pick' | 'flail' | 'shield' | 'brawling';
+  group: 'sword' | 'knife' | 'club' | 'bow' | 'polearm' | 'spear' | 'hammer' | 'axe' | 'pick' | 'flail' | 'shield' | 'brawling' | 'dart';
   agile: boolean; finesse: boolean;
   /** Sides of the deadly die, or 0. */
   deadly: number;
-  /** Can be used to Trip, Shove or Disarm. */
-  trip: boolean; shove: boolean; disarm: boolean;
+  /** Can be used to Trip, Shove, Disarm or Grapple. */
+  trip: boolean; shove: boolean; disarm: boolean; grapple: boolean;
   /** Bludgeoning, piercing or slashing. A versatile weapon lists both. */
   type: string;
   simple: boolean;
+  /** Part of the body, which only a Monk trains to use as a weapon. */
+  unarmed: boolean;
   /** Sides of every die on a critical hit, or 0. */
   fatal: number;
   sweep: boolean; forceful: boolean; backswing: boolean; parry: boolean; propulsive: boolean;
@@ -29,42 +31,67 @@ export interface Weapon {
   thrown: number;
   /** Sides when held in both hands, or 0. */
   twoHand: number;
+  /** Part of another weapon, so it shares only that weapon's potency and striking runes. */
+  plain?: boolean;
+  /** Has the monk trait, for Monastic Weaponry. */
+  monk: boolean;
+  /** Needs special access. */
+  uncommon: boolean;
+  /** Extra precision damage against an off-guard target. */
+  backstabber: boolean;
+  /** Ignores concealment and cover. */
+  seeking: boolean;
+  /** Never reaches beyond its first range increment. */
+  short: boolean;
+  /** Damage that is not physical. */
+  kind: DamageKind | null;
 }
 
 export const arm = (name: string, sides: number, group: Weapon['group'], more: Partial<Weapon> = {}): Weapon => ({
   name, sides, group, reach: 5, rangeIncrement: 0, shield: false, hands: 1, agile: false, finesse: false, deadly: 0, trip: false, shove: false, disarm: false,
-  type: 'S', simple: false, fatal: 0, sweep: false, forceful: false, backswing: false, parry: false, propulsive: false, volley: 0, thrown: 0, twoHand: 0, ...more,
+  type: 'S', simple: false, unarmed: false, fatal: 0, sweep: false, forceful: false, backswing: false, parry: false, propulsive: false, volley: 0, thrown: 0, twoHand: 0,
+  grapple: false, monk: false, uncommon: false, backstabber: false, seeking: false, short: false, kind: null, ...more,
 });
 
 type Row = [name: string, sides: number, type: string, group: Weapon['group'], traits: string];
 /** Player Core pg. 277 to 281. "2h" needs both hands, and a number after a colon is a die or a distance. */
 const ROWS: Row[] = [
-  // Simple
+  // Simple. The fist is a Monk's Powerful Fist.
+  ['Fist', 6, 'B', 'brawling', 'simple agile finesse unarmed'],
   ['Club', 6, 'B', 'club', 'simple thrown:10'],
   ['Dagger', 4, 'PS', 'knife', 'simple agile finesse thrown:10'],
   ['Light Mace', 4, 'B', 'club', 'simple agile finesse shove'],
   ['Longspear', 8, 'P', 'spear', 'simple 2h reach:10'],
   ['Mace', 6, 'B', 'club', 'simple shove'],
   ['Morningstar', 6, 'BP', 'club', 'simple'],
-  ['Spear', 6, 'P', 'spear', 'simple thrown:20'],
-  ['Staff', 4, 'B', 'club', 'simple twoHand:8'],
+  ['Spear', 6, 'P', 'spear', 'simple monk thrown:20'],
+  ['Staff', 4, 'B', 'club', 'simple monk twoHand:8'],
+  ['Katar', 4, 'P', 'knife', 'simple uncommon monk agile deadly:6'],
   // Martial, one hand
   ['Bastard Sword', 8, 'S', 'sword', 'twoHand:12'],
   ['Battle Axe', 8, 'S', 'axe', 'sweep'],
   ['Flail', 6, 'B', 'flail', 'disarm sweep trip'],
   ['Hatchet', 6, 'S', 'axe', 'agile sweep thrown:10'],
+  ['Kama', 6, 'S', 'knife', 'uncommon monk agile trip'],
+  ['Khakkhara', 6, 'BP', 'club', 'uncommon monk shove twoHand:10'],
   ['Light Hammer', 6, 'B', 'hammer', 'agile thrown:20'],
   ['Light Pick', 4, 'P', 'pick', 'agile fatal:8'],
   ['Longsword', 8, 'SP', 'sword', ''],
   ['Main-gauche', 4, 'PS', 'knife', 'agile disarm finesse parry'],
+  ['Nunchaku', 6, 'B', 'club', 'uncommon monk backswing disarm finesse'],
   ['Pick', 6, 'P', 'pick', 'fatal:10'],
   ['Rapier', 6, 'P', 'sword', 'deadly:8 disarm finesse'],
+  ['Sai', 4, 'PB', 'knife', 'uncommon monk agile disarm finesse'],
   ['Scimitar', 6, 'S', 'sword', 'forceful sweep'],
   ['Shortsword', 6, 'PS', 'sword', 'agile finesse'],
+  ['Temple Sword', 8, 'S', 'sword', 'uncommon monk trip'],
   ['Trident', 8, 'P', 'spear', 'thrown:20'],
   ['Warhammer', 8, 'B', 'hammer', 'shove'],
   ['Whip', 4, 'S', 'flail', 'disarm finesse reach:10 trip'],
+  // Thrown stars are drawn and thrown as one motion.
+  ['Shuriken', 4, 'P', 'dart', 'uncommon monk agile range:20'],
   // Martial, two hands
+  ['Bo Staff', 8, 'B', 'club', '2h monk parry reach:10 trip'],
   ['Falchion', 10, 'S', 'sword', '2h forceful sweep'],
   ['Glaive', 8, 'S', 'polearm', '2h deadly:8 forceful reach:10'],
   ['Greataxe', 12, 'S', 'axe', '2h sweep'],
@@ -102,7 +129,10 @@ export const FREE_HAND = 'Free hand', BOTH_HANDS = 'Both hands', STEEL_SHIELD = 
 /** Weapons favored by a deity of Golarion, which that deity's clerics are trained in. */
 const FAVORED = new Set(['Bastard Sword', 'Battle Axe', 'Flail', 'Light Hammer', 'Light Pick', 'Longsword', 'Pick', 'Rapier', 'Scimitar', 'Shortsword', 'Trident', 'Warhammer', 'Whip', 'Falchion',
   'Glaive', 'Greataxe', 'Greatclub', 'Greatpick', 'Greatsword', 'Halberd', 'Maul', 'Ranseur', 'Scythe', 'War Flail', 'Shortbow', 'Longbow']);
-const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue']);
+const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue', 'Champion', 'Ranger']);
+
+/** The bows of Monastic Archer Stance. */
+export const STANCE_BOWS = new Set(['Longbow', 'Shortbow']);
 
 /** Weapon and the other hand, for each class or subclass. */
 const DEFAULTS: Record<string, [weapon: string, other: string]> = {
@@ -129,7 +159,17 @@ const DEFAULTS: Record<string, [weapon: string, other: string]> = {
   Scoundrel: ['Rapier', 'Dagger'],
   Ruffian: ['Mace', FREE_HAND],
   Mastermind: ['Shortbow', BOTH_HANDS],
+  Champion: ['Longsword', STEEL_SHIELD],
+  Monk: ['Fist', FREE_HAND],
+  'Monastic Weapons': ['Staff', BOTH_HANDS],
+  Ranger: ['Shortsword', 'Shortsword'],
+  Precision: ['Composite Shortbow', BOTH_HANDS],
 };
+
+type Body = { str: number; dex: number };
+/** The attribute modifier a weapon attacks with, and the one that adds to its damage. */
+export const aimOf = (w: Weapon, { str, dex }: Body): number => (w.rangeIncrement > 0 ? dex : w.finesse ? Math.max(str, dex) : str);
+export const driveOf = (w: Weapon, { str }: Body): number => (w.rangeIncrement === 0 || w.group === 'dart' ? str : w.propulsive ? (str > 0 ? Math.trunc(str / 2) : str) : 0);
 
 /** What a hero holds. */
 export interface Loadout { weapon: Weapon; offhand: Weapon | null; other: string }
@@ -138,12 +178,17 @@ export interface Loadout { weapon: Weapon; offhand: Weapon | null; other: string
 const root = (subclass: string) => subclass.replace(/ \(.*\)$/, '');
 const defaultsFor = (className: string, subclass: string): [string, string] => DEFAULTS[root(subclass)] ?? DEFAULTS[className] ?? ['Dagger', FREE_HAND];
 
-/** Weapons a hero can pick. */
+/** Weapons a hero can pick. `general` can also name the class feats that open more. */
 export function weaponChoices(className: string, level: number, subclass: string, general: readonly string[] = []): string[] {
   const style = root(subclass);
   const martial = MARTIAL_CLASSES.has(className) || general.includes('Weapon Proficiency') || (style === 'Warpriest' && level >= 3);
+  const monastic = general.includes('Monastic Weaponry'), archer = general.includes('Monastic Archer Stance');
   return Object.values(WEAPONS).filter(w => {
+    if (w.monk && monastic) return true;
+    if (w.uncommon) return false;
+    if (archer && STANCE_BOWS.has(w.name)) return true;
     if (!w.simple && !martial && !(className === 'Cleric' && FAVORED.has(w.name))) return false;
+    if (w.unarmed) return className === 'Monk';
     const melee = w.rangeIncrement === 0;
     switch (style) {
       case 'Laughing Shadow': case 'Sparkling Targe': case 'Twofold Tine': return melee && w.hands === 1;
@@ -164,6 +209,7 @@ export function weaponChoices(className: string, level: number, subclass: string
 export function otherHandChoices(className: string, subclass: string, weapon: string, trained: readonly string[]): string[] {
   const w = WEAPONS[weapon], style = root(subclass);
   if (!w || w.hands === 2) return [BOTH_HANDS];
+  if (w.unarmed) return [FREE_HAND];
   // Impulses need a free hand.
   if (className === 'Kineticist') return [FREE_HAND];
   switch (style) {
@@ -171,7 +217,7 @@ export function otherHandChoices(className: string, subclass: string, weapon: st
     case 'Inexorable Iron': case 'Twisting Tree': return [BOTH_HANDS];
     case 'Sparkling Targe': return [STEEL_SHIELD, BOSS];
   }
-  const second = trained.filter(name => WEAPONS[name].hands === 1 && WEAPONS[name].rangeIncrement === 0);
+  const second = trained.filter(name => WEAPONS[name].hands === 1 && WEAPONS[name].rangeIncrement === 0 && !WEAPONS[name].unarmed);
   if (style === 'Twofold Tine') return second;
   const boss = MARTIAL_CLASSES.has(className) || trained.includes('Battle Axe');
   return [FREE_HAND, ...(w.twoHand > 0 ? [BOTH_HANDS] : []), STEEL_SHIELD, ...(boss ? [BOSS] : []), ...second];
@@ -197,8 +243,8 @@ export function describeWeapon(w: Weapon, dice = 1): string {
   const traits = [
     w.hands === 2 && 'two hands', w.reach > 5 && `reach ${w.reach} feet`, w.rangeIncrement > 0 && `range ${w.rangeIncrement} feet`, w.volley > 0 && `−2 within ${w.volley} feet`,
     w.agile && 'agile', w.finesse && 'finesse', w.thrown > 0 && `thrown ${w.thrown} feet`, w.twoHand > 0 && w.hands === 1 && `d${w.twoHand} in both hands`,
-    w.deadly > 0 && `deadly d${w.deadly}`, w.fatal > 0 && `fatal d${w.fatal}`, w.trip && 'trip', w.shove && 'shove', w.disarm && 'disarm',
-    w.sweep && 'sweep', w.forceful && 'forceful', w.backswing && 'backswing', w.parry && 'parry', w.propulsive && 'propulsive',
+    w.deadly > 0 && `deadly d${w.deadly}`, w.fatal > 0 && `fatal d${w.fatal}`, w.trip && 'trip', w.shove && 'shove', w.disarm && 'disarm', w.grapple && 'grapple',
+    w.sweep && 'sweep', w.forceful && 'forceful', w.backswing && 'backswing', w.parry && 'parry', w.propulsive && 'propulsive', w.backstabber && 'backstabber', w.monk && 'monk', w.unarmed && 'unarmed',
   ].filter(Boolean);
   return `${dice}d${w.sides} ${[...w.type].map(t => kinds[t]).join(' or ')}, ${w.group}${traits.length > 0 ? `. ${traits.join(', ')}` : ''}.`;
 }

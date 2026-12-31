@@ -1,19 +1,11 @@
 # Credits: models
 
-Every source asset below is CC0 1.0 (public domain); licences were checked on 2026-12-30. "Script-built" parts are plain geometry made for this project with a Blender script. Clip names are the authors' own.
+Source assets are CC0 1.0 (public domain) unless the row says CC-BY 3.0 (<https://creativecommons.org/licenses/by/3.0/>), which requires credit. The game credits those authors in **Legal and credits**, from the list in `src/data/legal.json`. Licences were checked on 2026-12-30 and 2026-12-31. "Script-built" parts are plain geometry made for this project with a Blender script. Clip names are the authors' own.
 
 ## Characters
 
 | File | Original asset | Author | Source | Licence evidence | Changes |
 | --- | --- | --- | --- | --- | --- |
-| models/guardian.glb | Adventurers 1.0: Knight | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; helmet, sword and rectangle shield kept |
-| models/investigator.glb | Adventurers 1.0: Rogue_Hooded | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; script-built rapier |
-| models/cleric.glb | Adventurers 1.0: Mage body, Rogue head, Knight round shield | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; script-built mace and circlet |
-| models/magus.glb | Adventurers 1.0: Knight body and sword, Mage head and open spellbook | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; blade made emissive |
-| models/wizard.glb | Adventurers 1.0: Mage body, hat and staff, Barbarian head | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles |
-| models/fighter.glb | Adventurers 1.0: Knight body, head, sword and round shield | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles |
-| models/rogue.glb | Adventurers 1.0: Rogue with two knives | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles |
-| models/druid.glb | Adventurers 1.0: Mage body and staff, Barbarian head | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; script-built antlers and leaf crown |
 | models/goblin_warrior.glb | Adventurers 1.0: Rogue body and knife, Barbarian head and shield | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; beard removed; script-built ears, nose and teeth |
 | models/goblin_commando.glb | Adventurers 1.0: Rogue_Hooded | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; script-built ears, nose and teeth |
 | models/orc_warrior.glb | Adventurers 1.0: Barbarian | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; beard removed; script-built tusks, ears and topknot |
@@ -34,19 +26,53 @@ Every source asset below is CC0 1.0 (public domain); licences were checked on 20
 | models/young_red_dragon.glb | Dragon | Quaternius | https://poly.pizza/m/VBvzjFIYws | "CC0 1.0" on https://poly.pizza/m/VBvzjFIYws | recoloured; script-built horns and spines |
 | models/wyvern.glb | Dragon | Quaternius | https://poly.pizza/m/VBvzjFIYws | "CC0 1.0" on https://poly.pizza/m/VBvzjFIYws | recoloured; forelimbs removed; script-built tail sting |
 | models/salamander.glb | Adventurers 1.0: Barbarian body, arms and head | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | palette repainted; six clips kept; parts joined into one skinned mesh; scaled to board tiles; legs and beard removed; script-built serpent tail, crest, muzzle and trident |
-| models/form_bear.glb | Husky | Quaternius | https://poly.pizza/m/wcWiuEqwzq | "CC0 1.0" on https://poly.pizza/m/wcWiuEqwzq | recoloured; wider; six clips kept |
+| models/form_bear.glb | Black bear | Poly by Google | https://poly.pizza/m/56ym_pyVnel | "CC-BY 3.0" on https://poly.pizza/m/56ym_pyVnel | recoloured; shaded flat; resized |
+| models/form_beetle.glb | Beetle | Poly by Google | https://poly.pizza/m/4yufxgZ1QQ2 | "CC-BY 3.0" on https://poly.pizza/m/4yufxgZ1QQ2 | recoloured; shaded flat; resized |
+| models/form_eagle.glb | Eagle | Poly by Google | https://poly.pizza/m/d7CSLvsHULY | "CC-BY 3.0" on https://poly.pizza/m/d7CSLvsHULY | recoloured; shaded flat; resized |
+| models/form_flame.glb | Fire | J-Toastie | https://poly.pizza/m/8kb5fydmHf | "CC-BY 3.0" on https://poly.pizza/m/8kb5fydmHf | recoloured; shaded flat; resized |
+| models/form_flytrap.glb | Venus flytrap | Poly by Google | https://poly.pizza/m/0y4ZpRcGhoD | "CC-BY 3.0" on https://poly.pizza/m/0y4ZpRcGhoD | recoloured; shaded flat; resized |
+| models/form_mantis.glb | Praying Mantis | Lorenzo Cinalli | https://poly.pizza/m/bm9Q0hKjcVC | "CC-BY 3.0" on https://poly.pizza/m/bm9Q0hKjcVC | recoloured; shaded flat; resized |
+| models/form_scorpion.glb | Scorpion | Poly by Google | https://poly.pizza/m/6Bu7d_Pkm5o | "CC-BY 3.0" on https://poly.pizza/m/6Bu7d_Pkm5o | recoloured; shaded flat; resized |
+| models/form_stegosaurus.glb | Stegosaurus | Quaternius | https://poly.pizza/m/eFcNbOlpvl | "CC0 1.0" on https://poly.pizza/m/eFcNbOlpvl | recoloured |
+| models/form_tiger.glb | Tiger | Poly by Google | https://poly.pizza/m/5A3w06FXUup | "CC-BY 3.0" on https://poly.pizza/m/5A3w06FXUup | recoloured; shaded flat; resized |
+| models/form_tornado.glb | Tornado | Poly by Google | https://poly.pizza/m/2TBzV_5N0ci | "CC-BY 3.0" on https://poly.pizza/m/2TBzV_5N0ci | recoloured; shaded flat; resized |
+| models/form_triceratops.glb | Triceratops | Quaternius | https://poly.pizza/m/IGvrUqGrRM | "CC0 1.0" on https://poly.pizza/m/IGvrUqGrRM | recoloured |
 | models/form_ape.glb | Yeti | Quaternius | https://poly.pizza/m/ceRHrn8HHE | "CC0 1.0" on https://poly.pizza/m/ceRHrn8HHE | recoloured; wider; six clips kept |
 | models/form_bull.glb | Bull | Quaternius | https://poly.pizza/m/a8PIIYwF7r | "CC0 1.0" on https://poly.pizza/m/a8PIIYwF7r | recoloured; six clips kept |
 | models/form_snake.glb | Snake | Quaternius | https://poly.pizza/m/x9x0viZs8V | "CC0 1.0" on https://poly.pizza/m/x9x0viZs8V | recoloured; six clips kept |
 | models/form_bat.glb | Bat | Quaternius | https://poly.pizza/m/hNO9XvjlKa | "CC0 1.0" on https://poly.pizza/m/hNO9XvjlKa | recoloured; six clips kept |
-| models/form_spider.glb | Spider | Quaternius | https://poly.pizza/m/yRYJiAJyiM | "CC0 1.0" on https://poly.pizza/m/yRYJiAJyiM | recoloured; six clips kept |
 | models/form_trex.glb | T-Rex | Quaternius | https://poly.pizza/m/UYtneO5FpF | "CC0 1.0" on https://poly.pizza/m/UYtneO5FpF | recoloured; six clips kept |
 | models/form_raptor.glb | Velociraptor | Quaternius | https://poly.pizza/m/cnlGH2UcDd | "CC0 1.0" on https://poly.pizza/m/cnlGH2UcDd | recoloured; six clips kept |
 | models/form_whirl.glb | Hywirl | Quaternius | https://poly.pizza/m/zjr7CmWGER | "CC0 1.0" on https://poly.pizza/m/zjr7CmWGER | recoloured; six clips kept |
 
-The `form_` files are the shapes of the Druid and the Kineticist. The Kineticist uses the Magus model with another tint and empty hands. Some shapes share a file or reuse an enemy model with another tint; `src/data/models.json` lists which.
+The `form_` files are the shapes of the Druid and the Kineticist. Some shapes share a file or reuse an enemy model with another tint, and some wear props from the table below; `src/data/models.json` lists which.
 
-The weapons and shields heroes hold, other than those a model already came with, are built in code (`src/view/weapons.ts`).
+## Heroes
+
+`models/heroes.glb` holds every body part, piece of clothing, weapon and animation the heroes use. `tools/make-heroes.py` packs it, and `src/view/heroes.ts` dresses each hero from it and recolours the parts while the game runs.
+
+| Parts | Original asset | Author | Source | Licence evidence | Changes |
+| --- | --- | --- | --- | --- | --- |
+| bodies, heads, clothing, most weapons and shields | Adventurers 2.0 (free edition) | Kay Lousberg (KayKit) | https://kaylousberg.itch.io/kaykit-adventurers | CC0 in the pack's `License.txt` | split into parts; textures reduced to palettes |
+| animations, some heads | Adventurers 1.0 | Kay Lousberg (KayKit) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | "Creative Commons Zero, CC0" in https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/blob/main/addons/kaykit_character_pack_adventures/LICENSE.txt | only the clips the game plays are kept |
+| hatchet | Axe Small | Quaternius | https://poly.pizza/m/o54NXjRI4V | "CC0 1.0" on https://poly.pizza/m/o54NXjRI4V | resized; turned to fit the hand; shaded flat; colours simplified |
+| longsword | Sword | Quaternius | https://poly.pizza/m/9lLmH8Et4K | "CC0 1.0" on https://poly.pizza/m/9lLmH8Et4K | resized; turned to fit the hand; shaded flat; colours simplified |
+| longbow | Wooden Bow | Quaternius | https://poly.pizza/m/QnpqjLSKFU | "CC0 1.0" on https://poly.pizza/m/QnpqjLSKFU | resized; turned to fit the hand; shaded flat; colours simplified |
+| mace | Mace | joney_lol | https://poly.pizza/m/z59Foset56 | "CC-BY 3.0" on https://poly.pizza/m/z59Foset56 | resized; turned to fit the hand; shaded flat; colours simplified |
+| maul | War Hammer | Brandon Evans | https://poly.pizza/m/bfj3-mQuRBS | "CC-BY 3.0" on https://poly.pizza/m/bfj3-mQuRBS | resized; turned to fit the hand; shaded flat; colours simplified |
+| morningstar | Mace | Jarlan Perez | https://poly.pizza/m/1ZjD_STkbzS | "CC-BY 3.0" on https://poly.pizza/m/1ZjD_STkbzS | resized; turned to fit the hand; shaded flat; colours simplified |
+| pick | Pickaxe | Kenney | https://poly.pizza/m/UHZH2OoWCS | "CC0 1.0" on https://poly.pizza/m/UHZH2OoWCS | resized; turned to fit the hand; shaded flat; colours simplified |
+| pike | Pike | joney_lol | https://poly.pizza/m/CcIAY7h9aE | "CC-BY 3.0" on https://poly.pizza/m/CcIAY7h9aE | resized; turned to fit the hand; shaded flat; colours simplified |
+| rapier | Epee | AroniaStudios | https://poly.pizza/m/XDPIttaXk1 | "CC-BY 3.0" on https://poly.pizza/m/XDPIttaXk1 | resized; turned to fit the hand; shaded flat; colours simplified |
+| scimitar, falchion | Talwar | MiniPoly | https://poly.pizza/m/JOjAJdTeZw | "CC-BY 3.0" on https://poly.pizza/m/JOjAJdTeZw | resized; turned to fit the hand; shaded flat; colours simplified |
+| scythe | Scythe | Quaternius | https://poly.pizza/m/yE9TKCewO8 | "CC0 1.0" on https://poly.pizza/m/yE9TKCewO8 | resized; turned to fit the hand; shaded flat; colours simplified |
+| shortsword | Sword | Quaternius | https://poly.pizza/m/Ds2bJiNI5w | "CC0 1.0" on https://poly.pizza/m/Ds2bJiNI5w | resized; turned to fit the hand; shaded flat; colours simplified |
+| sickle | Sickle | Pichuliru | https://poly.pizza/m/tQOrJKM3pz | "CC0 1.0" on https://poly.pizza/m/tQOrJKM3pz | resized; turned to fit the hand; shaded flat; colours simplified |
+| spear | Spear | Quaternius | https://poly.pizza/m/fH1zmvjPNx | "CC0 1.0" on https://poly.pizza/m/fH1zmvjPNx | resized; turned to fit the hand; shaded flat; colours simplified |
+| trident | Trident | MiniPoly | https://poly.pizza/m/fephtx6tRg | "CC0 1.0" on https://poly.pizza/m/fephtx6tRg | resized; turned to fit the hand; shaded flat; colours simplified |
+| warhammer | Doublesided Hammer | Quaternius | https://poly.pizza/m/UIXvQ73DS1 | "CC0 1.0" on https://poly.pizza/m/UIXvQ73DS1 | resized; turned to fit the hand; shaded flat; colours simplified |
+
+Clubs, flails, some polearms and Monk weapons are built in code (`src/view/weapons.ts`), and so are hat brims, halos, headbands, sashes and similar extras (`src/view/heroes.ts`).
 
 ## Props
 

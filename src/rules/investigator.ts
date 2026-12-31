@@ -49,6 +49,11 @@ export class InvestigatorState {
   clueAllSkillActive = false;
   clueAllSkillTargetId = NOBODY;
   currentStrikeBludgeoning = false;
+  /** Expeditious Inspection has been used. */
+  inspected = false;
+  /** The foe that answered a Pointed Question this turn. */
+  questioned: number | null = null;
+  vialsUsed = 0;
 }
 
 const connectKey = (ally: Combatant, foe: Combatant) => `${ally.id}:${foe.id}`;

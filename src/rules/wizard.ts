@@ -1,16 +1,17 @@
 import { reveal } from './stealth';
 import { attackPenalty, basicSave, Degree } from './checks';
-import { clericFocusPoints } from './cleric';
 import { attackDie, type AttackRoll, adjust, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { type DamageKind, spellKind } from './defenses';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
-import { magusFocusPoints } from './magus';
+import { focusPool } from './hooks';
 import { atCost, costsOf } from './spec';
-import { getPrepared, isAreaSpell, optionName, performSpell, type PreparedEntry, spellAims, SPELLS, type SpellSpec } from './spells';
+import { getPrepared, isAreaSpell, optionName, performSpell, type PreparedEntry, spellAims, spellNamed, SPELLS, type SpellSpec } from './spells';
 import type { Option } from './types';
 import { reacts } from './reactions';
+import { inCurriculum } from './schools';
+import { staffOf } from './theses';
 
 const MAX_FOCUS_POOL = 3;
 const BASE_FOCUS_POOL = 1;
@@ -38,13 +39,13 @@ const SCROLL_ADEPT_MIN_LEVEL = 10;
 const SCROLL_ADEPT_HIGH_RANK = 3;
 const SCROLL_ADEPT_LOW_RANK = 2;
 
-
-const BATTLE_MAGIC_CURRICULUM = new Set(['Breathe Fire', 'Force Barrage', 'Fireball', 'Impaling Spike', 'Weapon Storm']);
 /** Spells whose damage energy resistance reduces, and Overwhelming Energy can pierce. */
 const ENERGY = new Set<DamageKind>(['Fire', 'Cold', 'Acid', 'Electricity', 'Sonic']);
 const isEnergy = (spell: SpellSpec): boolean => spell.chromaticRay || ENERGY.has(spell.kind);
 /** Spells that Nonlethal Spell cannot shape. */
 const NEVER_NONLETHAL_SPELLS = new Set(['Vision of Death', 'Fear']);
+
+const BATTLE_MAGIC = 'Battle Magic', UNIFIED = 'Unified Magical Theory';
 
 /** The Wizard's feat state for one encounter. */
 export class WizardState {
@@ -72,6 +73,10 @@ export class WizardState {
   arrayRoundsElapsed = 0;
   arraySustainedThisTurn = false;
   drainUsed = false;
+  /** Ranks a student of Unified Magical Theory has already drained the bonded item for. */
+  readonly drainedRanks = new Set<number>();
+  /** This drain comes from Bond Conservation. */
+  drainConserved = false;
   drainActive = false;
   drainMaxRank = 0;
   linkedFocusUsed = false;
@@ -83,6 +88,11 @@ export class WizardState {
   splitSlotUsed = false;
   scrollHighUsed = false;
   scrollLowUsed = false;
+  /** Interdisciplinary Incantation: the casters already copied, and the spell learned until the end of the Wizard's next turn. */
+  readonly overheard = new Set<string>();
+  echo: { name: string; rank: number } | null = null;
+  /** Charges spent from a Staff Nexus staff. */
+  chargesSpent = 0;
   /** Slotted spells already cast, which Drain Bonded Item can repeat. */
   readonly castHistory: { spell: SpellSpec; rank: number }[] = [];
   readonly knowledgeDefPenaltyIds = new Set<number>();
@@ -223,18 +233,11 @@ export function wizardTriggerExplosiveArrival(e: Encounter, summonSquare: Square
   return true;
 }
 
-/** An ally's Focus Points. */
-function poolOf(e: Encounter, unit: Combatant): { focus: number; maxFocus: number } | null {
-  if (unit.name === 'Cleric') { clericFocusPoints(e); return e.cleric; }
-  if (unit.name === 'Magus') { magusFocusPoints(e); return e.magus; }
-  return unit.name === 'Druid' ? e.druid : null;
-}
-
 /** Feat options for the active Wizard. */
 export function* wizardOptions(e: Encounter): Generator<Option> {
   ensureInit(e);
   const a = e.active, w = e.wizard;
-  if (a.name !== 'Wizard' || !a.build || a.build.selectedFeats.length === 0 || e.result !== '') return;
+  if (a.name !== 'Wizard' || e.result !== '') return;
 
   const foes = e.order.filter(u => u.hostile && u.hp > 0);
   const inRange = (feet: number) => foes.filter(u => u.at.feet(a.at) <= feet && e.board.lineOfEffect(a.at, u.at)).map(u => u.at);
@@ -246,8 +249,7 @@ export function* wizardOptions(e: Encounter): Generator<Option> {
   }
 
   // Force Bolt is the School of Battle Magic's initial focus spell.
-  const usesFocus = a.has('Familiar') || a.has('Linked Focus') || a.has('Advanced School Spell');
-  if (usesFocus && w.focus > 0 && e.actions >= 1) {
+  if (a.subclass === BATTLE_MAGIC && w.focus > 0 && e.actions >= 1) {
     const targets = inRange(FORCE_BOLT_RANGE_FEET + e.reachBonus);
     if (targets.length > 0) yield { name: 'Force Bolt', cost: 1, targets };
   }
@@ -255,7 +257,7 @@ export function* wizardOptions(e: Encounter): Generator<Option> {
     yield { name: 'Familiar Focus', cost: 1, targets: [a.at] };
 
   if (a.has('Shared Focus') && e.actions >= 1) {
-    const allies = e.order.filter(u => !u.hostile && u !== a && u.hp > 0 && u.at.feet(a.at) <= 30 && !w.sharedWith.has(u.name) && (poolOf(e, u)?.maxFocus ?? 0) > 0);
+    const allies = e.order.filter(u => !u.hostile && u !== a && u.hp > 0 && u.at.feet(a.at) <= 30 && !w.sharedWith.has(u.name) && (focusPool(e, u)?.maxFocus ?? 0) > 0);
     yield { name: 'Shared Focus', cost: 1, targets: allies.map(u => u.at) };
   }
 
@@ -276,7 +278,8 @@ export function* wizardOptions(e: Encounter): Generator<Option> {
       yield { name: 'Sustain Spell Protection Array', cost: 1, targets: [w.arrayCenter] };
   }
 
-  if (a.has('Linked Focus') || a.has('Bond Conservation')) yield* bondOptions(e, a);
+  yield* bondOptions(e, a);
+  yield* borrowedOptions(e, a);
 
   // Split Slot: an alternate spell shares one slot, one rank below the highest.
   if (a.has('Split Slot') && e.rank >= 2 && !w.splitSlotUsed) {
@@ -309,7 +312,7 @@ function* bondOptions(e: Encounter, a: Combatant): Generator<Option> {
   if (!w.drainActive && canStartDrain(e)) yield { name: 'Drain Bonded Item', cost: 0, targets: [a.at] };
   if (w.drainActive) {
     for (const { spell, rank } of w.castHistory) {
-      if (rank > w.drainMaxRank) continue;
+      if (!canRepeat(e, rank)) continue;
       for (const n of costsOf(spell)) {
         const cost = e.castCost(n, rank);
         if (cost > e.actions) continue;
@@ -326,7 +329,7 @@ function* bondOptions(e: Encounter, a: Combatant): Generator<Option> {
 export function wizardAct(e: Encounter, name: string, at: Square): boolean {
   ensureInit(e);
   const a = e.active, w = e.wizard;
-  if (a.name !== 'Wizard' || !a.build || a.build.selectedFeats.length === 0) return false;
+  if (a.name !== 'Wizard') return false;
 
   switch (name) {
     case 'Conceal Spell':
@@ -340,7 +343,7 @@ export function wizardAct(e: Encounter, name: string, at: Square): boolean {
       return true;
 
     case 'Shared Focus': {
-      const t = targetAt(e, at, u => !u.hostile), pool = poolOf(e, t)!;
+      const t = targetAt(e, at, u => !u.hostile), pool = focusPool(e, t)!;
       w.shared = { name: t.name, own: pool.focus };
       w.sharedWith.add(t.name);
       pool.focus++;
@@ -400,17 +403,17 @@ export function wizardAct(e: Encounter, name: string, at: Square): boolean {
       return true;
 
     case 'Drain Bonded Item':
-      if (!w.drainUsed && w.castHistory.length > 0) {
-        w.drainUsed = true;
-        w.drainActive = true;
-        w.drainMaxRank = Infinity;
-        e.history.push(`${a.name} · Drain Bonded Item`);
-      } else if (w.conservedTurns > 0 && w.conservedMaxRank > 0) {
-        w.drainActive = true;
+      w.drainActive = true;
+      w.drainConserved = conserves(e);
+      if (w.drainConserved) {
         w.drainMaxRank = w.conservedMaxRank;
         w.conservedMaxRank = 0;
         w.conservedTurns = 0;
         e.history.push(`${a.name} · Drain Bonded Item (Conserved ≤ R${w.drainMaxRank})`);
+      } else {
+        w.drainUsed = true;
+        w.drainMaxRank = Infinity;
+        e.history.push(`${a.name} · Drain Bonded Item`);
       }
       return true;
 
@@ -427,6 +430,7 @@ export function wizardAct(e: Encounter, name: string, at: Square): boolean {
   if (name.startsWith('Bonded: ')) return castBonded(e, a, name, at);
   if (name.startsWith('Split: ')) return castSplitSlot(e, a, name, at);
   if (name.startsWith('Scroll: ')) return castScroll(e, a, name, at);
+  if (name.startsWith('Echo: ') || name.startsWith('Staff: ')) return castBorrowed(e, a, name, at);
   return false;
 }
 
@@ -471,9 +475,10 @@ function castSaveCantrip(e: Encounter, a: Combatant, t: Combatant, name: string)
 /** Repeat a spell through Drain Bonded Item, without spending a slot. */
 function castBonded(e: Encounter, a: Combatant, name: string, at: Square): boolean {
   const w = e.wizard;
-  const match = matchCastHistory(e, name.slice('Bonded: '.length), w.drainMaxRank);
+  const match = matchCastHistory(e, name.slice('Bonded: '.length));
   if (!match) return false;
   w.drainActive = false;
+  if (!w.drainConserved) w.drainedRanks.add(match.rank);
   if (provoke(e, a, true)) return true;
 
   announceSpell(e, a, name, match.spell, at);
@@ -482,7 +487,7 @@ function castBonded(e: Encounter, a: Combatant, name: string, at: Square): boole
   w.bondedCastThisAction = true;
   w.lastBondedRank = match.rank;
 
-  if (a.has('Linked Focus') && !w.linkedFocusUsed && BATTLE_MAGIC_CURRICULUM.has(match.spell.name) && w.focus < w.maxFocus) {
+  if (a.has('Linked Focus') && !w.linkedFocusUsed && inCurriculum(a.subclass, match.spell.name) && w.focus < w.maxFocus) {
     w.linkedFocusUsed = true;
     w.focus++;
     e.history.push(`${a.name} · Linked Focus · Focus ${w.focus}/${w.maxFocus}`);
@@ -520,12 +525,14 @@ function castScroll(e: Encounter, a: Combatant, name: string, at: Square): boole
 
 /** Log a spell. An area spell is aimed at a square, so it names no creature. */
 function announceSpell(e: Encounter, a: Combatant, name: string, spell: SpellSpec, at: Square): void {
-  e.history.push(`${a.name} · ${name}${isAreaSpell(spell) ? '' : ` → ${targetAt(e, at).name}`}`);
+  const target = isAreaSpell(spell) || spell.aim === 'space' ? '' : ` → ${targetAt(e, at).name}`;
+  e.history.push(`${a.name} · ${name}${target}`);
 }
 
-/** The spell a bonded item, split slot or scroll option casts. */
+/** The spell a bonded item, split slot, scroll, staff or overheard option casts. */
 export function wizardSpellFor(e: Encounter, name: string): { spell: SpellSpec; rank: number; cost: number } | null {
-  if (name.startsWith('Bonded: ')) return matchCastHistory(e, name.slice('Bonded: '.length), e.wizard.drainMaxRank);
+  if (name.startsWith('Bonded: ')) return matchCastHistory(e, name.slice('Bonded: '.length));
+  if (name.startsWith('Echo: ') || name.startsWith('Staff: ')) return borrowed(e, e.active).find(b => b.name === name) ?? null;
   const rank = e.rank - 1;
   if (name.startsWith('Split: ')) return { spell: splitSlotAlternateSpell(rank), rank, cost: 2 };
   const scroll = adeptScrolls().find(s => s.name === name);
@@ -636,7 +643,7 @@ export function wizardResistsDisruption(e: Encounter, actor: Combatant, isManipu
  * Energy Absorption reaction. The Shield cantrip can then block any damage dealt on an enemy's turn.
  */
 export function wizardMitigateDamage(e: Encounter, target: Combatant, amount: number, physical: boolean): number {
-  if (target.name !== 'Wizard' || amount <= 0 || !target.build || target.build.selectedFeats.length === 0) return amount;
+  if (target.name !== 'Wizard' || amount <= 0) return amount;
   ensureInit(e);
   const w = e.wizard;
 
@@ -644,7 +651,7 @@ export function wizardMitigateDamage(e: Encounter, target: Combatant, amount: nu
     const ablation = w.ablationThisTurn;
     let absorption = 0;
     // Energy Absorption answers an enemy's effect, not persistent damage on the Wizard's own turn.
-    if (e.active.hostile && target.has('Advanced School Spell') && target.reaction && w.focus > 0) {
+    if (e.active.hostile && target.subclass === BATTLE_MAGIC && target.has('Advanced School Spell') && target.reaction && w.focus > 0) {
       const candidate = ENERGY_ABSORPTION_BASE_RESISTANCE + ENERGY_ABSORPTION_HEIGHTEN_BONUS * Math.max(0, e.rank - ENERGY_ABSORPTION_BASE_RANK);
       if (candidate > ablation && amount > ablation && reacts(e, target, 'Energy Absorption', `${amount} energy damage to you. Resists up to ${candidate} for a Focus Point.`)) {
         target.reaction = false;
@@ -705,7 +712,7 @@ export function wizardOnTurnStart(e: Encounter, unit: Combatant): void {
   w.shieldActive = false;
   if (w.shared) {
     // The temporary point is spent first, and lost if it was not.
-    const friend = e.order.find(u => u.name === w.shared!.name), pool = friend && poolOf(e, friend);
+    const friend = e.order.find(u => u.name === w.shared!.name), pool = friend && focusPool(e, friend);
     if (pool) pool.focus = Math.min(pool.focus, w.shared.own);
     w.shared = null;
   }
@@ -742,10 +749,54 @@ function provokeNonSpell(e: Encounter, actor: Combatant): boolean {
   try { return provoke(e, actor, true); } finally { e.wizard.provokingNonSpell = false; }
 }
 
+/** Whether Bond Conservation has left an extra use of the bonded item, which goes first because it does not last. */
+const conserves = ({ wizard: w }: Encounter): boolean => w.conservedTurns > 0 && w.conservedMaxRank > 0 && w.castHistory.some(c => c.rank <= w.conservedMaxRank);
+
+/** The bonded item works once a battle, or once for each rank of spell with Unified Magical Theory. */
 function canStartDrain(e: Encounter): boolean {
-  const w = e.wizard;
-  if (!w.drainUsed && w.castHistory.length > 0) return true;
-  return w.conservedTurns > 0 && w.conservedMaxRank > 0 && w.castHistory.some(c => c.rank <= w.conservedMaxRank);
+  const w = e.wizard, unified = e.active.subclass === UNIFIED;
+  return conserves(e) || w.castHistory.some(c => (unified ? !w.drainedRanks.has(c.rank) : !w.drainUsed));
+}
+
+/** Whether the drained item can repeat a spell of this rank. */
+const canRepeat = (e: Encounter, rank: number): boolean =>
+  rank <= e.wizard.drainMaxRank && (e.wizard.drainConserved || e.active.subclass !== UNIFIED || !e.wizard.drainedRanks.has(rank));
+
+interface Borrowed { name: string; spell: SpellSpec; rank: number; cost: number }
+
+/** Spells from outside the Wizard's own slots: one overheard from another caster, and the one in a Staff Nexus staff. */
+function borrowed(e: Encounter, a: Combatant): Borrowed[] {
+  const { echo, chargesSpent } = e.wizard, list: Borrowed[] = [];
+  const add = (from: string, spec: SpellSpec, rank: number) => { for (const n of costsOf(spec)) list.push({ name: `${from}: ${optionName(spec, rank, n)}`, spell: atCost(spec, n, rank), rank, cost: n }); };
+  if (echo && a.slots[echo.rank] > 0 && spareEntry(e, a, echo.rank)) add('Echo', spellNamed(echo.name)!, echo.rank);
+  const staff = a.weapon?.name === 'Staff' ? staffOf(a.name, e.level, e.builds.Wizard).staff : null;
+  if (staff && staff.charge.reduce((sum, rank) => sum + rank, 0) > chargesSpent) add('Staff', spellNamed(staff.spell)!, 1);
+  return list;
+}
+
+/** The slot an overheard spell uses up: the last one prepared at its rank. */
+const spareEntry = (e: Encounter, a: Combatant, rank: number): PreparedEntry | undefined => getPrepared(e, a).filter(p => p.rank === rank && p.remaining > 0).at(-1);
+
+function* borrowedOptions(e: Encounter, a: Combatant): Generator<Option> {
+  for (const { name, spell, rank, cost: n } of borrowed(e, a)) {
+    const cost = e.castCost(n, rank), targets = cost <= e.actions ? spellAims(e, a, spell) : [];
+    if (targets.length > 0) yield { name, cost, targets };
+  }
+}
+
+function castBorrowed(e: Encounter, a: Combatant, name: string, at: Square): boolean {
+  const match = borrowed(e, a).find(b => b.name === name), w = e.wizard;
+  if (!match) return false;
+  const echoed = name.startsWith('Echo: ');
+  if (echoed) {
+    spareEntry(e, a, match.rank)!.remaining--;
+    a.slots[match.rank]--;
+    w.echo = null;
+  } else w.chargesSpent++;
+  if (!match.spell.traits.includes('verbal') && provoke(e, a, true)) return true;
+  announceSpell(e, a, name, match.spell, at);
+  resolveSpell(e, a, match.spell, match.rank, match.cost, at, echoed);
+  return true;
 }
 
 function onSpellCast(e: Encounter, caster: Combatant, spell: SpellSpec, rank: number, recordForBond: boolean): void {
@@ -798,9 +849,9 @@ function resolveSpell(e: Encounter, a: Combatant, baseSpell: SpellSpec, rank: nu
   performSpell(e, a, baseSpell, rank, cost, at);
 }
 
-function matchCastHistory(e: Encounter, name: string, maxRank: number): { spell: SpellSpec; rank: number; cost: number } | null {
+function matchCastHistory(e: Encounter, name: string): { spell: SpellSpec; rank: number; cost: number } | null {
   for (const { spell, rank } of e.wizard.castHistory) {
-    if (rank > maxRank) continue;
+    if (!canRepeat(e, rank)) continue;
     for (const cost of costsOf(spell)) if (name === optionName(spell, rank, cost)) return { spell: atCost(spell, cost, rank), rank, cost };
   }
   return null;

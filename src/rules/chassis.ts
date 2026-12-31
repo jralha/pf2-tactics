@@ -70,6 +70,10 @@ interface ClassSpec {
   proficiencies: Record<Statistic, Track>;
   /** Slots per rank, fewer at a rank gained this level. */
   casting: { attribute: Attribute; slotsPerRank: number; tenthRank: boolean } | null;
+  /** The attribute behind focus spells, for a class that casts nothing else. */
+  focusAttribute?: Attribute;
+  /** The attributes that can be the key one, when a class has a choice. */
+  keys?: Attribute[];
   focusPoints: number;
   bonusSlots?: (level: number) => Record<number, number>;
   features: FeatureRow[];
@@ -95,7 +99,8 @@ const highestRank = (level: number) => Math.trunc((level + 1) / 2);
 /**
  * Class progressions from Archives of Nethys: Guardian (Battlecry! pg. 37), Investigator (Player Core 2 pg. 100),
  * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9), Wizard (Player Core pg. 192),
- * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164) and Druid (Player Core pg. 122).
+ * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164), Druid (Player Core pg. 122), Champion (Player Core 2 pg. 86),
+ * Monk (Player Core 2 pg. 114) and Ranger (Player Core pg. 152).
  */
 const CLASSES: Record<string, ClassSpec> = {
   Guardian: {
@@ -146,7 +151,7 @@ const CLASSES: Record<string, ClassSpec> = {
     casting: null,
     focusPoints: 0,
     features: [
-      [1, 'On the Case', 'Devise a Stratagem', 'Methodology', 'Forensic Medicine Methodology',
+      [1, 'On the Case', 'Devise a Stratagem', 'Methodology',
         level => `Strategic Strike (${strategicStrikeDice(level)}d6)`],
       [3, 'Keen Recollection', 'Skillful Lessons'],
       [5, 'Weapon Expertise'],
@@ -338,6 +343,102 @@ const CLASSES: Record<string, ClassSpec> = {
       [19, 'Light Armor Mastery', 'Master Strike'],
     ],
   },
+  Champion: {
+    hpPerLevel: 10,
+    attributes: ['str', 'con', 'cha', 'wis'],
+    keys: ['str', 'dex'],
+    weaponAttribute: 'str',
+    armorType: 'heavy',
+    proficiencies: {
+      perception: { trained: 1, expert: 11 },
+      fort: { expert: 1, master: 9 },
+      reflex: { trained: 1, expert: 9 },
+      will: { expert: 1, master: 11 },
+      weapon: { trained: 1, expert: 5, master: 13 },
+      armor: { trained: 1, expert: 7, master: 13, legendary: 17 },
+      classDc: { trained: 1, expert: 9, master: 17 },
+      spell: { trained: 1, expert: 9, master: 17 },
+    },
+    casting: null,
+    focusAttribute: 'cha',
+    focusPoints: 1,
+    features: [
+      [1, 'Deity', 'Cause', "Champion's Aura", "Champion's Reaction", 'Devotion Spells', 'Shield Block'],
+      [3, 'Blessing of the Devoted'],
+      [5, 'Weapon Expertise'],
+      [7, 'Armor Expertise', 'Weapon Specialization'],
+      [9, 'Champion Expertise', 'Reflex Expertise', 'Relentless Reaction', 'Sacred Body'],
+      [11, 'Divine Will', 'Exalted Reaction', 'Perception Expertise'],
+      [13, 'Armor Mastery', 'Weapon Mastery'],
+      [15, 'Greater Weapon Specialization'],
+      [17, 'Champion Mastery', 'Legendary Armor'],
+      [19, "Hero's Defiance"],
+    ],
+  },
+  Monk: {
+    hpPerLevel: 10,
+    attributes: ['dex', 'str', 'con', 'wis'],
+    keys: ['str', 'dex'],
+    weaponAttribute: 'dex',
+    armorType: 'unarmored',
+    proficiencies: {
+      perception: { trained: 1, expert: 5 },
+      fort: { expert: 1 },
+      reflex: { expert: 1 },
+      will: { expert: 1 },
+      weapon: { trained: 1, expert: 5, master: 13 },
+      armor: { expert: 1, master: 13, legendary: 17 },
+      classDc: { trained: 1, expert: 9, master: 17 },
+      spell: { trained: 1, expert: 9, master: 17 },
+    },
+    casting: null,
+    focusAttribute: 'wis',
+    focusPoints: 0,
+    features: [
+      [1, 'Flurry of Blows', 'Powerful Fist'],
+      [3, level => `Incredible Movement (+${10 + 5 * Math.trunc((level - 3) / 4)} feet)`, 'Mystic Strikes'],
+      [5, 'Expert Strikes', 'Perception Expertise'],
+      [7, 'Path to Perfection', 'Weapon Specialization'],
+      [9, 'Metal Strikes', 'Monk Expertise'],
+      [11, 'Second Path to Perfection'],
+      [13, 'Graceful Mastery', 'Master Strikes'],
+      [15, 'Greater Weapon Specialization', 'Third Path to Perfection'],
+      [17, 'Adamantine Strikes', 'Graceful Legend'],
+      [19, 'Perfected Form'],
+    ],
+  },
+  Ranger: {
+    hpPerLevel: 10,
+    attributes: ['dex', 'str', 'con', 'wis'],
+    keys: ['str', 'dex'],
+    weaponAttribute: 'dex',
+    armorType: 'medium',
+    proficiencies: {
+      perception: { expert: 1, master: 7, legendary: 15 },
+      fort: { expert: 1, master: 11 },
+      reflex: { expert: 1, master: 7, legendary: 15 },
+      will: { trained: 1, expert: 3 },
+      weapon: { trained: 1, expert: 5, master: 13 },
+      armor: { trained: 1, expert: 11, master: 19 },
+      classDc: { trained: 1, expert: 9, master: 17 },
+      spell: { trained: 1, expert: 9, master: 17 },
+    },
+    casting: null,
+    focusAttribute: 'wis',
+    focusPoints: 0,
+    features: [
+      [1, 'Hunt Prey', "Hunter's Edge"],
+      [3, 'Will Expertise'],
+      [5, 'Ranger Weapon Expertise', 'Trackless Journey'],
+      [7, 'Natural Reflexes', 'Perception Mastery', 'Weapon Specialization'],
+      [9, "Nature's Edge", 'Ranger Expertise'],
+      [11, 'Medium Armor Expertise', 'Unimpeded Journey', "Warden's Endurance"],
+      [13, 'Martial Weapon Mastery'],
+      [15, 'Greater Natural Reflexes', 'Greater Weapon Specialization', 'Perception Legend'],
+      [17, 'Masterful Hunter'],
+      [19, 'Medium Armor Mastery', 'Swift Prey'],
+    ],
+  },
   Druid: {
     hpPerLevel: 8,
     attributes: ['wis', 'dex', 'con', 'str'],
@@ -399,6 +500,13 @@ const VARIANTS: Record<string, (base: ClassSpec) => ClassSpec> = {
   Scoundrel: base => ({ ...base, attributes: ['dex', 'cha', 'con', 'wis'] }),
   Mastermind: base => ({ ...base, attributes: ['dex', 'int', 'con', 'wis'] }),
   Ruffian: base => ({ ...base, attributes: ['str', 'con', 'cha', 'dex'], weaponAttribute: 'str', armorType: 'medium' }),
+  'Unified Magical Theory': base => ({ ...base, bonusSlots: undefined }),
+  Dragon: base => ({ ...base, attributes: ['str', 'dex', 'con', 'wis'], weaponAttribute: 'str' }),
+  Mountain: base => ({ ...base, attributes: ['str', 'con', 'wis', 'dex'], weaponAttribute: 'str' }),
+  'Open Hand': base => ({ ...base, attributes: ['str', 'dex', 'con', 'wis'], weaponAttribute: 'str' }),
+  'Qi Adept': base => ({ ...base, attributes: ['dex', 'wis', 'str', 'con'] }),
+  'Monastic Weapons': base => ({ ...base, attributes: ['str', 'dex', 'con', 'wis'], weaponAttribute: 'str' }),
+  Precision: base => ({ ...base, attributes: ['dex', 'con', 'str', 'wis'] }),
   Untamed: base => ({ ...base, attributes: ['wis', 'str', 'con', 'dex'], focusPoints: 2 }),
 };
 
@@ -409,10 +517,10 @@ const specOf = (className: string, subclass: string): ClassSpec => {
 };
 
 /** Attribute modifiers, armor and trained statistics a player chose instead of the usual ones. */
-export interface Custom { attributes: Record<Attribute, number>; armor: { ac: number; speed: number }; expert?: readonly ('fort' | 'reflex' | 'will' | 'perception')[] }
+export interface Custom { attributes: Record<Attribute, number>; armor: { ac: number; speed: number }; /** The key attribute, when it is not the usual one. */ key?: Attribute; expert?: readonly ('fort' | 'reflex' | 'will' | 'perception')[]; /** Saves raised to master. */ master?: readonly ('fort' | 'reflex' | 'will')[] }
 
 /** The attributes a class boosts, most important first, and its heaviest armor. */
-export const classShape = (className: string, subclass = defaultSubclass(className)): Pick<ClassSpec, 'attributes' | 'armorType'> => specOf(className, subclass);
+export const classShape = (className: string, subclass = defaultSubclass(className)): Pick<ClassSpec, 'attributes' | 'armorType' | 'keys'> => specOf(className, subclass);
 
 /** The statistics of a class at a level from 1 to 20. */
 export function chassisFor(className: string, level: number, subclass = defaultSubclass(className), custom?: Custom): Chassis {
@@ -433,11 +541,13 @@ function build(className: string, spec: ClassSpec, level: number, custom?: Custo
   const { dex, con, wis } = attributes;
   const proficiency = (statistic: Statistic) => {
     const bonus = proficiencyBonus(spec.proficiencies[statistic], level);
-    return (custom?.expert as readonly string[] | undefined)?.includes(statistic) ? Math.max(bonus, PROFICIENCY_BONUS.expert + level) : bonus;
+    const raised = (custom?.master as readonly string[] | undefined)?.includes(statistic) ? 'master' : (custom?.expert as readonly string[] | undefined)?.includes(statistic) ? 'expert' : null;
+    return raised ? Math.max(bonus, PROFICIENCY_BONUS[raised] + level) : bonus;
   };
   const weaponBase = proficiency('weapon') + weaponPotency(level);
   const resilient = resilientBonus(level);
-  const spellAttack = spec.casting ? proficiency('spell') + attributes[spec.casting.attribute] : 0;
+  const mind = spec.casting?.attribute ?? spec.focusAttribute;
+  const spellAttack = mind ? proficiency('spell') + attributes[mind] : 0;
   return {
     className,
     level,
@@ -448,9 +558,9 @@ function build(className: string, spec: ClassSpec, level: number, custom?: Custo
     will: proficiency('will') + wis + resilient,
     attack: weaponBase + attributes[spec.weaponAttribute],
     weaponBase,
-    spellDc: spec.casting ? BASE_DC + spellAttack : 0,
+    spellDc: mind ? BASE_DC + spellAttack : 0,
     spellAttack,
-    classDc: BASE_DC + proficiency('classDc') + attributes[spec.attributes[0]],
+    classDc: BASE_DC + proficiency('classDc') + attributes[custom?.key ?? spec.attributes[0]],
     perception: proficiency('perception') + wis + perceptionPotency(level),
     speed: BASE_SPEED_FEET - (custom?.armor.speed ?? (spec.armorType === 'heavy' ? HEAVY_ARMOR_SPEED_PENALTY_FEET : 0)),
     ...attributes,

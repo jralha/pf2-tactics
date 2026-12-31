@@ -6,6 +6,7 @@ import { afflict } from './effects';
 import type { Encounter } from './encounter';
 import { canReact, fighterAfterBlock, react } from './fighter';
 import { sq, type Square, type Travel } from './grid';
+import { classPenalty } from './hooks';
 import { canRecall, recall } from './knowledge';
 import type { Option } from './types';
 import { perceptionDc, skillMod } from './maneuvers';
@@ -791,7 +792,7 @@ function noteStrike(e: Encounter, a: Combatant, t: Combatant, hand: Hand): void 
 function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec): Degree {
   const { sides = a.sides, map, unarmed = false, offGuard = false, hand = 'main', bonus = 0, force = false } = spec;
   const profile = hand === 'off' && a.offhand ? offhandProfile(a) : unarmed || sides !== a.sides ? { ...mainProfile(a), sides, isAgile: unarmed || a.agile, weapon: undefined } : null;
-  return strike(e, t, 'Strike', { by: a, profile, penalty: attackPenalty(map, profile?.isAgile ?? a.agile), counts: 0, bonus, offGuard: offGuard || undefined, force }).degree;
+  return strike(e, t, 'Strike', { by: a, profile, penalty: classPenalty(e, a, t, profile?.isAgile ?? a.agile, attackPenalty(map, profile?.isAgile ?? a.agile), map), counts: 0, bonus, offGuard: offGuard || undefined, force }).degree;
 }
 
 /** The Strike of a Spellstrike. It uses the charge and counts as two attacks. */

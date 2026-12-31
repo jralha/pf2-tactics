@@ -48,7 +48,9 @@ function decides(e: Encounter, unit: Combatant, reaction: string, text: string, 
 interface Reaction { name: string; text: string; has: (unit: Combatant) => boolean }
 
 const feat = (name: string, text: string, needs = name): Reaction => ({ name, text, has: unit => unit.has(needs) });
+const advanced = (school: string) => (unit: Combatant) => unit.subclass === school && unit.has('Advanced School Spell');
 const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'Raised shield: reduce the damage of a hit by its Hardness.', has: u => (u.blocks && u.shieldMax > 0) || u.has('Emblazon Armament') };
+const cause = (name: string, reaction: string, text: string): Reaction => ({ name: reaction, text, has: unit => unit.subclass === name });
 const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, distract the foe they act against.', has: () => true };
 const TEAMWORK: Reaction = { name: 'Tumbling Teamwork', text: 'Step to a better square after an ally tumbles through the foe beside you.', has: () => true };
 
@@ -72,7 +74,11 @@ const REACTIONS: Record<string, Reaction[]> = {
   ],
   Wizard: [
     { name: 'Shield Block', text: 'With the Shield cantrip up, reduce the damage of a hit. The shield breaks.', has: () => true },
-    feat('Energy Absorption', 'Resist energy damage from a foe for a Focus Point.', 'Advanced School Spell'),
+    { name: 'Energy Absorption', text: 'Resist energy damage from a foe for a Focus Point.', has: advanced('Battle Magic') },
+    { name: 'Fact Check', text: 'Retry a hero’s failed Recall Knowledge for a Focus Point.', has: u => u.subclass === 'Keen Inquiry' },
+    { name: 'Community Restoration', text: 'After a spell from a slot helps an ally, give both of you temporary HP for a Focus Point.', has: advanced('Civic Wizardry') },
+    { name: 'Interdisciplinary Incantation', text: 'Learn an arcane spell as an ally casts it, for a Focus Point.', has: advanced('Unified Magical Theory') },
+    { name: 'Quantic Dampening', text: 'While the spell lasts, improve a nearby hero’s Reflex save against energy.', has: advanced('Quantic Control') },
   ],
   Fighter: [
     { name: 'Reactive Strike', text: 'Strike a foe that moves or shoots within reach.', has: () => true }, SHIELD_BLOCK,
@@ -87,6 +93,22 @@ const REACTIONS: Record<string, Reaction[]> = {
     feat('Deflecting Wave', 'Resist acid, fire, bludgeoning or slashing damage from a foe.'), feat('Consume Power', 'Resist energy damage and power your next metal impulse.'),
     feat('Calcifying Sand', 'Resist a close melee hit and slow the attacker, or turn it to stone. Ends your aura.'), feat('Volcanic Escape', 'Burn a foe in your aura that hit you and leap away. Ends your aura.'),
     { ...SHIELD_BLOCK, has: u => u.has('Metal Carapace') || u.has('Hardwood Armor') },
+  ],
+  Champion: [
+    cause('Justice', 'Retributive Strike', 'Resist damage a foe in your aura deals to an ally, and Strike the foe if you can reach it.'), cause('Liberation', 'Liberating Step', 'Resist damage a foe in your aura deals to an ally, who can break free and Step.'),
+    cause('Redemption', 'Glimpse of Redemption', 'Make a foe in your aura spare the ally it hurt, or be enfeebled as you resist the damage.'), cause('Grandeur', 'Flash of Grandeur', 'Resist damage a foe in your aura deals to an ally, and dazzle the foe.'),
+    cause('Obedience', 'Iron Command', 'A foe in your aura that hurts you must drop prone or take mental damage.'), cause('Desecration', 'Selfish Shield', 'Resist damage from a foe in your aura and hit it harder.'),
+    cause('Iniquity', 'Destructive Vengeance', 'Take more damage from a foe in your aura to burn it, and hit it harder.'), SHIELD_BLOCK,
+    feat('Shield of Reckoning', 'Block a blow at an ally and use your champion’s reaction, both with one reaction.'), feat('Shield Warden', 'Use Shield Block for an adjacent ally.'), feat('Reactive Strike', 'Strike a foe that moves or shoots within reach.'),
+    feat('Divine Grace', '+2 to a save against a spell.'),
+  ],
+  Monk: [
+    feat('Deflect Projectile', '+4 AC against a physical ranged attack.'), feat('Stand Still', 'Strike a foe that is about to move within reach. A critical hit stops it.'), feat('Crane Flutter', '+3 AC in Crane Stance, and Strike back when the attack misses.'),
+    feat('Scattering in Spring', '+2 AC in Twisting Petal Stance, and Shove or Feint when the attack misses.'), feat('Rippling Spin', 'After a hit in Reflective Ripple Stance, Step and Trip or Disarm the attacker.'),
+    feat('Prevailing Position', 'Leave your stance for +4 AC or +4 to a Reflex save.'), feat('Align Qi', 'Heal after a qi spell. Once per battle.'), feat('Pinning Fire', 'Pin a foe that both shots of a flurry hit.'),
+  ],
+  Ranger: [
+    feat('Disrupt Prey', 'Strike your prey as it moves or handles something within reach. A critical hit stops it.'), feat('Twin Riposte', 'Strike a foe that critically misses you while parrying.'),
   ],
   Druid: [feat('Storm Retribution', 'Answer a critical hit with Tempest Surge, for a Focus Point.'), feat('Fiery Retort', 'Burn a foe that attacks you in melee. Once per minute.')],
 };

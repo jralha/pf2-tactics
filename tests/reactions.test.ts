@@ -68,7 +68,7 @@ test('every reaction in the panel belongs to a hero that can have it', () => {
   const { e } = scene(10, {}, 'Fighter', {}, ['Fighter', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
   expect(reactionsOf(e.order.find(u => u.name === 'Fighter')!).map(r => r.name)).toContain('Reactive Strike');
   expect(reactionsOf(e.order.find(u => u.hostile)!)).toEqual([]);
-  expect(CLASS_NAMES.length).toBe(9);
+  expect(CLASS_NAMES.length).toBe(12);
 });
 
 /** Run one command as the interface does: answer each question and start the command over. */

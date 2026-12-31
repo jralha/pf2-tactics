@@ -1,7 +1,7 @@
 import { aid } from './aid';
 import { heldWeapon, thrownProfile, weaponPotency } from './arms';
 import { attackPenalty, Degree, stack } from './checks';
-import { attack, damage, NEXT_ATTACK, provoke, strike, targetAt } from './combat';
+import { attack, damage, isFlanked, NEXT_ATTACK, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { sizeOf, speaksCommon } from './defenses';
 import { afflict, cure, frighten, mend } from './effects';
@@ -9,10 +9,11 @@ import { confuse } from './confusion';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { investigatorAllySkillMod } from './investigator';
+import { classPenalty, maneuverBonus, skillBonus } from './hooks';
 import { kineticistSkill } from './kineticist';
 import { creatureKnowledgeDc, knowledgeSkill, recall, recallTargets } from './knowledge';
 import { reacts } from './reactions';
-import { stealth, stealthOptions } from './stealth';
+import { hiddenFrom, stealth, stealthOptions } from './stealth';
 import { EXPERT, MASTER, type Skill, SKILL_ATTRIBUTE, TRAINED } from './skills';
 import { pushAway } from './spells';
 import type { Option } from './types';
@@ -38,8 +39,8 @@ const trained = (a: Combatant, skill: Skill): boolean => (a.ranks[skill] ?? 0) >
 export const perceptionDc = (t: Combatant): number => 10 + t.perception - Math.max(t.shaken, t.level('willPenalty'));
 
 /** Roll a skill check, with help from allies. */
-function skillCheck(e: Encounter, a: Combatant, skill: Skill, dc: number, { t, stat, mod = skillMod(e, a, skill), bonus = 0 }: { t?: Combatant; stat?: 'fort' | 'reflex' | 'will'; mod?: number; bonus?: number }): Degree {
-  const help = t ? [investigatorAllySkillMod(e, a, t), aid(e, a, t)] : [];
+export function skillCheck(e: Encounter, a: Combatant, skill: Skill, dc: number, { t, stat, mod = skillMod(e, a, skill), bonus = 0 }: { t?: Combatant; stat?: 'fort' | 'reflex' | 'will'; mod?: number; bonus?: number }): Degree {
+  const help = t ? [investigatorAllySkillMod(e, a, t), aid(e, a, t), skillBonus(e, a, t, skill)] : [];
   if (!a.ranks[skill] && a.has('Incredible Improvisation') && !e.improvised.has(a.id)) { e.improvised.add(a.id); help.push(4); }
   return e.check(e.roll(20), mod + stack(bonus, ...help), dc, stat ? t : undefined, stat);
 }
@@ -47,23 +48,24 @@ function skillCheck(e: Encounter, a: Combatant, skill: Skill, dc: number, { t, s
 // --- Athletics ----------------------------------------------------------------------------------
 
 export type Maneuver = 'Trip' | 'Shove' | 'Grapple' | 'Disarm' | 'Reposition';
-const MANEUVERS: Record<Maneuver, { trait?: 'trip' | 'shove' | 'disarm'; stat: 'fort' | 'reflex'; trained?: boolean }> = {
-  Trip: { trait: 'trip', stat: 'reflex' }, Shove: { trait: 'shove', stat: 'fort' }, Grapple: { stat: 'fort' }, Disarm: { trait: 'disarm', stat: 'reflex', trained: true }, Reposition: { stat: 'fort' },
+const MANEUVERS: Record<Maneuver, { trait: 'trip' | 'shove' | 'disarm' | 'grapple' | null; stat: 'fort' | 'reflex'; trained?: boolean }> = {
+  Trip: { trait: 'trip', stat: 'reflex' }, Shove: { trait: 'shove', stat: 'fort' }, Grapple: { trait: 'grapple', stat: 'fort' }, Disarm: { trait: 'disarm', stat: 'reflex', trained: true }, Reposition: { trait: null, stat: 'fort' },
 };
 const ASSURED = ' (Assurance)';
 
-/** The weapon a hero can use for a maneuver in place of a free hand. */
-const gripFor = (a: Combatant, kind: Maneuver) => {
+/** The weapon a hero can use for a maneuver in place of a free hand. Wolf jaws can Trip a foe they flank. */
+const gripFor = (e: Encounter, a: Combatant, kind: Maneuver, t?: Combatant) => {
   const { trait } = MANEUVERS[kind];
+  if (kind === 'Trip' && t && a.stance?.name === 'Wolf Stance' && isFlanked(e, a, t)) return a.weapon;
   return trait ? [a.weapon, a.offhand].find(w => w && w.rangeIncrement === 0 && w[trait]) ?? null : null;
 };
 
 /** Whether a creature is small enough for a maneuver: at most one size larger, or two with Titan Wrestler. */
-const manoeuvrable = (a: Combatant, t: Combatant): boolean => sizeOf(t.monster?.speciesName ?? '') <= (a.has('Titan Wrestler') ? 2 : 1);
+export const manoeuvrable = (a: Combatant, t: Combatant): boolean => sizeOf(t.monster?.speciesName ?? '') <= (a.has('Titan Wrestler') ? 2 : 1);
 
 /** Foes a hero can use a maneuver on. */
 export function maneuverTargets(e: Encounter, a: Combatant, kind: Maneuver): Combatant[] {
-  const weapon = gripFor(a, kind);
+  const weapon = gripFor(e, a, kind);
   if ((!a.handFree && !weapon) || (MANEUVERS[kind].trained && !trained(a, 'Athletics'))) return [];
   const reach = Math.max(weapon ? (weapon === a.weapon ? a.reach : weapon.reach) : 0, a.handFree ? 5 + a.level('longReach') : 0);
   return e.order.filter(u => u.hostile && u.hp > 0 && a.at.inReach(u.at, reach) && manoeuvrable(a, u) &&
@@ -72,16 +74,17 @@ export function maneuverTargets(e: Encounter, a: Combatant, kind: Maneuver): Com
 
 /** An Athletics check for a maneuver. It takes and adds to the multiple attack penalty. */
 export function athletics(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, attacks = e.attacks, assured = false): Degree {
-  const { stat } = MANEUVERS[kind], weapon = gripFor(a, kind), dc = 10 + t.save(stat);
+  const { stat } = MANEUVERS[kind], weapon = gripFor(e, a, kind, t), dc = 10 + t.save(stat);
   // Assurance gives 10 plus proficiency and ignores every modifier.
   const degree = assured ? e.check(10, proficiency(e, a, 'Athletics'), dc, t, stat)
-    : skillCheck(e, a, 'Athletics', dc, { t, stat, mod: skillMod(e, a, 'Athletics', true, weapon ? weaponPotency(e.level) : 0) + attackPenalty(attacks, weapon?.agile ?? false), bonus: kind === 'Disarm' && t.level('disarmed') > 0 ? 2 : 0 });
+    : skillCheck(e, a, 'Athletics', dc, { t, stat, mod: skillMod(e, a, 'Athletics', true, weapon ? weaponPotency(e.level) : 0) + classPenalty(e, a, t, weapon?.agile ?? false, attackPenalty(attacks, weapon?.agile ?? false), attacks), bonus: Math.max(kind === 'Disarm' && t.level('disarmed') > 0 ? 2 : 0, maneuverBonus(e, a, kind)) });
   e.attacks++;
   return degree;
 }
 
-function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, assured: boolean): void {
-  const degree = athletics(e, a, t, kind, e.attacks, assured), crit = degree === Degree.CriticalSuccess;
+/** Attempt a maneuver, at the current multiple attack penalty or an earlier one. */
+export function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, assured = false, attacks = e.attacks): void {
+  const degree = athletics(e, a, t, kind, attacks, assured), crit = degree === Degree.CriticalSuccess;
   switch (kind) {
     case 'Trip': tripped(e, a, t, degree); break;
     case 'Shove':
@@ -102,15 +105,16 @@ function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: Maneuve
 }
 
 /** What a Grapple does. The hold lasts to the end of the hero's next turn, unless they move. */
-function grappled(e: Encounter, a: Combatant, t: Combatant, degree: Degree): void {
+export function grappled(e: Encounter, a: Combatant, t: Combatant, degree: Degree): void {
   if (degree < Degree.Success) {
     for (const kind of ['grabbed', 'restrained'] as const) t.effects = t.effects.filter(x => !(x.kind === kind && x.source === a.id && x.name === 'Grapple'));
     if (degree === Degree.CriticalFailure) fall(e, a);
     return;
   }
   for (const kind of ['grabbed', 'restrained'] as const) t.effects = t.effects.filter(x => !(x.kind === kind && x.source === a.id && x.name === 'Grapple'));
-  afflict(e, t, degree === Degree.CriticalSuccess ? 'restrained' : 'grabbed', 1, 'end', { name: 'Grapple', dc: 10 + skillMod(e, a, 'Athletics', true) });
+  afflict(e, t, degree === Degree.CriticalSuccess ? 'restrained' : 'grabbed', 1, 'end', { name: 'Grapple', dc: 10 + skillMod(e, a, 'Athletics', true) + (a.stance?.name === 'Clinging Shadows Stance' ? 2 : 0) });
   e.grips.set(a.id, a.at);
+  if (a.has('Crushing Grab')) damage(e, t, a.str, true, false);
 }
 
 /** What a Trip does. */
@@ -125,7 +129,7 @@ export function tripped(e: Encounter, a: Combatant, t: Combatant, degree: Degree
 }
 const sneakDice = (e: Encounter): number => (e.level >= 5 ? 2 : 1);
 
-function shoved(e: Encounter, a: Combatant, t: Combatant, degree: Degree): void {
+export function shoved(e: Encounter, a: Combatant, t: Combatant, degree: Degree): void {
   if (degree >= Degree.Success) push(e, a, t, degree === Degree.CriticalSuccess ? 2 : 1);
   else if (degree === Degree.CriticalFailure) fall(e, a);
 }
@@ -143,7 +147,8 @@ function fall(e: Encounter, a: Combatant): void {
   e.history.push(`${a.name} · Prone`);
 }
 
-function escape(e: Encounter, a: Combatant): void {
+/** Try to break free of the hardest hold. */
+export function escape(e: Encounter, a: Combatant): void {
   const hold = a.holds[0];
   e.history.push(`${a.name} · Escape`);
   let best = a.attack - a.shaken + attackPenalty(e.attacks, a.agile && !a.hostile);
@@ -163,9 +168,9 @@ function escape(e: Encounter, a: Combatant): void {
 // --- Tricks and words ---------------------------------------------------------------------------
 
 /** Deception against Perception DC. */
-function feint(e: Encounter, a: Combatant, t: Combatant): void {
+export function feint(e: Encounter, a: Combatant, t: Combatant): Degree {
   e.history.push(`${a.name} · Feint → ${t.name}`);
-  const degree = skillCheck(e, a, 'Deception', perceptionDc(t), { t });
+  const degree = skillCheck(e, a, 'Deception', perceptionDc(t), { t, bonus: maneuverBonus(e, a, 'Feint') });
   if (degree === Degree.CriticalFailure) afflict(e, a, 'offGuardMelee', 1, 'end', { source: t, name: 'Feint' });
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
@@ -180,6 +185,7 @@ function feint(e: Encounter, a: Combatant, t: Combatant): void {
     e.history.push(`${t.name} · Off-guard to ${a.name}`);
   }
   if (a.subclass === 'Scoundrel') e.freeStep = true;
+  return degree;
 }
 
 /** Marks foes that lost track of a hero. Anything but a Step ends it. */
@@ -187,11 +193,11 @@ export const DIVERSION = 'Diversion';
 
 /** One check against the Perception of every foe in sight. Each is harder to fool a second time. */
 function divert(e: Encounter, a: Combatant, skill: Skill, hidden: Combatant, bonus = 0): void {
-  const total = skillMod(e, a, skill) + bonus, die = e.roll(20);
+  const total = skillMod(e, a, skill), die = e.roll(20);
   for (const foe of e.order.filter(u => u.hostile && u.hp > 0 && e.board.lineOfEffect(a.at, u.at))) {
     const key = `${a.id}:${foe.id}`, dc = perceptionDc(foe) + (e.wary.has(key) ? 4 : 0);
     e.wary.add(key);
-    if (e.check(die, total, dc) < Degree.Success) continue;
+    if (e.check(die, total + Math.max(bonus, skillBonus(e, a, foe, skill)), dc) < Degree.Success) continue;
     afflict(e, foe, 'offGuardTo', 1, 'end', { source: hidden, name: DIVERSION });
     e.history.push(`${foe.name} · Off-guard to ${hidden.name}`);
   }
@@ -201,7 +207,7 @@ function divert(e: Encounter, a: Combatant, skill: Skill, hidden: Combatant, bon
 function dirtyTrick(e: Encounter, a: Combatant, t: Combatant): void {
   e.history.push(`${a.name} · Dirty Trick → ${t.name}`);
   if (provoke(e, a, true)) return;
-  const degree = skillCheck(e, a, 'Thievery', 10 + t.save('reflex'), { t, stat: 'reflex', mod: skillMod(e, a, 'Thievery', true) + attackPenalty(e.attacks) });
+  const degree = skillCheck(e, a, 'Thievery', 10 + t.save('reflex'), { t, stat: 'reflex', mod: skillMod(e, a, 'Thievery', true) + classPenalty(e, a, t, false, attackPenalty(e.attacks)) });
   e.attacks++;
   if (degree >= Degree.Success) afflict(e, t, 'clumsy', 1, degree === Degree.CriticalSuccess ? 'battle' : 'start', { name: 'Dirty Trick' });
   else if (degree === Degree.CriticalFailure) fall(e, a);
@@ -236,7 +242,7 @@ function disturbingKnowledge(e: Encounter, a: Combatant, t: Combatant): void {
 export function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus = 0, penalty = 0): Degree {
   t.demoralizedBy.add(a.id);
   const looming = !a.has('Intimidating Prowess') ? 0 : a.str >= 5 && (a.ranks.Intimidation ?? 0) >= MASTER ? 2 : 1;
-  const mute = speaksCommon(t.monster?.speciesName ?? '') || a.has('Intimidating Glare') || looming > 0 ? 0 : 4;
+  const mute = speaksCommon(t.monster?.speciesName ?? '') || a.has('Intimidating Glare') || looming > 0 || (a.has('Eerie Environs') && hiddenFrom(t, a)) ? 0 : 4;
   const degree = skillCheck(e, a, 'Intimidation', 10 + t.save('will'), { t, stat: 'will', mod: skillMod(e, a, 'Intimidation') - mute - penalty, bonus: Math.max(bonus, looming) });
   frighten(e, t, degree - 1);
   if (degree === Degree.CriticalSuccess && a.has('Terrified Retreat') && (t.monster?.level ?? 0) < e.level) afflict(e, t, 'fleeing', 1, 'start', { source: a, name: 'Terrified Retreat' });
@@ -263,7 +269,7 @@ function battleMedicine(e: Encounter, a: Combatant, t: Combatant, { dc, extra }:
   if (provoke(e, a, true)) return;
   e.immune.add(`Battle Medicine ${a.id}:${t.id}`);
   const degree = skillCheck(e, a, 'Medicine', dc, {});
-  if (degree >= Degree.Success) mend(e, t, e.roll(8, degree === Degree.CriticalSuccess ? 4 : 2) + extra + (t.has('Robust Health') ? e.level : 0), false);
+  if (degree >= Degree.Success) mend(e, t, e.roll(8, degree === Degree.CriticalSuccess ? 4 : 2) + extra + (t.has('Robust Health') ? e.level : 0) + (a.subclass === 'Forensic Medicine' ? e.level : 0), false);
   else if (degree === Degree.CriticalFailure) damage(e, t, e.roll(8), false, false);
 }
 
@@ -298,8 +304,8 @@ export function* maneuverOptions(e: Encounter): Generator<Option> {
   for (const offhand of [false, true]) {
     const weapon = offhand ? a.offhand : a.weapon;
     if (!weapon || weapon.thrown === 0) continue;
-    const free = a.weaponRunes.includes('Returning');
-    yield { name: `Throw ${weapon.name}`, cost: free ? 1 : 2, targets: near(weapon.thrown * 6) };
+    const free = a.weaponRunes.includes('Returning') || a.has('Quick Draw');
+    yield { name: `Throw ${weapon.name}`, cost: free ? 1 : 2, targets: near(weapon.thrown * a.farther * 6) };
     if (a.offhand?.name === a.weapon?.name) break;
   }
   if (a.weaponRunes.includes('Extending') && a.rangeIncrement === 0) yield { name: 'Extending Strike', cost: 2, targets: near(60) };
@@ -341,7 +347,7 @@ export const advanceSquares = (e: Encounter, a: Combatant): Square[] => (a.prone
 
 /** Whether a fixed Recall Knowledge result identifies a creature. */
 function certain(e: Encounter, a: Combatant, t: Combatant): boolean {
-  const skill = knowledgeSkill(t);
+  const skill = knowledgeSkill(t, a);
   return (a.ranks[skill] ?? 0) >= EXPERT && 10 + proficiency(e, a, skill) >= creatureKnowledgeDc(t.monster!.level);
 }
 
@@ -365,7 +371,7 @@ export function maneuver(e: Encounter, name: string, at: Square): boolean {
   if (treatment) { battleMedicine(e, a, targetAt(e, at, u => !u.hostile && !u.dead), treatment); return true; }
   switch (name) {
     case 'Escape': escape(e, a); return true;
-    case 'Free Step': e.freeStep = false; a.at = at; e.history.push(`${a.name} · Step 5 ft`); return true;
+    case 'Free Step': { const feet = a.at.feet(at); e.freeStep = false; a.at = at; e.history.push(`${a.name} · Step ${feet} ft`); return true; }
     case 'Mobile Step': e.glided = true; a.at = at; e.history.push(`${a.name} · Step 10 ft`); return true;
     case 'Advance': { const feet = a.at.feet(at); e.advance = false; a.at = at; e.history.push(`${a.name} · Stride ${feet} ft`); return true; }
     case 'Extending Strike': {
@@ -420,7 +426,7 @@ function tumble(e: Encounter, a: Combatant, t: Combatant): void {
   const goal = farSide(e, a, t)!;
   e.history.push(`${a.name} · Tumble Through → ${t.name}`);
   const degree = skillCheck(e, a, 'Acrobatics', 10 + t.save('reflex'), { t, stat: 'reflex' });
-  if (provoke(e, a, false) || degree < Degree.Success) return;
+  if (provoke(e, a, false, false, true) || degree < Degree.Success) return;
   a.at = goal;
   e.history.push(`${a.name} · Stride 15 ft`);
   if (a.has('Tumble Behind (Rogue)')) afflict(e, t, 'offGuardTo', 1, 'turn', { name: NEXT_ATTACK });
@@ -442,11 +448,14 @@ function teamwork(e: Encounter, a: Combatant, t: Combatant): void {
   }
 }
 
+/** Tiger Stance lengthens a Step to 10 feet. */
+export const longStep = (e: Encounter, a: Combatant): boolean => a.stance?.name === 'Tiger Stance' && e.speedOf(a) >= 20;
+
 /** Squares a hero can Step to. Feather Step allows difficult terrain. */
 export function stepSquares(e: Encounter, a: Combatant): Square[] {
   if (a.prone) return [];
-  const light = a.has('Feather Step');
-  return [...e.moves()].filter(([cell, travel]) => a.at.feet(cell) === 5 && (light || (travel.feet === 5 && !e.board.rough.has(cell) && !e.board.mire.has(cell)))).map(([cell]) => cell);
+  const light = a.has('Feather Step'), long = longStep(e, a), clear = (cell: Square) => !e.board.rough.has(cell) && !e.board.mire.has(cell);
+  return [...e.moves()].filter(([cell, travel]) => (a.at.feet(cell) === 5 && (light || (travel.feet === 5 && clear(cell)))) || (long && travel.feet === 10 && clear(cell))).map(([cell]) => cell);
 }
 
 /** The nearest square within a distance from which a hero reaches a foe. Undefined when there is none. */
@@ -460,7 +469,7 @@ export function approach(e: Encounter, a: Combatant, t: Combatant, feet: number,
 /** Move as part of an activity. Returns false when a reaction stops the hero. */
 export function travel(e: Encounter, a: Combatant, to: Square, safe = false): boolean {
   if (to === a.at) return true;
-  if (!safe && provoke(e, a, false)) return false;
+  if (!safe && provoke(e, a, false, false, true)) return false;
   const feet = a.at.feet(to);
   a.at = to;
   e.history.push(`${a.name} · Stride ${feet} ft`);
@@ -484,6 +493,6 @@ const HERO_HOLDS = new Set(['Combat Grab', 'Snagging Strike', 'Grapple']);
 export function dropHolds(e: Encounter): void {
   for (const u of e.order) for (const x of u.effects.filter(y => HERO_HOLDS.has(y.name))) {
     const holder = e.order.find(o => o.id === x.source);
-    if (!holder || holder.hp <= 0 || !holder.at.inReach(u.at, 5) || (x.name === 'Grapple' && e.grips.get(holder.id) !== holder.at)) u.effects = u.effects.filter(y => y !== x);
+    if (!holder || holder.hp <= 0 || !holder.at.inReach(u.at, x.name === 'Grapple' && holder.weapon?.grapple ? holder.reach : 5) || (x.name === 'Grapple' && e.grips.get(holder.id) !== holder.at)) u.effects = u.effects.filter(y => y !== x);
   }
 }

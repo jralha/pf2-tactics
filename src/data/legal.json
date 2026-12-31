@@ -8,6 +8,7 @@
     "Howl of the Wild": "Pathfinder Howl of the Wild © 2024 Paizo Inc. Authors: Kate Baker, Joshua Birdsong, Rigby Bendele, Chris Bissette, Jeremy Blum, Logan Bonner, Dan Cascone, James Case, Jessica Catalan, Brite Cheney, Rue Dickey, Caryn DiMarco, Matthew Fu, Leo Glass, Steven Hammond, Patrick Hurley, Michelle Y. Kim, Dustin Knight, Kendra Leigh Speedling, Christiana Lewis, Jessie “Aki” Lo, Luis Loza, Letterio Mammoliti, Jonathan “Ryomasa” Mendoza, Quinn Murphy, Dave Nelson, Mikhail Rekun, Kai Revius, Ember Rose, Simone D. Sallé, Michael Sayre, Shay Snow, Levi Steadman, Kyle Tam, Ruvaid Virk, and Andrew White",
     "War of Immortals": "War of Immortals © 2024, Paizo Inc.; Authors: James Case, Liane Merciel, and Michael Sayre. Additional writing by Jessica Catalan, Matt Chapmond, Steven Hammond, Steven T. Helt, Brent Holtsberry, Jason Keeley, Michelle Y. Kim, Luis Loza, Erik Mona, AJ Neuro, Joaquin Kyle “Makapatag” Saavedra, Tony Saunders, Andrew Stoeckle, Greg A. Vaughan, and Ruvaid Virk.",
     "Rival Academies": "Pathfinder Lost Omens Rival Academies © 2025, Authors: Joshua Birdsong, Sharang Biswas, Jeremy Blum, Jessica Catalan, Carlos Cisco, Aoife Ester, Laura Lynn Horst, Stephanie Lundeen, Mahpiya, Andrew Mullen, Collette Quach, Mikhail Rekun, Erin Roberts, Mark Seifter, Navaar Seik-Jackson, Shahreena Shahrani, Kendra Leigh Speedling, Gina Susanna, Tan Shao Han, Esther Wallace, and Landon Winkler",
+    "Tian Xia Character Guide": "Pathfinder Lost Omens Tian Xia Character Guide © 2024, Paizo Inc.; Authors: Eren Ahn, Jeremy Blum, Logan Bonner, Alyx Bui, James Case, Banana Chan, Rick Chia, Hiromi Cota, Dana Ebert, Eleanor Ferron, Basheer Ghouse, John Godek III, Sen H.H.S., Joan Hong, Daniel Kwan, Jacky Leung, Jesse J. Leung, Monte Lin, Jessie “Aki” Lo, Adam Ma, Ashley Moni, Collette Quach, Christopher Rondeau, Joaquin Kyle “Makapatag” Saavedra, Michael Sayre, Shahreena Shahrani, Kienna Shaw, Philip Shen, Tan Shao Han, Mari Tokuda, Ruvaid Virk, Viditya Voleti, Grady Wang, and Jay Zhang",
     "Divine Mysteries": "Pathfinder Lost Omens Divine Mysteries © 2024, Paizo Inc.; Authors: Misha Bushyager, Jessica Catalan, Carlos Cisco, Rue Dickey, Brian Duckwitz, Aoife Ester, Eleanor Ferron, Ivis K. Flanagan, Tomas Gimenez Rioja, Leo Glass, Alastor Guzman, Thurston Hillman, Laura Lynn Horst, James Jacobs, Jason Keeley, Michelle Y. Kim, Monte Lin, Luis Loza, Stephanie Lundeen, Poorna M., Adam Ma, Jacob W. Michaels, Jaime Reyes Mondragon, Zac Moran, Jon Morgantini, Matt Morris, Morgan Nuncio, Kevin Thien Vu Long Nguyen, Daniel “Drakoniques” Oleh, Pam Punzalan, Jessica Redekop, Erin Roberts, quinn b. rodriguez, Michael Sayre, Mark Seifter, Austin Taylor, Isis Wozniakowska, and Sebastian Yu¯¯e",
     "Dark Archive (Remastered)": "Pathfinder Dark Archive (Remastered) © 2026, Paizo Inc. Authors: James Case, Mikhail Rekun, and Mark Seifter, with Rigby Bendele, Logan Bonner, Dan Cascone, Jessica Catalan, Banana Chan, Ivis K. Flanagan, Sen H.H.S., Kay Hashimoto, Patrick Hurley, Jason Keeley, Joshua Kim, Avi Kool, Daniel Kwan, Luis Loza, Ron Lundeen, Liane Merciel, Jacob W. Michaels, Andrew Mullen, Quinn Murphy, K. Tessa Newton, Patrick Renie, Ember Rose, Solomon St. John, Michael Sayre, Shay Snow, Kendra Leigh Speedling, Alex Speidel, Ruvaid Virk, Jabari Weathers, and Isis Wozniakowska.",
     "Monster Core": "Pathfinder Monster Core © 2024 Paizo Inc., Authors: Alexander Augunas, Dennis Baker, Kate Baker, Joshua Birdsong, Joseph Blomquist, Logan Bonner, Jason Bulmahn, James Case, John Compton, Paris Crenshaw, Adam Daigle, Darrin Drader, Brian Duckwitz, Robert N. Emerson, Scott Fernandez, Eleanor Ferron, Leo Glass, Matthew Goodall, BJ Hensley, Thurston Hillman, Vanessa Hoskins, James Jacobs, Jenny Jarzabski, Miko Kallio, Jason Keeley, Jeff Lee, Lyz Liddell, Luis Loza, Ron Lundeen, Robert G. McCreary, Philippe-Antoine Menard, Jacob W. Michaels, Dave Nelson, Jason Nelson, Tim Nightengale, Stephen Radney-MacFarland, Mikhail Rekun, Patrick Renie, Alex Riggs, David N. Ross, Michael Sayre, Mark Seifter, Chris S. Sims, Amber Stewart, Jeffrey Swank, William Thompson, Jason Tondro, Clark Valentine, Landon Winkler, Tonya Woldridge, and Linda Zayas-Palmer",
@@ -84,5 +85,22 @@
     "Owlbear",
     "Hill Giant",
     "Salamander"
+  ],
+  "models": [
+    {"title": "War Hammer", "author": "Brandon Evans", "id": "bfj3-mQuRBS"},
+    {"title": "Mace", "author": "Jarlan Perez", "id": "1ZjD_STkbzS"},
+    {"title": "Mace", "author": "joney_lol", "id": "z59Foset56"},
+    {"title": "Pike", "author": "joney_lol", "id": "CcIAY7h9aE"},
+    {"title": "Talwar", "author": "MiniPoly", "id": "JOjAJdTeZw"},
+    {"title": "Epee", "author": "AroniaStudios", "id": "XDPIttaXk1"},
+    {"title": "Beetle", "author": "Poly by Google", "id": "4yufxgZ1QQ2"},
+    {"title": "Praying Mantis", "author": "Lorenzo Cinalli", "id": "bm9Q0hKjcVC"},
+    {"title": "Scorpion", "author": "Poly by Google", "id": "6Bu7d_Pkm5o"},
+    {"title": "Tiger", "author": "Poly by Google", "id": "5A3w06FXUup"},
+    {"title": "Black bear", "author": "Poly by Google", "id": "56ym_pyVnel"},
+    {"title": "Eagle", "author": "Poly by Google", "id": "d7CSLvsHULY"},
+    {"title": "Venus flytrap", "author": "Poly by Google", "id": "0y4ZpRcGhoD"},
+    {"title": "Tornado", "author": "Poly by Google", "id": "2TBzV_5N0ci"},
+    {"title": "Fire", "author": "J-Toastie", "id": "8kb5fydmHf"}
   ]
 }

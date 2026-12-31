@@ -4,6 +4,7 @@ import type { Combatant } from './combatant';
 import { canParalyze, isAnimal } from './defenses';
 import { afflict, frighten, grantTempHp, layZone, mend, type Span } from './effects';
 import type { Encounter } from './encounter';
+import { sq } from './grid';
 import { MORE_SPELLS } from './grimoire2';
 import { A, AD, ADP, allies, AP, boon, burn, burst, byDegree, cantrip, CriticalFailure, CriticalSuccess, D, DP, drag, drain, Failure, grant, inside, lacks, none, P, patch, repeatAttack, resist, self, shove, single, strikeArea, Success, topple } from './riders';
 import { spell, type SpellSpec } from './spec';
@@ -178,12 +179,20 @@ const RANK_1: SpellSpec[] = [
     text: '2d4 bludgeoning per rank in a 15-foot cone. Reflex save; a failure also pushes 5 feet, or 10 on a critical failure.', rider: shove(1, 2) }),
   spell({ name: 'Chilling Spray', traditions: AP, kind: 'Cold', baseRank: 1, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Reflex', dice: 2, sides: 4, heightenDice: 2,
     text: '2d4 cold per rank in a 15-foot cone. Reflex save; a failure also costs 5 feet of Speed for 2 rounds, or 10 on a critical failure.', rider: byDegree('speedPenalty', [[10, 2], [5, 2]], 'Chilling Spray') }),
-  spell({ name: 'Runic Weapon', traditions: ADP, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && t.level('runic') === 0,
+  spell({ name: 'Runic Weapon', traditions: ADP, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && !t.weapon.unarmed && t.level('runic') === 0,
     text: 'An ally’s weapon becomes +1 striking for a minute: two damage dice, and +1 to hit if it had no potency rune. Useful before level 4.',
     effect: ({ e, caster, targets }) => {
       for (const t of targets) {
         afflict(e, t, 'runic', e.level < 2 ? 2 : 1, 'minute', { source: caster, name: 'Runic Weapon' });
         e.history.push(`${t.name} · Runic Weapon`);
+      }
+    } }),
+  spell({ name: 'Runic Body', traditions: ADP, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && t.weapon.unarmed && t.level('runic') === 0,
+    text: 'The unarmed attacks of an ally in reach become +1 striking for a minute: two damage dice, and +1 to hit if they had no potency rune. For Monks who fight bare-handed, before level 4.',
+    effect: ({ e, caster, targets }) => {
+      for (const t of targets) {
+        afflict(e, t, 'runic', e.level < 2 ? 2 : 1, 'minute', { source: caster, name: 'Runic Body' });
+        e.history.push(`${t.name} · Runic Body`);
       }
     } }),
   spell({ name: 'Spider Sting', traditions: AP, kind: 'Physical', baseRank: 1, rangeFeet: 5, ...single, defense: 'Fortitude', dice: 0, sides: 0,
@@ -250,6 +259,10 @@ const RANK_2: SpellSpec[] = [
   spell({ name: 'Mist', traditions: AP, traits: ['water'], baseRank: 2, actions: 3, rangeFeet: 120, area: 'Burst', areaFeet: 20, ...none, defense: 'None',
     text: 'A 20-foot burst of fog for a minute. Attacks into it, out of it or within it need a DC 5 flat check.',
     effect: ({ e, caster, at, spec }) => layZone(e, { name: 'Mist', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, hides: true }) }),
+  spell({ name: 'Phantom Crowd', traditions: A, baseRank: 2, rangeFeet: 60, area: 'Patch', areaFeet: 10, ...none, defense: 'None', sustain: () => {},
+    text: 'An illusory crowd fills a 10-foot square and makes it difficult terrain while you Sustain the spell. Each rank above 2nd adds another square beside it. Nobody here stops to disbelieve it.',
+    effect: ({ e, caster, at, up }) => layZone(e, { name: 'Phantom Crowd', owner: caster.id, turns: 10, rough: 5,
+      squares: [...new Set(Array.from({ length: up + 1 }, (_, i) => sq(at.x + (i % 2 ? i + 1 : -i), at.y)).flatMap(c => patch(e, c)))] }) }),
   spell({ name: 'Oaken Resilience', traditions: AP, traits: ['plant'], step: 2, baseRank: 2, ...boon, fits: lacks('resistPhysical'),
     text: 'An ally in reach resists 2 physical damage for the battle but is weak to fire 3. Both grow every two ranks. The rules exclude slashing damage; this game does not track it separately.',
     effect: c => { grant('resistPhysical', 2 + 2 * c.up, 'battle', 'Oaken Resilience')(c); grant('fireWeakness', 3 + 3 * c.up, 'battle', 'Oaken Resilience')(c); for (const t of c.targets) c.e.history.push(`${t.name} · Oaken Resilience`); } }),
@@ -409,13 +422,14 @@ export const GRIMOIRE: SpellSpec[] = [...CANTRIPS, ...Object.values(SPELLS), ...
 // --- Shared resolutions -------------------------------------------------------------------------
 
 /** Vines and webs: a Reflex save at the start of the turn. */
-function entangle(e: Encounter, unit: Combatant, zone: { name: string; dc: number; owner: number }): void {
+export function entangle(e: Encounter, unit: Combatant, zone: { name: string; dc: number; owner: number }): Degree {
   inside(e, unit, zone.name);
   const save = resist(e, unit, 'reflex', zone.dc), source = e.order.find(u => u.id === zone.owner);
-  if (save > Failure) return;
+  if (save > Failure) return save;
   const more = { source, name: zone.name, dc: zone.dc };
   afflict(e, unit, 'speedPenalty', 10, 'theirs', more);
   if (save === CriticalFailure) afflict(e, unit, 'immobilized', 1, 'theirs', more);
+  return save;
 }
 
 function snakebite(e: Encounter, unit: Combatant, save: Degree, owner: number, dc: number): void {

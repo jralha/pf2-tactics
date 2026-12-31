@@ -6,7 +6,9 @@ import { ARMOR_RUNES, ARMORS, otherHandChoices, WEAPON_RUNES, weaponChoices } fr
 import type { BattleMap } from '../../src/rules/grid';
 import { GENERAL_FEATS, HERITAGES, HUMAN_FEATS } from '../../src/rules/origins';
 import { type Attribute, ATTRIBUTES, SKILLS } from '../../src/rules/skills';
-import { defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
+import { curriculumFor, schoolRanks } from '../../src/rules/schools';
+import { choicesFor, defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
+import { openBlends, staffCharges } from '../../src/rules/theses';
 import { cantripChoices, cantripsFor, isCaster, slotsFor, spellsFor } from '../../src/rules/spells';
 import { CLASS_NAMES, PARTY_SIZE } from '../../src/rules/types';
 
@@ -29,15 +31,27 @@ export function randomParty(pick: (count: number) => number): string[] {
   return Array.from({ length: PARTY_SIZE }, () => left.splice(pick(left.length), 1)[0]);
 }
 
+/** A Wizard's curriculum spells, and what the thesis does with slots. */
+function randomLessons(name: string, level: number, subclass: string, choices: Record<string, string>, pick: (count: number) => number): Partial<Build> {
+  if (name !== 'Wizard') return {};
+  const one = <T>(list: readonly T[]): T => list[pick(list.length)], top = Math.trunc((level + 1) / 2);
+  const school = Object.fromEntries(schoolRanks(name, subclass, level).map(rank => [rank, one(curriculumFor(subclass, rank)).name]));
+  const plan: Partial<Build> = { school, choices, blend: [] };
+  if (choices.thesis === 'Spell Blending') for (let open = openBlends(name, level, subclass, plan); open.length > 0 && pick(3) > 0; open = openBlends(name, level, subclass, plan)) plan.blend!.push(one(open));
+  else delete plan.blend;
+  if (choices.thesis === 'Staff Nexus') plan.staff = { spell: one(spellsFor(name, 1)).name, cantrip: one(cantripsFor(name)).name, charge: Array.from({ length: pick(3) }, () => pick(top) + 1).slice(0, staffCharges(level)) };
+  return plan;
+}
+
 /** Random spells for every slot, and random cantrips. */
-function randomSpells(name: string, level: number, subclass: string, pick: (count: number) => number): Pick<Build, 'spells' | 'cantrips'> {
+function randomSpells(name: string, level: number, subclass: string, build: Build, pick: (count: number) => number): Partial<Build> {
   if (!isCaster(name)) return {};
-  const spells = Object.fromEntries(Object.entries(slotsFor(name, level, subclass)).map(([rank, count]) => {
+  const spells = Object.fromEntries(Object.entries(slotsFor(name, level, subclass, build)).map(([rank, count]) => {
     const pool = spellsFor(name, Number(rank));
     return [rank, Array.from({ length: count }, () => pool[pick(pool.length)].name)];
   }));
   const pool = cantripsFor(name).map(s => s.name);
-  return { spells, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name)) }, () => pool.splice(pick(pool.length), 1)[0]) };
+  return { spells, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name, build)) }, () => pool.splice(pick(pool.length), 1)[0]) };
 }
 
 /** Random legal attributes, gear, skills, general and ancestry feats. About a third of each is left to the defaults. */
@@ -70,13 +84,18 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
     const subclasses = SUBCLASSES[name];
     const subclass = subclasses ? subclasses[pick(subclasses.length)].name : defaultSubclass(name);
     const training = randomTraining(name, level, subclass, pick), feats: string[] = [];
-    const { ranks } = resolve(name, level, { ...training, subclass, feats }).sheet;
+    const choices = Object.fromEntries(choicesFor(name, subclass, level).map(c => [c.key, c.options[pick(c.options.length)].name]));
+    const { ranks } = resolve(name, level, { ...training, subclass, choices, feats }).sheet;
     // Sample high-level feats first so they are not crowded out.
     const pool = featsFor(name, level).map(f => ({ f, key: pick(1000) + f.level * 60 })).sort((a, b) => b.key - a.key).map(x => x.f.name);
     for (let pass = 0; pass < 2; pass++)
-      for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass, ranks).valid) feats.push(feat);
+      for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass, ranks, 0, choices).valid) feats.push(feat);
+    // Some class feats open more weapons.
+    const opened = weaponChoices(name, level, subclass, feats).filter(w => !weaponChoices(name, level, subclass).includes(w));
+    if (opened.length > 0 && pick(3) > 0) { training.weapon = opened[pick(opened.length)]; delete training.other; }
     // Keep only what is legal.
-    return [name, resolve(name, level, { ...training, subclass, feats, ...randomSpells(name, level, subclass, pick) }).build];
+    const { build } = resolve(name, level, { ...training, subclass, choices, feats, ...randomLessons(name, level, subclass, choices, pick) });
+    return [name, resolve(name, level, { ...build, ...randomSpells(name, level, subclass, build, pick) }).build];
   }));
 }
 
@@ -127,7 +146,7 @@ export function faults(battle: Encounter): string[] {
     if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
     squares.set(u.at, u.name);
   }
-  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid]) if (pool.focus < 0) found.push('negative Focus Points');
+  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid, battle.champion, battle.monk, battle.ranger]) if (pool.focus < 0) found.push('negative Focus Points');
   if (battle.actions < 0) found.push(`${battle.actions} actions`);
   if (battle.index < 0 || battle.index >= battle.order.length) found.push('no active combatant');
   if (battle.history.some(line => /undefined|NaN|null/.test(line))) found.push(`bad log line: ${battle.history.find(line => /undefined|NaN|null/.test(line))}`);

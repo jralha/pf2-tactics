@@ -4,9 +4,11 @@ import { isArcane, isNatural } from './defenses';
 import { afflict } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
+import { isLucky, onRecalled, skillBonus } from './hooks';
 import { proficiency } from './maneuvers';
 import { type Skill, SKILL_ATTRIBUTE } from './skills';
 import { investigatorOnRecall, investigatorRecallBonus } from './investigator';
+import { factCheck } from './schools';
 
 /** A statistic that stays hidden until the party works it out. */
 export type Defense = 'ac' | 'fort' | 'reflex' | 'will';
@@ -57,17 +59,26 @@ export const recallTargets = (e: Encounter, a: Combatant): Square[] =>
   e.order.filter(u => u.hostile && u.hp > 0 && canRecall(e, a, u) && (!e.knows(u) || studious(e, a, u)) && u.at.feet(a.at) <= RANGE_FEET && e.board.lineOfEffect(a.at, u.at)).map(u => u.at);
 
 /** The skill that identifies a creature: Nature for beasts, Arcana for dragons and magical creatures, Society for people. */
-export function knowledgeSkill(t: Combatant): Skill {
+export function knowledgeSkill(t: Combatant, a?: Combatant): Skill {
+  if (a?.has('Master Monster Hunter')) return 'Nature';
   const species = t.monster?.speciesName ?? '';
   return isNatural(species) ? 'Nature' : isArcane(species) ? 'Arcana' : 'Society';
 }
 
 /** A hero's modifier to Recall Knowledge about a creature. */
 export function knowledgeMod(e: Encounter, a: Combatant, t: Combatant, bonus = 0): number {
-  const skill = knowledgeSkill(t);
-  const circumstance = Math.max(bonus, a.name === 'Magus' && e.magus.tomeRaised ? 1 : 0, a.has('Familiar') ? 1 : 0, a.name === 'Investigator' ? investigatorRecallBonus(e, t) : 0);
+  const skill = knowledgeSkill(t, a);
+  const circumstance = Math.max(bonus, skillBonus(e, a, t, 'Recall Knowledge'), a.name === 'Magus' && e.magus.tomeRaised ? 1 : 0, a.has('Familiar') ? 1 : 0, a.name === 'Investigator' ? investigatorRecallBonus(e, t) : 0);
   return a[SKILL_ATTRIBUTE[skill]] + proficiency(e, a, skill) + (a.skillItem[skill] ?? 0) + circumstance -
     Math.max(a.shaken, a.level('stupefied'), a.name === 'Investigator' && e.investigator.stupefiedRounds > 0 ? 1 : 0);
+}
+
+function recallDie(e: Encounter, a: Combatant): number {
+  const first = e.roll(20);
+  if (!isLucky(e, a)) return first;
+  const die = Math.max(first, e.roll(20));
+  e.history.push(`${a.name} · Second look · keeps ${die}`);
+  return die;
 }
 
 /** Recall Knowledge about a creature. Success reveals its AC and saves to the whole party. */
@@ -75,11 +86,13 @@ export function recall(e: Encounter, a: Combatant, t: Combatant, bonus = 0, whil
   const key = keyOf(a, t), tries = e.studies.get(key) ?? 0;
   const dc = creatureKnowledgeDc(t.monster!.level) + HARDER[Math.min(3, tries)];
   // Automatic Knowledge uses 10 plus proficiency instead of a roll.
-  let degree = fixed ? e.check(10, proficiency(e, a, knowledgeSkill(t)), dc) : e.check(e.roll(20), knowledgeMod(e, a, t, bonus), dc);
+  let degree = fixed ? e.check(10, proficiency(e, a, knowledgeSkill(t, a)), dc) : e.check(recallDie(e, a), knowledgeMod(e, a, t, bonus), dc);
   if (degree === Degree.CriticalFailure && a.has('Eliminate Red Herrings')) {
     degree = Degree.Failure;
     e.history.push('Investigator · Eliminate Red Herrings · CriticalFailure → Failure');
   }
+  const skill = knowledgeSkill(t);
+  if (degree < Degree.Success && factCheck(e, a, skill, w => (w.ranks[skill] ?? 0) > 0, w => e.check(e.roll(20), knowledgeMod(e, w, t), dc))) degree = Degree.Success;
   if (degree < Degree.Success) e.puzzled.add(key);
   else {
     e.studies.set(key, tries + 1);
@@ -94,5 +107,6 @@ export function recall(e: Encounter, a: Combatant, t: Combatant, bonus = 0, whil
     }
   }
   if (a.name === 'Investigator') investigatorOnRecall(e, a, t, degree, whileDevising);
+  onRecalled(e, a, t, degree);
   return degree;
 }

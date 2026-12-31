@@ -529,7 +529,7 @@ export function guardianTauntSavePenalty(e: Encounter, attacker: Combatant, targ
 function defensiveAdvance(e: Encounter, a: Combatant, at: Square): void {
   e.guardian.flourishUsed = true;
   if (hasUnbrokenShield(a)) a.shield = 2;
-  if (provoke(e, a, false)) return;
+  if (provoke(e, a, false, false, true)) return;
   const travel = e.moves().get(at);
   if (!travel) throw new ActionLost();
   a.at = at;
@@ -603,7 +603,7 @@ function armoredCourage(e: Encounter, a: Combatant): void {
 
 function flyingTackle(e: Encounter, a: Combatant, at: Square): void {
   e.guardian.flourishUsed = true;
-  if (provoke(e, a, false)) return;
+  if (provoke(e, a, false, false, true)) return;
   const t = livingAt(e, at);
   const land = bestFlyingTackleSquare(e, a, t);
   if (land && land !== a.at) {
@@ -649,7 +649,7 @@ function shieldedAttrition(e: Encounter, a: Combatant, at: Square): void {
     lockedCount++;
   }
   if (at !== a.at) {
-    if (provoke(e, a, false)) return;
+    if (provoke(e, a, false, false, true)) return;
     const travel = halfSpeedMoves(e, a).get(at);
     if (!travel) throw new ActionLost();
     a.at = at;
@@ -720,7 +720,7 @@ function juggernautCharge(e: Encounter, a: Combatant, at: Square): void {
   let t = livingAt(e, at);
   const start = a.at;
   if (!a.at.inReach(t.at, a.meleeReach)) {
-    if (provoke(e, a, false)) return;
+    if (provoke(e, a, false, false, true)) return;
     t = livingAt(e, at);
     const approach = bestApproach(e, a, t);
     if (approach) {

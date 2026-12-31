@@ -1,7 +1,8 @@
 import { basicSave, Degree } from './checks';
 import { clericDivineRebuttal } from './cleric';
+import { saveGuard } from './hooks';
 import { adjust, attack, damage, strike } from './combat';
-import { DAMAGE_KINDS } from './defenses';
+import { DAMAGE_KINDS, type DamageKind } from './defenses';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { sq, type Square } from './grid';
@@ -11,6 +12,7 @@ import { investigatorSaveMod } from './investigator';
 import { magusSaveBonus } from './magus';
 import { settleSave } from './saves';
 import { rogueSaveBonus } from './rogue';
+import { dampen } from './schools';
 import { afflict, cure, frighten, ignite, layZone } from './effects';
 import { inCone, inLine } from './spells';
 import type { EnemyAbility, EnemyAttack } from './types';
@@ -70,12 +72,12 @@ function areaDc(e: Encounter, a: Combatant, dc: number, targets: Combatant[]): n
 }
 
 /** One hero's save against a creature's ability. `bonus` is a circumstance bonus from a reaction. */
-function heroSave(e: Encounter, a: Combatant, hero: Combatant, which: 'fort' | 'reflex', dc: number, { area = false, bonus = 0 } = {}): Degree {
-  const reflex = which === 'reflex', die = e.roll(20);
-  const circumstance = Math.max(bonus, hero.raisedSymbol ? 2 : 0, area && reflex ? guardianAllyAreaReflexBonus(e, hero) : 0);
+function heroSave(e: Encounter, a: Combatant, hero: Combatant, which: 'fort' | 'reflex', dc: number, { area = false, bonus = 0, kind = 'Other' as DamageKind } = {}): Degree {
+  const reflex = which === 'reflex', better = reflex ? dampen(e, hero, kind) : 0, die = e.roll(20);
+  const circumstance = Math.max(bonus, saveGuard(e, hero, which), hero.raisedSymbol ? 2 : 0, area && reflex ? guardianAllyAreaReflexBonus(e, hero) : 0);
   // Every ability here that calls for a Reflex save deals damage, which full plate helps against.
   const mod = hero.save(which) + (reflex ? hero.bulwark : 0) + circumstance + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a);
-  return settleSave(e, hero, which, e.check(die, mod + (reflex ? rogueSaveBonus(e, hero, circumstance) : 0), dc));
+  return Math.min(Degree.CriticalSuccess, settleSave(e, hero, which, e.check(die, mod + (reflex ? rogueSaveBonus(e, hero, circumstance) : 0), dc)) + better);
 }
 
 /** Breathe on every hero in a cone, if the breath is ready. */
@@ -92,7 +94,7 @@ function breathe(e: Encounter, a: Combatant, breath: EnemyAbility | undefined, h
   const dc = areaDc(e, a, breath.saveDc, targets), rebuttal = clericDivineRebuttal(e, a, targets);
   const kind = DAMAGE_KINDS.find(k => k.toLowerCase() === breath.damageType) ?? 'Other';
   for (const target of targets) {
-    const degree = heroSave(e, a, target, 'reflex', dc, { area: true, bonus: target.name === 'Cleric' ? 0 : rebuttal });
+    const degree = heroSave(e, a, target, 'reflex', dc, { area: true, bonus: target.name === 'Cleric' ? 0 : rebuttal, kind });
     damage(e, target, adjust(e, target, kind, basicSave(amount, degree)), false, degree === Degree.CriticalFailure);
     if (target.hp <= 0) continue;
     if (breath.name === 'Pyre Breath' && degree === Degree.CriticalFailure) ignite(e, target, { kind: 'Fire', dice: 2, sides: 6, flat: 0 });
@@ -129,7 +131,7 @@ export function boilingBlood(e: Encounter, attacker: Combatant, dragon: Combatan
   dragon.reaction = false;
   const dc = blood.saveDc - dragon.shaken - guardianStupefied(e, dragon);
   e.history.push(`${dragon.name} · Boiling Blood`, `${attacker.name} · Boiling Blood save (DC ${dc})`);
-  const degree = heroSave(e, dragon, attacker, 'reflex', dc);
+  const degree = heroSave(e, dragon, attacker, 'reflex', dc, { kind: 'Fire' });
   damage(e, attacker, adjust(e, attacker, 'Fire', basicSave(e.roll(blood.sides, blood.dice), degree)), false, degree === Degree.CriticalFailure);
 }
 

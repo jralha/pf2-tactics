@@ -8,6 +8,7 @@ import { resolveDefense } from './defenses';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { guardianStupefied, guardianTauntSavePenalty } from './guardian';
+import { classSaved, saveBonus, saveGuard } from './hooks';
 import { investigatorSaveMod } from './investigator';
 import { magusOnSave, magusSaveBonus } from './magus';
 import type { EnemyAttack, Option } from './types';
@@ -215,6 +216,18 @@ export function treatPoison(e: Encounter, unit: Combatant): void {
   if (poisons.length === 1) e.afflictions.activePoisons.delete(unit.id); else poisons.shift();
 }
 
+/** A counteract check against the first poison affecting a creature. One from a creature far above the party resists more. */
+export function counteractPoison(e: Encounter, unit: Combatant, mod: number): void {
+  const poisons = e.afflictions.activePoisons.get(unit.id), poison = poisons?.[0];
+  if (!poisons || !poison) return;
+  const rank = Math.ceil((e.order.find(u => u.id === poison.sourceId)?.monster?.level ?? e.level) / 2);
+  e.history.push(`${unit.name} · Counteracts ${poison.spec.name}`);
+  const reach = [-Infinity, -1, 1, 3][e.check(e.roll(20), mod, poison.dc)];
+  if (rank - e.rank > reach) return;
+  e.history.push(`${unit.name} · ${poison.spec.name} cured`);
+  if (poisons.length === 1) e.afflictions.activePoisons.delete(unit.id); else poisons.shift();
+}
+
 /** A medusa's passive gaze: a visual aura that slows opponents ending their turn in range and line of effect. */
 function gazeAura(e: Encounter, source: Combatant, unit: Combatant): void {
   if (source.hostile === unit.hostile || source.hp <= 0 || petrified(e, source)) return;
@@ -340,10 +353,11 @@ function rollFortSave(e: Encounter, target: Combatant, source: Combatant | null,
   const magus = isMagic ? magusSaveBonus(e, target) : 0;
   const rebuttal = isMagic && source ? clericDivineRebuttal(e, source, [target]) : 0;
   const investigator = source ? investigatorSaveMod(e, target, source) : 0;
-  const circumstance = stack(avert, shielded ? 2 : 0, symbol, magus, rebuttal, investigator);
+  const circumstance = stack(avert, saveGuard(e, target, 'fort'), shielded ? 2 : 0, symbol, magus, rebuttal, investigator);
   const status = isMagic ? wizardSaveBonus(e, target, true) : 0;
-  const mod = target.save('fort') + circumstance + status;
-  const degree = settleSave(e, target, 'fort', e.check(e.roll(20), mod, dc));
+  const against = { poison: !isMagic && !isVisual };
+  const mod = target.save('fort') + circumstance + status + saveBonus(e, target, against);
+  const degree = classSaved(e, target, against, settleSave(e, target, 'fort', e.check(e.roll(20), mod, dc)));
   return shielded && degree === Degree.CriticalFailure ? Degree.Failure : degree;
 }
 

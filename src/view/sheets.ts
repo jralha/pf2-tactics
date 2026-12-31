@@ -16,7 +16,7 @@ import { CLASS_NAMES, DEFAULT_PARTY, PARTY_SIZE } from '../rules/types';
 import { afflictionStatus } from '../rules/afflictions';
 import { conditionsOf } from './describe';
 import { h } from './dom';
-import { openLegal } from './legal';
+import { link, openLegal, REPO } from './legal';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
 
@@ -64,7 +64,7 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
       h('div', { className: 'identity' }, picture, h('div', {},
         h('p', {}, monster ? `Level ${monster.level} creature` : `Level ${battle.level}${unit.subclass ? `, ${unit.subclass}` : ''}`),
         h('p', { className: 'conditions' }, conditions.length > 0 ? conditions.join(', ') : 'No conditions'))),
-      h('dl', { className: 'stats' }, stat('HP', `${unit.hp}/${unit.maxHp}`), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', unit.speed),
+      h('dl', { className: 'stats' }, stat('HP', `${unit.hp}/${unit.maxHp}`), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
         stat('Fortitude', known('fort')), stat('Reflex', known('reflex')), stat('Will', known('will')), stat('Initiative', unit.initiative)),
       !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them.'),
       defenses.length > 0 && h('p', { className: 'note' }, defenses.join(', ')),
@@ -96,7 +96,7 @@ export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : 
 interface PickOptions { party: string[]; first: boolean; portrait: (name: string) => HTMLElement; onFeats: (party: string[]) => void; onDone: (party: string[]) => void }
 
 /** Who stands in front when the party lines up, first to last. */
-const VANGUARD = ['Guardian', 'Fighter', 'Magus', 'Rogue', 'Investigator', 'Druid', 'Kineticist', 'Cleric', 'Wizard'];
+const VANGUARD = ['Guardian', 'Champion', 'Fighter', 'Magus', 'Monk', 'Rogue', 'Investigator', 'Ranger', 'Druid', 'Kineticist', 'Cleric', 'Wizard'];
 /** The starting places, front to back. */
 const SEATS = [0, 3, 1, 2, 4];
 
@@ -127,7 +127,7 @@ export function openPick({ party, first, portrait, onFeats, onDone }: PickOption
   draw();
 }
 
-const finePrint = (onBack: () => void) => h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.'), h('button', { onClick: () => openLegal(onBack) }, 'Legal and credits'));
+const finePrint = (onBack: () => void) => h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.', h('br'), 'The game is open source: ', link('see the code on GitHub', REPO), '.'), h('button', { onClick: () => openLegal(onBack) }, 'Legal and credits'));
 
 const THREATS: Record<Difficulty, string> = {
   Moderate: 'A real fight that the party should win.', Severe: 'The hardest fight most parties can expect to win.', Extreme: 'An even match. The party may well lose.',
@@ -136,11 +136,11 @@ const THREATS: Record<Difficulty, string> = {
 interface SetupOptions {
   level: number; difficulty: Difficulty; mapName: string; maps: { name: string; title: string; region: string }[];
   mapsFor: (level: number, difficulty: Difficulty) => string[]; defaultMap: (level: number, difficulty: Difficulty) => string;
-  first: boolean; party: string[]; onParty: () => void; onStart: (level: number, difficulty: Difficulty, map: string) => void; portrait: (name: string) => HTMLElement;
+  first: boolean; party: () => string[]; onParty: () => void; /** Edit the heroes at a level, then come back. */ onBuilds: (level: number, back: () => void) => void; onStart: (level: number, difficulty: Difficulty, map: string) => void; portrait: (name: string) => HTMLElement;
 }
 
 /** Choose a battle: a level, a difficulty and any battlefield that fits. */
-export function openSetup({ level, difficulty, mapName, maps, mapsFor, defaultMap, first, party, onParty, onStart, portrait }: SetupOptions): void {
+export function openSetup({ level, difficulty, mapName, maps, mapsFor, defaultMap, first, party, onParty, onBuilds, onStart, portrait }: SetupOptions): void {
   let map = mapName;
   const draw = () => {
     const allowed = mapsFor(level, difficulty), rosters = rostersFor(level, difficulty);
@@ -158,7 +158,7 @@ export function openSetup({ level, difficulty, mapName, maps, mapsFor, defaultMa
           h('p', { className: 'note' }, `${THREATS[difficulty]} About ${BUDGETS[difficulty]} XP.`),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
             maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
-          h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party.join(', ')), h('button', { onClick: onParty }, 'Change')))),
+          h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party().join(', ')), h('button', { onClick: onParty }, 'Change'), h('button', { onClick: () => onBuilds(level, draw) }, `Edit level ${level} builds`)))),
         h('section', { className: 'brief' }, h('h3', {}, 'One of these, at random'),
           h('ul', { className: 'foes' }, rosters.map(r => {
             const counts = new Map<string, number>();

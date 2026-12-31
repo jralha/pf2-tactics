@@ -135,7 +135,7 @@ function infect({ e, caster, spec, rank }: Cast, t: Combatant, first: number, { 
 }
 
 /** Put a creature to sleep until something hurts it. */
-function doze(e: Encounter, t: Combatant, source: Combatant, span: Span, light: boolean): void {
+export function doze(e: Encounter, t: Combatant, source: Combatant, span: Span, light: boolean): void {
   const more = { source, name: 'Sleep', fragile: true };
   t.reaction = false;
   afflict(e, t, 'asleep', 1, span, { ...more, pulse: (battle, unit, _x, when) => {
@@ -455,7 +455,7 @@ const RANK_3: SpellSpec[] = [
     } }),
   spell({ name: 'Ghost Rush', traditions: AD, baseRank: 3, ...space, spaces: (e, a) => walk(e, a, 2 * (e.speedOf(a) + Math.max(0, 10 - a.level('speedBonus'))), true),
     text: 'Stride twice with 10 feet more Speed, ignoring difficult terrain. Passing through barriers is left out.',
-    effect: ({ e, caster, at }) => { if (!provoke(e, caster, false)) land(e, caster, at); } }),
+    effect: ({ e, caster, at }) => { if (!provoke(e, caster, false, false, true)) land(e, caster, at); } }),
   spell({ name: 'Gravity Wave', traditions: A, kind: 'Physical', baseRank: 3, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Fortitude', dice: 6, sides: 4, heightenDice: 2,
     text: '6d4 bludgeoning in a 30-foot cone, plus 2d4 per rank. Basic Fortitude save; a failure also knocks prone.', rider: ({ e }, t, save) => { if (save <= Failure) topple(e, t); } }),
   spell({ name: 'Iron Rain', traditions: AP, kind: 'Physical', baseRank: 3, rangeFeet: 60, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 6, sides: 4, heightenDice: 2,

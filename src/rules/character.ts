@@ -1,20 +1,29 @@
 import { attributesAt, type Chassis, chassisFor, classShape } from './chassis';
-import { featSlots, suggestedFeats, validateSelection } from './feats';
+import { roomFor, suggestedFeats, validateSelection } from './feats';
 import {
-  type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, type Loadout, loadoutFor, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
+  type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, driveOf, type Loadout, loadoutFor, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
 } from './gear';
 import { ancestrySlots, fitOrigins, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, skillFeats } from './origins';
 import { type Attribute, ATTRIBUTES, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
 import { isCaster, slotsFor, spellsFor, validateSpells } from './spells';
-import { defaultSubclass, SUBCLASSES } from './subclasses';
+import { choicesFor, defaultSubclass, SUBCLASSES } from './subclasses';
+import { allSlots, BLENDING, blendsOf, schoolChoices, staffOf } from './theses';
 
 /** Everything a player chooses for a hero. Anything left out follows the class's plain defaults. */
 export interface Build {
   subclass?: string; feats: string[];
+  /** Class choices beside the subclass, such as a Wizard's thesis, by key. */
+  choices?: Record<string, string>;
   /** Spells prepared at each rank, by name. Ranks left out use the suggested list. */
   spells?: Record<string, string[]>;
   /** Extra cantrips prepared, by name. */
   cantrips?: string[];
+  /** A Wizard's curriculum spell for each rank. Rank 0 is the cantrip. */
+  school?: Record<string, string>;
+  /** Spell Blending: the rank of the two slots traded and of the one gained. */
+  blend?: [from: number, to: number][];
+  /** Staff Nexus: what the staff holds, and the ranks of the slots that charge it. */
+  staff?: { spell?: string; cantrip?: string; charge?: number[] };
   /** Attribute modifiers at level 1, and the four boosts at levels 5 and 10. */
   start?: Record<Attribute, number>;
   five?: Attribute[];
@@ -59,14 +68,23 @@ export interface Resolved { sheet: Sheet; build: Build; errors: string[]; /** Th
 
 export const attributeOrder = (className: string, subclass: string) => classShape(className, subclass).attributes;
 
+/** The attributes that can be a class's key one. */
+export const keyAttributes = (className: string, subclass: string): Attribute[] => { const { keys, attributes } = classShape(className, subclass); return keys ?? [attributes[0]]; };
+
+/** The key attribute of a build: of the ones allowed, the one that starts highest. */
+export function keyOf(className: string, subclass: string, start?: Record<Attribute, number>): Attribute {
+  const [usual] = attributeOrder(className, subclass);
+  return start ? keyAttributes(className, subclass).reduce((best, a) => (start[a] > start[best] ? a : best), usual) : usual;
+}
+
 /** The heaviest armor a class trains in. */
 export const armorTraining = (className: string, subclass: string) => classShape(className, subclass).armorType;
 
 /** Whether boosts from ancestry, background, class and level 1 can add up to these modifiers. Player Core pg. 23. */
 export function startProblem(className: string, subclass: string, start: Record<Attribute, number>): string | null {
-  const [key] = attributeOrder(className, subclass), left = { ...start };
+  const key = keyOf(className, subclass, start), left = { ...start };
   if (ATTRIBUTES.some(a => !Number.isInteger(start[a]) || start[a] < 0)) return 'Modifiers start between +0 and +4.';
-  if (start[key] < 1) return `A ${className} boosts ${key.toUpperCase()} at least once.`;
+  if (start[key] < 1) return `A ${className} boosts ${keyAttributes(className, subclass).map(a => a.toUpperCase()).join(' or ')} at least once.`;
   left[key]--;
   const counts = ATTRIBUTES.map(a => left[a]).sort((a, b) => b - a), total = counts.reduce((sum, n) => sum + n, 0);
   if (total !== 8) return total < 8 ? `${8 - total} more boost${total === 7 ? '' : 's'} to spend.` : `${total - 8} too many boosts.`;
@@ -85,7 +103,7 @@ function boost(modifiers: Record<Attribute, number>, halves: Set<Attribute>, att
 export function attributesOf(className: string, subclass: string, level: number, { start, five, ten }: Pick<Build, 'start' | 'five' | 'ten'>): { modifiers: Record<Attribute, number>; halves: Set<Attribute> } {
   const usual = attributeOrder(className, subclass), modifiers = { ...(start ?? attributesAt(usual, 1)) }, halves = new Set<Attribute>();
   for (let at = 5; at <= level; at += 5) for (const attribute of (at === 5 ? five : at === 10 ? ten : null) ?? usual) boost(modifiers, halves, attribute);
-  if (level >= 17) modifiers[usual[0]]++;
+  if (level >= 17) modifiers[keyOf(className, subclass, start)]++;
   return { modifiers, halves };
 }
 
@@ -93,7 +111,7 @@ export function attributesOf(className: string, subclass: string, level: number,
 const swingOf = (w: Weapon, { str, dex }: Record<Attribute, number>): number => (w.rangeIncrement > 0 ? dex : w.finesse ? Math.max(str, dex) : str);
 /** Flat damage from attributes. A Thief can add Dexterity with finesse weapons. */
 export const attributeDamage = (w: Weapon, { str, dex }: { str: number; dex: number }, subclass: string): number =>
-  w.rangeIncrement > 0 ? (w.propulsive ? (str > 0 ? Math.trunc(str / 2) : str) : 0) : subclass === 'Thief' && w.finesse ? Math.max(str, dex) : str;
+  w.rangeIncrement === 0 && w.finesse && subclass === 'Thief' ? Math.max(str, dex) : driveOf(w, { str, dex });
 
 /** Weapon specialization: 2 damage as an expert, 3 as a master, doubled by the greater version. */
 function specialization({ features, weaponBase, level }: Chassis): number {
@@ -120,6 +138,15 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
     else build[key] = [...picks];
   }
   const { modifiers } = attributesOf(className, subclass, level, build);
+
+  // Class choices. The first option stands in for one the player has not made.
+  const choices: Record<string, string> = {};
+  for (const { key, label, options } of choicesFor(className, subclass, level)) {
+    const wanted = chosen.choices?.[key];
+    if (wanted && !options.some(o => o.name === wanted)) errors.push(`${label}: '${wanted}' is not an option.`);
+    choices[key] = options.find(o => o.name === wanted)?.name ?? options[0].name;
+  }
+  if (Object.keys(choices).length > 0) build.choices = choices;
 
   // Heritage, ancestry and general feats. Each kind can add slots to the other.
   const heritage = HERITAGES.some(h => h.name === chosen.heritage) ? chosen.heritage! : '';
@@ -157,16 +184,23 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   // Class feats and spells
   const ambition = has('Natural Ambition') ? 1 : 0;
   for (const name of chosen.feats) {
-    const verdict = validateSelection(className, level, [...build.feats, name], subclass, ranks, ambition);
+    const verdict = validateSelection(className, level, [...build.feats, name], subclass, ranks, ambition, choices);
     if (verdict.valid) build.feats.push(name); else errors.push(...verdict.errors);
   }
-  errors.push(...validateSpells(className, level, subclass, build.feats, chosen.spells, chosen.cantrips, adaptedCantrips({ extras: ancestry.kept })));
+  if (className === 'Wizard') {
+    const taught = schoolChoices(className, level, subclass, chosen), blends = blendsOf(className, level, subclass, { choices, blend: chosen.blend }), { staff, errors: wrong } = staffOf(className, level, { ...chosen, choices });
+    errors.push(...taught.errors, ...blends.errors, ...wrong);
+    if (chosen.school) build.school = taught.kept;
+    if (chosen.blend && choices.thesis === BLENDING) build.blend = blends.kept;
+    if (chosen.staff && staff) build.staff = { ...(chosen.staff.spell === staff.spell && { spell: staff.spell }), ...(chosen.staff.cantrip === staff.cantrip && { cantrip: staff.cantrip }), ...(chosen.staff.charge && { charge: staff.charge }) };
+  }
+  errors.push(...validateSpells(className, level, subclass, build.feats, chosen.spells, chosen.cantrips, adaptedCantrips({ extras: ancestry.kept }), build));
   if (chosen.spells) build.spells = chosen.spells;
   if (chosen.cantrips) build.cantrips = chosen.cantrips;
 
   // Gear
-  const trained = weaponChoices(className, level, subclass, general.kept);
-  const loadout = loadoutFor(className, level, subclass, { weapon: chosen.weapon, other: chosen.other, general: general.kept });
+  const opening = [...general.kept, ...build.feats], trained = weaponChoices(className, level, subclass, opening);
+  const loadout = loadoutFor(className, level, subclass, { weapon: chosen.weapon, other: chosen.other, general: opening });
   if (chosen.weapon) { if (loadout.weapon.name === chosen.weapon) build.weapon = chosen.weapon; else errors.push(`${className} cannot use a ${chosen.weapon}.`); }
   if (chosen.other) {
     if (otherHandChoices(className, subclass, loadout.weapon.name, trained).includes(chosen.other)) build.other = chosen.other;
@@ -189,12 +223,12 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   if (chosen.armorRunes) build.armorRunes = runes(chosen.armorRunes, armorRunesFor(level, armor), armorRuneSlots(level), 'armor');
 
   const suit = worn(armor, modifiers.str, modifiers.dex);
-  const chassis = chassisFor(className, level, subclass, { attributes: modifiers, armor: suit, expert: general.kept.flatMap(n => CANNY[n.match(/^Canny Acumen \((.+)\)$/)?.[1] ?? ''] ?? []) });
+  const chassis = chassisFor(className, level, subclass, { attributes: modifiers, armor: suit, key: keyOf(className, subclass, build.start), master: className === 'Monk' && choices.path ? [CANNY[choices.path] as 'fort' | 'reflex' | 'will'] : [], expert: general.kept.flatMap(n => CANNY[n.match(/^Canny Acumen \((.+)\)$/)?.[1] ?? ''] ?? []) });
   const { weapon, offhand } = loadout, special = specialization(chassis);
   // A Fighter masters one weapon group at level 5, that of the main weapon.
   const awkward = className === 'Fighter' && level >= 5 && offhand && offhand.group !== weapon.group ? 1 : 0;
   const sheet: Sheet = {
-    ...chassis, loadout, armor, checkPenalty: suit.check, ranks, skillItem,
+    ...chassis, ...(className === 'Wizard' && { spellSlots: allSlots(className, level, subclass, build) }), loadout, armor, checkPenalty: suit.check, ranks, skillItem,
     extras: [...general.kept, ...ancestry.kept, ...(has('Clever Improviser') && !has('Untrained Improvisation') ? ['Untrained Improvisation'] : []), ...skillFeats(level, ranks, modifiers)],
     maxHp: chassis.maxHp + (has('Toughness') ? level : 0), speed: chassis.speed + (has('Fleet') ? 5 : 0),
     swing: swingOf(weapon, modifiers), attack: chassis.weaponBase + swingOf(weapon, modifiers), damage: special + attributeDamage(weapon, modifiers, subclass),
@@ -233,14 +267,14 @@ export function suggestBuild(className: string, level: number, chosen: Build): B
 }
 
 /** The spells and cantrips that still fit a level and subclass. Empty slots are filled with suggestions later. */
-function fitSpells(className: string, level: number, subclass: string, { spells = {}, cantrips }: Build, adapted: number): Pick<Build, 'spells' | 'cantrips'> {
+function fitSpells(className: string, level: number, subclass: string, { spells = {}, cantrips }: Partial<Build>, plan: Build, adapted: number): Pick<Build, 'spells' | 'cantrips'> {
   if (!isCaster(className)) return {};
-  const kept = Object.entries(slotsFor(className, level, subclass)).map(([rank, slots]): [string, string[]] => {
+  const kept = Object.entries(slotsFor(className, level, subclass, plan)).map(([rank, slots]): [string, string[]] => {
     const legal = new Set(spellsFor(className, Number(rank)).map(s => s.name));
     return [rank, (spells[rank] ?? []).filter(s => legal.has(s)).slice(0, slots)];
   }).filter(([, list]) => list.length > 0);
   const known: string[] = [];
-  for (const name of cantrips ?? []) if (validateSpells(className, level, subclass, [], {}, [...known, name], adapted).length === 0) known.push(name);
+  for (const name of cantrips ?? []) if (validateSpells(className, level, subclass, [], {}, [...known, name], adapted, plan).length === 0) known.push(name);
   return { ...(kept.length > 0 && { spells: Object.fromEntries(kept) }), ...(cantrips && { cantrips: known }) };
 }
 
@@ -251,15 +285,15 @@ export const adaptedCantrips = ({ extras }: Pick<Sheet, 'extras'>): number => ['
 export function completeBuild(className: string, level: number, chosen: Partial<Build>, feats: string[] | null): Build {
   const subclass = SUBCLASSES[className]?.some(s => s.name === chosen.subclass) ? chosen.subclass! : defaultSubclass(className);
   const { spells: _spells, cantrips: _cantrips, ...rest } = chosen;
-  const build = suggestBuild(className, level, { ...rest, subclass, feats: feats ?? suggestedFeats(className, level, subclass) });
-  return { ...build, ...fitSpells(className, level, subclass, { feats: [], ...chosen }, adaptedCantrips(resolve(className, level, build).sheet)) };
+  const build = suggestBuild(className, level, { ...rest, subclass, feats: feats ?? suggestedFeats(className, level, subclass, chosen.choices) });
+  return { ...build, ...fitSpells(className, level, subclass, chosen, build, adaptedCantrips(resolve(className, level, build).sheet)) };
 }
 
 /** Slots a build has left open: class, ancestry and general feats, and trained skills. */
 export function openChoices(className: string, level: number, build: Build): { feats: number; ancestry: number; general: number; trained: number } {
   const { sheet } = resolve(className, level, build), { ancestry = [], general = [], heritage = '' } = build;
   return {
-    feats: featSlots(className, level, ancestry.includes('Natural Ambition') ? 1 : 0).length - build.feats.length,
+    feats: roomFor(className, level, build.subclass!, build.choices ?? {}, ancestry.includes('Natural Ambition') ? 1 : 0) - build.feats.length,
     ancestry: ancestrySlots(level, general).length - ancestry.length,
     general: generalSlots(level, heritage, ancestry).length - general.length,
     trained: build.trained ? skillPicks(className, build, sheet.int) - build.trained.length : 0,

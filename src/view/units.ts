@@ -4,10 +4,12 @@ import type { Combatant } from '../rules/combatant';
 import type { Square } from '../rules/grid';
 import { type ClipName, loadGltf, modelSpec, type ModelSpec, toon, strip } from './assets';
 import type { Stage } from './stage';
-import { shade } from './terrain';
-import { equip } from './weapons';
+import { placeProp, shade } from './terrain';
+import { aim, dress, heroHeight, type HeroModel, isHero, type Outfit } from './heroes';
 
 const WALK_SPEED = 4.2;
+/** Colour and size of the first, second and later enemies of a kind. */
+const KIN: [color: string, size: number][] = [['#ffffff', 1], ['#ffd9b0', 0.95], ['#c4d4f2', 1.05], ['#d6f0b8', 0.97], ['#f2c0cc', 1.03]];
 
 /** Bestiary names such as "Wolf 2" share their species' model. */
 export const speciesOf = (unit: Combatant) => unit.monster?.speciesName ?? unit.name;
@@ -33,21 +35,23 @@ export class UnitView {
   private path: THREE.Vector3[] = [];
   private arrived?: () => void;
   private flash = 0;
+  private bow?: THREE.Object3D;
   private lunge = 0;
   private lungeDirection = new THREE.Vector3();
   private down = false;
   private active = false;
   private tilt = 0;
+  private stride = 0;
   private readonly materials: THREE.MeshToonMaterial[] = [];
   height = 1.4;
 
-  /** `other` is what a hero's other hand holds. */
-  constructor(public unit: Combatant, private readonly stage: Stage, private readonly other = '') {
+  /** `outfit` is what a hero wears and holds. */
+  constructor(public unit: Combatant, private readonly stage: Stage, private readonly outfit?: Outfit) {
     this.shownAt = unit.at;
     this.shownHp = unit.hp;
     this.look = looksLike(unit);
     this.spec = modelSpec(this.look);
-    this.height = this.spec?.height ?? 1.4;
+    this.height = this.tall();
     const radius = this.height > 1.9 ? 0.47 : 0.4;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.09, radius, 20), new THREE.MeshBasicMaterial({
       transparent: true, opacity: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
@@ -73,16 +77,30 @@ export class UnitView {
 
   /** Load the model. Until then, or if there is none, a plain figure stands in. */
   async load(): Promise<void> {
-    if (!this.spec) { this.addStandIn(); return; }
-    const { look } = this, gltf = await loadGltf(this.spec.file);
+    const { look } = this, loaded = await assemble(this.outfit && !this.unit.form ? this.outfit : look);
     // The unit may have changed shape while this was loading.
     if (look !== this.look) return;
-    const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
-    strip(model, this.spec.without);
-    shade(model, this.spec.tint);
+    if (!loaded) { this.addStandIn(); return; }
+    this.bow = loaded.bow;
+    this.animate(loaded.model, loaded.animations, loaded.clips);
+    this.body.add(loaded.model);
+    this.collectMaterials();
+    if (this.unit.hostile) this.vary();
+  }
+
+  /** Tell enemies of a kind apart by a slightly different colour and size. */
+  private vary(): void {
+    const number = Number(this.unit.name.match(/ (\d+)$/)?.[1] ?? 1) - 1, [color, size] = KIN[number % KIN.length];
+    for (const material of this.materials) material.color?.multiply(new THREE.Color(color));
+    this.body.children[0].scale.multiplyScalar(size);
+  }
+
+  private tall(): number { return this.spec?.height ?? (isHero(this.look) ? heroHeight(this.look) : 1.4); }
+
+  private animate(model: THREE.Object3D, animations: THREE.AnimationClip[], clips: ModelSpec['clips']): void {
     this.mixer = new THREE.AnimationMixer(model);
-    for (const [name, clipName] of Object.entries(this.spec.clips) as [ClipName, string][]) {
-      const clip = THREE.AnimationClip.findByName(gltf.animations, clipName);
+    for (const [name, clipName] of Object.entries(clips) as [ClipName, string][]) {
+      const clip = THREE.AnimationClip.findByName(animations, clipName);
       if (!clip) continue;
       const action = this.mixer.clipAction(clip);
       if (name !== 'idle' && name !== 'walk') { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = name === 'death'; }
@@ -90,17 +108,6 @@ export class UnitView {
     }
     this.play('idle', 0);
     this.mixer.update(Math.random() * 1.5);
-    model.updateMatrixWorld(true);
-    const box = measure(model);
-    const scale = this.height / (box.max.y - box.min.y);
-    const holder = new THREE.Group();
-    holder.add(model);
-    holder.scale.setScalar(scale);
-    holder.rotation.y = THREE.MathUtils.degToRad(this.spec.yaw);
-    model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
-    if (!this.unit.hostile && !this.unit.form) equip(model, this.unit, this.other);
-    this.body.add(holder);
-    this.collectMaterials();
   }
 
   /** Swap models when a Druid changes shape. */
@@ -109,9 +116,9 @@ export class UnitView {
     if (look === this.look) return;
     this.look = look;
     this.spec = modelSpec(look);
-    this.height = this.spec?.height ?? 1.4;
+    this.height = this.tall();
     this.mixer?.stopAllAction();
-    this.mixer = this.current = undefined;
+    this.mixer = this.current = this.bow = undefined;
     this.actions.clear();
     this.materials.length = 0;
     this.body.clear();
@@ -135,7 +142,8 @@ export class UnitView {
     this.body.traverse(node => {
       if (!(node instanceof THREE.Mesh)) return;
       node.frustumCulled = false;
-      this.materials.push(...(Array.isArray(node.material) ? node.material : [node.material]) as THREE.MeshToonMaterial[]);
+// Only shaded materials can flash. The glow of a rune cannot.
+      for (const material of [node.material].flat()) if (material instanceof THREE.MeshToonMaterial) this.materials.push(material);
     });
   }
 
@@ -144,6 +152,7 @@ export class UnitView {
     if (!action) return 0.45;
     if (this.current === action && (name === 'idle' || name === 'walk')) return 0;
     action.reset().fadeIn(fade).play();
+    if (this.bow) aim(this.bow, name === 'attack');
     action.timeScale = name === 'attack' || name === 'cast' ? Math.max(1, action.getClip().duration / 1.1) : 1;
     if (this.current && this.current !== action) this.current.fadeOut(fade);
     this.current = action;
@@ -225,13 +234,17 @@ export class UnitView {
     this.flash = Math.max(0, this.flash - delta * 4);
     this.lunge = Math.max(0, this.lunge - delta * 2.6 * speed);
     const reach = Math.sin(Math.min(1, this.lunge * 1.6) * Math.PI) * 0.22;
-    this.body.position.set(this.lungeDirection.x * reach, 0, this.lungeDirection.z * reach);
+    // Models without animations hop along, and breathe while they stand.
+    const still = !this.down && !this.actions.has('idle');
+    this.stride += delta * speed * (this.path.length > 0 ? 13 : 2.2);
+    const hop = still && this.path.length > 0 ? Math.abs(Math.sin(this.stride)) * 0.13 : 0;
+    this.body.scale.y = still ? 1 + Math.sin(this.stride) * 0.02 : 1;
+    this.body.position.set(this.lungeDirection.x * reach, hop, this.lungeDirection.z * reach);
     // Models without a death clip topple over instead.
     const topple = this.down && !this.actions.has('death') ? Math.PI / 2 : 0;
     this.tilt += (topple - this.tilt) * Math.min(1, delta * 7);
     this.body.rotation.x = -this.tilt;
     for (const material of this.materials) {
-      material.emissive ??= new THREE.Color();
       material.emissive.setRGB(this.flash, this.flash * 0.8, this.flash * 0.65);
       if (this.flash > 0) material.emissiveIntensity = 1;
     }
@@ -261,6 +274,33 @@ export class UnitView {
   dispose(): void { this.plate.remove(); this.root.removeFromParent(); }
 }
 
+/** The whole model of a creature or a hero, standing on its origin, facing +Z and sized for the board. */
+export async function assemble(who: string | Outfit): Promise<HeroModel | undefined> {
+  if (typeof who !== 'string') return dress(who);
+  const spec = modelSpec(who);
+  if (!spec) return undefined;
+  const gltf = await loadGltf(spec.file), model = SkeletonUtils.clone(gltf.scene) as THREE.Group, whole = new THREE.Group();
+  strip(model, spec.without);
+  shade(model, spec.tint);
+  // Models are measured as they stand, not in the pose of their file.
+  const idle = spec.clips.idle && THREE.AnimationClip.findByName(gltf.animations, spec.clips.idle);
+  if (idle) { const mixer = new THREE.AnimationMixer(model); mixer.clipAction(idle).play(); mixer.update(0); }
+  model.updateMatrixWorld(true);
+  const box = measure(model), scale = spec.height / (box.max.y - box.min.y);
+  model.position.add(new THREE.Vector3(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2));
+  const turned = new THREE.Group().add(model);
+  turned.scale.setScalar(scale);
+  turned.rotation.y = THREE.MathUtils.degToRad(spec.yaw);
+  whole.add(turned);
+  for (const { file, bone, height, at } of spec.wearing ?? []) {
+    const extra = (await loadGltf(file)).scene.clone();
+    placeProp(extra, new THREE.Vector3(...at), height, height);
+    whole.updateMatrixWorld(true);
+    model.getObjectByName(bone)?.attach(extra);
+  }
+  return { model: whole, animations: gltf.animations, clips: spec.clips };
+}
+
 /** The bounds of a posed, skinned model. */
 function measure(model: THREE.Object3D): THREE.Box3 {
   const box = new THREE.Box3(), point = new THREE.Vector3();
@@ -274,39 +314,43 @@ function measure(model: THREE.Object3D): THREE.Box3 {
 }
 
 const portraits = new Map<string, Promise<string>>();
-
-/** A small pixel portrait of a species, rendered from its model. */
-export function portrait(species: string, stage: Stage): Promise<string> {
-  let image = portraits.get(species);
-  if (!image) portraits.set(species, (image = drawPortrait(species, stage)));
+const remember = (key: string, draw: () => Promise<string>): Promise<string> => {
+  let image = portraits.get(key);
+  if (!image) portraits.set(key, (image = draw()));
   return image;
-}
+};
 
-async function drawPortrait(species: string, stage: Stage): Promise<string> {
-  const spec = modelSpec(species);
-  if (!spec) return '';
-  const gltf = await loadGltf(spec.file);
-  const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
-  strip(model, spec.without);
-  shade(model, spec.tint);
+/** A small pixel portrait of a species or a hero, drawn from its model. */
+export const portrait = (species: string, stage: Stage, outfit?: Outfit): Promise<string> =>
+  remember(outfit ? `face ${JSON.stringify(outfit)}` : species, () => draw(stage, 56, outfit ?? species));
+
+/** A hero from head to toe, with everything they wear and hold. */
+export const figure = (outfit: Outfit, stage: Stage): Promise<string> => remember(`figure ${JSON.stringify(outfit)}`, () => draw(stage, 96, outfit, true));
+
+async function draw(stage: Stage, pixels: number, who: string | Outfit, whole = false): Promise<string> {
+  const loaded = await assemble(who);
+  if (!loaded) return '';
+  const { model, animations, clips } = loaded;
   const scene = new THREE.Scene();
   const pivot = new THREE.Group();
-  pivot.rotation.y = THREE.MathUtils.degToRad(spec.yaw + 28);
+  pivot.rotation.y = THREE.MathUtils.degToRad(28);
   pivot.add(model);
   const key = new THREE.DirectionalLight('#ffe9c4', 3);
   key.position.set(2, 3, 4);
   scene.add(pivot, key, new THREE.HemisphereLight('#c6d4ea', '#7a6048', 1.7));
-  const idle = spec.clips.idle && THREE.AnimationClip.findByName(gltf.animations, spec.clips.idle);
+  const idle = clips.idle && THREE.AnimationClip.findByName(animations, clips.idle);
   if (idle) { const mixer = new THREE.AnimationMixer(model); mixer.clipAction(idle).play(); mixer.update(0.2); }
   scene.updateMatrixWorld(true);
   const box = measure(model), size = box.getSize(new THREE.Vector3()), middle = box.getCenter(new THREE.Vector3());
-  // Humanoids are framed on the head, wherever their weapon points. Other upright figures get a bust; long beasts are shown whole.
   const head = model.getObjectByName('head')?.getWorldPosition(new THREE.Vector3());
-  const upright = size.y > Math.max(size.x, size.z) * 0.95;
-  const half = head ? (head.y - box.min.y) * 0.52 : upright ? size.y * 0.24 : Math.max(size.x, size.y, size.z) * 0.5;
+  let half: number, x = middle.x, y = middle.y;
+  if (whole) half = Math.max(size.x, size.y) * 0.53;
+  // Humanoids are framed on the head, wherever their weapon points. Other upright figures get a bust; long beasts are shown whole.
+  else if (head) { half = (typeof who === 'string' ? head.y - box.min.y : head.y) * 0.52; x = head.x; y = head.y + half * 0.62; }
+  else if (size.y > Math.max(size.x, size.z) * 0.95) { half = size.y * 0.24; y = box.max.y - half * 0.95; }
+  else half = Math.max(size.x, size.y, size.z) * 0.5;
   const camera = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 200);
-  const x = head?.x ?? middle.x, y = head ? head.y + half * 0.62 : upright ? box.max.y - half * 0.95 : middle.y;
   camera.position.set(x, y + half * 0.5, middle.z + 60);
   camera.lookAt(x, y, middle.z);
-  return stage.pixels.snapshot(scene, camera, 56);
+  return stage.pixels.snapshot(scene, camera, pixels);
 }

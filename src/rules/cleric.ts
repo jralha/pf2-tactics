@@ -163,7 +163,7 @@ export function clericIsStunned(e: Encounter, unit: Combatant): boolean {
 export function clericAcBonus(e: Encounter, unit: Combatant): number {
   if (unit.name !== 'Cleric' || !unit.build || unit.build.selectedFeats.length === 0) return 0;
   let bonus = 0;
-  if (e.cleric.shieldOfFaith) bonus += SHIELD_OF_FAITH_AC_BONUS;
+  if (e.cleric.shieldOfFaith) bonus += Math.max(0, SHIELD_OF_FAITH_AC_BONUS - unit.level('acStatus'));
   if (unit.has("Warpriest's Armor")) bonus += Math.max(0, HEAVY_ARMOR_TOTAL_BONUS - MEDIUM_ARMOR_BONUS - Math.min(unit.dex, MEDIUM_ARMOR_DEX_CAP));
   return bonus;
 }
