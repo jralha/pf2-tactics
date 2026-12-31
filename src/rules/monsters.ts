@@ -1,11 +1,16 @@
 import { basicSave, Degree } from './checks';
 import { clericDivineRebuttal } from './cleric';
-import { attack, damage } from './combat';
+import { adjust, attack, damage } from './combat';
+import { DAMAGE_KINDS } from './defenses';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { guardianAllyAreaReflexBonus, guardianStupefied, guardianTauntSavePenalty } from './guardian';
 import { investigatorSaveMod } from './investigator';
 import { magusEmergencyTargeSave, magusOnSave, magusSaveBonus, magusSpellResistance } from './magus';
+import { settleSave } from './saves';
+import { rogueSaveBonus } from './rogue';
+import { fighterBeforeEnemy } from './fighter';
+import { frighten } from './effects';
 import type { EnemyAbility } from './types';
 import { wizardEnemyDcPenalty, wizardSaveBonus, wizardTryCounterspell } from './wizard';
 
@@ -32,15 +37,18 @@ export function monsterSpecial(e: Encounter, heroes: Combatant[]): boolean {
   return true;
 }
 
+/** Resilient Mind helps against mental effects. */
+const resilient = (hero: Combatant): number => (hero.has('Resilient Mind') ? 1 : 0);
+
 function screech(e: Encounter, a: Combatant, scream: EnemyAbility, heroes: Combatant[]): void {
   a.screeched = true;
   e.actions--;
   e.history.push(`${a.name} · Bloodcurdling Screech`);
   for (const hero of heroes.filter(h => a.at.feet(h.at) <= scream.areaFeet)) {
     const die = e.roll(20);
-    const mod = hero.will - hero.frightened + (hero.raisedSymbol ? 2 : 0) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true);
-    const degree = e.check(die, mod, scream.saveDc - a.frightened - guardianStupefied(e, a));
-    hero.frightened = Math.max(hero.frightened, 3 - degree);
+    const mod = hero.save('will') + Math.max(hero.raisedSymbol ? 2 : 0, resilient(hero)) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true);
+    const degree = settleSave(e, hero, 'will', e.check(die, mod, scream.saveDc - a.shaken - guardianStupefied(e, a)), true);
+    frighten(e, hero, 3 - degree);
   }
 }
 
@@ -67,13 +75,14 @@ function breathe(e: Encounter, a: Combatant, breath: EnemyAbility, targets: Comb
   const penalty = a.taunted && targets.every(u => u.name !== 'Guardian');
   if (penalty) a.exposed = true;
   const rebuttal = clericDivineRebuttal(e, a, targets);
-  const dc = breath.saveDc - a.frightened - guardianStupefied(e, a) - (penalty ? guardianTauntSavePenalty(e, a, targets) : 0);
+  const dc = breath.saveDc - a.shaken - guardianStupefied(e, a) - (penalty ? guardianTauntSavePenalty(e, a, targets) : 0);
+  const kind = DAMAGE_KINDS.find(k => k === breath.damageType || k.toLowerCase() === breath.damageType?.toLowerCase()) ?? 'Other';
   for (const target of targets) {
     const die = e.roll(20);
     const circumstance = Math.max(target.name === 'Cleric' ? 0 : rebuttal, target.raisedSymbol ? 2 : 0, guardianAllyAreaReflexBonus(e, target));
-    const mod = target.reflex - target.frightened + circumstance + magusSaveBonus(e, target) + investigatorSaveMod(e, target, a);
-    const degree = e.check(die, mod, dc);
-    damage(e, target, basicSave(amount, degree), false, degree === Degree.CriticalFailure);
+    const mod = target.save('reflex') + circumstance + magusSaveBonus(e, target) + investigatorSaveMod(e, target, a);
+    const degree = settleSave(e, target, 'reflex', e.check(die, mod + rogueSaveBonus(e, target, circumstance), dc));
+    damage(e, target, adjust(e, target, kind, basicSave(amount, degree)), false, degree === Degree.CriticalFailure);
   }
 }
 
@@ -84,16 +93,17 @@ function dragonCantrip(e: Encounter, dragon: Combatant, heroes: Combatant[]): bo
     (dragon.castDaze && dragon.at.feet(target.at) <= 5)) return false;
   e.actions -= 2;
   dragon.castDaze = true;
+  if (fighterBeforeEnemy(e, dragon, 'cast')) return true;
   if (wizardTryCounterspell(e, dragon, 'Daze', 4, 29)) return true;
   e.history.push(`Young Red Dragon · Daze R4 → ${target.name}`);
   const penalty = dragon.taunted && target.name !== 'Guardian';
   if (penalty) dragon.exposed = true;
-  const dc = 29 - dragon.frightened - guardianStupefied(e, dragon) - (penalty ? guardianTauntSavePenalty(e, dragon, [target]) : 0);
-  const bonus = target.will - target.frightened + investigatorSaveMod(e, target, dragon, true) + magusSaveBonus(e, target) +
-    Math.max(target.raisedSymbol ? 2 : 0, clericDivineRebuttal(e, dragon, [target]));
+  const dc = 29 - dragon.shaken - guardianStupefied(e, dragon) - (penalty ? guardianTauntSavePenalty(e, dragon, [target]) : 0);
+  const bonus = target.save('will') + investigatorSaveMod(e, target, dragon, true) + magusSaveBonus(e, target) +
+    Math.max(target.raisedSymbol ? 2 : 0, resilient(target), clericDivineRebuttal(e, dragon, [target]));
   const die = e.roll(20);
   const mod = bonus + wizardSaveBonus(e, target, true), finalDc = dc - wizardEnemyDcPenalty(e, dragon, target);
-  const save = magusEmergencyTargeSave(e, target, die, mod, finalDc, e.check(die, mod, finalDc));
+  const save = settleSave(e, target, 'will', magusEmergencyTargeSave(e, target, die, mod, finalDc, e.check(die, mod, finalDc)));
   magusOnSave(e, target, save);
   if (save === Degree.CriticalFailure) target.dazed = true;
   damage(e, target, Math.max(0, basicSave(e.roll(6, 2), save) - magusSpellResistance(e, target)), false, save === Degree.CriticalFailure);

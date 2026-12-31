@@ -6,8 +6,12 @@ export interface Option { name: string; cost: number; targets: Square[] }
 /** A reaction removed an action's target or path before it could resolve. */
 export class ActionLost extends Error {}
 
-export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard'] as const;
+export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid'] as const;
 export type ClassName = (typeof CLASS_NAMES)[number];
+
+/** Heroes in a battle, at most one of each class. */
+export const PARTY_SIZE = 5;
+export const DEFAULT_PARTY: readonly ClassName[] = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard'];
 
 export type FeatActionCost = 'Passive' | 'Free' | 'Reaction' | 'OneAction' | 'TwoActions' | 'ThreeActions';
 export type FeatEffectKind =

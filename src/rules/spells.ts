@@ -1,102 +1,104 @@
 import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree } from './checks';
 import { clericOnSaveSpellDamage } from './cleric';
-import { adjust, coverBonus, damage } from './combat';
+import { adjust, attackDie, coverBonus, damage, isOffGuard, seesTarget } from './combat';
 import type { Combatant } from './combatant';
-import { spellKind } from './defenses';
+import { type DamageKind, spellKind } from './defenses';
+import { druidShapeSpell, druidSpells, druidThunderclap, ORDER_SPELLS } from './druid';
+import { afflict, cure, refreshGround } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
+import { GRIMOIRE, patch, SPELLS } from './grimoire';
+import { settleSave } from './saves';
+import { atCost, type Cast, costsOf, type SpellSpec, type Tradition } from './spec';
 import { HARMFUL } from './subclasses';
 import type { Option } from './types';
-import { wizardAdjustSpellDamage, wizardAfterSpellDamage, wizardOnPreparedCast, wizardSpellFor, wizardSpellAttackAcMod, wizardTargetSaveMod } from './wizard';
+import { wizardAdjustSpellDamage, wizardAfterSpellDamage, wizardOnCantrip, wizardOnPreparedCast, wizardSpellFor, wizardSpellAttackAcMod, wizardTargetSaveMod } from './wizard';
 
-export type SpellDefense = 'AutoHit' | 'SpellAttack' | 'Reflex' | 'Fortitude' | 'Will' | 'ReflexOrWill';
-export type SpellArea = 'Single' | 'TwoTargets' | 'Burst' | 'Cone' | 'Line';
+export { SPELLS } from './grimoire';
+export type { SpellSpec } from './spec';
 
-/** One offensive spell. "Heighten" values apply per rank above the base rank. */
-export interface SpellSpec {
-  readonly name: string;
-  readonly baseRank: number;
-  readonly rangeFeet: number;
-  readonly area: SpellArea;
-  readonly areaFeet: number;
-  readonly defense: SpellDefense;
-  readonly dice: number;
-  readonly sides: number;
-  readonly heightenDice: number;
-  readonly extraDice: number;
-  readonly extraSides: number;
-  readonly extraHeightenDice: number;
-  /** Cast with one to three actions. */
-  readonly variableActions: boolean;
-  /** Critical failures take double damage. */
-  readonly basicSaveDoubleCrit: boolean;
-  readonly persistentFireDice: number;
-  readonly persistentFireHeightenDice: number;
-  readonly frightenedSuccess: number;
-  readonly frightenedFailure: number;
-  readonly frightenedCritFailure: number;
-  /** Uses the caster's weapon damage die. */
-  readonly useWeaponDie: boolean;
-  readonly chromaticRay: boolean;
-  readonly knockback: boolean;
-  readonly exposeOnCritFail: boolean;
+const TRADITION: Record<string, Tradition> = { Wizard: 'arcane', Magus: 'arcane', Cleric: 'divine', Druid: 'primal' };
+/** Cantrips a class always has through its own actions. */
+const BUILT_IN: Record<string, string[]> = { Wizard: ['Electric Arc', 'Frostbite'], Cleric: ['Divine Lance'], Magus: ['Ignition'] };
+const CANTRIPS_PREPARED = 5;
+
+/** Spells each class prepares unless the player chooses others, by rank. Slots are filled by cycling through the list. */
+const PREPARATIONS: Record<string, string[][]> = {
+  Wizard: [[], ['Force Barrage', 'Breathe Fire', 'Thunderstrike'], ['Noise Blast', 'Blazing Bolt', 'Vomit Swarm'],
+    ['Fireball', 'Lightning Bolt', 'Force Barrage'], ['Vision of Death', 'Fireball', 'Chromatic Ray'], ['Cone of Cold', 'Force Barrage', 'Impaling Spike']],
+  Cleric: [[], ['Concordant Choir', 'Fear', 'Harm'], ['Noise Blast', 'Inner Radiance Torrent', 'Sudden Blight'],
+    ['Holy Light', 'Crisis of Faith', 'Agonizing Despair'], ['Divine Wrath', 'Painful Vibrations', 'Holy Light'], ['Divine Immolation', 'Shadow Blast', 'Rip the Spirit']],
+  Magus: [[], ['Force Barrage', 'Hydraulic Push'], ['Blazing Bolt', 'Breathe Fire'],
+    ['Lightning Bolt', 'Force Barrage'], ['Weapon Storm', 'Fireball'], ['Cone of Cold', 'Force Barrage']],
+  Druid: [[], ['Heal', 'Pummeling Rubble', 'Thunderstrike'], ['Acid Grip', 'Heal', 'Entangling Flora'],
+    ['Fireball', 'Slow', 'Heal'], ['Hydraulic Torrent', 'Heal', 'Ice Storm'], ['Howling Blizzard', 'Lightning Storm', 'Heal']],
+};
+const SUGGESTED_CANTRIPS: Record<string, string[]> = {
+  Wizard: ['Caustic Blast', 'Live Wire', 'Gale Blast'],
+  Cleric: ['Haunting Hymn', 'Guidance', 'Forbidding Ward', 'Needle Darts'],
+  Magus: ['Gouging Claw', 'Caustic Blast', 'Live Wire', 'Slashing Gust'],
+  Druid: ['Electric Arc', 'Ignition', 'Caustic Blast', 'Frostbite', 'Guidance'],
+};
+
+let index: Map<string, SpellSpec> | null = null;
+/** A spell by name, including order spells. */
+export function spellNamed(name: string): SpellSpec | undefined {
+  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS].map(s => [s.name, s]));
+  return index.get(name);
 }
 
-type RequiredSpell = 'name' | 'baseRank' | 'rangeFeet' | 'area' | 'areaFeet' | 'defense' | 'dice' | 'sides';
+// --- Choosing spells ----------------------------------------------------------------------------
 
-/** Fill in the defaults of a spell definition. */
-export const spell = (spec: Pick<SpellSpec, RequiredSpell> & Partial<SpellSpec>): SpellSpec => Object.freeze({
-  heightenDice: 0, extraDice: 0, extraSides: 0, extraHeightenDice: 0, variableActions: false, basicSaveDoubleCrit: true,
-  persistentFireDice: 0, persistentFireHeightenDice: 0, frightenedSuccess: 0, frightenedFailure: 0, frightenedCritFailure: 0,
-  useWeaponDie: false, chromaticRay: false, knockback: false, exposeOnCritFail: false, ...spec,
-});
+export const isCaster = (className: string): boolean => className in TRADITION;
+const byName = (a: SpellSpec, b: SpellSpec) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
-/** Spells checked against Archives of Nethys (Player Core, Player Core 2, Secrets of Magic). */
-export const SPELLS = {
-  ForceBarrage: spell({ name: 'Force Barrage', baseRank: 1, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'AutoHit', dice: 1, sides: 4, variableActions: true }),
-  BreatheFire: spell({ name: 'Breathe Fire', baseRank: 1, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Reflex', dice: 2, sides: 6, heightenDice: 2 }),
-  Thunderstrike: spell({ name: 'Thunderstrike', baseRank: 1, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Reflex', dice: 1, sides: 12, heightenDice: 1, extraDice: 1, extraSides: 4, extraHeightenDice: 1 }),
-  HydraulicPush: spell({ name: 'Hydraulic Push', baseRank: 1, rangeFeet: 60, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 3, sides: 6, heightenDice: 2, knockback: true }),
-  NoiseBlast: spell({ name: 'Noise Blast', baseRank: 2, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 10, heightenDice: 1 }),
-  BlazingBolt: spell({ name: 'Blazing Bolt', baseRank: 2, rangeFeet: 60, area: 'TwoTargets', areaFeet: 0, defense: 'SpellAttack', dice: 4, sides: 6, heightenDice: 2 }),
-  VomitSwarm: spell({ name: 'Vomit Swarm', baseRank: 2, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 2, sides: 8, heightenDice: 1 }),
-  Fireball: spell({ name: 'Fireball', baseRank: 3, rangeFeet: 500, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 6, sides: 6, heightenDice: 2 }),
-  LightningBolt: spell({ name: 'Lightning Bolt', baseRank: 3, rangeFeet: 120, area: 'Line', areaFeet: 120, defense: 'Reflex', dice: 4, sides: 12, heightenDice: 1 }),
-  VisionOfDeath: spell({ name: 'Vision of Death', baseRank: 4, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Will', dice: 8, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 4 }),
-  ChromaticRay: spell({ name: 'Chromatic Ray', baseRank: 4, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 0, sides: 0, chromaticRay: true }),
-  WeaponStorm: spell({ name: 'Weapon Storm', baseRank: 4, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 4, sides: 8, heightenDice: 1, useWeaponDie: true }),
-  ConeOfCold: spell({ name: 'Cone of Cold', baseRank: 5, rangeFeet: 60, area: 'Cone', areaFeet: 60, defense: 'Reflex', dice: 12, sides: 6, heightenDice: 2 }),
-  ImpalingSpike: spell({ name: 'Impaling Spike', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Reflex', dice: 8, sides: 6, heightenDice: 2, exposeOnCritFail: true }),
-  ConcordantChoir: spell({ name: 'Concordant Choir', baseRank: 1, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2 }),
-  Fear: spell({ name: 'Fear', baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 0, sides: 0, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
-  Harm: spell({ name: 'Harm', baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 1, sides: 8, heightenDice: 1 }),
-  InnerRadianceTorrent: spell({ name: 'Inner Radiance Torrent', baseRank: 2, rangeFeet: 60, area: 'Line', areaFeet: 60, defense: 'Reflex', dice: 4, sides: 4, heightenDice: 4 }),
-  SuddenBlight: spell({ name: 'Sudden Blight', baseRank: 2, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Fortitude', dice: 2, sides: 10, heightenDice: 1 }),
-  HolyLight: spell({ name: 'Holy Light', baseRank: 3, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 5, sides: 6, heightenDice: 2 }),
-  CrisisOfFaith: spell({ name: 'Crisis of Faith', baseRank: 3, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 6, sides: 6, heightenDice: 2 }),
-  AgonizingDespair: spell({ name: 'Agonizing Despair', baseRank: 3, rangeFeet: 60, area: 'Single', areaFeet: 0, defense: 'Will', dice: 4, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
-  DivineWrath: spell({ name: 'Divine Wrath', baseRank: 4, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Fortitude', dice: 4, sides: 10, heightenDice: 1, basicSaveDoubleCrit: false }),
-  PainfulVibrations: spell({ name: 'Painful Vibrations', baseRank: 4, rangeFeet: 100, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 8, sides: 6, heightenDice: 2 }),
-  DivineImmolation: spell({ name: 'Divine Immolation', baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 6, sides: 6, heightenDice: 1, persistentFireDice: 2, persistentFireHeightenDice: 1 }),
-  ShadowBlast: spell({ name: 'Shadow Blast', baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 15, defense: 'ReflexOrWill', dice: 6, sides: 8, heightenDice: 1 }),
-  RipTheSpirit: spell({ name: 'Rip the Spirit', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 10, sides: 6, heightenDice: 2 }),
-};
+/** Spells a class can prepare in a slot of this rank. */
+export const spellsFor = (className: string, rank: number): SpellSpec[] =>
+  GRIMOIRE.filter(s => !s.cantrip && s.baseRank <= rank && s.traditions.includes(TRADITION[className])).sort((a, b) => b.baseRank - a.baseRank || byName(a, b));
 
-const { ForceBarrage, BreatheFire, Thunderstrike, HydraulicPush, NoiseBlast, BlazingBolt, VomitSwarm, Fireball, LightningBolt,
-  VisionOfDeath, ChromaticRay, WeaponStorm, ConeOfCold, ImpalingSpike, ConcordantChoir, Fear, Harm, InnerRadianceTorrent,
-  SuddenBlight, HolyLight, CrisisOfFaith, AgonizingDespair, DivineWrath, PainfulVibrations, DivineImmolation, ShadowBlast,
-  RipTheSpirit } = SPELLS;
+/** Cantrips a class can add to the ones it always has. */
+export const cantripsFor = (className: string): SpellSpec[] =>
+  GRIMOIRE.filter(s => s.cantrip && s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name)).sort(byName);
 
-/** Spells each class prepares, by rank. Slots are filled by cycling through the list. */
-const PREPARATIONS: Record<string, SpellSpec[][]> = {
-  Wizard: [[], [ForceBarrage, BreatheFire, Thunderstrike], [NoiseBlast, BlazingBolt, VomitSwarm],
-    [Fireball, LightningBolt, ForceBarrage], [VisionOfDeath, Fireball, ChromaticRay], [ConeOfCold, ForceBarrage, ImpalingSpike]],
-  Cleric: [[], [ConcordantChoir, Fear, Harm], [NoiseBlast, InnerRadianceTorrent, SuddenBlight],
-    [HolyLight, CrisisOfFaith, AgonizingDespair], [DivineWrath, PainfulVibrations, HolyLight], [DivineImmolation, ShadowBlast, RipTheSpirit]],
-  Magus: [[], [ForceBarrage, HydraulicPush], [BlazingBolt, BreatheFire],
-    [LightningBolt, ForceBarrage], [WeaponStorm, Fireball], [ConeOfCold, ForceBarrage]],
-};
+/** How many cantrips a class chooses. */
+export const cantripChoices = (className: string): number => (isCaster(className) ? CANTRIPS_PREPARED - (BUILT_IN[className]?.length ?? 0) : 0);
+
+/** Cantrips a class always has on top of the ones it chooses. */
+export const builtInCantrips = (className: string): string[] => BUILT_IN[className] ?? [];
+
+/** Slots of each rank that the player fills, leaving out a Cleric's font. */
+export const slotsFor = (className: string, level: number, subclass: string): Record<number, number> => (isCaster(className) ? chassisFor(className, level, subclass).spellSlots : {});
+
+/** The spells that fill a rank's slots: the player's choices first, then the suggested list. */
+export function slotList(className: string, rank: number, slots: number, chosen: readonly string[] = []): string[] {
+  const pool = PREPARATIONS[className][rank] ?? [];
+  const list = chosen.slice(0, slots);
+  for (let i = 0; list.length < slots; i++) list.push(pool[i % pool.length]);
+  return list;
+}
+
+export const cantripList = (className: string, chosen?: readonly string[] | null): string[] => [...(chosen ?? SUGGESTED_CANTRIPS[className] ?? [])];
+
+/** Problems with the spells chosen for a hero. */
+export function validateSpells(className: string, level: number, subclass: string, _feats: string[], spells: Record<string, string[]> = {}, cantrips?: string[]): string[] {
+  const errors: string[] = [], slots = slotsFor(className, level, subclass);
+  for (const [key, names] of Object.entries(spells)) {
+    const rank = Number(key);
+    if (names.length === 0) continue;
+    if (names.length > (slots[rank] ?? 0)) errors.push(`${className} has ${slots[rank] ?? 0} spell slots of rank ${key}, not ${names.length}.`);
+    const legal = isCaster(className) ? spellsFor(className, rank) : [];
+    for (const name of names) if (!legal.some(s => s.name === name)) errors.push(`${className} cannot prepare '${name}' at rank ${key}.`);
+  }
+  if (cantrips) {
+    const legal = isCaster(className) ? cantripsFor(className) : [];
+    if (cantrips.length > cantripChoices(className) || new Set(cantrips).size !== cantrips.length) errors.push(`${className} can prepare ${cantripChoices(className)} different cantrips.`);
+    for (const name of cantrips) if (!legal.some(s => s.name === name)) errors.push(`${className} cannot prepare the cantrip '${name}'.`);
+  }
+  return errors;
+}
+
+// --- Prepared spells ----------------------------------------------------------------------------
 
 /** A spell prepared in one or more slots of a rank. */
 export class PreparedEntry {
@@ -106,7 +108,7 @@ export class PreparedEntry {
 /** A prepared spell matched to an option name, with the actions spent on it. */
 export interface PreparedMatch { entry: PreparedEntry; cost: number }
 
-export const isAreaSpell = (spec: SpellSpec) => spec.area === 'Burst' || spec.area === 'Cone' || spec.area === 'Line';
+export const isAreaSpell = (spec: SpellSpec) => spec.area !== 'Single' && spec.area !== 'TwoTargets';
 
 /** Missiles fired by Force Barrage. */
 export const shards = (rank: number, actions: number) => actions * Math.trunc((rank + 1) / 2);
@@ -117,22 +119,17 @@ export const optionName = (spec: SpellSpec, rank: number, cost: number) =>
 
 /** The spells a hero has prepared. Built from their slots the first time it is needed. */
 export function getPrepared(e: Encounter, unit: Combatant): PreparedEntry[] {
-  const table = unit.hostile ? undefined : PREPARATIONS[unit.name];
-  if (!table) return [];
+  if (unit.hostile || !isCaster(unit.name)) return [];
   const existing = e.prepared.get(unit.id);
   if (existing) return existing;
   const list: PreparedEntry[] = [];
   for (let rank = 1; rank <= 5; rank++) {
-    const pool = table[rank];
     // A harmful font fills its extra slots of the highest rank with Harm.
     const font = unit.subclass.endsWith(HARMFUL) && rank === e.rank ? Object.values(chassisFor(unit.name, e.level, unit.subclass).bonusSpellSlots)[0] : 0;
-    const slots = unit.slots[rank] - font;
-    pool.forEach((spec, i) => {
-      const count = Math.floor(slots / pool.length) + (i < slots % pool.length ? 1 : 0);
-      const extra = spec === Harm ? font : 0;
-      if (count + extra > 0) list.push(new PreparedEntry(spec, rank, count + extra));
-    });
-    if (font > 0 && !pool.includes(Harm)) list.push(new PreparedEntry(Harm, rank, font));
+    const counts = new Map<string, number>();
+    for (const name of slotList(unit.name, rank, unit.slots[rank] - font, unit.chosenSpells[rank])) counts.set(name, (counts.get(name) ?? 0) + 1);
+    if (font > 0) counts.set(SPELLS.Harm.name, (counts.get(SPELLS.Harm.name) ?? 0) + font);
+    for (const [name, count] of counts) list.push(new PreparedEntry(spellNamed(name)!, rank, count));
   }
   e.prepared.set(unit.id, list);
   return list;
@@ -155,26 +152,45 @@ export function describePreparation(e: Encounter, unit: Combatant): string {
 export function tryMatchPrepared(entries: PreparedEntry[], caster: Combatant, name: string): PreparedMatch | null {
   for (const entry of entries) {
     if (entry.remaining <= 0 || caster.slots[entry.rank] <= 0) continue;
-    for (const cost of entry.spell.variableActions ? [1, 2, 3] : [2])
-      if (name === optionName(entry.spell, entry.rank, cost)) return { entry, cost };
+    for (const cost of costsOf(entry.spell)) if (name === optionName(entry.spell, entry.rank, cost)) return { entry, cost };
   }
   return null;
 }
 
-/** Lose a prepared spell and its slot when casting it is disrupted. */
-export function losePrepared(e: Encounter, name: string): void {
-  const a = e.active;
-  const match = tryMatchPrepared(getPrepared(e, a), a, name);
-  if (!match) return;
-  match.entry.remaining--;
-  a.slots[match.entry.rank] = Math.max(0, a.slots[match.entry.rank] - 1);
+/** A spell that needs no slot: a cantrip, an innate spell or one cast with a Focus Point. */
+export interface FreeSpell { spec: SpellSpec; rank: number; focus: boolean }
+
+/** The cantrips, innate spells and order spells a hero can cast now. */
+export function freeSpells(e: Encounter, unit: Combatant): FreeSpell[] {
+  if (unit.hostile || !isCaster(unit.name)) return [];
+  const list = cantripList(unit.name, unit.chosenCantrips).map(name => ({ spec: spellNamed(name)!, rank: e.rank, focus: false }));
+  return unit.name === 'Druid' ? [...list, ...druidSpells(e, unit)] : list;
 }
 
-/** The spell an option casts, whether prepared or from the Wizard's bonded item, split slot or scrolls. */
+/** Lose a spell and what it cost when casting it is disrupted. */
+export function loseSpell(e: Encounter, name: string): void {
+  const a = e.active, match = tryMatchPrepared(getPrepared(e, a), a, name);
+  if (match) { spendSlot(a, match.entry); return; }
+  if (freeSpells(e, a).some(f => f.focus && f.spec.name === name)) e.druid.focus--;
+}
+
+function spendSlot(a: Combatant, entry: PreparedEntry): void {
+  entry.remaining--;
+  a.slots[entry.rank] = Math.max(0, a.slots[entry.rank] - 1);
+}
+
+/** The spell an option casts, wherever it comes from. */
 export function findSpell(e: Encounter, name: string): { spell: SpellSpec; rank: number; cost: number } | null {
   const a = e.active;
+  if (name.startsWith(SUSTAIN)) {
+    const kept = e.sustained.find(s => s.caster === a.id && s.name === name.slice(SUSTAIN.length));
+    return kept ? { spell: { ...spellNamed(kept.name)!, traits: ['verbal'] }, rank: kept.rank, cost: 1 } : null;
+  }
+  if (name === POP) return { spell: { ...spellNamed('Blister')!, traits: ['verbal'] }, rank: e.rank, cost: 1 };
   const match = tryMatchPrepared(getPrepared(e, a), a, name);
-  if (match) return { spell: match.entry.spell, rank: match.entry.rank, cost: match.cost };
+  if (match) return { spell: atCost(match.entry.spell, match.cost), rank: match.entry.rank, cost: match.cost };
+  const free = freeSpells(e, a).find(f => f.spec.name === name);
+  if (free) return { spell: free.spec, rank: free.rank, cost: free.spec.actions };
   return a.name === 'Wizard' ? wizardSpellFor(e, name) : null;
 }
 
@@ -182,37 +198,45 @@ export function findSpell(e: Encounter, name: string): { spell: SpellSpec; rank:
 export function spellAims(e: Encounter, a: Combatant, spell: SpellSpec): Square[] {
   const spec = shapeSpell(e, spell);
   const reachable = (c: Square) => c.feet(a.at) <= spec.rangeFeet && e.board.lineOfEffect(a.at, c);
-  if (!isAreaSpell(spec)) return e.order.filter(u => u.hostile !== a.hostile && u.hp > 0).map(u => u.at).filter(reachable);
+  if (spec.area === 'Emanation' || spec.aim === 'self') return resolveSpellTargets(e, a, spec, a.at).some(u => spec.aim !== 'foe' || u.hostile) ? [a.at] : [];
+  if (!isAreaSpell(spec))
+    return e.order.filter(u => (spec.aim === 'ally' ? !u.hostile : u.hostile !== a.hostile) && canTarget(e, a, spec, u)).map(u => u.at).filter(reachable);
   return e.board.cells().filter(c => reachable(c) && resolveSpellTargets(e, a, spec, c).some(v => v.hostile));
 }
 
-/** Options for casting each prepared spell. */
-export function* preparedOptions(e: Encounter): Generator<Option> {
+const canTarget = (e: Encounter, a: Combatant, spec: SpellSpec, u: Combatant): boolean =>
+  (u.hp > 0 || spec.traits.includes('healing')) && (spec.fits === null || spec.fits(e, a, u));
+
+/** Options for every spell the active hero can cast, and for Sustaining them. */
+export function* spellOptions(e: Encounter): Generator<Option> {
   const a = e.active;
-  if (e.actions === 0 || e.result || a.hostile) return;
+  if (e.result || a.hostile || !isCaster(a.name)) return;
   const entries = getPrepared(e, a);
   for (let rank = 5; rank >= 1; rank--) {
     if (a.slots[rank] <= 0) continue;
     for (const entry of entries) {
       if (entry.rank !== rank || entry.remaining <= 0) continue;
-      const spec = entry.spell;
-      const targets = spellAims(e, a, spec);
-      const cost = e.castCost(2, rank);
-      if (spec.variableActions) {
-        const most = Math.min(3, e.actions + (cost === 1 ? 1 : 0));
-        for (let n = 1; n <= most; n++) yield { name: optionName(spec, rank, n), cost: e.castCost(n, rank), targets };
-      } else if (e.actions >= cost) {
-        yield { name: optionName(spec, rank, 2), cost, targets };
+      for (const n of costsOf(entry.spell)) {
+        const cost = e.castCost(n, rank);
+        if (cost <= e.actions) yield { name: optionName(entry.spell, rank, n), cost, targets: spellAims(e, a, atCost(entry.spell, n)) };
       }
     }
   }
+  for (const { spec, focus } of freeSpells(e, a)) {
+    const cost = focus ? spec.actions : e.castCost(spec.actions, 0);
+    if (cost <= e.actions && !(focus && e.druid.focus <= 0)) yield { name: spec.name, cost, targets: spellAims(e, a, spec) };
+  }
+  for (const kept of e.sustained) if (kept.caster === a.id && !kept.fresh && lasts(e, a, spellNamed(kept.name)!)) yield { name: SUSTAIN + kept.name, cost: 1, targets: sustainAims(e, a, kept) };
+  const blistered = e.order.filter(u => u.hp > 0 && u.from('blistered', a));
+  if (blistered.length > 0) yield { name: POP, cost: 1, targets: blistered.map(u => u.at) };
 }
 
 /** Apply the pending Reach Spell or Widen Spell to a spell. */
 export function shapeSpell(e: Encounter, spec: SpellSpec): SpellSpec {
-  if (e.shape === 'Reach Spell' && spec.area !== 'Cone' && spec.area !== 'Line')
-    return { ...spec, rangeFeet: spec.rangeFeet + 30 };
-  if (e.shape !== 'Widen Spell') return spec;
+  if (e.shape === 'Reach Spell' && (spec.area === 'Single' || spec.area === 'TwoTargets' || spec.area === 'Burst' || spec.area === 'Patch') && spec.rangeFeet > 0)
+    return { ...spec, rangeFeet: spec.rangeFeet <= 5 ? 30 : spec.rangeFeet + 30 };
+  // Only spells without a duration can be widened.
+  if (e.shape !== 'Widen Spell' || spec.effect || spec.after || spec.sustain) return spec;
   let increase = 0;
   if (spec.area === 'Burst') increase = spec.areaFeet >= 10 ? 5 : 0;
   else if (spec.area === 'Line') increase = spec.areaFeet >= 30 ? 10 : 5;
@@ -224,38 +248,76 @@ export function shapeSpell(e: Encounter, spec: SpellSpec): SpellSpec {
 export function previewSpell(e: Encounter, name: string, at: Square): Combatant[] {
   const a = e.active;
   const match = findSpell(e, name);
-  if (!match) return [];
+  if (!match || name === POP) return [];
   const spec = shapeSpell(e, match.spell);
   if (at.feet(a.at) > spec.rangeFeet || !e.board.lineOfEffect(a.at, at)) return [];
   return resolveSpellTargets(e, a, spec, at);
 }
 
-/** Cast a prepared spell, spending its slot. */
-export function castPrepared(e: Encounter, name: string, at: Square): boolean {
+// --- Casting ------------------------------------------------------------------------------------
+
+/** Cast, Sustain or trigger a spell by its option name, spending its slot or Focus Point. False when nothing is left to target. */
+export function castSpell(e: Encounter, name: string, at: Square): boolean {
   const a = e.active;
   if (e.result || a.hostile) return false;
+  if (name.startsWith(SUSTAIN)) return sustain(e, a, name.slice(SUSTAIN.length), at);
+  if (name === POP) return popBlister(e, a, at);
   const match = tryMatchPrepared(getPrepared(e, a), a, name);
-  if (!match) return false;
-  const { entry, cost } = match;
-  const spec = shapeSpell(e, entry.spell);
-  if (at.feet(a.at) > spec.rangeFeet) return false;
-  const targets = resolveSpellTargets(e, a, spec, at);
-  if (targets.length === 0) return false;
-
-  entry.remaining--;
-  wizardOnPreparedCast(e, a, entry.spell, entry.rank);
-  a.slots[entry.rank] = Math.max(0, a.slots[entry.rank] - 1);
+  const free = match ? undefined : freeSpells(e, a).find(f => f.spec.name === name);
+  if (!match && !free) return false;
+  const spec = match ? match.entry.spell : free!.spec, rank = match ? match.entry.rank : free!.rank, cost = match ? match.cost : free!.spec.actions;
+  const shaped = shapeSpell(e, atCost(spec, cost));
+  if (at.feet(a.at) > shaped.rangeFeet || (needsTarget(shaped) && resolveSpellTargets(e, a, shaped, at).length === 0)) return false;
+  if (match) { spendSlot(a, match.entry); wizardOnPreparedCast(e, a, spec, rank); }
+  else if (free!.focus) e.druid.focus--;
+  else wizardOnCantrip(e, a, spec, rank);
   if (a.name === 'Magus') e.canCascade = true;
-  const { rank } = entry;
-  const heighten = Math.max(0, rank - spec.baseRank);
+  return performSpell(e, a, spec, rank, cost, at);
+}
+
+/** Zones can be laid on ground that has just emptied. */
+const needsTarget = (spec: SpellSpec): boolean => !(spec.defense === 'None' && isAreaSpell(spec) && spec.aim === 'foe');
+
+/** Resolve a spell that has already been paid for. */
+export function performSpell(e: Encounter, a: Combatant, base: SpellSpec, rank: number, cost: number, at: Square): boolean {
+  const spec = shapeSpell(e, atCost(base, cost));
+  const targets = resolveSpellTargets(e, a, spec, at);
+  if (needsTarget(spec) && targets.length === 0) return false;
+  const up = Math.max(0, Math.trunc((rank - spec.baseRank) / spec.step));
+  const cast: Cast = { e, caster: a, spec, rank, up, cost, at, targets, dealt: 0 };
   if (spec.defense === 'AutoHit') fireShards(e, a, spec, rank, cost, at);
-  else if (spec.defense === 'SpellAttack') resolveSpellAttacks(e, a, spec, rank, heighten, targets);
-  else resolveSaveSpell(e, a, spec, rank, heighten, targets, at);
+  else if (spec.defense === 'SpellAttack') resolveSpellAttacks(cast);
+  else if (spec.defense === 'None') spec.effect?.(cast);
+  else resolveSaveSpell(cast);
+  spec.after?.(cast);
+  druidShapeSpell(cast);
+  if (e.shape === 'Elemental Defense' && spec.kind === 'Fire') afflict(e, a, 'resistFire', rank * 2, 'start', { name: 'Elemental Defense' });
+  if (spec.aim === 'foe') cure(a, 'invisible', undefined, 'Invisibility');
+  if (spec.sustain && lasts(e, a, spec)) {
+    e.sustained = [...e.sustained.filter(s => s.caster !== a.id || s.name !== spec.name), { name: spec.name, rank, caster: a.id, at, turns: 10, fresh: true }];
+  }
   return true;
 }
 
+/** Built-in spells that hurt one creature. */
+const SINGLE_CANTRIPS = new Set(['Frostbite', 'Divine Lance', 'Ignition', 'Telekinetic Projectile', 'Force Bolt', 'Daze', 'Void Warp']);
+
+/** Detonating Spell: a spell that hurts one creature splashes everyone beside it. */
+export function detonate(e: Encounter, name: string, at: Square, cast: () => boolean): boolean {
+  const match = findSpell(e, name.replace(/^(Bonded|Split|Scroll): /, ''));
+  const target = e.order.find(u => u.hostile && u.hp > 0 && u.at === at);
+  if (!target || name.startsWith(SUSTAIN) || name === POP || (match ? match.spell.area !== 'Single' : !SINGLE_CANTRIPS.has(name))) return cast();
+  const before = target.hp + target.tempHp, done = cast();
+  if (target.hp + target.tempHp >= before) return done;
+  const kind = match?.spell.kind ?? spellKind(name), rank = match?.rank ?? e.rank;
+  const near = e.order.filter(u => u !== target && u.hp > 0 && u.at.feet(target.at) <= 5);
+  if (near.length > 0) e.history.push('Detonating Spell');
+  for (const unit of near) damage(e, unit, adjust(e, unit, kind, rank), false, false);
+  return done;
+}
+
 /** Resolve Force Barrage, splitting its shards between the chosen targets. */
-export function fireShards(e: Encounter, a: Combatant, spec: SpellSpec, rank: number, cost: number, at: Square): void {
+function fireShards(e: Encounter, a: Combatant, spec: SpellSpec, rank: number, cost: number, at: Square): void {
   const count = shards(rank, cost);
   e.history.push(`${spec.name} R${rank} · ${count} ${count === 1 ? 'shard' : 'shards'}`);
   const perSquare = new Map<Square, number>();
@@ -271,22 +333,31 @@ export function fireShards(e: Encounter, a: Combatant, spec: SpellSpec, rank: nu
 export function resolveSpellTargets(e: Encounter, caster: Combatant, spec: SpellSpec, at: Square): Combatant[] {
   const { board } = e;
   const foes = e.order.filter(u => u.hostile !== caster.hostile && u.hp > 0 && board.lineOfEffect(caster.at, u.at));
-  const selective = spec.name === 'Divine Wrath' || spec.name === 'Divine Immolation';
-  const creatures = e.order.filter(u => u.hp > 0 && (!selective || u.hostile !== caster.hostile));
+  if (spec.aim === 'self' && spec.area === 'Single') return canTarget(e, caster, spec, caster) ? [caster] : [];
+  if (spec.area === 'Single') return (spec.aim === 'ally' ? e.order.filter(u => !u.hostile && canTarget(e, caster, spec, u)) : foes).filter(u => u.at === at).slice(0, 1);
+  if (spec.area === 'TwoTargets') {
+    const primary = foes.find(u => u.at === at);
+    if (!primary) return [];
+    const second = foes.filter(u => u !== primary && u.at.feet(caster.at) <= spec.rangeFeet && (e.aims === null || e.aims.includes(u.at)))
+      .sort((x, y) => x.at.feet(at) - y.at.feet(at) || x.id - y.id)[0];
+    return second ? [primary, second] : [primary];
+  }
+  if (spec.aim !== 'foe') return e.order.filter(u => !u.hostile && u.at.feet(caster.at) <= spec.areaFeet && canTarget(e, caster, spec, u) && board.lineOfEffect(caster.at, u.at));
+  const squares = new Set(areaSquares(e, caster, spec, at));
+  return e.order.filter(u => u.hp > 0 && squares.has(u.at) && (!spec.selective || u.hostile !== caster.hostile));
+}
+
+/** The open squares inside an area. */
+function areaSquares(e: Encounter, caster: Combatant, spec: SpellSpec, at: Square): Square[] {
+  const { board } = e, from = caster.at;
   switch (spec.area) {
-    case 'Single': return foes.filter(u => u.at === at).slice(0, 1);
-    case 'TwoTargets': {
-      const primary = foes.find(u => u.at === at);
-      if (!primary) return [];
-      const second = foes.filter(u => u !== primary && u.at.feet(caster.at) <= spec.rangeFeet && (e.aims === null || e.aims.includes(u.at)))
-        .sort((x, y) => x.at.feet(at) - y.at.feet(at) || x.id - y.id)[0];
-      return second ? [primary, second] : [primary];
-    }
-    case 'Burst': return creatures.filter(u => u.at.feet(at) <= spec.areaFeet && board.lineOfEffect(at, u.at));
+    case 'Burst': return board.cells().filter(c => c.feet(at) <= spec.areaFeet && board.lineOfEffect(at, c));
+    case 'Patch': return patch(e, at);
+    case 'Emanation': return board.cells().filter(c => c !== from && c.feet(from) <= spec.areaFeet && board.lineOfEffect(from, c));
     default: {
-      if (at === caster.at) return [];
+      if (at === from) return [];
       const inArea = spec.area === 'Cone' ? inCone : inLine;
-      return creatures.filter(u => u !== caster && inArea(caster.at, at, u.at, spec.areaFeet) && board.lineOfEffect(caster.at, u.at));
+      return board.cells().filter(c => inArea(from, at, c, spec.areaFeet) && board.lineOfEffect(from, c));
     }
   }
 }
@@ -309,83 +380,110 @@ function inLine(origin: Square, aim: Square, candidate: Square, feet: number): b
 export function spellArea(e: Encounter, name: string, at: Square): Square[] {
   const a = e.active;
   const match = findSpell(e, name);
-  if (!match) return [];
+  if (!match || name === POP) return [];
   const spec = shapeSpell(e, match.spell);
   if (!isAreaSpell(spec) || at.feet(a.at) > spec.rangeFeet || !e.board.lineOfEffect(a.at, at)) return [];
-  if (spec.area === 'Burst') return e.board.cells().filter(c => c.feet(at) <= spec.areaFeet && e.board.lineOfEffect(at, c));
-  if (at === a.at) return [];
-  const inArea = spec.area === 'Cone' ? inCone : inLine;
-  return e.board.cells().filter(c => inArea(a.at, at, c, spec.areaFeet) && e.board.lineOfEffect(a.at, c));
+  return areaSquares(e, a, spec, at);
 }
 
-const CHROMATIC_RAYS = [['Red fire', 30, 'Fire'], ['Orange acid', 40, 'Other'], ['Yellow electricity', 50, 'Other'], ['Green poison', 25, 'Poison']] as const;
+const CHROMATIC_RAYS = [['Red fire', 30, 'Fire'], ['Orange acid', 40, 'Acid'], ['Yellow electricity', 50, 'Electricity'], ['Green poison', 25, 'Poison']] as const;
+
+/** Spell damage in its two parts, which can meet different defenses. */
+interface Rolled { main: number; extra: number }
+
+function rollDamage({ e, caster, spec, up }: Cast): Rolled {
+  const rolled: Rolled = { main: 0, extra: 0 };
+  const dice = spec.dice + up * spec.heightenDice, extraDice = spec.extraDice + up * spec.extraHeightenDice;
+  if (dice > 0) rolled.main = e.roll(spec.useWeaponDie ? caster.sides : spec.name === 'Harm' && caster.has('Harming Hands') ? 10 : spec.sides, dice);
+  if (extraDice > 0) rolled.extra = e.roll(spec.extraSides, extraDice);
+  return rolled;
+}
+
+/** Total damage after scaling each part and applying the target's defenses. */
+function settleDamage({ e, spec }: Cast, victim: Combatant, { main, extra }: Rolled, scale: (n: number) => number): number {
+  const part = (kind: DamageKind, amount: number) => (amount > 0 ? adjust(e, victim, kind, amount) : 0);
+  // One damage type is rounded once.
+  if (!spec.extraKind || extra === 0) return part(spec.kind, scale(main + extra));
+  const whole = scale(main + extra), second = Math.min(whole, scale(extra));
+  return part(spec.kind, whole - second) + part(spec.extraKind, second);
+}
 
 /** Resolve a spell that uses spell attack rolls. */
-export function resolveSpellAttacks(e: Encounter, caster: Combatant, spec: SpellSpec, _rank: number, heighten: number, targets: Combatant[]): void {
-  const mod = caster.dc - 10 - caster.frightened + attackPenalty(e.attacks);
-  const dice = spec.dice + heighten * spec.heightenDice;
+function resolveSpellAttacks(c: Cast): void {
+  const { e, caster, spec, targets } = c;
+  const prior = e.attacks;
   for (const victim of targets) {
-    const die = e.roll(20);
+    if (victim.hp <= 0) continue;
+    if (!seesTarget(e, caster, victim)) continue;
+    const mod = caster.spellDc - 10 + Math.max(caster.level('attackStatus'), caster.level('guided')) + attackPenalty(prior);
+    const die = attackDie(e, caster);
+    cure(caster, 'guided');
     const cover = Math.max(0, coverBonus(e, caster.at, victim, true) - victim.shield);
-    const degree = e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover);
-    if (degree < Degree.Success) continue;
-    const crit = degree === Degree.CriticalSuccess;
-    const multiplier = crit ? 2 : 1;
-    let dealt: number;
-    if (spec.chromaticRay) {
-      const [label, base, kind] = CHROMATIC_RAYS[e.roll(4) - 1];
-      e.history.push(`Chromatic Ray · ${label}`);
-      dealt = adjust(e, victim, kind, base * multiplier);
-    } else {
-      dealt = adjust(e, victim, spellKind(spec.name), e.roll(spec.sides, dice) * multiplier);
+    const open = !victim.prone && !victim.exposed && isOffGuard(e, caster, victim, false) ? 2 : 0;
+    const degree = e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover - open);
+    if (degree >= Degree.Success) {
+      const crit = degree === Degree.CriticalSuccess;
+      const scale = (n: number) => n * (crit ? 2 : 1);
+      let dealt: number;
+      if (spec.chromaticRay) {
+        const [label, base, kind] = CHROMATIC_RAYS[e.roll(4) - 1];
+        e.history.push(`Chromatic Ray · ${label}`);
+        dealt = adjust(e, victim, kind, scale(base));
+      } else dealt = settleDamage(c, victim, rollDamage(c), scale);
+      dealt = wizardAdjustSpellDamage(e, caster, victim, spec, dealt);
+      damage(e, victim, dealt, false, crit);
+      c.dealt += dealt;
+      wizardAfterSpellDamage(e, caster, victim);
+      if (spec.knockback && victim.hp > 0) pushAway(e, caster.at, victim, crit ? 2 : 1);
     }
-    damage(e, victim, wizardAdjustSpellDamage(e, caster, victim, spec, dealt), false, crit);
-    wizardAfterSpellDamage(e, caster, victim);
-    if (spec.knockback && victim.hp > 0) pushAway(e, caster.at, victim, crit ? 2 : 1);
+    if (victim.hp > 0) spec.rider?.(c, victim, degree);
   }
   // Blazing Bolt: the multiple attack penalty increases only after every ray resolves.
   e.attacks += targets.length;
 }
 
-function saveModifier(spec: SpellSpec, victim: Combatant): number {
+type Save = 'fort' | 'reflex' | 'will';
+function saveFor(spec: SpellSpec, victim: Combatant): Save {
   switch (spec.defense) {
-    case 'Fortitude': return victim.fort;
-    case 'Will': return victim.will;
-    case 'ReflexOrWill': return Math.max(victim.reflex, victim.will);
-    default: return victim.reflex;
+    case 'Fortitude': return 'fort';
+    case 'Will': return 'will';
+    case 'ReflexOrWill': return victim.save('will') > victim.save('reflex') ? 'will' : 'reflex';
+    default: return 'reflex';
   }
 }
 
 /** Resolve a spell that each target resists with a saving throw. */
-export function resolveSaveSpell(e: Encounter, caster: Combatant, spec: SpellSpec, rank: number, heighten: number, targets: Combatant[], aim: Square | null = null): void {
+function resolveSaveSpell(c: Cast): void {
+  const { e, caster, spec, rank, up, targets, at } = c;
   const area = isAreaSpell(spec);
-  if (area) e.history.push(`${spec.name} R${rank} · ${spec.areaFeet} ft ${spec.area.toLowerCase()} (${targets.length})`);
-  let amount = 0;
-  const dice = spec.dice + heighten * spec.heightenDice;
-  if (dice > 0) {
-    let sides = spec.useWeaponDie ? caster.sides : spec.sides;
-    if (spec.name === 'Harm' && caster.has('Harming Hands')) sides = 10;
-    amount = e.roll(sides, dice);
-  }
-  const extraDice = spec.extraDice + heighten * spec.extraHeightenDice;
-  if (extraDice > 0) amount += e.roll(spec.extraSides, extraDice);
-  const dc = caster.dc - caster.frightened;
-  const persistDice = spec.persistentFireDice > 0 ? spec.persistentFireDice + heighten * spec.persistentFireHeightenDice : 0;
+  if (area) e.history.push(`${spec.name}${spec.cantrip || spec.focus ? '' : ` R${rank}`} · ${spec.areaFeet} ft ${spec.area.toLowerCase()} (${targets.length})`);
+  const rolled = rollDamage(c), dc = caster.spellDc;
+  const persistDice = spec.persistentFireDice > 0 ? spec.persistentFireDice + up * spec.persistentFireHeightenDice : 0;
 
   for (const victim of targets) {
-    let mod = saveModifier(spec, victim) - victim.frightened;
-    if (spec.defense === 'Reflex' && area)
-      mod += coverBonus(e, spec.area === 'Burst' ? aim ?? caster.at : caster.at, victim, true, true);
-    const die = e.roll(20);
-    const save = e.check(die, mod + wizardTargetSaveMod(e, caster, victim), dc);
-    if (amount > 0) {
-      const base = spec.basicSaveDoubleCrit ? basicSave(amount, save) : Math.min(amount, basicSave(amount, save));
-      const dealt = wizardAdjustSpellDamage(e, caster, victim, spec, adjust(e, victim, spellKind(spec.name), base));
+    if (victim.hp <= 0) continue;
+    const which = saveFor(spec, victim);
+    let mod = victim.save(which);
+    if (spec.defense === 'Reflex' && area) mod += coverBonus(e, spec.area === 'Burst' ? at : caster.at, victim, true, true);
+    let save = settleSave(e, victim, which, e.check(e.roll(20), mod + wizardTargetSaveMod(e, caster, victim), dc), spec.frightenedFailure > 0);
+    if (spec.incapacitation && save < Degree.CriticalSuccess && (victim.monster?.level ?? e.level) > 2 * rank) {
+      save++;
+      e.history.push(`${victim.name} · Too powerful for ${spec.name} · ${Degree[save]}`);
+    }
+    if (rolled.main + rolled.extra > 0) {
+      const scale = (n: number) => (spec.basicSaveDoubleCrit ? basicSave(n, save) : Math.min(n, basicSave(n, save)));
+      const dealt = wizardAdjustSpellDamage(e, caster, victim, spec, settleDamage(c, victim, rolled, scale));
       damage(e, victim, dealt, false, save === Degree.CriticalFailure);
+      c.dealt += dealt;
       wizardAfterSpellDamage(e, caster, victim);
       clericOnSaveSpellDamage(e, caster, spec.name, rank, victim, dealt, save);
     }
-    if (victim.hp > 0) applySpellRiders(e, spec, victim, save, persistDice);
+    if (victim.hp <= 0) continue;
+    applySpellRiders(e, spec, victim, save, persistDice);
+    spec.rider?.(c, victim, save);
+    druidThunderclap(e, caster, spec, victim, save);
+    if (e.shape === 'Knockback Spell' && area && !spec.after && !spec.sustain && (which === 'reflex' || which === 'fort') && save <= Degree.Failure)
+      pushAway(e, spec.area === 'Burst' ? at : caster.at, victim, save === Degree.CriticalFailure ? 2 : 1);
   }
 }
 
@@ -415,7 +513,7 @@ export function pushAway(e: Encounter, origin: Square, target: Combatant, steps:
     const occupied = new Set(e.order.filter(u => u !== target && (!u.hostile || u.hp > 0)).map(u => u.at));
     const dirX = Math.sign(from.x - origin.x), dirY = Math.sign(from.y - origin.y);
     const along = (p: Square) => (p.x - from.x) * dirX + (p.y - from.y) * dirY;
-    const next = [...e.board.moves(from, 10, false, occupied, new Set()).keys()]
+    const next = [...e.board.moves(from, 10, false, occupied, new Set(), true).keys()]
       .filter(p => p.feet(from) === 5 && p.feet(origin) > from.feet(origin))
       .sort((p, q) => along(q) - along(p) || q.feet(origin) - p.feet(origin))[0];
     if (!next) break;
@@ -423,4 +521,74 @@ export function pushAway(e: Encounter, origin: Square, target: Combatant, steps:
   }
   const pushed = target.at.feet(origin) - start;
   if (pushed > 0) e.history.push(`${target.name} · Pushed ${pushed} ft`);
+}
+
+// --- Sustaining ---------------------------------------------------------------------------------
+
+const SUSTAIN = 'Sustain: ', POP = 'Pop Blister';
+
+/** A spell its caster is keeping up. */
+export interface Sustained {
+  name: string; rank: number; caster: number; at: Square;
+  /** Turns left, up to a minute. */
+  turns: number;
+  /** Cast or Sustained this turn. */
+  fresh: boolean;
+}
+
+/** Whether a Sustained spell still has something to act on. */
+const lasts = (e: Encounter, a: Combatant, spec: SpellSpec): boolean =>
+  spec.sustainAims || (isAreaSpell(spec) && !spec.after) || e.zones.some(z => z.name === spec.name && z.owner === a.id) ||
+  e.order.some(u => u.hp > 0 && u.effects.some(x => x.name === spec.name));
+
+function sustainAims(e: Encounter, a: Combatant, kept: Sustained): Square[] {
+  const spec = spellNamed(kept.name)!;
+  if (!spec.sustainAims) return [a.at];
+  return spellAims(e, a, spec).filter(c => spec.sustainFeet === 0 || c.feet(kept.at) <= spec.sustainFeet);
+}
+
+function sustain(e: Encounter, a: Combatant, name: string, at: Square): boolean {
+  const kept = e.sustained.find(s => s.caster === a.id && s.name === name), spec = spellNamed(name);
+  if (!kept || !spec) return false;
+  kept.fresh = true;
+  const point = spec.sustainAims ? at : kept.at;
+  if (spec.sustainAims && isAreaSpell(spec)) kept.at = at;
+  const targets = spec.sustainAims || isAreaSpell(spec) ? resolveSpellTargets(e, a, spec, point) : [];
+  spec.sustain?.({ e, caster: a, spec, rank: kept.rank, up: Math.max(0, Math.trunc((kept.rank - spec.baseRank) / spec.step)), cost: 1, at: point, targets, dealt: 0 });
+  return true;
+}
+
+/** End the spells a caster did not Sustain this turn, and those of fallen casters. */
+export function sustainEnd(e: Encounter, unit: Combatant): void {
+  const ended = e.sustained.filter(s => {
+    const caster = e.order.find(u => u.id === s.caster)!;
+    return caster.hp <= 0 || (caster === unit && (!s.fresh || --s.turns <= 0));
+  });
+  for (const s of e.sustained) if (s.caster === unit.id) s.fresh = false;
+  if (ended.length === 0) return;
+  e.sustained = e.sustained.filter(s => !ended.includes(s));
+  for (const s of ended) {
+    e.zones = e.zones.filter(z => z.name !== s.name || z.owner !== s.caster);
+    for (const u of e.order) u.effects = u.effects.filter(x => x.name !== s.name || (x.source !== s.caster && x.kind !== 'warded'));
+    e.history.push(`${s.name} ends`);
+  }
+  refreshGround(e);
+}
+
+/** Burst one of a foe's blisters: acid on it and in the 15-foot cone that catches the most foes. */
+function popBlister(e: Encounter, a: Combatant, at: Square): boolean {
+  const target = e.order.find(u => u.at === at && u.hp > 0 && u.from('blistered', a));
+  if (!target) return false;
+  const left = target.level('blistered') - 1;
+  cure(target, 'blistered', a);
+  if (left > 0) afflict(e, target, 'blistered', left, 'minute', { source: a, name: 'Blister' });
+  const caught = (aim: Square) => e.order.filter(u => u !== target && u.hp > 0 && inCone(at, aim, u.at, 15) && e.board.lineOfEffect(at, u.at));
+  const worth = (list: Combatant[]) => list.reduce((sum, u) => sum + (u.hostile ? 1 : -2), 0);
+  const cone = e.board.cells().filter(c => c.feet(at) === 5).map(caught).sort((p, q) => worth(q) - worth(p))[0] ?? [];
+  const amount = e.roll(6, 7);
+  for (const u of [target, ...cone]) {
+    const save = settleSave(e, u, 'fort', e.check(e.roll(20), u.save('fort'), a.spellDc));
+    damage(e, u, adjust(e, u, 'Acid', basicSave(amount, save)), false, save === Degree.CriticalFailure);
+  }
+  return true;
 }

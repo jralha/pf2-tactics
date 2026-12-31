@@ -1,9 +1,11 @@
 import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree, resolveCheck, stack } from './checks';
 import { clericExtraWeaponDamage } from './cleric';
-import { adjust, type AttackRoll, canStrike, coverBonus, damage, provoke, spellTargetsForArc, targetAt } from './combat';
+import { adjust, attackDie, type AttackRoll, canStrike, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
 import type { Combatant } from './combatant';
+import { afflict } from './effects';
 import type { Encounter } from './encounter';
+import { canReact, fighterAfterBlock, react } from './fighter';
 import { sq, type Square, type Travel } from './grid';
 import { investigatorAttackMod, investigatorTargetAcMod } from './investigator';
 import type { Option } from './types';
@@ -226,16 +228,17 @@ function raiseEmergencyTarge(e: Encounter, t: Combatant, better: Degree): Degree
 
 /** Shield Block for a Warpriest or a Sparkling Targe Magus. Returns the damage that gets through. */
 export function shieldBlock(e: Encounter, unit: Combatant, amount: number, physical: boolean): number {
-  if (amount <= 0 || unit.hostile || unit.name === 'Guardian' || !unit.reaction || unit.shield < SHIELD_AC_BONUS || !shieldIntact(unit)) return amount;
+  if (amount <= 0 || unit.hostile || unit.name === 'Guardian' || !canReact(e, unit, 'block') || unit.shield < SHIELD_AC_BONUS || !shieldIntact(unit)) return amount;
   if (unit.name === 'Magus' && e.magus.tomeRaised) return amount;
   const magical = !physical;
   if (magical && !(unit.cascade && unit.subclass === 'Sparkling Targe' && e.active.hostile)) return amount;
-  unit.reaction = false;
+  react(e, unit, 'block');
   const through = Math.max(0, amount - unit.hardness - (magical ? magusSpellResistance(e, unit) : 0));
   unit.shieldHp = Math.max(0, unit.shieldHp - through);
   if (!shieldIntact(unit)) unit.shield = 0;
   e.history.push(`${unit.name} · Shield Block · ${unit.shieldHp} HP${unit.shield === 0 ? ' · broken' : ''}`);
   if (unit.has('Dazzling Block') && e.active.hostile) dazzlingBlock(e, unit, e.active);
+  fighterAfterBlock(e, unit);
   return through;
 }
 
@@ -243,7 +246,7 @@ export function shieldBlock(e: Encounter, unit: Combatant, amount: number, physi
 function dazzlingBlock(e: Encounter, a: Combatant, toward: Combatant): void {
   e.history.push(`${a.name} · Dazzling Block`);
   for (const foe of livingFoes(e).filter(u => inCone(e, a, toward.at, u))) {
-    const save = e.check(e.roll(20), foe.fort - foe.frightened, a.dc - a.frightened);
+    const save = e.check(e.roll(20), foe.save('fort'), a.spellDc);
     if (save === Degree.CriticalSuccess) continue;
     if (save <= Degree.Failure) { foe.blinded = true; foe.exposed = true; }
     foe.dazzled = Math.max(foe.dazzled, save === Degree.Success ? 1 : save === Degree.Failure ? ROUNDS_PER_MINUTE : Infinity);
@@ -274,7 +277,9 @@ function* confluxOptions(e: Encounter, a: Combatant, foes: Combatant[]): Generat
   const reach = (u: Combatant) => a.at.inReach(u.at, a.reach);
   switch (a.subclass) {
     case 'Inexorable Iron': yield { name: 'Thunderous Strike', cost: 1, targets: squares(reach) }; break;
-    case 'Laughing Shadow': yield { name: 'Dimensional Assault', cost: 1, targets: squares(u => assaultSquare(e, a, u) !== null) }; break;
+    case 'Laughing Shadow': yield { name: 'Dimensional Assault', cost: 1, targets: squares(u => assaultSquare(e, a, u) !== null) };
+      if (a.has('Dimensional Disappearance')) yield { name: 'Dimensional Disappearance', cost: 1, targets: squares(u => assaultSquare(e, a, u) !== null) };
+      break;
     case 'Sparkling Targe': yield { name: 'Shielding Strike', cost: 1, targets: squares(reach) }; break;
     case 'Starlit Span': yield { name: 'Shooting Star', cost: 1, targets: squares(u => canStrike(e, a, u, 6)) }; break;
     case 'Twisting Tree': yield { name: 'Spinning Staff', cost: 1, targets: squares(u => reach(u) && foes.filter(reach).length > 1) }; break;
@@ -300,7 +305,7 @@ function resolveThunderousStrike(e: Encounter, a: Combatant, t: Combatant): void
   weaponStrike(e, a, t, { sides: a.sides, map: e.attacks });
   e.attacks++;
   for (const victim of e.order.filter(u => u.hp > 0 && inCone(e, a, t.at, u))) {
-    const save = e.check(e.roll(20), victim.fort - victim.frightened, a.dc - a.frightened);
+    const save = e.check(e.roll(20), victim.save('fort'), a.spellDc);
     damage(e, victim, basicSave(e.rank + 1, save), false, save === Degree.CriticalFailure);
     if (save === Degree.CriticalFailure && victim.hp > 0) {
       victim.prone = true;
@@ -309,9 +314,11 @@ function resolveThunderousStrike(e: Encounter, a: Combatant, t: Combatant): void
   }
 }
 
-function resolveDimensionalAssault(e: Encounter, a: Combatant, t: Combatant): void {
+function resolveDimensionalAssault(e: Encounter, a: Combatant, t: Combatant, strike = true): void {
   castConflux(e, a);
   a.at = assaultSquare(e, a, t)!;
+  if (a.has('Dimensional Disappearance')) afflict(e, a, 'invisible', 1, 'minute', { name: 'Invisibility' });
+  if (!strike) return;
   weaponStrike(e, a, t, { sides: a.sides, map: e.attacks });
   e.attacks++;
 }
@@ -347,6 +354,21 @@ function resolveForceFling(e: Encounter, a: Combatant, t: Combatant): void {
   const eased = !e.magus.attackedIds.has(t.id) && e.attacks > 0 ? (e.attacks === 1 ? 1 : 2) : 0;
   weaponStrike(e, a, t, { sides: a.sides, map: e.attacks, bonus: eased, force: true });
   e.attacks++;
+}
+
+/** Recharging Flurry: a Strike with each weapon, then the Spellstrike is ready again. */
+function resolveRechargingFlurry(e: Encounter, a: Combatant, t: Combatant): void {
+  weaponStrike(e, a, t, { sides: a.sides, map: e.attacks });
+  e.attacks++;
+  const inReach = livingFoes(e).filter(u => a.at.inReach(u.at, a.reach));
+  // A fresh target is easier to hit, so the second blade prefers one.
+  const second = inReach.find(u => u !== t && !e.magus.attackedIds.has(u.id)) ?? (t.hp > 0 ? t : inReach[0]);
+  if (second) {
+    const eased = e.magus.attackedIds.has(second.id) ? 0 : e.attacks === 1 ? 1 : 2;
+    weaponStrike(e, a, second, { sides: SECOND_WEAPON_SIDES, map: e.attacks, agile: true, hand: 'off', bonus: eased });
+    e.attacks++;
+  }
+  a.charged = true;
 }
 
 /** Spend the highest slot on a Spellstrike with Shocking Grasp, and return the rank with the result. */
@@ -434,6 +456,7 @@ export function* magusOptions(e: Encounter): Generator<Option> {
     yield { name: 'Spirit Sheath Spellstrike', cost: 2, targets: squares(u => a.at.inReach(u.at, SPIRIT_SHEATH_REACH_FEET)) };
 
   // Level 4 feats
+  if (a.has('Recharging Flurry') && !a.charged && e.actions >= 2) yield { name: 'Recharging Flurry', cost: 2, targets: melee };
   if (a.has('Running Recharge') && !a.charged) {
     const targets = [...halfSpeedMoves(e, a).keys()];
     if (targets.length > 0) yield { name: 'Running Recharge', cost: 1, targets };
@@ -601,7 +624,9 @@ const TARGETED_ACTIONS: Partial<Record<string, (e: Encounter, a: Combatant, t: C
   'Standby Spellstrike': (e, a, t) => { slottedSpellstrike(e, a, t); },
   'Cascading Ray': resolveCascadingRay,
   'Thunderous Strike': resolveThunderousStrike,
-  'Dimensional Assault': resolveDimensionalAssault,
+  'Dimensional Assault': (e, a, t) => resolveDimensionalAssault(e, a, t),
+  'Dimensional Disappearance': (e, a, t) => resolveDimensionalAssault(e, a, t, false),
+  'Recharging Flurry': resolveRechargingFlurry,
   'Shielding Strike': resolveShieldingStrike,
   'Shooting Star': resolveShootingStar,
   'Spinning Staff': resolveSpinningStaff,
@@ -755,13 +780,6 @@ const consumeKnowledgeDefPenalty = (e: Encounter, target: Combatant): number =>
 const recallKnowledgeDc = (creatureLevel: number): number =>
   creatureLevel < 0 ? RECALL_KNOWLEDGE_DC_BELOW : RECALL_KNOWLEDGE_DCS[creatureLevel] ?? RECALL_KNOWLEDGE_DC_ABOVE;
 
-function isFlanking(e: Encounter, a: Combatant, t: Combatant): boolean {
-  return !t.prone && !t.exposed && e.order.some(u => u !== a && u.hp > 0 &&
-    u.hostile === a.hostile && u.at.inReach(t.at, u.reach) &&
-    Math.sign(u.at.x - t.at.x) === Math.sign(t.at.x - a.at.x) &&
-    Math.sign(u.at.y - t.at.y) === Math.sign(t.at.y - a.at.y));
-}
-
 interface StrikeSpec {
   sides: number;
   /** Attacks already made this turn. */
@@ -787,17 +805,19 @@ function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec
   const ranged = a.rangeIncrement > 0 && a.at.feet(t.at) > a.reach;
   const mod = a.toHit + bonus + attackPenalty(map, agile) - (ranged ? 2 * Math.trunc((a.at.feet(t.at) - 1) / a.rangeIncrement) : 0) + investigatorAttackMod(e, a, t, true, false);
   // Prone and exposed targets already have the penalty in their AC.
-  const penalized = offGuard ? !t.prone && !t.exposed : !ranged && isFlanking(e, a, t);
+  const penalized = offGuard ? !t.prone && !t.exposed : !t.prone && !t.exposed && isOffGuard(e, a, t, !ranged);
   noteStrike(e, a, t, hand);
+  if (!seesTarget(e, a, t)) return Degree.Failure;
   const targetAc = t.ac + (ranged ? coverBonus(e, a.at, t, true) : 0) - (penalized ? 2 : 0) - consumeKnowledgeDefPenalty(e, t) +
     investigatorTargetAcMod(e, a, t, penalized || t.prone || t.exposed);
 
-  const degree = e.check(e.roll(20), mod, targetAc);
+  const degree = e.check(attackDie(e, a), mod, targetAc);
+  spendAim(a);
   if (degree < Degree.Success) return degree;
 
   const crit = degree === Degree.CriticalSuccess;
   const hit = e.roll(sides, a.dice) + a.bonus + magusCascadeDamage(e, a, hand, penalized || t.prone || t.exposed) +
-    (a.heroic ? 1 : 0) + clericExtraWeaponDamage(e, a, t, ranged);
+    (a.heroic ? 1 : 0) + a.level('damageStatus') + clericExtraWeaponDamage(e, a, t, ranged);
   damage(e, t, Math.max(1, hit) * (crit ? 2 : 1) + (crit ? magusCritical(e, a, t) : 0), !force, crit);
   e.magus.hitThisTurn.add(t.id);
   applyWeaponRiders(e, a, t, crit);
@@ -868,8 +888,8 @@ function resolveArcaneFist(e: Encounter, a: Combatant, t: Combatant): void {
   e.attacks++;
   if (degree !== Degree.CriticalSuccess || e.level < BRAWLING_CRIT_SPEC_MIN_LEVEL || t.hp <= 0) return;
 
-  const classDc = chassisFor('Magus', e.level).classDc - a.frightened;
-  const save = e.check(e.roll(20), t.fort - t.frightened, classDc);
+  const classDc = chassisFor('Magus', e.level).classDc - a.shaken;
+  const save = e.check(e.roll(20), t.save('fort'), classDc);
   if (save <= Degree.Failure) {
     e.magus.slowedIds.add(t.id);
     e.history.push(`${t.name} · brawling crit · slowed 1`);
@@ -884,7 +904,7 @@ function resolveRecallKnowledge(e: Encounter, a: Combatant, t: Combatant, isAnal
     isAnalysis && s.hitThisTurn.has(t.id) ? 1 : 0,
     s.tomeRaised ? 1 : 0,
     a.has('Familiar') ? 1 : 0);
-  const mod = a.int + e.level + 2 + circumstance - a.frightened;
+  const mod = a.int + e.level + 2 + circumstance - a.shaken;
   const degree = e.check(e.roll(20), mod, recallKnowledgeDc(t.monster?.level ?? e.level));
   if (degree >= Degree.Success && isAnalysis && !a.charged) {
     a.charged = true;
@@ -908,7 +928,7 @@ function resolveCantrip(e: Encounter, a: Combatant, t: Combatant, arc: boolean):
 /** A target's basic save against already rolled spell damage. */
 function resolveBasicSave(e: Encounter, a: Combatant, victim: Combatant, amount: number, saveMod: number): void {
   const penalty = consumeKnowledgeDefPenalty(e, victim);
-  const save = e.check(e.roll(20), saveMod - victim.frightened - penalty, a.dc - a.frightened);
+  const save = e.check(e.roll(20), saveMod - victim.shaken - penalty, a.spellDc);
   damage(e, victim, basicSave(amount, save), false, save === Degree.CriticalFailure);
 }
 
@@ -919,8 +939,8 @@ function resolveForceFang(e: Encounter, a: Combatant, t: Combatant): void {
 }
 
 function resolveDistractingSpellstrike(e: Encounter, a: Combatant, t: Combatant): void {
-  const perceptionDc = 10 + (t.monster?.perception ?? 0) - t.frightened;
-  const feint = e.check(e.roll(20), a.cha + e.level + 2 - a.frightened + magusCascadeDamage(e, a, 'main', false), perceptionDc);
+  const perceptionDc = 10 + (t.monster?.perception ?? 0) - t.shaken;
+  const feint = e.check(e.roll(20), a.cha + e.level + 2 - a.shaken + magusCascadeDamage(e, a, 'main', false), perceptionDc);
   if (feint === Degree.CriticalSuccess) t.exposed = true;
   resolveVariantSpellstrike(e, a, t, a.sides, feint >= Degree.Success, false);
 }
@@ -1039,7 +1059,7 @@ function resolveSpellSwipe(e: Encounter, a: Combatant, t1: Combatant, t2: Combat
 
 /** A spell attack that carries the last Spellstrike's spell to a new target, at that Strike's penalty. */
 function resolveCascadingRay(e: Encounter, a: Combatant, t: Combatant, last: SpellstrikeRecord): void {
-  const mod = a.dc - 10 - a.frightened + attackPenalty(last.map);
+  const mod = a.spellDc - 10 + attackPenalty(last.map);
   const targetAc = t.ac - consumeKnowledgeDefPenalty(e, t);
   e.attacks++;
 

@@ -484,8 +484,8 @@ function useConnectBuff(e: Encounter, actor: Combatant, target: Combatant): numb
 
 /** Roll to Demoralize and apply frightened. */
 function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus: number): Degree {
-  const mod = a.cha + e.level + 2 - a.frightened - stupefiedPenalty(e) + bonus;
-  const degree = e.check(e.roll(20), mod, 10 + t.will - t.frightened);
+  const mod = a.cha + e.level + 2 - a.shaken - stupefiedPenalty(e) + bonus;
+  const degree = e.check(e.roll(20), mod, 10 + t.save('will'));
   t.frightened = Math.max(t.frightened, degree - 1);
   return degree;
 }
@@ -586,7 +586,7 @@ function recallKnowledge(e: Encounter, a: Combatant, target: Combatant, fromKnow
   const dc = levelDc(target.monster?.level ?? e.level) + [0, 2, 5][successes];
   const proficiency = e.level >= 7 ? 6 : e.level >= 3 ? 4 : 2;
   const leadBonus = isLead(e, target) ? investigationBonus(e) : 0;
-  const mod = a.int + e.level + proficiency + leadBonus - a.frightened - stupefiedPenalty(e);
+  const mod = a.int + e.level + proficiency + leadBonus - a.shaken - stupefiedPenalty(e);
   let degree = e.check(e.roll(20), mod, dc);
   if (degree === Degree.CriticalFailure && a.has('Eliminate Red Herrings')) {
     degree = Degree.Failure;
@@ -624,9 +624,9 @@ function recallKnowledge(e: Encounter, a: Combatant, target: Combatant, fromKnow
 function athleticManeuver(e: Encounter, a: Combatant, target: Combatant, isTrip: boolean): void {
   const strategic = e.devised === target;
   const attribute = strategic ? a.int : chassisFor('Investigator', e.level).str;
-  const mod = e.level + 2 + attribute - a.frightened + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
+  const mod = e.level + 2 + attribute - a.shaken + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
   e.attacks++;
-  const dc = 10 + (isTrip ? target.reflex : target.fort) - target.frightened;
+  const dc = 10 + (isTrip ? target.reflex : target.fort) - target.shaken;
   const degree = e.check(strategic ? e.forecast : e.roll(20), mod, dc);
   if (strategic) e.devised = null;
 
@@ -668,8 +668,8 @@ function connectTheDots(e: Encounter, a: Combatant, ally: Combatant, target: Com
   const inv = e.investigator;
   inv.connectedAllies.add(ally.id);
   inv.connectedFoes.add(target.id);
-  const perception = chassisFor('Investigator', e.level).perception - a.frightened - stupefiedPenalty(e);
-  const degree = e.check(e.roll(20), perception, 10 + target.will - target.frightened);
+  const perception = chassisFor('Investigator', e.level).perception - a.shaken - stupefiedPenalty(e);
+  const degree = e.check(e.roll(20), perception, 10 + target.save('will'));
   if (degree >= Degree.Success) {
     const bonus = investigationBonus(e);
     const allTurn = degree === Degree.CriticalSuccess;

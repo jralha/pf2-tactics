@@ -10,13 +10,13 @@ import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
 import { type ClassName, type Option } from './rules/types';
 import { Audio } from './view/audio';
-import { categoryOf, conditionsOf, describeAction } from './view/describe';
+import { categoryOf, conditionsOf, describeAction, prettyName, spellOf } from './view/describe';
 import { Director } from './view/director';
 import { h } from './view/dom';
 import { Effects } from './view/effects';
 import { ActionMenu } from './view/menu';
 import { DEFAULTS, openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
-import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSetup, openSlots, openUnit, partyBuilds } from './view/sheets';
+import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSetup, openSlots, openUnit, partyBuilds, partyOf } from './view/sheets';
 import { Stage } from './view/stage';
 import { portrait, speciesOf, UnitView } from './view/units';
 
@@ -25,13 +25,13 @@ const HOME_MAPS = ['thassilonian-ruins', 'thassilonian-ruins', 'verduran-forest'
 const SAVE_KEY = 'pf2-tactics';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-interface Save { level: number; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; settings: Settings }
+interface Save { level: number; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; party: string[]; settings: Settings }
 
 function loadSave(): Save {
-  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], settings: readSettings() };
+  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], party: partyOf(), settings: readSettings() };
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save>;
-    const save = { ...fresh, ...saved, settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
+    const save = { ...fresh, ...saved, party: partyOf(saved.party), settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
     if (!MAPS.some(map => map.name === save.map)) save.map = HOME_MAPS[save.level - 1];
     return save;
   } catch { return fresh; }
@@ -53,7 +53,7 @@ class Game {
   private battle!: Encounter;
   private readonly menu = new ActionMenu($('command'), $('flyout'), $('tooltip'), {
     choose: option => this.choose(option), end: () => this.endTurn(), click: () => this.audio.play('ui-click', 0.6),
-    preview: option => this.showTargets(option ?? this.chosen), describe: (unit, option) => describeAction(unit, option.name),
+    preview: option => this.showTargets(option ?? this.chosen), describe: (unit, option) => describeAction(this.battle, unit, option.name),
     picture: unit => this.picture(speciesOf(unit)), inspect: unit => openUnit(this.battle, unit, this.picture(speciesOf(unit))),
   });
   private options: Option[] = [];
@@ -114,11 +114,11 @@ class Game {
     Object.assign(this.save, { level, map: mapName });
     this.store();
     this.run++;
-    const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds);
+    const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds, this.save.party);
     const button = $('tools').children[1] as HTMLElement;
     button.textContent = open > 0 ? `Party +${open}` : 'Party';
     button.title = open > 0 ? `${open} ${open === 1 ? 'feat' : 'feats'} left to choose` : '';
-    this.battle = new Encounter(level, seed, builds);
+    this.battle = new Encounter(level, seed, builds, this.save.party);
     const map = MAPS.find(m => m.name === mapName)!;
     this.battle.board.loadTerrain(map);
     this.stage.load(map);
@@ -192,7 +192,7 @@ class Game {
     const { battle } = this;
     this.stage.clearHighlights();
     if (!shown || battle.active.hostile || this.busy) return;
-    const kind = categoryOf(shown.name) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify/.test(shown.name) ? 'help' : 'attack';
+    const kind = categoryOf(shown.name) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify|Shared Focus/.test(shown.name) || (spellOf(shown.name) && spellOf(shown.name)!.aim !== 'foe') ? 'help' : 'attack';
     this.stage.highlight(kind, shown.targets);
     if (shown === this.chosen) this.stage.highlight('pick', new Set(this.pending));
     this.setHint();
@@ -207,19 +207,21 @@ class Game {
       else if (!chosen) hint = battle.actions === 0 ? 'No actions left. End the turn.' : 'Choose an action.';
       else if (chosen.targets.length === 0) hint = 'Nothing is in range.';
       else if (this.limit() > 1 && chosen.name.startsWith('Force Barrage')) hint = `${chosen.name.replace(/ \d R\d$/, '')}: click to fire all shards, or Shift + click to split them.`;
-      else if (this.limit() > 1) hint = `${chosen.name}: choose two targets, or Shift + click for one.`;
-      else hint = `${chosen.name}: choose a ${categoryOf(chosen.name) === 'Move' ? 'tile' : 'target'}.`;
+      else if (this.limit() > 1) hint = `${prettyName(chosen.name)}: choose two targets, or Shift + click for one.`;
+      else hint = `${prettyName(chosen.name)}: choose a ${categoryOf(chosen.name) === 'Move' ? 'tile' : 'target'}.`;
     }
     $('hint').textContent = hint;
   }
 
   private limit(): number { return this.chosen ? this.battle.targetLimit(this.chosen.name) : 1; }
 
-  /** The tile under the pointer. While aiming, a target tile can be picked through an ally standing in front of it. */
+  /** The tile under the pointer. While aiming, a target tile can be picked through a unit standing in front of it. */
   private pick({ clientX, clientY }: PointerEvent): Square | null {
     const { battle, chosen } = this;
     if (chosen && !battle.active.hostile) {
-      const behind = this.stage.pick(clientX, clientY, cell => !chosen.targets.includes(cell) && battle.order.some(u => !u.hostile && u.at === cell));
+      // A walking hero still strikes a foe in reach when its body is clicked.
+      const strikes = chosen.name === 'Stride' ? this.options.find(o => o.name === 'Strike')?.targets ?? [] : [];
+      const behind = this.stage.pick(clientX, clientY, cell => !chosen.targets.includes(cell) && !strikes.includes(cell));
       if (behind && chosen.targets.includes(behind)) return behind;
     }
     return this.stage.pick(clientX, clientY);
@@ -301,6 +303,8 @@ class Game {
       this.options.find(o => o.name === 'Stride' && o.targets.length > 0) ?? null;
     this.pending = [];
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result);
+    // Spells that linger on the ground stay marked.
+    this.stage.highlight('zone', new Set(battle.zones.flatMap(z => z.squares)));
     this.drawInitiative();
     this.drawBanner();
     this.drawCommand();
@@ -350,6 +354,7 @@ class Game {
   private showSetup(first = false): void {
     openSetup({
       level: this.save.level, mapName: this.save.map, maps: MAPS, mapsFor, defaultMap: level => HOME_MAPS[level - 1], first,
+      party: this.save.party, onParty: () => this.showParty(),
       onStart: (level, map) => this.start(level, map), portrait: name => this.picture(name),
     });
   }
@@ -357,8 +362,8 @@ class Game {
   private showParty(): void {
     const { active } = this.battle;
     openParty({
-      level: this.battle.level, builds: this.save.builds, custom: this.save.custom, hero: active.hostile ? 'Guardian' : active.name as ClassName,
-      onApply: (builds, custom) => { Object.assign(this.save, { builds, custom }); this.start(this.save.level, this.save.map); }, portrait: name => this.picture(name),
+      level: this.battle.level, builds: this.save.builds, custom: this.save.custom, party: this.save.party, hero: (active.hostile ? this.save.party[0] : active.name) as ClassName,
+      onApply: (builds, custom, party) => { Object.assign(this.save, { builds, custom, party }); this.start(this.save.level, this.save.map); }, portrait: name => this.picture(name),
     });
   }
 
@@ -369,7 +374,7 @@ class Game {
     const dialog = $<HTMLDialogElement>('dialog');
     dialog.className = 'sheet result';
     dialog.replaceChildren(h('h2', {}, won ? 'Victory' : 'Defeat'),
-      h('p', {}, won ? `The battle took ${battle.round} ${battle.round === 1 ? 'round' : 'rounds'}, with ${standing} of 5 heroes standing.` : `The party fell in round ${battle.round}.`),
+      h('p', {}, won ? `The battle took ${battle.round} ${battle.round === 1 ? 'round' : 'rounds'}, with ${standing} of ${this.save.party.length} heroes standing.` : `The party fell in round ${battle.round}.`),
       h('div', { className: 'result-actions' },
         won && battle.level < 10 && h('button', { className: 'primary', onClick: () => { closeDialog(); this.start(battle.level + 1, HOME_MAPS[battle.level]); } }, `Go to level ${battle.level + 1}`),
         h('button', { className: won ? '' : 'primary', onClick: () => { closeDialog(); this.start(battle.level, this.save.map); } }, 'Fight again'),

@@ -4,13 +4,13 @@ import { chassisFor } from '../rules/chassis';
 import { signed } from '../rules/checks';
 import type { Combatant } from '../rules/combatant';
 import { DAMAGE_KINDS, resolveDefense } from '../rules/defenses';
-import type { Builds, Encounter } from '../rules/encounter';
+import type { Build, Builds, Encounter } from '../rules/encounter';
 import { featsFor, featSlots, MAX_FEAT_LEVEL, suggestedFeats, validateSelection } from '../rules/feats';
-import { describePreparation } from '../rules/spells';
+import { builtInCantrips, cantripChoices, cantripList, cantripsFor, describePreparation, isCaster, slotList, slotsFor, spellNamed, spellsFor } from '../rules/spells';
 import { defaultSubclass, SUBCLASSES } from '../rules/subclasses';
-import { CLASS_NAMES, type ClassName, type FeatActionCost } from '../rules/types';
+import { CLASS_NAMES, type ClassName, DEFAULT_PARTY, type FeatActionCost, PARTY_SIZE } from '../rules/types';
 import { afflictionStatus } from '../rules/afflictions';
-import { conditionsOf } from './describe';
+import { conditionsOf, spellText } from './describe';
 import { h, pips } from './dom';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
@@ -44,7 +44,8 @@ const NO_EFFECT: Record<string, string> = {
   'Divine Castigation': 'No effect here: no enemy is undead, holy or unholy.',
   'Castigating Weapon': 'No effect here: no enemy is undead, holy or unholy.',
   'Sanctify Armament': 'No effect here: no enemy is undead, holy or unholy.',
-  'Blind-Fight': 'No effect here: no creature hides or turns invisible.',
+  'Blind-Fight': 'Little effect here: it only helps you see through your own party’s mist.',
+  'Shield your Eyes': 'Only the medusa at level 6 uses visual effects.',
 };
 
 const COSTS: Record<FeatActionCost, string | number> = { Passive: 'Passive', Free: 0, Reaction: 'Reaction', OneAction: 1, TwoActions: 2, ThreeActions: 3 };
@@ -61,36 +62,53 @@ export function fitFeats(className: string, level: number, names: string[], subc
 export const subclassOf = (name: string, builds: Builds): string =>
   SUBCLASSES[name]?.some(s => s.name === builds[name]?.subclass) ? builds[name].subclass! : defaultSubclass(name);
 
-/** Subclass and feats for every class: hand-picked where the player chose them, suggested otherwise. */
+/** The chosen spells that still fit a level and subclass. Empty slots are filled with suggestions. */
+function fitSpells(name: string, level: number, subclass: string, { spells = {}, cantrips }: Partial<Build>): Pick<Build, 'spells' | 'cantrips'> {
+  if (!isCaster(name)) return {};
+  const kept = Object.entries(slotsFor(name, level, subclass)).map(([rank, slots]): [string, string[]] => {
+    const legal = new Set(spellsFor(name, Number(rank)).map(s => s.name));
+    return [rank, (spells[rank] ?? []).filter(s => legal.has(s)).slice(0, slots)];
+  }).filter(([, list]) => list.length > 0);
+  const legal = new Set(cantripsFor(name).map(s => s.name));
+  return { ...(kept.length > 0 && { spells: Object.fromEntries(kept) }), ...(cantrips && { cantrips: [...new Set(cantrips)].filter(s => legal.has(s)).slice(0, cantripChoices(name)) }) };
+}
+
+/** The saved party, or the default when it is not five different classes. */
+export const partyOf = (saved?: readonly string[]): string[] =>
+  saved?.length === PARTY_SIZE && new Set(saved).size === PARTY_SIZE && saved.every(name => (CLASS_NAMES as readonly string[]).includes(name)) ? [...saved] : [...DEFAULT_PARTY];
+
+/** Subclass, feats and spells for every class: hand-picked where the player chose them, suggested otherwise. */
 export function partyBuilds(level: number, builds: Builds, custom: string[]): Builds {
   return Object.fromEntries(CLASS_NAMES.map(name => {
     const subclass = subclassOf(name, builds);
-    return [name, { subclass, feats: custom.includes(name) ? fitFeats(name, level, builds[name]?.feats ?? [], subclass) : suggestedFeats(name, level, subclass) }];
+    return [name, { subclass, feats: custom.includes(name) ? fitFeats(name, level, builds[name]?.feats ?? [], subclass) : suggestedFeats(name, level, subclass), ...fitSpells(name, level, subclass, builds[name] ?? {}) }];
   }));
 }
 
 /** Class feat slots the party has not filled. */
-export const openSlots = (level: number, builds: Builds): number =>
-  CLASS_NAMES.reduce((sum, name) => sum + featSlots(name, level).length - builds[name].feats.length, 0);
+export const openSlots = (level: number, builds: Builds, party: readonly string[]): number =>
+  party.reduce((sum, name) => sum + featSlots(name, level).length - builds[name].feats.length, 0);
 
-interface PartyOptions { level: number; builds: Builds; custom: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[]) => void; portrait: (name: string) => HTMLElement }
+interface PartyOptions { level: number; builds: Builds; custom: string[]; party: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[], party: string[]) => void; portrait: (name: string) => HTMLElement }
 
 /** The party sheets: statistics to level 20 and feat choices to level 10. */
-export function openParty({ level, builds, custom, hero, onApply, portrait }: PartyOptions): void {
-  const draft = partyBuilds(level, builds, custom), picked = new Set(custom);
-  let current = hero, preview = level, tab: 'feats' | 'progress' = 'feats';
+export function openParty({ level, builds, custom, party, hero, onApply, portrait }: PartyOptions): void {
+  const draft = partyBuilds(level, builds, custom), picked = new Set(custom), members = [...party];
+  let current = hero, preview = level, tab: 'feats' | 'spells' | 'progress' = 'feats';
   let changed = false;
 
   const draw = () => {
     const scroll = dialog().querySelector('.feat-list')?.scrollTop ?? 0;
     const c = chassisFor(current, preview, draft[current].subclass);
     const slots = Object.values(c.spellSlots);
+    if (tab === 'spells' && !isCaster(current)) tab = 'feats';
     openDialog('sheet party',
       heading('Party', h('div', { className: 'tabs', role: 'tablist' }, CLASS_NAMES.map(name =>
-        h('button', { className: name === current ? 'on' : '', role: 'tab', ariaSelected: String(name === current), onClick: () => { current = name; draw(); } }, name)))),
+        h('button', { className: `${name === current ? 'on' : ''}${members.includes(name) ? '' : ' away'}`, title: members.includes(name) ? '' : 'Not in the party', role: 'tab', ariaSelected: String(name === current), onClick: () => { current = name; draw(); } }, name)))),
       h('div', { className: 'sheet-body' },
         h('section', { className: 'summary' },
           h('div', { className: 'identity' }, portrait(current), h('div', {}, h('h3', {}, current), h('p', {}, CLASS_TEXT[current]))),
+          membership(),
           SUBCLASSES[current] && subclassPicker(),
           h('div', { className: 'stepper' },
             h('button', { ariaLabel: 'Lower level', disabled: preview === 1, onClick: () => { preview--; draw(); } }, '−'),
@@ -104,20 +122,30 @@ export function openParty({ level, builds, custom, hero, onApply, portrait }: Pa
         h('section', { className: 'choices' },
           h('div', { className: 'tabs small' },
             h('button', { className: tab === 'feats' ? 'on' : '', onClick: () => { tab = 'feats'; draw(); } }, 'Class feats'),
+            isCaster(current) && h('button', { className: tab === 'spells' ? 'on' : '', onClick: () => { tab = 'spells'; draw(); } }, 'Spells'),
             h('button', { className: tab === 'progress' ? 'on' : '', onClick: () => { tab = 'progress'; draw(); } }, 'Class features')),
-          tab === 'feats' ? feats() : h('ul', { className: 'feat-list features' }, c.features.map(f => h('li', {}, f))))),
+          tab === 'feats' ? feats() : tab === 'spells' ? spells() : h('ul', { className: 'feat-list features' }, c.features.map(f => h('li', {}, f))))),
       h('footer', { className: 'sheet-foot' },
         h('button', { onClick: () => { picked.clear(); Object.assign(draft, partyBuilds(level, draft, [])); changed = true; draw(); } }, 'Use suggested feats for everyone'),
         h('span', { className: 'spacer' }),
-        h('button', { className: 'primary', disabled: !changed, onClick: () => { closeDialog(); onApply(draft, [...picked]); } }, 'Save and restart battle')));
+        h('button', { className: 'primary', disabled: !changed, onClick: () => { closeDialog(); onApply(draft, [...picked], members); } }, 'Save and restart battle')));
     const list = dialog().querySelector('.feat-list');
     if (list) list.scrollTop = scroll;
   };
 
+  /** Whether this class is in the party, and who it would replace. */
+  const membership = () => {
+    if (members.includes(current)) return h('p', { className: 'member' }, 'In the party.');
+    const out = h('select', { ariaLabel: 'Hero to replace' }, members.map(name => h('option', { value: name }, name)));
+    return h('div', { className: 'member' }, h('span', {}, 'Replace'), out,
+      h('button', { onClick: () => { members[members.indexOf(out.value)] = current; changed = true; draw(); } }, 'Join party'));
+  };
+
+  const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Weapons', Rogue: 'Racket', Druid: 'Order' };
   const subclassPicker = () => {
     const build = draft[current];
     return h('label', { className: 'subclass' },
-      h('span', {}, current === 'Magus' ? 'Hybrid study' : 'Doctrine and font'),
+      h('span', {}, LABELS[current]),
       h('select', { onChange: (event: Event) => {
         build.subclass = (event.target as HTMLSelectElement).value;
         Object.assign(draft, partyBuilds(level, draft, [...picked]));
@@ -149,6 +177,30 @@ export function openParty({ level, builds, custom, hero, onApply, portrait }: Pa
           // The count above already says when the slots are full.
           !chosen && !valid && !errors[0].startsWith('No class feat slot') && h('span', { className: 'feat-why' }, errors[0].replace(`${feat.name}: `, '')));
       }));
+  };
+
+  /** Cantrips to choose from, then a spell for each slot. */
+  const spells = () => {
+    const build = draft[current], known = cantripList(current, build.cantrips), limit = cantripChoices(current), fixed = builtInCantrips(current);
+    const pick = (change: () => void) => { change(); changed = true; draw(); };
+    return h('div', { className: 'feat-list spell-list' },
+      ...Object.entries(slotsFor(current, level, build.subclass!)).map(([rank, slots]) => {
+        const chosen = slotList(current, Number(rank), slots, build.spells?.[rank]), pool = spellsFor(current, Number(rank));
+        return h('section', {}, h('h4', {}, `Rank ${rank}`), chosen.map((name, i) => h('label', { className: 'slot' },
+          h('select', { ariaLabel: `Rank ${rank}, slot ${i + 1}`, onChange: (event: Event) => pick(() => {
+            chosen[i] = (event.target as HTMLSelectElement).value;
+            build.spells = { ...build.spells, [rank]: chosen };
+          }) }, pool.map(s => h('option', { value: s.name, selected: s.name === name }, s.name))),
+          h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))));
+      }),
+      h('section', {}, h('h4', {}, 'Cantrips'), h('p', { className: 'note' }, `${known.length} of ${limit} chosen.${fixed.length > 0 ? ` Always has ${fixed.join(' and ')}.` : ''}`),
+        cantripsFor(current).map(spec => {
+          const on = known.includes(spec.name), full = !on && known.length >= limit;
+          return h('label', { className: `feat ${on ? 'picked' : full ? 'locked' : ''}` },
+            h('input', { type: 'checkbox', checked: on, disabled: full, onChange: () => pick(() => { build.cantrips = on ? known.filter(n => n !== spec.name) : [...known, spec.name]; }) }),
+            h('span', { className: 'feat-name' }, spec.name, pips(spec.actions)), h('span', {}), h('span', { className: 'feat-text' }, spellText(spec)));
+        })),
+      h('button', { className: 'reset', disabled: !build.spells && !build.cantrips, onClick: () => pick(() => { delete build.spells; delete build.cantrips; }) }, 'Use suggested spells'));
   };
   draw();
 }
@@ -191,10 +243,10 @@ export const lineText = (line: string) => line.replace(/\bCritical(Success|Failu
 
 export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : line.startsWith('d20 ') ? 'roll' : line.includes(' −') ? 'harm' : line.startsWith('Restored') ? 'mend' : '';
 
-interface SetupOptions { level: number; mapName: string; maps: { name: string; title: string; region: string }[]; mapsFor: (level: number) => string[]; defaultMap: (level: number) => string; first: boolean; onStart: (level: number, map: string) => void; portrait: (name: string) => HTMLElement }
+interface SetupOptions { level: number; mapName: string; maps: { name: string; title: string; region: string }[]; mapsFor: (level: number) => string[]; defaultMap: (level: number) => string; first: boolean; party: string[]; onParty: () => void; onStart: (level: number, map: string) => void; portrait: (name: string) => HTMLElement }
 
 /** Choose a battle: ten encounters, any battlefield that fits. */
-export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, onStart, portrait }: SetupOptions): void {
+export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, party, onParty, onStart, portrait }: SetupOptions): void {
   let chosen = level, map = mapName;
   const draw = () => {
     const allowed = mapsFor(chosen);
@@ -209,6 +261,7 @@ export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, on
         h('section', { className: 'brief' }, h('h3', {}, roster.title),
           h('p', {}, `${roster.difficulty} threat for level ${chosen}, ${roster.totalXp} XP`),
           h('ul', { className: 'foes' }, species.map(([name, count]) => h('li', {}, portrait(name), h('span', {}, count > 1 ? `${count} × ${name}` : name)))),
+          h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party.join(', ')), h('button', { onClick: onParty }, 'Change'))),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
             maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
           h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(chosen, map); } }, 'Start battle'))));

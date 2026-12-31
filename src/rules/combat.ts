@@ -3,11 +3,15 @@ import { attackPenalty, Degree } from './checks';
 import { clericAcBonus, clericExtraWeaponDamage, clericMitigateDamage, clericModifyAttack, clericOnAllyDown, clericOnAttackResolved, clericResistsDisruption, clericWeaponSides } from './cleric';
 import type { Combatant } from './combatant';
 import { type DamageKind, resolveDefense } from './defenses';
+import { druidOnStruck } from './druid';
+import { cure, ignite } from './effects';
 import type { Encounter } from './encounter';
+import { fighterAttackMod, fighterDamage, fighterDefend, fighterMitigateDamage, fighterOnAttack, fighterShields } from './fighter';
 import type { Square } from './grid';
 import { guardianIsAttritionLockedOut, guardianMitigateDamage, guardianOnAttackRolled, guardianOnPreAttack, guardianWeaponSides } from './guardian';
 import { investigatorAfterAttack, investigatorAttackMod, investigatorExtraWeaponDamage, investigatorTargetAcMod } from './investigator';
 import { magusCascadeDamage, magusCritical, magusEmergencyTarge, magusIgnoresCover, magusIsMarked, magusMitigateDamage, magusModifyAttack, magusOnAttackResolved, shieldBlock } from './magus';
+import { rogueAttackMod, rogueDamage, rogueDefend, rogueFoils, rogueOnAttack, rogueSeesOpening } from './rogue';
 import { ActionLost, type EnemyAttack } from './types';
 import { wizardMitigateDamage, wizardModifyAttack, wizardResistsDisruption } from './wizard';
 
@@ -45,14 +49,27 @@ function fullCover(e: Encounter, from: Square, target: Combatant, ranged: boolea
     w.feet(target.at) <= 5 && (w.x - target.at.x) * dx + (w.y - target.at.y) * dy > 0)) return 2;
   if (area || from.feet(target.at) <= 5) return 0;
   const shooter = e.order.find(u => u.at === from);
-  const occupied = new Set(e.order.filter(u => u.hp > 0 && !(shooter && magusIgnoresCover(shooter, u))).map(u => u.at));
+  // Through Spell passes through creatures, and Phalanx Formation leaves allies a clear line.
+  if (shooter && shooter === e.active && e.shape === 'Through Spell') return 0;
+  const occupied = new Set(e.order.filter(u => u.hp > 0 && !(shooter && (magusIgnoresCover(shooter, u) || (!shooter.hostile && u.has('Phalanx Formation'))))).map(u => u.at));
   return e.board.crossesCreature(from, target.at, occupied) ? 1 : 0;
+}
+
+const ENERGY = new Set<DamageKind>(['Fire', 'Cold', 'Acid', 'Electricity', 'Sonic']);
+
+/** Weakness and resistance that spells and feats have given a creature. */
+function temporaryDefense(unit: Combatant, kind: DamageKind, amount: number): number {
+  const weakness = Math.max(kind === 'Fire' ? unit.level('fireWeakness') : 0, kind === 'Electricity' ? unit.level('shockWeakness') : 0, kind === 'Physical' ? unit.level('weakness') : 0);
+  const resistance = Math.max(kind === 'Physical' ? unit.level('resistPhysical') : 0, kind === 'Poison' ? unit.level('resistPoison') : 0,
+    kind === 'Fire' ? unit.level('resistFire') : 0, ENERGY.has(kind) ? unit.level('resistEnergy') : 0);
+  return Math.max(0, amount + weakness - resistance);
 }
 
 /** Apply a creature's immunities, weaknesses and resistances, logging any change. */
 export function adjust(e: Encounter, unit: Combatant, kind: DamageKind, amount: number): number {
-  if (!unit.monster || amount <= 0) return amount;
-  const adjusted = resolveDefense(unit.monster.speciesName, kind, amount);
+  if (amount <= 0) return amount;
+  const innate = unit.monster ? resolveDefense(unit.monster.speciesName, kind, amount) : amount;
+  const adjusted = innate > 0 && unit.effects.length > 0 ? temporaryDefense(unit, kind, innate) : innate;
   if (adjusted !== amount) e.history.push(`${unit.name} · ${kind} ${amount} → ${adjusted}`);
   return adjusted;
 }
@@ -67,22 +84,81 @@ export function spellTargetsForArc(e: Encounter, first: Combatant, arc: boolean)
 }
 
 function isFlanked(e: Encounter, a: Combatant, t: Combatant): boolean {
-  return e.order.some(u => u !== a && u.hp > 0 && u.hostile === a.hostile && u.at.inReach(t.at, u.reach) &&
-    Math.sign(u.at.x - t.at.x) === Math.sign(t.at.x - a.at.x) &&
-    Math.sign(u.at.y - t.at.y) === Math.sign(t.at.y - a.at.y));
+  if (rogueFoils(e, a, t) || a.level('noFlanking') > 0) return false;
+  const gang = (u: Combatant) => !a.hostile && (a.has('Gang Up') || u.has('Gang Up'));
+  return e.order.some(u => u !== a && u.hp > 0 && u.hostile === a.hostile && u.level('noFlanking') === 0 && u.at.inReach(t.at, u.reach) &&
+    (gang(u) || (Math.sign(u.at.x - t.at.x) === Math.sign(t.at.x - a.at.x) &&
+    Math.sign(u.at.y - t.at.y) === Math.sign(t.at.y - a.at.y))));
 }
 
-/**
- * Resolve one attack by the active combatant: a weapon Strike, a spell attack or a Spellstrike.
- * `sharedDie` reuses one d20 for abilities that hit several creatures with a single swing.
- * `bonus` is a status bonus from the activity the Strike belongs to.
- */
-export function attack(e: Encounter, t: Combatant, name: string, profile: EnemyAttack | null = null, sharedDie: number | null = null, bonus = 0): Degree {
-  const a = e.active;
+/** Whether a creature is off-guard against one attacker. */
+export const isOffGuard = (e: Encounter, a: Combatant, t: Combatant, melee: boolean): boolean =>
+  t.prone || t.exposed || (melee && isFlanked(e, a, t)) || hasOpening(e, a, t, melee);
+
+/** Off-guard to this attacker alone. */
+const hasOpening = (e: Encounter, a: Combatant, t: Combatant, melee: boolean): boolean =>
+  t.from('offGuardTo', a) || (melee && t.from('offGuardMelee', a)) || a.level('invisible') > 0 || rogueSeesOpening(e, a, t);
+
+/** An attack roll's die. Sure Strike rolls twice and keeps the better result. */
+export function attackDie(e: Encounter, a: Combatant, first = e.roll(20)): number {
+  if (a.level('sureStrike') === 0) return first;
+  const die = Math.max(first, e.roll(20));
+  cure(a, 'sureStrike');
+  e.history.push(`${a.name} · Sure Strike · keeps ${die}`);
+  return die;
+}
+
+/** Attacking ends what an attack uses up. */
+export function spendAim(a: Combatant): void {
+  cure(a, 'guided');
+  cure(a, 'invisible', undefined, 'Invisibility');
+}
+
+/** How a Strike differs from a plain attack by the active combatant. */
+export interface StrikeOptions {
+  /** Who attacks, when it is a reaction. */
+  by?: Combatant;
+  profile?: EnemyAttack | null;
+  /** One d20 shared by several targets. */
+  die?: number | null;
+  bonus?: number;
+  /** A fixed multiple attack penalty instead of the running one. */
+  penalty?: number;
+  /** How many attacks this counts as. Reactions count as none. */
+  counts?: number;
+  extraDice?: number;
+  extraDamage?: number;
+  offGuard?: boolean;
+  /** Return the damage instead of dealing it, to combine two hits. */
+  hold?: boolean;
+  /** One damage roll shared by several targets. */
+  damageRoll?: { amount: number | null };
+}
+
+/** What a Strike did. */
+export interface StrikeResult { degree: Degree; dealt: number; offGuard: boolean; sneak: boolean }
+
+/** The last hit or Shove this turn, for actions that build on it. */
+export interface Recent {
+  id: number; dealt: number; sneak: boolean; melee: boolean; crit: boolean; felled: boolean; shoved: boolean;
+  /** Damage type of an unarmed Strike, or empty for a weapon. */
+  natural: string;
+}
+
+/** Resolve one attack by the active combatant: a weapon Strike, a spell attack or a Spellstrike. */
+export const attack = (e: Encounter, t: Combatant, name: string, profile: EnemyAttack | null = null, die: number | null = null, bonus = 0): Degree =>
+  strike(e, t, name, { profile, die, bonus }).degree;
+
+/** Resolve one attack with any changes its activity makes. */
+export function strike(e: Encounter, t: Combatant, name: string, options: StrikeOptions = {}): StrikeResult {
+  const { profile = null, die: sharedDie = null, bonus = 0 } = options;
+  const a = options.by ?? e.active, own = a === e.active;
+  const result: StrikeResult = { degree: Degree.CriticalFailure, dealt: 0, offGuard: false, sneak: false };
+  const done = (degree: Degree) => { result.degree = degree; return result; };
   const imbued = name === 'Spellstrike';
   const weapon = name === 'Strike' || imbued;
-  const strategic = e.devised === t && weapon;
-  let mod = weapon ? a.toHit : a.dc - 10 - a.frightened;
+  const strategic = own && a.name === 'Investigator' && e.devised === t && weapon;
+  let mod = weapon ? a.toHit : a.spellDc - 10;
   const shot = weapon && profile === null && a.rangeIncrement > 0;
   const ranged = shot || (profile !== null && profile.rangeIncrement > 0) || (!weapon && (name !== 'Ignition' || a.at.feet(t.at) > 5));
   if (profile) {
@@ -93,39 +169,49 @@ export function attack(e: Encounter, t: Combatant, name: string, profile: EnemyA
   if (shot) mod -= 2 * Math.trunc((a.at.feet(t.at) - 1) / a.rangeIncrement);
   if (strategic) mod += a.int - a.dex;
   if (a.taunted && t.name !== 'Guardian') { mod--; a.exposed = true; }
-  mod += attackPenalty(e.attacks, profile?.isAgile === true);
+  mod += options.penalty ?? (own ? attackPenalty(e.attacks, profile ? profile.isAgile : weapon && a.agile, a.has('Agile Grace')) : 0);
   const weakened = weapon && !ranged ? afflictionEnfeebled(e, a) : 0;
-  if (a.name === 'Guardian' || a.name === 'Magus') mod -= Math.max(0, weakened - a.frightened);
+  if (a.name === 'Guardian' || a.name === 'Magus') mod -= Math.max(0, weakened - a.shaken);
   const prior = e.attacks;
-  e.attacks += imbued ? 2 : 1;
+  e.attacks += options.counts ?? (own ? (imbued ? 2 : 1) : 0);
   if (imbued) a.charged = false;
-  if (!seesTarget(e, a)) return Degree.Failure;
-  const flank = weapon && !ranged && !t.prone && !t.exposed && isFlanked(e, a, t);
+  if (!seesTarget(e, a, t)) return done(Degree.Failure);
+  const melee = !ranged;
+  const flank = !t.prone && !t.exposed && (options.offGuard === true || (weapon && melee && isFlanked(e, a, t)) || hasOpening(e, a, t, melee));
 
   const pre: PreAttack = { mod, acDelta: 0 };
-  if (!guardianOnPreAttack(e, a, t, weapon, ranged, flank, pre)) return Degree.CriticalFailure;
+  if (!guardianOnPreAttack(e, a, t, weapon, ranged, flank, pre)) return done(Degree.CriticalFailure);
   const { acDelta } = pre;
   const roll: AttackRoll = { mod: pre.mod + investigatorAttackMod(e, a, t, weapon, strategic), targetAc: 0 };
   roll.targetAc = t.ac - (flank ? 2 : 0) + acDelta +
     investigatorTargetAcMod(e, a, t, flank || t.prone || t.exposed || acDelta < 0);
-  const existing = t.shield + Math.max(0, acDelta);
-  roll.targetAc += Math.max(0, coverBonus(e, a.at, t, ranged) - existing);
+  let circumstance = Math.max(t.shield, t.level('acCircumstance')) + Math.max(0, acDelta);
+  const defence = Math.max(coverBonus(e, a.at, t, ranged), weapon ? rogueDefend(e, a, t) : 0, weapon ? fighterDefend(e, a, t, ranged, flank || t.prone || t.exposed) : 0);
+  roll.targetAc += Math.max(0, defence - circumstance);
+  circumstance = Math.max(circumstance, defence);
+  if (t.level('warded') > 0 && t.from('warded', a)) roll.targetAc += Math.max(0, t.level('warded') - t.level('acStatus'));
+  roll.mod += fighterAttackMod(e, a, t) + rogueAttackMod(e, a, t);
   magusModifyAttack(e, a, t, roll);
   clericModifyAttack(e, a, t, roll);
   wizardModifyAttack(e, a, t, roll);
-  const die = strategic ? e.forecast : sharedDie ?? e.roll(20);
+  const die = attackDie(e, a, strategic ? e.forecast : sharedDie ?? undefined);
   let degree = e.check(die, roll.mod, roll.targetAc);
   degree = magusEmergencyTarge(e, a, t, die, roll, degree);
+  if (weapon) degree = fighterShields(e, a, t, melee, { die, mod: roll.mod, ac: roll.targetAc, circumstance }, degree);
   degree = guardianOnAttackRolled(e, a, t, weapon, ranged, die, roll.mod, roll.targetAc, degree);
   if (strategic) e.devised = null;
+  const offGuard = result.offGuard = flank || t.prone || t.exposed || acDelta < 0;
+  spendAim(a);
+  t.effects = t.effects.filter(x => !(x.name === NEXT_ATTACK && (x.kind === 'assisted' ? x.source !== a.id : x.source === a.id)));
   if (degree < Degree.Success) {
     investigatorAfterAttack(e, a, t, weapon, strategic, degree);
     clericOnAttackResolved(e, a, t, weapon, degree);
-    return degree;
+    if (weapon) { fighterOnAttack(e, a, t, melee, degree, result); rogueOnAttack(e, a, t, melee, degree, profile, result); }
+    return done(degree);
   }
   const crit = degree === Degree.CriticalSuccess;
   const multiplier = crit ? 2 : 1;
-  if (weapon) resolveWeaponDamage(e, a, t, profile, { ranged, strategic, weakened, crit, multiplier, offGuard: flank || t.prone || t.exposed || acDelta < 0 });
+  if (weapon) resolveWeaponDamage(e, a, t, profile, { ranged, strategic, weakened, crit, multiplier, offGuard, own }, options, result);
   if ((!weapon || imbued) && t.hp > 0) {
     const fire = imbued || name === 'Ignition';
     const sides = fire && a.at.feet(t.at) <= 5 ? 6 : 4;
@@ -136,26 +222,40 @@ export function attack(e: Encounter, t: Combatant, name: string, profile: EnemyA
       t.fireSides = sides;
     }
   }
+  if (own && weapon) e.recent = { id: t.id, dealt: result.dealt, sneak: result.sneak, melee, crit, felled: t.hp <= 0, shoved: false, natural: a.form || profile ? profile?.damageType ?? '' : '' };
   magusOnAttackResolved(e, a, t, name, degree, prior);
   investigatorAfterAttack(e, a, t, weapon, strategic, degree);
   clericOnAttackResolved(e, a, t, weapon, degree);
-  return degree;
+  if (weapon) { fighterOnAttack(e, a, t, melee, degree, result); rogueOnAttack(e, a, t, melee, degree, profile, result); druidOnStruck(e, a, t, melee, degree); }
+  return done(degree);
 }
 
+/** Marks an effect that the next attack uses up. */
+export const NEXT_ATTACK = 'next attack';
+
 /** A dazzled or blinded creature needs a flat check to hit anything. */
-function seesTarget(e: Encounter, a: Combatant): boolean {
-  if (!a.blinded && a.dazzled <= 0) return true;
-  const dc = a.blinded ? 11 : 5, die = e.roll(20);
-  e.history.push(`${a.name} · ${a.blinded ? 'Blinded' : 'Dazzled'} · flat check ${die} vs DC ${dc} · ${die >= dc ? 'sees' : 'misses'}`);
+export function seesTarget(e: Encounter, a: Combatant, t: Combatant): boolean {
+  const blind = a.blinded || a.level('blinded') > 0, hidden = t.level('invisible') > 0;
+  const murky = t.level('concealed') > 0 || e.zones.some(z => z.hides && (z.squares.includes(t.at) || z.squares.includes(a.at)));
+  if (!blind && !hidden && !murky && a.dazzled <= 0 && a.level('dazzled') <= 0) return true;
+  if (a.level('sureStrike') > 0) return true;
+  const keen = a.has('Blind-Fight') && !blind;
+  if (keen && !hidden) return true;
+  const reason = blind ? 'Blinded' : hidden ? 'Target unseen' : murky ? 'Target concealed' : 'Dazzled';
+  // Starlit Eyes makes the check easier for ranged Strikes, more so in Arcane Cascade.
+  const starlit = a.has('Starlit Eyes') && !blind && (hidden || murky) ? (a.cascade ? 2 : 1) : 0;
+  const dc = (!keen && (blind || hidden) ? 11 : 5) - starlit, die = e.roll(20);
+  e.history.push(`${a.name} · ${reason} · flat check ${die} vs DC ${dc} · ${die >= dc ? 'sees' : 'misses'}`);
   return die >= dc;
 }
 
-interface Swing { ranged: boolean; strategic: boolean; weakened: number; crit: boolean; multiplier: number; offGuard: boolean }
+interface Swing { ranged: boolean; strategic: boolean; weakened: number; crit: boolean; multiplier: number; offGuard: boolean; own: boolean }
 
-function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: EnemyAttack | null, swing: Swing): void {
-  const { ranged, strategic, weakened, crit, multiplier, offGuard } = swing;
+function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: EnemyAttack | null, swing: Swing, options: StrikeOptions, result: StrikeResult): void {
+  const { ranged, strategic, weakened, crit, multiplier, offGuard, own } = swing;
   const sides = clericWeaponSides(e, a, guardianWeaponSides(e, a, profile), profile);
-  let hit = e.roll(sides, profile?.dice ?? a.dice) + (profile?.bonus ?? a.bonus) +
+  const shared = options.damageRoll;
+  let hit = (shared?.amount ?? e.roll(sides, (profile?.dice ?? a.dice) + (options.extraDice ?? 0))) + (profile?.bonus ?? a.bonus) +
     a.battleCry + magusCascadeDamage(e, a, 'main', offGuard);
   const pack = a.ability('Pack Attack');
   if (pack && e.order.filter(u => u.hostile && u !== a && u.hp > 0 && u.at.inReach(t.at, u.reach)).length >= 2)
@@ -163,9 +263,19 @@ function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: 
   if (strategic) hit += e.roll(6, Math.trunc((e.level + 3) / 4));
   hit += clericExtraWeaponDamage(e, a, t, ranged);
   hit += investigatorExtraWeaponDamage(e, a, t, strategic);
+  if (shared && shared.amount === null) shared.amount = hit - (profile?.bonus ?? a.bonus);
   if (a.heroic) hit++;
-  if (e.imbueSides > 0) hit += e.roll(e.imbueSides);
-  damage(e, t, Math.max(1, hit - weakened) * multiplier + (crit && !profile ? magusCritical(e, a, t) : 0), true, crit);
+  if (own && e.imbueSides > 0) hit += e.roll(e.imbueSides);
+  hit += (options.extraDamage ?? 0) + a.level('damageStatus') + fighterDamage(e, a, t, ranged) + rogueDamage(e, a, t, { profile, ranged, offGuard }, result);
+  const sapped = Math.max(weakened, ranged ? 0 : a.level('enfeebled'));
+  // Deadly dice are not doubled.
+  const deadly = crit && !profile && a.weapon?.deadly ? e.roll(a.weapon.deadly) : 0;
+  const total = Math.max(1, hit - sapped) * multiplier + deadly + (crit && !profile ? magusCritical(e, a, t) : 0);
+  result.dealt = total;
+  if (options.hold) return;
+  const before = t.hp + t.tempHp;
+  damage(e, t, total, true, crit);
+  result.dealt = Math.max(0, before - t.hp - t.tempHp);
   if (profile) afflictionOnHit(e, a, t, profile);
   if (crit && a.ability('Draconic Momentum')) a.nextBreath = e.round;
   const effect = profile?.effect;
@@ -175,8 +285,12 @@ function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: 
     t.prone = true;
     e.history.push(`${a.name} · Knockdown → ${t.name}`);
   }
-  if (effect.includes('2d6 fire')) damage(e, t, e.roll(6, 2) * multiplier, false, crit);
-  if (effect.includes('1d6 cold')) damage(e, t, e.roll(6) * multiplier, false, crit);
+  if (effect.includes('2d6 fire')) damage(e, t, adjust(e, t, 'Fire', e.roll(6, 2) * multiplier), false, crit);
+  if (effect.includes('1d6 cold')) damage(e, t, adjust(e, t, 'Cold', e.roll(6) * multiplier), false, crit);
+  const bleed = effect.match(/(?:(\d)d(\d)|(\d)) persistent (bleed|fire|poison)/);
+  if (bleed) ignite(e, t, { kind: bleed[4] === 'fire' ? 'Fire' : bleed[4] === 'poison' ? 'Poison' : 'Bleed', dice: Number(bleed[1] ?? 0) * multiplier, sides: Number(bleed[2] ?? 0), flat: Number(bleed[3] ?? 0) * multiplier });
+  if (effect.includes('1d6 poison')) damage(e, t, adjust(e, t, 'Poison', e.roll(6) * multiplier), false, crit);
+  if (effect.includes('2d6 poison')) damage(e, t, adjust(e, t, 'Poison', e.roll(6, 2) * multiplier), false, crit);
 }
 
 /** Deal damage, applying class reductions, Ferocity and the dying rules. */
@@ -190,6 +304,13 @@ export function damage(e: Encounter, unit: Combatant, amount: number, physical: 
   amount = magusMitigateDamage(e, target, amount, physical);
   amount = clericMitigateDamage(e, target, amount, physical);
   amount = wizardMitigateDamage(e, target, amount, physical);
+  amount = fighterMitigateDamage(e, target, amount, physical);
+  if (target.tempHp > 0 && amount > 0) {
+    const absorbed = Math.min(target.tempHp, amount);
+    target.tempHp -= absorbed;
+    amount -= absorbed;
+    e.history.push(`${target.name} · ${absorbed} absorbed by temporary HP`);
+  }
   target.hp = Math.max(0, target.hp - amount);
   if (target.hp === 0 && target.reaction && target.wounded < 3 && target.ability('Ferocity')) {
     target.reaction = false;
@@ -202,6 +323,8 @@ export function damage(e: Encounter, unit: Combatant, amount: number, physical: 
   target.dying = Math.min(4, target.wounded + (crit ? 2 : 1));
   target.prone = true;
   target.coverSquare = null;
+  target.form = null;
+  target.tempHp = 0;
   target.reaction = false;
   clericOnAllyDown(e, target);
   if (target === e.active) { e.actions = 0; return; }
@@ -228,7 +351,7 @@ export function provoke(e: Encounter, actor: Combatant, manipulate: boolean): bo
     damage(e, actor, (e.roll(foe.sides, foe.dice) + foe.bonus + foe.battleCry) * (critical ? 2 : 1), true, critical);
     if (actor.hp === 0) return true;
     if (critical && manipulate) {
-      if (clericResistsDisruption(e, actor) || (actor.name === 'Wizard' && wizardResistsDisruption(e, actor, true))) continue;
+      if (clericResistsDisruption(e, actor) || ((actor.name === 'Wizard' || actor.name === 'Druid') && wizardResistsDisruption(e, actor, true))) continue;
       e.history.push('Manipulate action disrupted');
       return true;
     }

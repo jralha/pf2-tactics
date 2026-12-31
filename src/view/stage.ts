@@ -18,12 +18,12 @@ const MOODS: Record<string, Mood> = {
   'alkenstar-foundry': { top: '#231c25', bottom: '#8f6a45', sun: '#ffdca0', ambient: '#a3988f', ground: '#54412f', scenery: ['pillar'], air: 'sparks' },
 };
 
-export type HighlightKind = 'move' | 'attack' | 'help' | 'area' | 'hover' | 'pick';
+export type HighlightKind = 'move' | 'attack' | 'help' | 'area' | 'hover' | 'pick' | 'zone';
 type Palette = Record<HighlightKind | 'ally' | 'foe' | 'active', string>;
 /** Tile and team colours. The second set stays distinct with any common colour blindness. */
 const PALETTES: Record<'standard' | 'safe', Palette> = {
-  standard: { move: '#5aa0e6', attack: '#e2604c', help: '#67c587', area: '#f0a63c', hover: '#fff6dc', pick: '#f6dc6e', ally: '#63b7e8', foe: '#e0594a', active: '#ffd968' },
-  safe: { move: '#56b4e9', attack: '#d55e00', help: '#f0e442', area: '#cc79a7', hover: '#ffffff', pick: '#f0e442', ally: '#56b4e9', foe: '#e69f00', active: '#ffffff' },
+  standard: { move: '#5aa0e6', attack: '#e2604c', help: '#67c587', area: '#f0a63c', zone: '#a884e6', hover: '#fff6dc', pick: '#f6dc6e', ally: '#63b7e8', foe: '#e0594a', active: '#ffd968' },
+  safe: { move: '#56b4e9', attack: '#d55e00', help: '#f0e442', area: '#cc79a7', zone: '#0072b2', hover: '#ffffff', pick: '#f0e442', ally: '#56b4e9', foe: '#e69f00', active: '#ffffff' },
 };
 
 export interface SceneOptions extends PictureOptions {
@@ -102,7 +102,7 @@ export class Stage {
     this.backdrop.frustumCulled = false;
     this.backdrop.renderOrder = -10;
     this.scene.add(this.backdrop, this.sun, this.sun.target, this.sky, this.units, this.scenery);
-    for (const kind of ['move', 'attack', 'help', 'area', 'hover', 'pick'] as HighlightKind[]) {
+    for (const kind of ['zone', 'move', 'attack', 'help', 'area', 'hover', 'pick'] as HighlightKind[]) {
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
         color: this.colors[kind], map: highlightTexture(kind === 'hover' || kind === 'pick'), transparent: true,
         depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide,
@@ -141,6 +141,7 @@ export class Stage {
     this.scene.add(this.air.points);
     if (this.options) this.apply(this.options);
     this.clearHighlights();
+    this.highlight('zone', []);
     void this.dress(mood);
   }
 
@@ -255,7 +256,8 @@ export class Stage {
     mesh.visible = positions.length > 0;
   }
 
-  clearHighlights(): void { for (const kind of this.highlights.keys()) this.highlight(kind, []); }
+  /** Clear the aiming marks. Lasting spells keep theirs. */
+  clearHighlights(): void { for (const kind of this.highlights.keys()) if (kind !== 'zone') this.highlight(kind, []); }
 
   /** The tile under the pointer. Pointing at a unit's body counts as its tile, unless `through` lets the pointer pass. */
   pick(clientX: number, clientY: number, through: (cell: Square) => boolean = () => false): Square | null {

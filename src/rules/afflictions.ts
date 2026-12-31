@@ -2,6 +2,7 @@ import { Degree, stack } from './checks';
 import { clericDivineRebuttal } from './cleric';
 import { adjust, damage } from './combat';
 import type { Combatant } from './combatant';
+import { settleSave } from './saves';
 import { resolveDefense } from './defenses';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
@@ -209,7 +210,7 @@ function gazeAura(e: Encounter, source: Combatant, unit: Combatant): void {
   if (source.at.feet(unit.at) > rangeFeet || !e.board.lineOfEffect(source.at, unit.at)) return;
 
   const baseDc = gaze.saveDc > 0 ? gaze.saveDc : GAZE_DEFAULT_DC;
-  const dc = baseDc - source.frightened - guardianStupefied(e, source) - wizardEnemyDcPenalty(e, source, unit);
+  const dc = baseDc - source.shaken - guardianStupefied(e, source) - wizardEnemyDcPenalty(e, source, unit);
   e.history.push(`${source.name} · Petrifying Gaze aura → ${unit.name} (DC ${dc})`);
   const degree = rollFortSave(e, unit, source, dc, true, true);
   magusOnSave(e, unit, degree);
@@ -248,7 +249,7 @@ export function tryFocusGaze(e: Encounter, heroes: Combatant[]): boolean {
   if (defiesTaunt) medusa.exposed = true;
   const tauntPenalty = defiesTaunt ? guardianTauntSavePenalty(e, medusa, [target]) : 0;
   const baseDc = focus.saveDc > 0 ? focus.saveDc : GAZE_DEFAULT_DC;
-  const dc = baseDc - medusa.frightened - guardianStupefied(e, medusa) - tauntPenalty - wizardEnemyDcPenalty(e, medusa, target);
+  const dc = baseDc - medusa.shaken - guardianStupefied(e, medusa) - tauntPenalty - wizardEnemyDcPenalty(e, medusa, target);
 
   const alreadySlowed = isGazeSlowed(e, target);
   let degree = rollFortSave(e, target, medusa, dc, true, true);
@@ -319,14 +320,17 @@ function isGazeSlowed(e: Encounter, unit: Combatant): boolean {
 function rollFortSave(e: Encounter, target: Combatant, source: Combatant | null, dc: number, isVisual: boolean, isMagic: boolean): Degree {
   // These hooks can spend reactions, write to the log and roll dice, so their order matters.
   const avert = isVisual && e.afflictions.avertGaze.has(target.id) ? AVERT_GAZE_BONUS : 0;
+  // Shield your Eyes also softens the worst result.
+  const shielded = isVisual && target.shield > 0 && target.has('Shield your Eyes');
   const symbol = target.raisedSymbol ? RAISED_SYMBOL_BONUS : 0;
   const magus = isMagic ? magusSaveBonus(e, target) : 0;
   const rebuttal = isMagic && source ? clericDivineRebuttal(e, source, [target]) : 0;
   const investigator = source ? investigatorSaveMod(e, target, source) : 0;
-  const circumstance = stack(avert, symbol, magus, rebuttal, investigator);
+  const circumstance = stack(avert, shielded ? 2 : 0, symbol, magus, rebuttal, investigator);
   const status = isMagic ? wizardSaveBonus(e, target, true) : 0;
-  const mod = target.fort + circumstance + status - target.frightened;
-  return e.check(e.roll(20), mod, dc);
+  const mod = target.save('fort') + circumstance + status;
+  const degree = settleSave(e, target, 'fort', e.check(e.roll(20), mod, dc));
+  return shielded && degree === Degree.CriticalFailure ? Degree.Failure : degree;
 }
 
 function applyPoisonStage(e: Encounter, victim: Combatant, poison: ActivePoison): void {

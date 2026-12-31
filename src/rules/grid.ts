@@ -54,6 +54,10 @@ export class Grid {
   readonly walls = new Set<Square>();
   /** Difficult terrain: five extra feet to enter. */
   readonly rough = new Set<Square>();
+  /** The difficult terrain that is shallow water. */
+  readonly water = new Set<Square>();
+  /** Difficult terrain made by spells during the battle, by extra feet to enter. */
+  readonly mire = new Map<Square, number>();
 
   constructor(readonly width: number, readonly depth: number) {}
 
@@ -63,9 +67,11 @@ export class Grid {
       throw new Error('Map dimensions differ from the encounter grid.');
     this.walls.clear();
     this.rough.clear();
+    this.water.clear();
     for (const cell of map.cells) {
       if (cell.obstacle) this.walls.add(sq(cell.x, cell.y));
       if (ROUGH_MATERIALS.has(cell.material)) this.rough.add(sq(cell.x, cell.y));
+      if (cell.material === 'shallow-water') this.water.add(sq(cell.x, cell.y));
     }
   }
 
@@ -108,8 +114,9 @@ export class Grid {
     return true;
   }
 
-  /** Every square reachable within `speed` feet. Allies can be crossed but not shared. */
-  moves(origin: Square, speed: number, odd: boolean, allies: ReadonlySet<Square>, foes: ReadonlySet<Square>): Map<Square, Travel> {
+  /** Every square reachable within `speed` feet. Allies can be crossed but not shared. A `light` mover ignores difficult terrain, everywhere or in some squares. */
+  moves(origin: Square, speed: number, odd: boolean, allies: ReadonlySet<Square>, foes: ReadonlySet<Square>, light: boolean | ((at: Square) => boolean) = false): Map<Square, Travel> {
+    const ignores = typeof light === 'function' ? light : () => light;
     const result = new Map<Square, Travel>();
     const seen = new Set<string>();
     // Costs are multiples of five feet, so one first-in first-out bucket per cost is a stable priority queue.
@@ -130,7 +137,7 @@ export class Grid {
             if (!this.open(x, y) || foes.has(sq(x, y))) continue;
             const diagonal = dx !== 0 && dy !== 0;
             if (diagonal && (!this.open(x, cell.y) || !this.open(cell.x, y))) continue;
-            const next = cost + (diagonal && parity ? 10 : 5) + (this.rough.has(sq(x, y)) ? 5 : 0);
+            const next = cost + (diagonal && parity ? 10 : 5) + (ignores(sq(x, y)) ? 0 : Math.max(this.rough.has(sq(x, y)) ? 5 : 0, this.mire.get(sq(x, y)) ?? 0));
             if (next <= speed) (buckets[next / 5] ??= []).push({ cell: sq(x, y), odd: parity !== diagonal });
           }
       }

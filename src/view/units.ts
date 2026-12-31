@@ -10,6 +10,8 @@ const WALK_SPEED = 4.2;
 
 /** Bestiary names such as "Orc Warrior 2" share their species' model. */
 export const speciesOf = (unit: Combatant) => unit.monster?.speciesName ?? unit.name;
+/** What a unit looks like now: a Druid in battle form wears the shape's model. */
+const looksLike = (unit: Combatant) => (unit.form && modelSpec(`${unit.form.name} form`) ? `${unit.form.name} form` : speciesOf(unit));
 
 /** A creature or hero on the board: model, animation, team ring and nameplate. */
 export class UnitView {
@@ -21,7 +23,8 @@ export class UnitView {
   private readonly body = new THREE.Group();
   private readonly ring: THREE.Mesh<THREE.RingGeometry, THREE.MeshBasicMaterial>;
   private readonly fill: HTMLElement;
-  private readonly spec?: ModelSpec;
+  private look: string;
+  private spec?: ModelSpec;
   private mixer?: THREE.AnimationMixer;
   private readonly actions = new Map<ClipName, THREE.AnimationAction>();
   private current?: THREE.AnimationAction;
@@ -40,7 +43,8 @@ export class UnitView {
   constructor(readonly unit: Combatant, private readonly stage: Stage) {
     this.shownAt = unit.at;
     this.shownHp = unit.hp;
-    this.spec = modelSpec(speciesOf(unit));
+    this.look = looksLike(unit);
+    this.spec = modelSpec(this.look);
     this.height = this.spec?.height ?? 1.4;
     const radius = this.height > 1.9 ? 0.47 : 0.4;
     this.ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.09, radius, 20), new THREE.MeshBasicMaterial({
@@ -68,7 +72,9 @@ export class UnitView {
   /** Load the model. Until then, or if there is none, a plain figure stands in. */
   async load(): Promise<void> {
     if (!this.spec) { this.addStandIn(); return; }
-    const gltf = await loadGltf(this.spec.file);
+    const { look } = this, gltf = await loadGltf(this.spec.file);
+    // The unit may have changed shape while this was loading.
+    if (look !== this.look) return;
     const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
     shade(model, this.spec.tint);
     this.mixer = new THREE.AnimationMixer(model);
@@ -91,6 +97,22 @@ export class UnitView {
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
     this.body.add(holder);
     this.collectMaterials();
+  }
+
+  /** Swap models when a Druid changes shape. */
+  async reshape(): Promise<void> {
+    const look = looksLike(this.unit);
+    if (look === this.look) return;
+    this.look = look;
+    this.spec = modelSpec(look);
+    this.height = this.spec?.height ?? 1.4;
+    this.mixer?.stopAllAction();
+    this.mixer = this.current = undefined;
+    this.actions.clear();
+    this.materials.length = 0;
+    this.body.clear();
+    await this.load();
+    if (this.down) this.play('death', 0);
   }
 
   private addStandIn(): void {
@@ -135,6 +157,7 @@ export class UnitView {
   /** Match the drawn state to the rules, without animation. */
   sync(): void {
     this.setHp(this.unit.hp);
+    void this.reshape();
     if (this.unit.hp <= 0 !== this.down) this.setDown(this.unit.hp <= 0);
   }
 

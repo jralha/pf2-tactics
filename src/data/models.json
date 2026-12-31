@@ -70,6 +70,48 @@
         "death": "Death_A"
       }
     },
+    "Fighter": {
+      "file": "models/fighter.glb",
+      "height": 1.4,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "1H_Melee_Attack_Slice_Diagonal",
+        "cast": "Block_Attack",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Rogue": {
+      "file": "models/rogue.glb",
+      "height": 1.34,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "Dualwield_Melee_Attack_Slice",
+        "cast": "1H_Melee_Attack_Stab",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Druid": {
+      "file": "models/druid.glb",
+      "height": 1.6,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Slice",
+        "cast": "Spellcast_Raise",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
     "Goblin Warrior": {
       "file": "models/goblin_warrior.glb",
       "height": 1.02,
@@ -348,6 +390,290 @@
         "cast": "Spellcast_Shoot",
         "hit": "Hit_A",
         "death": "Death_A"
+      }
+    },
+    "Wolf form": {
+      "file": "models/wolf.glb",
+      "height": 1.1,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Cat form": {
+      "file": "models/wolf.glb",
+      "height": 1,
+      "yaw": 0,
+      "tint": "#ffb866",
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Bear form": {
+      "yaw": 0,
+      "tint": null,
+      "file": "models/form_bear.glb",
+      "height": 1.3,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Ape form": {
+      "yaw": 0,
+      "tint": null,
+      "file": "models/form_ape.glb",
+      "height": 1.5,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Punch",
+        "cast": "Weapon",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Bull form": {
+      "file": "models/form_bull.glb",
+      "height": 1.25,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack_Headbutt",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Snake form": {
+      "file": "models/form_snake.glb",
+      "height": 0.9,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Snake_Idle",
+        "walk": "Snake_Walk",
+        "attack": "Snake_Attack",
+        "cast": "Snake_Jump"
+      }
+    },
+    "Beetle form": {
+      "file": "models/form_spider.glb",
+      "height": 0.85,
+      "yaw": 0,
+      "tint": "#7fa0ff",
+      "clips": {
+        "idle": "Spider_Idle",
+        "walk": "Spider_Walk",
+        "attack": "Spider_Attack",
+        "cast": "Spider_Jump",
+        "death": "Spider_Death"
+      }
+    },
+    "Mantis form": {
+      "file": "models/form_spider.glb",
+      "height": 1,
+      "yaw": 0,
+      "tint": "#a8ff7a",
+      "clips": {
+        "idle": "Spider_Idle",
+        "walk": "Spider_Walk",
+        "attack": "Spider_Attack",
+        "cast": "Spider_Jump",
+        "death": "Spider_Death"
+      }
+    },
+    "Scorpion form": {
+      "file": "models/form_spider.glb",
+      "height": 0.85,
+      "yaw": 0,
+      "tint": "#ffb070",
+      "clips": {
+        "idle": "Spider_Idle",
+        "walk": "Spider_Walk",
+        "attack": "Spider_Attack",
+        "cast": "Spider_Jump",
+        "death": "Spider_Death"
+      }
+    },
+    "Triceratops form": {
+      "file": "models/form_bull.glb",
+      "height": 1.6,
+      "yaw": 0,
+      "tint": "#a8c88a",
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walk",
+        "attack": "Attack_Headbutt",
+        "cast": "Gallop_Jump",
+        "hit": "Idle_HitReact_Left",
+        "death": "Death"
+      }
+    },
+    "Tyrannosaurus form": {
+      "file": "models/form_trex.glb",
+      "height": 1.9,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "TRex_Idle",
+        "walk": "TRex_Walk",
+        "attack": "TRex_Attack",
+        "cast": "TRex_Jump",
+        "death": "TRex_Death"
+      }
+    },
+    "Deinonychus form": {
+      "file": "models/form_raptor.glb",
+      "height": 1.25,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Velociraptor_Idle",
+        "walk": "Velociraptor_Walk",
+        "attack": "Velociraptor_Attack",
+        "cast": "Velociraptor_Jump",
+        "death": "Velociraptor_Death"
+      }
+    },
+    "Stegosaurus form": {
+      "file": "models/form_raptor.glb",
+      "height": 1.6,
+      "yaw": 0,
+      "tint": "#a8d89a",
+      "clips": {
+        "idle": "Velociraptor_Idle",
+        "walk": "Velociraptor_Walk",
+        "attack": "Velociraptor_Attack",
+        "cast": "Velociraptor_Jump",
+        "death": "Velociraptor_Death"
+      }
+    },
+    "Bat form": {
+      "file": "models/form_bat.glb",
+      "height": 1.35,
+      "yaw": 0,
+      "tint": null,
+      "clips": {
+        "idle": "Bat_Flying",
+        "walk": "Bat_Flying",
+        "attack": "Bat_Attack",
+        "cast": "Bat_Attack2",
+        "hit": "Bat_Hit",
+        "death": "Bat_Death"
+      }
+    },
+    "Eagle form": {
+      "file": "models/form_bat.glb",
+      "height": 1.35,
+      "yaw": 0,
+      "tint": "#ffd9a0",
+      "clips": {
+        "idle": "Bat_Flying",
+        "walk": "Bat_Flying",
+        "attack": "Bat_Attack",
+        "cast": "Bat_Attack2",
+        "hit": "Bat_Hit",
+        "death": "Bat_Death"
+      }
+    },
+    "Earth Elemental form": {
+      "yaw": 0,
+      "tint": "#d0a878",
+      "file": "models/stone_giant.glb",
+      "height": 1.8,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Fire Elemental form": {
+      "yaw": 0,
+      "tint": "#ff7a2a",
+      "file": "models/form_whirl.glb",
+      "height": 1.6,
+      "clips": {
+        "idle": "Flying_Idle",
+        "walk": "Fast_Flying",
+        "attack": "Punch",
+        "cast": "Headbutt",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Water Elemental form": {
+      "yaw": 0,
+      "tint": "#4fa4ff",
+      "file": "models/form_whirl.glb",
+      "height": 1.6,
+      "clips": {
+        "idle": "Flying_Idle",
+        "walk": "Fast_Flying",
+        "attack": "Punch",
+        "cast": "Headbutt",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Air Elemental form": {
+      "yaw": 0,
+      "tint": "#e4f6ff",
+      "file": "models/form_whirl.glb",
+      "height": 1.6,
+      "clips": {
+        "idle": "Flying_Idle",
+        "walk": "Fast_Flying",
+        "attack": "Punch",
+        "cast": "Headbutt",
+        "hit": "HitReact",
+        "death": "Death"
+      }
+    },
+    "Arboreal form": {
+      "yaw": 0,
+      "tint": "#8fc060",
+      "file": "models/stone_giant.glb",
+      "height": 2.1,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Flytrap form": {
+      "yaw": 0,
+      "tint": "#e58aa8",
+      "file": "models/form_snake.glb",
+      "height": 1.2,
+      "clips": {
+        "idle": "Snake_Idle",
+        "walk": "Snake_Walk",
+        "attack": "Snake_Attack",
+        "cast": "Snake_Jump"
       }
     }
   },

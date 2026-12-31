@@ -1,8 +1,9 @@
-import { type Builds, Encounter } from '../../src/rules/encounter';
+import { type Build, type Builds, Encounter } from '../../src/rules/encounter';
 import { featsFor, validateSelection } from '../../src/rules/feats';
 import type { BattleMap } from '../../src/rules/grid';
 import { defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
-import { CLASS_NAMES } from '../../src/rules/types';
+import { cantripChoices, cantripsFor, isCaster, slotsFor, spellsFor } from '../../src/rules/spells';
+import { CLASS_NAMES, PARTY_SIZE } from '../../src/rules/types';
 
 export const MAPS = Object.values(import.meta.glob<BattleMap>('../../src/data/maps/*.json', { eager: true, import: 'default' }));
 
@@ -17,7 +18,24 @@ export function chooser(seed: number): (count: number) => number {
   };
 }
 
-/** Random legal subclasses and feats for the whole party. */
+/** Five different classes. */
+export function randomParty(pick: (count: number) => number): string[] {
+  const left: string[] = [...CLASS_NAMES];
+  return Array.from({ length: PARTY_SIZE }, () => left.splice(pick(left.length), 1)[0]);
+}
+
+/** Random spells for every slot, and random cantrips. */
+function randomSpells(name: string, level: number, subclass: string, pick: (count: number) => number): Pick<Build, 'spells' | 'cantrips'> {
+  if (!isCaster(name)) return {};
+  const spells = Object.fromEntries(Object.entries(slotsFor(name, level, subclass)).map(([rank, count]) => {
+    const pool = spellsFor(name, Number(rank));
+    return [rank, Array.from({ length: count }, () => pool[pick(pool.length)].name)];
+  }));
+  const pool = cantripsFor(name).map(s => s.name);
+  return { spells, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name)) }, () => pool.splice(pick(pool.length), 1)[0]) };
+}
+
+/** Random legal subclasses, feats and spells for every class. */
 export function randomBuilds(level: number, pick: (count: number) => number): Builds {
   return Object.fromEntries(CLASS_NAMES.map(name => {
     const subclasses = SUBCLASSES[name];
@@ -27,7 +45,7 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
     const pool = featsFor(name, level).map(f => ({ f, key: pick(1000) + f.level * 60 })).sort((a, b) => b.key - a.key).map(x => x.f.name);
     for (let pass = 0; pass < 2; pass++)
       for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass).valid) feats.push(feat);
-    return [name, { subclass, feats }];
+    return [name, { subclass, feats, ...randomSpells(name, level, subclass, pick) }];
   }));
 }
 
@@ -67,7 +85,7 @@ export function faults(battle: Encounter): string[] {
     if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
     squares.set(u.at, u.name);
   }
-  for (const pool of [battle.cleric, battle.magus, battle.wizard]) if (pool.focus < 0) found.push('negative Focus Points');
+  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid]) if (pool.focus < 0) found.push('negative Focus Points');
   if (battle.actions < 0) found.push(`${battle.actions} actions`);
   if (battle.index < 0 || battle.index >= battle.order.length) found.push('no active combatant');
   if (battle.history.some(line => /undefined|NaN|null/.test(line))) found.push(`bad log line: ${battle.history.find(line => /undefined|NaN|null/.test(line))}`);

@@ -80,8 +80,11 @@ export const findFeat = (className: string, name: string) => FEATS.find(f => f.c
 
 /** The levels at which a class has gained a class feat. */
 export function featSlots(className: string, level: number): number[] {
-  const slots = className === 'Guardian' || className === 'Investigator' ? [1, 2, 4, 6, 8, 10] : [2, 4, 6, 8, 10];
-  return slots.filter(slot => slot <= level);
+  const early = ['Guardian', 'Investigator', 'Fighter', 'Rogue'].includes(className) ? [1] : [];
+  const slots = [...early, 2, 4, 6, 8, 10].filter(slot => slot <= level);
+  // Combat Flexibility: a Fighter can use one more feat of up to 8th level each day.
+  if (className === 'Fighter' && level >= 9) slots.splice(slots.indexOf(8), 0, 8);
+  return slots;
 }
 
 const SUGGESTED: Record<string, string[]> = {
@@ -100,6 +103,22 @@ const SUGGESTED_FOR: Record<string, string[]> = {
   'Sparkling Targe': ['Force Fang', 'Emergency Targe', 'Spell Retaliation', 'Capture Magic', 'Dazzling Block'],
   'Starlit Span': ['Familiar', "Striker's Scroll", 'Spell Retaliation', 'Standby Spell', 'Meteoric Spellstrike'],
   'Twisting Tree': ['Force Fang', 'Student of the Staff', 'Reactive Strike', 'Fused Staff', 'Lunging Spellstrike'],
+  'Sword and shield': ['Reactive Shield', 'Aggressive Block', 'Shielded Stride', 'Shield Warden', 'Quick Shield Block', 'Reflexive Shield', 'Tactical Reflexes'],
+  Greatsword: ['Vicious Swing', 'Intimidating Strike', 'Slam Down', 'Furious Focus', 'Positioning Assault', 'Advantageous Assault', 'Crashing Slam'],
+  'Twin blades': ['Double Slice', 'Intimidating Strike', 'Twin Parry', 'Shatter Defenses', 'Disorienting Opening', 'Blind-Fight', 'Agile Grace'],
+  'Free hand': ['Snagging Strike', 'Combat Grab', 'Dual-Handed Assault', 'Dazing Blow', 'Disorienting Opening', 'Advantageous Assault', 'Tactical Reflexes'],
+  Polearm: ['Vicious Swing', 'Sleek Reposition', 'Slam Down', 'Spear Dancer', 'Disorienting Opening', 'Furious Focus', 'Tactical Reflexes'],
+  Archer: ['Point Blank Stance', 'Assisting Shot', 'Double Shot', 'Triple Shot', 'Mobile Shot Stance', 'Incredible Aim', 'Debilitating Shot'],
+  Thief: ['Twin Feint', 'Mobility', 'Dread Striker', 'Gang Up', 'Opportune Backstab', 'Precise Debilitations'],
+  Scoundrel: ['Nimble Dodge', 'Distracting Feint', 'Dread Striker', 'Skirmish Strike', 'Opportune Backstab', 'Tactical Debilitations'],
+  Ruffian: ["You're Next", 'Brutal Beating', 'Dread Striker', 'Gang Up', 'Opportune Backstab', 'Vicious Debilitations'],
+  Mastermind: ['Nimble Dodge', 'Mobility', 'Poison Weapon', 'Analyze Weakness', 'Sly Striker', 'Methodical Debilitations'],
+  Storm: ['Reach Spell', 'Snowdrift Spell', 'Storm Retribution', 'Wind Caller', 'Thunderclap Spell'],
+  Untamed: ['Order Explorer (Stone)', 'Rip and Tear', 'Insect Shape', 'Ferocious Shape', 'Elemental Shape'],
+  Leaf: ['Reach Spell', 'Forest Passage', 'Grown of Oak', 'Floral Restoration', 'Plant Shape'],
+  Flame: ['Widen Spell', 'Fire Resistance', 'Advanced Elemental Spell', 'Fiery Retort', 'Steady Spellcasting'],
+  Stone: ['Reach Spell', 'Order Explorer (Storm)', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Harden Flesh'],
+  Wave: ['Reach Spell', 'Widen Spell', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Current Spell'],
   'Twofold Tine': ['Force Fang', 'Running Recharge', 'Reactive Strike', 'Capture Magic', 'Split Spellstrike'],
 };
 
@@ -128,6 +147,17 @@ export function defaultFeatures(className: string, level: number, subclass = def
       features.push('Focus Pool', 'Trained in Arcana');
       if (level >= 3) features.push('Expert in Deception');
       break;
+    case 'Fighter':
+      features.push('Trained in Athletics');
+      if (level >= 7) features.push('Master in Perception');
+      break;
+    case 'Rogue':
+      features.push(`${subclass} racket`, 'Trained in Athletics', 'Trained in Deception', 'Trained in Intimidation', 'Trained in Stealth');
+      if (level >= 5) features.push('Sneak attack 2d6');
+      if (level >= 7) features.push('Master in Perception');
+      if (level >= 2 && subclass === 'Ruffian') features.push('Expert in Intimidation');
+      break;
+    case 'Druid': features.push(`${subclass} order`, 'Trained in Intimidation'); if (subclass === 'Storm') features.push('Tempest Surge'); break;
   }
   return features;
 }
@@ -140,10 +170,12 @@ function hasFeature(owned: string[], required: string): boolean {
 /** Why a feat cannot be taken, or null when it can. */
 function unmetPrerequisite(feat: Feat, level: number, otherFeats: string[], features: string[]): string | null {
   if (level < feat.level) return `Requires level ${feat.level} (current level ${level}).`;
-  for (const name of feat.requiredFeats)
-    if (!otherFeats.includes(name) && !hasFeature(features, name)) return `Requires feat: ${name}.`;
-  for (const name of feat.requiredFeatures)
-    if (!hasFeature(features, name)) return `Requires feature or proficiency: ${name}.`;
+  // A prerequisite such as "A|B" is met by either.
+  const any = (names: string, test: (name: string) => boolean) => names.split('|').some(test);
+  for (const names of feat.requiredFeats)
+    if (!any(names, name => otherFeats.includes(name) || hasFeature(features, name))) return `Requires feat: ${names.replaceAll('|', ' or ')}.`;
+  for (const names of feat.requiredFeatures)
+    if (!any(names, name => hasFeature(features, name))) return `Requires feature or proficiency: ${names.replaceAll('|', ' or ')}.`;
   return null;
 }
 
@@ -169,6 +201,13 @@ export function validateSelection(className: string, level: number, names: strin
     free.splice(slot, 1);
   }
   const features = defaultFeatures(className, level, subclass);
+  if (className === 'Druid') for (const { name } of feats) {
+    // Joining another order counts as belonging to it.
+    const order = name.match(/^Order Explorer \((.+)\)$/)?.[1];
+    if (order === subclass) errors.push(`${name}: you already belong to that order.`);
+    if (order) features.push(`${order} order`);
+    if (name === 'Order Magic (Storm)') features.push('Tempest Surge');
+  }
   for (const feat of feats) {
     const reason = unmetPrerequisite(feat, level, feats.filter(f => f !== feat).map(f => f.name), features);
     if (reason) errors.push(`${feat.name}: ${reason}`);

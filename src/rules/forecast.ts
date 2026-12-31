@@ -2,7 +2,7 @@ import { Degree, resolveCheck } from './checks';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { Square } from './grid';
-import { getPrepared, tryMatchPrepared } from './spells';
+import { findSpell } from './spells';
 
 /** What an action would need, worked out without touching the battle or its dice. */
 export interface Forecast {
@@ -49,9 +49,8 @@ export function cloneBattle(battle: Encounter): Encounter {
 
 function rollerOf(battle: Encounter, actor: Combatant, name: string): Forecast['kind'] {
   if (name === 'Electric Arc' || name === 'Frostbite' || /^(Daze|Void Warp|Rebuke Death|Cast Down)/.test(name)) return 'save';
-  const match = tryMatchPrepared(getPrepared(battle, actor), actor, name.replace(/^(Bonded|Split|Scroll): /, ''));
-  if (!match) return 'attack';
-  return match.entry.spell.defense === 'SpellAttack' ? 'attack' : 'save';
+  const match = actor.hostile ? null : findSpell(battle, name);
+  return !match || match.spell.defense === 'SpellAttack' ? 'attack' : 'save';
 }
 
 /** The first roll an action would make against its target, or null when it needs none. */

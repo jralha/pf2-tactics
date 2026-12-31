@@ -3075,5 +3075,2965 @@
       "combatRule": "Prepares 2 free temporary arcane scrolls each day for extra combat casting.",
       "temporaryScrollSlots": 2
     }
+  },
+  {
+    "className": "Fighter",
+    "name": "Combat Assessment",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Fighter"
+    ],
+    "description": "Strike a foe in melee, then Recall Knowledge about it if you hit. A critical hit adds +2. Once per creature.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4768",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike a foe in melee, then Recall Knowledge about it if you hit. A critical hit adds +2. Once per creature.",
+      "grantsAction": "Combat Assessment"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Double Slice",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Strike one foe with both weapons without a penalty on the second, and add the damage together.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4769",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike one foe with both weapons without a penalty on the second, and add the damage together.",
+      "grantsAction": "Double Slice"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Exacting Strike",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike that does not raise your multiple attack penalty when it misses.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4770",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike that does not raise your multiple attack penalty when it misses.",
+      "grantsAction": "Exacting Strike"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Point Blank Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Stance"
+    ],
+    "description": "Stance. +2 damage with your bow within its first range increment.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4771",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. +2 damage with your bow within its first range increment.",
+      "grantsAction": "Point Blank Stance"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Reactive Shield",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "Raise your shield as a reaction when a melee hit would otherwise land.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4772",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Raise your shield as a reaction when a melee hit would otherwise land.",
+      "grantsAction": "Reactive Shield"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Snagging Strike",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Strike with a hand free. A hit leaves the foe off-guard until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4773",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike with a hand free. A hit leaves the foe off-guard until your next turn.",
+      "grantsAction": "Snagging Strike"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Sudden Charge",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Barbarian",
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "Stride twice and Strike. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4774",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Stride twice and Strike. Flourish.",
+      "grantsAction": "Sudden Charge"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Vicious Swing",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "One Strike with an extra weapon die, or two at level 10. It counts as two attacks. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4775",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "One Strike with an extra weapon die, or two at level 10. It counts as two attacks. Flourish.",
+      "grantsAction": "Vicious Swing"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Aggressive Block",
+    "level": 2,
+    "actionCost": "Free",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "After you Shield Block an adjacent foe of your size, push it 5 feet. It is off-guard if it cannot move.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4776",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After you Shield Block an adjacent foe of your size, push it 5 feet. It is off-guard if it cannot move."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Assisting Shot",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later shot that helps the next ally to attack the same foe: +1, or +2 on a critical hit.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4777",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later shot that helps the next ally to attack the same foe: +1, or +2 on a critical hit.",
+      "grantsAction": "Assisting Shot"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Brutish Shove",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later two-handed Strike that also pushes the foe 5 feet and leaves it off-guard, even on a miss.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4779",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later two-handed Strike that also pushes the foe 5 feet and leaves it off-guard, even on a miss.",
+      "grantsAction": "Brutish Shove"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Combat Grab",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike with a hand free. A hit grabs the foe until the end of your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4780",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike with a hand free. A hit grabs the foe until the end of your next turn.",
+      "grantsAction": "Combat Grab"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Dueling Parry (Fighter)",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "With one weapon and a hand free, gain +2 AC until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4781",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "With one weapon and a hand free, gain +2 AC until your next turn.",
+      "grantsAction": "Dueling Parry"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Intimidating Strike",
+    "level": 2,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Barbarian",
+      "Emotion",
+      "Fear",
+      "Fighter",
+      "Mental"
+    ],
+    "description": "A Strike that frightens the foe 1 if it deals damage, or 2 on a critical hit.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4782",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A Strike that frightens the foe 1 if it deals damage, or 2 on a critical hit.",
+      "grantsAction": "Intimidating Strike"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Lunge",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Strike with 5 feet more reach.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 142",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4784",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike with 5 feet more reach.",
+      "grantsAction": "Lunge"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Sleek Reposition",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later polearm Strike that moves the foe 5 feet, or 10 on a critical hit. A miss leaves it off-guard this turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4786",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later polearm Strike that moves the foe 5 feet, or 10 on a critical hit. A miss leaves it off-guard this turn.",
+      "grantsAction": "Sleek Reposition"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Blind-Fight",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Investigator",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Concealed foes no longer need a flat check, and hidden ones need only DC 5.",
+    "prerequisiteText": "master in Perception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Perception"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4809",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Concealed foes no longer need a flat check, and hidden ones need only DC 5."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Double Shot",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "Shoot two foes at −2, and count both attacks only afterwards. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4788",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Shoot two foes at −2, and count both attacks only afterwards. Flourish.",
+      "grantsAction": "Double Shot"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Dual-Handed Assault",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "Grip your longsword in both hands for one Strike with a d10. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4789",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Grip your longsword in both hands for one Strike with a d10. Flourish.",
+      "grantsAction": "Dual-Handed Assault"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Parting Shot",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Step back, then shoot. The foe is off-guard to the shot.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4790",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Step back, then shoot. The foe is off-guard to the shot.",
+      "grantsAction": "Parting Shot"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Powerful Shove",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Shove foes up to two sizes larger, and hurt a foe that hits an obstacle.",
+    "prerequisiteText": "Aggressive Block or Brutish Shove",
+    "requiredFeats": [
+      "Aggressive Block|Brutish Shove"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4791",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Shove foes up to two sizes larger, and hurt a foe that hits an obstacle."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Quick Reversal",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Flourish",
+      "Press"
+    ],
+    "description": "When flanked, Strike both flankers with the same penalty. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4792",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "When flanked, Strike both flankers with the same penalty. Flourish.",
+      "grantsAction": "Quick Reversal"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Shielded Stride",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "With your shield raised, moving up to half your Speed provokes no reactions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4793",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "With your shield raised, moving up to half your Speed provokes no reactions."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Slam Down",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "Strike, then Trip the foe if it took damage. Flourish.",
+    "prerequisiteText": "Trained in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Athletics"
+    ],
+    "sourceBook": "Player Core pg. 143",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4794",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike, then Trip the foe if it took damage. Flourish.",
+      "grantsAction": "Slam Down"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Swipe",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Barbarian",
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "One swing at two foes beside each other. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 144",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4795",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "One swing at two foes beside each other. Flourish.",
+      "grantsAction": "Swipe"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Twin Parry",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Ranger"
+    ],
+    "description": "With a weapon in each hand, gain +1 AC until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 144",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4796",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "With a weapon in each hand, gain +1 AC until your next turn.",
+      "grantsAction": "Twin Parry"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Advantageous Assault",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike at a grabbed or prone foe that deals extra damage equal to your weapon dice, even on a miss.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 144",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4798",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike at a grabbed or prone foe that deals extra damage equal to your weapon dice, even on a miss.",
+      "grantsAction": "Advantageous Assault"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Dazing Blow",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike at a foe you have grabbed. A hit forces a Fortitude save against being stunned.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 144",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4799",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike at a foe you have grabbed. A hit forces a Fortitude save against being stunned.",
+      "grantsAction": "Dazing Blow"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Furious Focus",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Vicious Swing counts as only one attack while you use a two-handed weapon.",
+    "prerequisiteText": "Vicious Swing",
+    "requiredFeats": [
+      "Vicious Swing"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4801",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Vicious Swing counts as only one attack while you use a two-handed weapon."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Guardian's Deflection (Fighter)",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "With one weapon and a hand free, give an ally in your reach +2 AC when that turns a hit aside.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4802",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "With one weapon and a hand free, give an ally in your reach +2 AC when that turns a hit aside.",
+      "grantsAction": "Guardian's Deflection"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Reflexive Shield",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "Your raised shield also adds its bonus to Reflex saves.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4803",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your raised shield also adds its bonus to Reflex saves."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Shatter Defenses",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike at a frightened foe that leaves it off-guard while its fear lasts.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4806",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike at a frightened foe that leaves it off-guard while its fear lasts.",
+      "grantsAction": "Shatter Defenses"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Shield Warden",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Commander",
+      "Fighter"
+    ],
+    "description": "Use Shield Block for an ally beside you.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4807",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Use Shield Block for an ally beside you."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Spear Dancer",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Strike with a polearm, then Step for free.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 67",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7268",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike with a polearm, then Step for free.",
+      "grantsAction": "Spear Dancer"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Triple Shot",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Double Shot can hit one foe twice, and you can spend three actions on three shots at −4.",
+    "prerequisiteText": "Double Shot",
+    "requiredFeats": [
+      "Double Shot"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4808",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Double Shot can hit one foe twice, and you can spend three actions on three shots at −4."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Disorienting Opening",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "A foe hit by your Reactive Strike is off-guard until your next turn.",
+    "prerequisiteText": "Reactive Strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Reactive Strike"
+    ],
+    "sourceBook": "Player Core pg. 146",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4810",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A foe hit by your Reactive Strike is off-guard until your next turn."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Dueling Riposte",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "While you use Dueling Parry, Strike a foe that critically misses you.",
+    "prerequisiteText": "Dueling Parry (Fighter)",
+    "requiredFeats": [
+      "Dueling Parry (Fighter)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 146",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4811",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "While you use Dueling Parry, Strike a foe that critically misses you.",
+      "grantsAction": "Dueling Riposte"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Incredible Aim",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Concentrate",
+      "Fighter"
+    ],
+    "description": "One careful shot at +2.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 146",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4813",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "One careful shot at +2.",
+      "grantsAction": "Incredible Aim"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Mobile Shot Stance",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Stance"
+    ],
+    "description": "Stance. Shooting beside foes provokes no reactions, and you can make Reactive Strikes with your bow.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 146",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4814",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Shooting beside foes provokes no reactions, and you can make Reactive Strikes with your bow.",
+      "grantsAction": "Mobile Shot Stance"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Positioning Assault",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "A two-handed Strike that moves the foe 5 feet within your reach. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 146",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4815",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A two-handed Strike that moves the foe 5 feet within your reach. Flourish.",
+      "grantsAction": "Positioning Assault"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Quick Shield Block",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Fighter"
+    ],
+    "description": "Gain an extra reaction each turn, only for Shield Block.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4816",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gain an extra reaction each turn, only for Shield Block."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Resounding Bravery",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "A critical success on a Will save grants +1 to saves and temporary HP, doubled against fear.",
+    "prerequisiteText": "bravery",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Bravery"
+    ],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4817",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A critical success on a Will save grants +1 to saves and temporary HP, doubled against fear."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Agile Grace",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Agile weapons take −3 and −6 for further attacks rather than −4 and −8.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4819",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Agile weapons take −3 and −6 for further attacks rather than −4 and −8."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Certain Strike",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Press"
+    ],
+    "description": "A second or later Strike that still deals its flat damage on a miss.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4820",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A second or later Strike that still deals its flat damage on a miss.",
+      "grantsAction": "Certain Strike"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Crashing Slam",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Slam Down trips automatically and deals critical Trip damage.",
+    "prerequisiteText": "Slam Down",
+    "requiredFeats": [
+      "Slam Down"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4821",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Slam Down trips automatically and deals critical Trip damage."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Cut from the Air",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "+4 AC against one ranged Strike you can see coming.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4822",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "+4 AC against one ranged Strike you can see coming.",
+      "grantsAction": "Cut from the Air"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Debilitating Shot",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fighter",
+      "Flourish"
+    ],
+    "description": "A shot that slows the foe 1 for its next turn if it deals damage. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4823",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A shot that slows the foe 1 for its next turn if it deals damage. Flourish.",
+      "grantsAction": "Debilitating Shot"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Disruptive Stance",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Stance"
+    ],
+    "description": "Stance. Your Reactive Strikes disrupt spells on any hit, not only a critical one.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4825",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Your Reactive Strikes disrupt spells on any hit, not only a critical one.",
+      "grantsAction": "Disruptive Stance"
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Fearsome Brute",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "+2 damage for each point of frightened the foe has.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 147",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4826",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+2 damage for each point of frightened the foe has."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Tactical Reflexes",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter"
+    ],
+    "description": "Gain an extra reaction each turn, only for Reactive Strike.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 148",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4830",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gain an extra reaction each turn, only for Reactive Strike."
+    }
+  },
+  {
+    "className": "Fighter",
+    "name": "Twin Riposte",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fighter",
+      "Ranger"
+    ],
+    "description": "While you use Twin Parry, Strike a foe that critically misses you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 148",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4831",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "While you use Twin Parry, Strike a foe that critically misses you.",
+      "grantsAction": "Twin Riposte"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Nimble Dodge",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "+2 AC against the first attack at you each round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 169",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4916",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "+2 AC against the first attack at you each round.",
+      "grantsAction": "Nimble Dodge"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Overextending Feint",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "A foe you Feint also takes −2 to its next attack against you, or to all of them on a critical success.",
+    "prerequisiteText": "Trained in Deception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Deception"
+    ],
+    "sourceBook": "Player Core pg. 169",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4917",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A foe you Feint also takes −2 to its next attack against you, or to all of them on a critical success."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Tumble Behind (Rogue)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "After you Tumble Through, the foe is off-guard to your next attack this turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 170",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4920",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After you Tumble Through, the foe is off-guard to your next attack this turn."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Twin Feint",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Strike one foe with each weapon. It is off-guard to the second.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 170",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4921",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike one foe with each weapon. It is off-guard to the second.",
+      "grantsAction": "Twin Feint"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "You're Next",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Emotion",
+      "Fear",
+      "Mental",
+      "Rogue",
+      "Swashbuckler",
+      "Visual"
+    ],
+    "description": "After felling a foe, Demoralize the nearest one within 60 feet at +2.",
+    "prerequisiteText": "Trained in Intimidation",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Intimidation"
+    ],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4922",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "After felling a foe, Demoralize the nearest one within 60 feet at +2.",
+      "grantsAction": "You're Next"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Brutal Beating",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Emotion",
+      "Fear",
+      "Mental",
+      "Rogue"
+    ],
+    "description": "Critical hits that deal damage also frighten the foe 1.",
+    "prerequisiteText": "ruffian racket",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Ruffian racket"
+    ],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4923",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Critical hits that deal damage also frighten the foe 1."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Distracting Feint",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "A foe off-guard from your Feint also takes −2 to Reflex saves.",
+    "prerequisiteText": "scoundrel racket",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Scoundrel racket"
+    ],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4925",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A foe off-guard from your Feint also takes −2 to Reflex saves."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Mobility",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Moving up to half your Speed provokes no reactions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4926",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Moving up to half your Speed provokes no reactions."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Unbalancing Blow",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "A foe you critically hit is off-guard to you until the end of your next turn.",
+    "prerequisiteText": "thief racket",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Thief racket"
+    ],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4928",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A foe you critically hit is off-guard to you until the end of your next turn."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Underhanded Assault",
+    "level": 2,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Sneak up to half your Speed to a foe beside an ally. If Stealth beats its Perception, Strike it off-guard.",
+    "prerequisiteText": "Trained in Stealth",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Stealth"
+    ],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4929",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Sneak up to half your Speed to a foe beside an ally. If Stealth beats its Perception, Strike it off-guard.",
+      "grantsAction": "Underhanded Assault"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Dread Striker",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Frightened foes are off-guard to you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4930",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Frightened foes are off-guard to you."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Head Stomp",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Kick a prone foe. A hit leaves it stupefied 1 and off-guard until the end of your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4931",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Kick a prone foe. A hit leaves it stupefied 1 and off-guard until the end of your next turn.",
+      "grantsAction": "Head Stomp"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Poison Weapon",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Manipulate",
+      "Rogue"
+    ],
+    "description": "Your next hit deals 1d4 extra poison damage. One dose per level each battle. A critical miss wastes it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4933",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Your next hit deals 1d4 extra poison damage. One dose per level each battle. A critical miss wastes it.",
+      "grantsAction": "Poison Weapon"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Predictable!",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Read a foe with Perception. Success grants +1 AC against it and to one save, or +2 on a critical success.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 171",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4934",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Read a foe with Perception. Success grants +1 AC against it and to one save, or +2 on a critical success.",
+      "grantsAction": "Predictable!"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "The Harder They Fall (Rogue)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Tripping an off-guard foe deals 1d6 damage, plus sneak attack damage on a critical success.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 172",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4938",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Tripping an off-guard foe deals 1d6 damage, plus sneak attack damage on a critical success."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Twin Distraction",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "If both Twin Feint Strikes deal damage, the foe must succeed at a Will save or be stupefied 1.",
+    "prerequisiteText": "Twin Feint",
+    "requiredFeats": [
+      "Twin Feint"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 172",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4939",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "If both Twin Feint Strikes deal damage, the foe must succeed at a Will save or be stupefied 1."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Analyze Weakness",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Study a foe you identified with Recall Knowledge. Your next sneak attack on it this turn deals 2d6 more.",
+    "prerequisiteText": "sneak attack 2d6",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Sneak attack 2d6"
+    ],
+    "sourceBook": "Player Core pg. 172",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4940",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Study a foe you identified with Recall Knowledge. Your next sneak attack on it this turn deals 2d6 more.",
+      "grantsAction": "Analyze Weakness"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Gang Up",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "You and an ally flank any foe you can both reach, wherever you stand.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 172",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4943",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You and an ally flank any foe you can both reach, wherever you stand."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Light Step",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Ignore difficult terrain.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 173",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4944",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Ignore difficult terrain."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Shove Down",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Free action after a successful Shove. Trip the same foe.",
+    "prerequisiteText": "Trained in Athletics",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Athletics"
+    ],
+    "sourceBook": "Player Core pg. 173",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4945",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Free action after a successful Shove. Trip the same foe.",
+      "grantsAction": "Shove Down"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Skirmish Strike",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Flourish",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Strike, then Step for free. Flourish.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 160",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4880",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike, then Step for free. Flourish.",
+      "grantsAction": "Skirmish Strike"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Twist The Knife",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "After a melee sneak attack, the wound bleeds for 1 per sneak attack die.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 173",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4947",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "After a melee sneak attack, the wound bleeds for 1 per sneak attack die.",
+      "grantsAction": "Twist The Knife"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Blind-Fight",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Investigator",
+      "Ranger",
+      "Rogue"
+    ],
+    "description": "Concealed foes no longer need a flat check, and hidden ones need only DC 5.",
+    "prerequisiteText": "master in Perception",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Master in Perception"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4809",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Concealed foes no longer need a flat check, and hidden ones need only DC 5."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Improved Poison Weapon",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Poison Weapon deals 2d4, and a critical miss does not waste it.",
+    "prerequisiteText": "Poison Weapon",
+    "requiredFeats": [
+      "Poison Weapon"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 173",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4951",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Poison Weapon deals 2d4, and a critical miss does not waste it."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Nimble Roll",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Nimble Dodge can also add +2 to a Reflex save. The Stride it allows afterwards is left out.",
+    "prerequisiteText": "Nimble Dodge",
+    "requiredFeats": [
+      "Nimble Dodge"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 173",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4953",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Nimble Dodge can also add +2 to a Reflex save. The Stride it allows afterwards is left out."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Opportune Backstab",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "When an ally hits a foe in your reach in melee, Strike it too.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 174",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4954",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When an ally hits a foe in your reach in melee, Strike it too.",
+      "grantsAction": "Opportune Backstab"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Sidestep",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "When a Strike misses you, it is rerolled against another foe beside you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 174",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4957",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When a Strike misses you, it is rerolled against another foe beside you.",
+      "grantsAction": "Sidestep"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Sly Striker",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Deal 1d6 precision damage even to foes that are not off-guard.",
+    "prerequisiteText": "sneak attack",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Sneak Attack"
+    ],
+    "sourceBook": "Player Core pg. 174",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4958",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Deal 1d6 precision damage even to foes that are not off-guard."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Dazzling Display",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fighter",
+      "Ranger",
+      "Rogue",
+      "Swashbuckler"
+    ],
+    "description": "Demoralize every foe within 30 feet, once per creature.",
+    "prerequisiteText": "Expert in Intimidation",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Expert in Intimidation"
+    ],
+    "sourceBook": "Firebrands pg. 77",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4131",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Demoralize every foe within 30 feet, once per creature.",
+      "grantsAction": "Dazzling Display"
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Methodical Debilitations",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Debilitating Strike can also stop the foe from flanking. Its rule on cover and shields is left out.",
+    "prerequisiteText": "mastermind racket; Debilitating Strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Mastermind racket",
+      "Debilitating Strike"
+    ],
+    "sourceBook": "Player Core pg. 175",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4961",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Debilitating Strike can also stop the foe from flanking. Its rule on cover and shields is left out."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Nimble Strike",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "After Nimble Dodge, make a melee Strike against the attacker.",
+    "prerequisiteText": "Nimble Roll",
+    "requiredFeats": [
+      "Nimble Roll"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 175",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4962",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After Nimble Dodge, make a melee Strike against the attacker."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Precise Debilitations",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Debilitating Strike can also leave the foe off-guard, or open to 2d6 more precision damage from you.",
+    "prerequisiteText": "thief racket; Debilitating Strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Thief racket",
+      "Debilitating Strike"
+    ],
+    "sourceBook": "Player Core pg. 175",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4963",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Debilitating Strike can also leave the foe off-guard, or open to 2d6 more precision damage from you."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Tactical Debilitations",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Debilitating Strike can also take away the foe's reactions or stop it flanking.",
+    "prerequisiteText": "scoundrel racket; Debilitating Strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Scoundrel racket",
+      "Debilitating Strike"
+    ],
+    "sourceBook": "Player Core pg. 175",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4965",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Debilitating Strike can also take away the foe's reactions or stop it flanking."
+    }
+  },
+  {
+    "className": "Rogue",
+    "name": "Vicious Debilitations",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Rogue"
+    ],
+    "description": "Debilitating Strike can also make the foe weak to physical damage (5) or clumsy 1.",
+    "prerequisiteText": "ruffian racket; Debilitating Strike",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Ruffian racket",
+      "Debilitating Strike"
+    ],
+    "sourceBook": "Player Core pg. 175",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4966",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Debilitating Strike can also make the foe weak to physical damage (5) or clumsy 1."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Reach Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Concentrate",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Your next spell reaches 30 feet further.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4577",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next spell reaches 30 feet further.",
+      "grantsAction": "Reach Spell"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Widen Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Manipulate",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Your next burst, cone or line without a duration covers a larger area.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 128",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4715",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next burst, cone or line without a duration covers a larger area.",
+      "grantsAction": "Widen Spell"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Storm)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the storm order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the storm order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Untamed)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the untamed order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the untamed order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Leaf)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the leaf order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the leaf order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Flame)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the flame order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the flame order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Stone)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the stone order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the stone order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Explorer (Wave)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Join the wave order as well: gain its first feat and count as a member.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4718",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Join the wave order as well: gain its first feat and count as a member."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Poison Resistance",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Alchemist",
+      "Druid"
+    ],
+    "description": "Resist poison damage equal to half your level. The +1 to saves against poison is left out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4719",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Resist poison damage equal to half your level. The +1 to saves against poison is left out."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Brutal Crush",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Barbarian",
+      "Druid",
+      "Mental"
+    ],
+    "description": "After hitting with a bludgeoning natural attack, attack the same foe again. A hit leaves it stupefied 2 for a round.",
+    "prerequisiteText": "animal instinct or untamed order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Howl of the Wild pg. 56",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5399",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "After hitting with a bludgeoning natural attack, attack the same foe again. A hit leaves it stupefied 2 for a round.",
+      "grantsAction": "Brutal Crush"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Fire Resistance",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Resist fire damage equal to half your level.",
+    "prerequisiteText": "flame order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Flame order"
+    ],
+    "sourceBook": "Secrets of Magic pg. 199",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2973",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Resist fire damage equal to half your level."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Forest Passage",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Ignore difficult terrain made by plants.",
+    "prerequisiteText": "leaf order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Leaf order"
+    ],
+    "sourceBook": "Player Core pg. 130",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4722",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Ignore difficult terrain made by plants."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Storm)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the storm order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Storm)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the storm order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Untamed)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the untamed order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Untamed)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the untamed order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Leaf)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the leaf order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Leaf)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the leaf order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Flame)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the flame order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Flame)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the flame order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Stone)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the stone order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Stone)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the stone order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Order Magic (Wave)",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn the first order spell of the wave order.",
+    "prerequisiteText": "Order Explorer",
+    "requiredFeats": [
+      "Order Explorer (Wave)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4726",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn the first order spell of the wave order."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Rip and Tear",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Barbarian",
+      "Druid"
+    ],
+    "description": "After hitting with a piercing or slashing natural attack, attack the same foe again. A hit makes it bleed for 1d6.",
+    "prerequisiteText": "animal instinct or untamed order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Howl of the Wild pg. 56",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5401",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "After hitting with a piercing or slashing natural attack, attack the same foe again. A hit makes it bleed for 1d6.",
+      "grantsAction": "Rip and Tear"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Snowdrift Spell",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cold",
+      "Druid",
+      "Manipulate",
+      "Spellshape"
+    ],
+    "description": "Your next air, water or cold spell leaves snow around one target: difficult terrain until your next turn.",
+    "prerequisiteText": "storm order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Storm order"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4727",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next air, water or cold spell leaves snow around one target: difficult terrain until your next turn.",
+      "grantsAction": "Snowdrift Spell"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Advanced Elemental Spell",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn your order's advanced spell: Combustion, Stone Lance, Powerful Inhalation or Pulverizing Cascade.",
+    "prerequisiteText": "flame order, stone order, storm order, or wave order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Flame order|Stone order|Storm order|Wave order"
+    ],
+    "sourceBook": "Secrets of Magic pg. 199",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2976",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn your order's advanced spell: Combustion, Stone Lance, Powerful Inhalation or Pulverizing Cascade."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Current Spell",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Concentrate",
+      "Druid",
+      "Spellshape"
+    ],
+    "description": "Your next air or water spell also grants +1 AC until your next turn. The larger bonus against ranged attacks is left out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4728",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next air or water spell also grants +1 AC until your next turn. The larger bonus against ranged attacks is left out.",
+      "grantsAction": "Current Spell"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Grown of Oak",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Cast Oaken Resilience on yourself without a slot.",
+    "prerequisiteText": "leaf order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Leaf order"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4729",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Cast Oaken Resilience on yourself without a slot."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Insect Shape",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Untamed Form adds a beetle, mantis and scorpion, and Untamed Shift adds jaws.",
+    "prerequisiteText": "Untamed Form",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4730",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Untamed Form adds a beetle, mantis and scorpion, and Untamed Shift adds jaws."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Steady Spellcasting",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Druid",
+      "Necromancer",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "A DC 15 flat check keeps a spell that a reaction would disrupt.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4602",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A DC 15 flat check keeps a spell that a reaction would disrupt."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Storm Retribution",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Druid"
+    ],
+    "description": "When an adjacent foe critically hits you, answer with Tempest Surge and push it away. Costs a Focus Point.",
+    "prerequisiteText": "storm order; _tempest surge_ order spell",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Storm order",
+      "Tempest Surge"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4732",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When an adjacent foe critically hits you, answer with Tempest Surge and push it away. Costs a Focus Point.",
+      "grantsAction": "Storm Retribution"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Deimatic Display",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Demoralize every foe within 30 feet with one roll: +2 against animals and −2 against others.",
+    "prerequisiteText": "Trained in Intimidation",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trained in Intimidation"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4733",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Demoralize every foe within 30 feet with one roll: +2 against animals and −2 against others.",
+      "grantsAction": "Deimatic Display"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Ferocious Shape",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Untamed Form adds four dinosaurs.",
+    "prerequisiteText": "Untamed Form",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Player Core pg. 131",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4734",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Untamed Form adds four dinosaurs."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Fiery Retort",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Druid",
+      "Evocation",
+      "Fire"
+    ],
+    "description": "When an adjacent foe hits you, it takes fire damage equal to your level. Once a minute.",
+    "prerequisiteText": "flame order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Flame order"
+    ],
+    "sourceBook": "Secrets of Magic pg. 199",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2977",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When an adjacent foe hits you, it takes fire damage equal to your level. Once a minute.",
+      "grantsAction": "Fiery Retort"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Floral Restoration",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Healing",
+      "Vitality",
+      "Positive"
+    ],
+    "description": "Once per battle, regain 1 Focus Point and 4d8 HP, or 5d8 from level 9.",
+    "prerequisiteText": "leaf order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Leaf order"
+    ],
+    "sourceBook": "Player Core pg. 132",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4736",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Once per battle, regain 1 Focus Point and 4d8 HP, or 5d8 from level 9.",
+      "grantsAction": "Floral Restoration"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Soaring Shape",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Untamed Form adds a flying bat and eagle, and Untamed Shift adds wings.",
+    "prerequisiteText": "Untamed Form",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Player Core pg. 132",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4739",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Untamed Form adds a flying bat and eagle, and Untamed Shift adds wings."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Wind Caller",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Learn Stormwind Flight.",
+    "prerequisiteText": "storm order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Storm order"
+    ],
+    "sourceBook": "Player Core pg. 132",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4740",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Stormwind Flight."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Elemental Shape",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Untamed Form adds four elementals, and other shapes resist 5 fire.",
+    "prerequisiteText": "Untamed Form",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Untamed order"
+    ],
+    "sourceBook": "Player Core pg. 133",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4741",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Untamed Form adds four elementals, and other shapes resist 5 fire."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Harden Flesh",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Earth"
+    ],
+    "description": "Resist 3 physical damage until your next turn.",
+    "prerequisiteText": "stone order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Stone order"
+    ],
+    "sourceBook": "Secrets of Magic pg. 200",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2978",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Resist 3 physical damage until your next turn.",
+      "grantsAction": "Harden Flesh"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Healing Transformation",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Spellshape"
+    ],
+    "description": "Your next Untamed Form also restores 1d6 HP per rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 133",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4742",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next Untamed Form also restores 1d6 HP per rank.",
+      "grantsAction": "Healing Transformation"
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Plant Shape",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Druid"
+    ],
+    "description": "Untamed Form adds an arboreal and a flytrap, and other shapes resist 5 poison. Without Untamed Form, take one of these shapes once per battle.",
+    "prerequisiteText": "leaf order or Untamed Form",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Leaf order|Untamed order"
+    ],
+    "sourceBook": "Player Core pg. 133",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4744",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Untamed Form adds an arboreal and a flytrap, and other shapes resist 5 poison. Without Untamed Form, take one of these shapes once per battle."
+    }
+  },
+  {
+    "className": "Druid",
+    "name": "Thunderclap Spell",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Druid",
+      "Sonic",
+      "Spellshape"
+    ],
+    "description": "Your next lightning spell knocks down creatures that critically fail their save. Deafening is left out.",
+    "prerequisiteText": "storm order",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Storm order"
+    ],
+    "sourceBook": "Player Core pg. 133",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4748",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next lightning spell knocks down creatures that critically fail their save. Deafening is left out.",
+      "grantsAction": "Thunderclap Spell"
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Aggressive Block",
+    "level": 2,
+    "actionCost": "Free",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "After you Shield Block an adjacent foe your size or smaller, push it 5 feet. It becomes off-guard if it cannot move.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 141",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4776",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After you Shield Block an adjacent foe your size or smaller, push it 5 feet. It becomes off-guard if it cannot move."
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Phalanx Formation",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "You do not give enemies cover against your allies' attacks.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7839",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You do not give enemies cover against your allies' attacks."
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Shield your Eyes",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Guardian"
+    ],
+    "description": "While your shield is raised, +2 to saves against visual effects, and critical failures become failures.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 42",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7841",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "While your shield is raised, +2 to saves against visual effects, and critical failures become failures."
+    }
+  },
+  {
+    "className": "Guardian",
+    "name": "Reflexive Shield",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Fighter",
+      "Guardian"
+    ],
+    "description": "Your raised shield's bonus also applies to Reflex saves.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4803",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your raised shield's bonus also applies to Reflex saves."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Resilient Mind",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Cleric",
+      "Uncommon"
+    ],
+    "description": "+1 to saves against mental effects.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Knights of Lastwall pg. 82",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=3625",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+1 to saves against mental effects."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Detonating Spell",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Oracle",
+      "Sorcerer",
+      "Uncommon",
+      "Witch",
+      "Wizard",
+      "Spellshape"
+    ],
+    "description": "Spellshape. A spell that damages one creature also splashes everyone beside it for damage equal to its rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Knights of Lastwall pg. 83",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=3632",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Spellshape. A spell that damages one creature also splashes everyone beside it for damage equal to its rank.",
+      "grantsAction": "Detonating Spell"
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Surging Focus",
+    "level": 8,
+    "actionCost": "Free",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Once per battle, regain a Focus Point when an ally you can see drops to 0 Hit Points.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4672",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Once per battle, regain a Focus Point when an ally you can see drops to 0 Hit Points."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Void Siphon",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "A living creature that critically fails its save against your Harm is drained 1.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4673",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A living creature that critically fails its save against your Harm is drained 1."
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Through Spell",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape. Your next spell attack ignores cover from creatures.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Advanced Player's Guide pg. 122",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1705",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Spellshape. Your next spell attack ignores cover from creatures.",
+      "grantsAction": "Through Spell"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Convergent Tides",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus",
+      "Uncommon",
+      "Water"
+    ],
+    "description": "In Arcane Cascade, difficult terrain made by water does not slow you.",
+    "prerequisiteText": "Arcane Cascade",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Arcane Cascade"
+    ],
+    "sourceBook": "Rival Academies pg. 84",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7466",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "In Arcane Cascade, difficult terrain made by water does not slow you."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Recharging Flurry",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Strike once with each weapon, then recharge your Spellstrike. The second Strike is easier against a foe you have not attacked this turn.",
+    "prerequisiteText": "twofold tine hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Twofold Tine Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9056",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike once with each weapon, then recharge your Spellstrike. The second Strike is easier against a foe you have not attacked this turn.",
+      "grantsAction": "Recharging Flurry"
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Starlit Eyes",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Your ranged Strikes find concealed and hidden foes more easily, and more so in Arcane Cascade.",
+    "prerequisiteText": "starlit span hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Starlit Span Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 19",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9058",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your ranged Strikes find concealed and hidden foes more easily, and more so in Arcane Cascade."
+    }
+  },
+  {
+    "className": "Magus",
+    "name": "Dimensional Disappearance",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Magus"
+    ],
+    "description": "Dimensional Assault also turns you invisible until you attack. You can teleport without the Strike to stay hidden.",
+    "prerequisiteText": "Dimensional Assault; laughing shadow hybrid study",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Laughing Shadow Hybrid Study"
+    ],
+    "sourceBook": "Impossible Magic pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9073",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Dimensional Assault also turns you invisible until you attack. You can teleport without the Strike to stay hidden."
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Elemental Defense",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Spellshape. After a fire spell, resist fire equal to twice its rank until your next turn. No enemy here deals damage of the other elements.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 108",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9388",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Spellshape. After a fire spell, resist fire equal to twice its rank until your next turn. No enemy here deals damage of the other elements.",
+      "grantsAction": "Elemental Defense"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Detonating Spell",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cleric",
+      "Concentrate",
+      "Oracle",
+      "Sorcerer",
+      "Uncommon",
+      "Witch",
+      "Wizard",
+      "Spellshape"
+    ],
+    "description": "Spellshape. A spell that damages one creature also splashes everyone beside it for damage equal to its rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Knights of Lastwall pg. 83",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=3632",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Spellshape. A spell that damages one creature also splashes everyone beside it for damage equal to its rank.",
+      "grantsAction": "Detonating Spell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Knockback Spell",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Manipulate",
+      "Spellshape",
+      "Wizard"
+    ],
+    "description": "Spellshape. An area spell pushes creatures that fail a Reflex or Fortitude save 5 feet, or 10 feet on a critical failure.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Impossible Magic pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9390",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Spellshape. An area spell pushes creatures that fail a Reflex or Fortitude save 5 feet, or 10 feet on a critical failure.",
+      "grantsAction": "Knockback Spell"
+    }
+  },
+  {
+    "className": "Wizard",
+    "name": "Shared Focus",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Concentrate",
+      "Wizard"
+    ],
+    "description": "Give an ally within 30 feet an extra Focus Point until your next turn. Once per ally.",
+    "prerequisiteText": "focus pool",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Focus Pool"
+    ],
+    "sourceBook": "Impossible Magic pg. 109",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9392",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Give an ally within 30 feet an extra Focus Point until your next turn. Once per ally.",
+      "grantsAction": "Shared Focus"
+    }
   }
 ]

@@ -12,9 +12,9 @@ export function resolveCheck(die: number, bonus: number, dc: number): Degree {
 }
 
 /** Multiple attack penalty from the attacks already attempted this turn (zero or negative). */
-export function attackPenalty(previous: number, agile = false): number {
+export function attackPenalty(previous: number, agile = false, grace = false): number {
   const steps = clamp(previous, 0, 2);
-  return steps === 0 ? 0 : -steps * (agile ? 4 : 5);
+  return steps === 0 ? 0 : -steps * (agile ? (grace ? 3 : 4) : 5);
 }
 
 /** Basic save damage, rounding fractions down. */

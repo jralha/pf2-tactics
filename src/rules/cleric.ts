@@ -1,8 +1,9 @@
 import { basicSave, Degree } from './checks';
-import { type AttackRoll, attack, damage, provoke, targetAt } from './combat';
+import { type AttackRoll, attack, attackDie, damage, isOffGuard, provoke, seesTarget, spendAim, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import type { Square, Travel } from './grid';
+import { drain } from './grimoire';
 import { getPrepared, type PreparedEntry } from './spells';
 import type { EnemyAttack, Option } from './types';
 
@@ -45,6 +46,8 @@ const DIE_LADDER = [4, 6, 8, 10, 12];
 export class ClericState {
   initialized = false;
   focus = 0;
+  /** Surging Focus has been used. */
+  surged = false;
   maxFocus = 0;
   emblazonedShield = false;
   shieldHardness = 0;
@@ -452,6 +455,12 @@ const isBefore = (p: Square, q: Square) => p.x < q.x || (p.x === q.x && p.y < q.
 export function clericOnAllyDown(e: Encounter, downedAlly: Combatant): void {
   if (downedAlly.hostile) return;
   const cleric = clericUnit(e);
+  const s = e.cleric;
+  if (cleric && cleric !== downedAlly && cleric.hp > 0 && cleric.has('Surging Focus') && !s.surged && s.focus < s.maxFocus && e.board.lineOfEffect(cleric.at, downedAlly.at)) {
+    s.surged = true;
+    s.focus++;
+    e.history.push(`${cleric.name} · Surging Focus · Focus ${s.focus}/${s.maxFocus}`);
+  }
   if (!cleric || cleric === downedAlly || cleric.hp <= 0 || !cleric.reaction || cleric.prone) return;
   if (!cleric.has('Rapid Response')) return;
 
@@ -515,6 +524,7 @@ export function clericOnSaveSpellDamage(e: Encounter, caster: Combatant, spellNa
   }
   if (s.activeShape === 'Cast Down' && victim.hp > 0) applyCastDown(e, victim, save);
   if (canCastigate(e, caster, victim)) triggerCastigatingWeapon(e, caster, rank);
+  if (save === Degree.CriticalFailure && caster.has('Void Siphon') && victim.hp > 0 && !clericIsUndead(e, victim)) drain(e, victim, 1, caster, 'Void Siphon');
 }
 
 /** Speed lost to Cast Down (10 feet) and to heavy armor from Warpriest's Armor (5 feet). */
@@ -624,7 +634,7 @@ function communalHealing(e: Encounter, a: Combatant, t: Combatant, communal: num
 
 /** A basic Fortitude save against the Cleric's DC. */
 const fortitudeSave = (e: Encounter, a: Combatant, t: Combatant) =>
-  e.check(e.roll(20), t.fort - t.frightened, a.dc - a.frightened);
+  e.check(e.roll(20), t.save('fort'), a.spellDc);
 
 function healCastigation(e: Encounter, a: Combatant, name: string, at: Square): void {
   a.font--;
@@ -672,7 +682,7 @@ function daze(e: Encounter, a: Combatant, at: Square): void {
   const t = targetAt(e, at);
   e.history.push(`${a.name} · Daze → ${t.name}`);
   const rolled = e.roll(6, Math.trunc((e.rank + 1) / 2));
-  const save = e.check(e.roll(20), t.will - t.frightened, a.dc - a.frightened);
+  const save = e.check(e.roll(20), t.save('will'), a.spellDc);
   damage(e, t, basicSave(rolled, save), false, save === Degree.CriticalFailure);
   if (save === Degree.CriticalFailure && t.hp > 0) {
     e.cleric.stunnedIds.add(t.id);
@@ -898,22 +908,18 @@ function tryZealousRush(e: Encounter, a: Combatant, spellActions: number): void 
   e.history.push(`${a.name} · Zealous Rush · Stride ${bestTravel.feet} ft`);
 }
 
-function isFlanking(e: Encounter, a: Combatant, t: Combatant): boolean {
-  return !t.prone && !t.exposed && e.order.some(u => u !== a && u.hp > 0 && u.hostile === a.hostile && u.at.inReach(t.at, u.reach) &&
-    Math.sign(u.at.x - t.at.x) === Math.sign(t.at.x - a.at.x) &&
-    Math.sign(u.at.y - t.at.y) === Math.sign(t.at.y - a.at.y));
-}
-
 /** One melee Strike with the deity's favored weapon on another creature's turn. */
 function favoredWeaponStrike(e: Encounter, a: Combatant, t: Combatant): Degree {
-  const degree = e.check(e.roll(20), a.toHit, t.ac - (isFlanking(e, a, t) ? 2 : 0));
+  if (!seesTarget(e, a, t)) return Degree.Failure;
+  const degree = e.check(attackDie(e, a), a.toHit, t.ac - (!t.prone && !t.exposed && isOffGuard(e, a, t, true) ? 2 : 0));
+  spendAim(a);
   if (degree < Degree.Success) return degree;
 
   const crit = degree === Degree.CriticalSuccess;
   let hit = e.roll(clericWeaponSides(e, a, a.sides, null), a.dice) + a.bonus;
   if (a.heroic) hit++;
   if (e.imbueSides > 0) hit += e.roll(e.imbueSides);
-  hit += clericExtraWeaponDamage(e, a, t, false);
+  hit += a.level('damageStatus') + clericExtraWeaponDamage(e, a, t, false);
   damage(e, t, Math.max(1, hit) * (crit ? 2 : 1), true, crit);
   clericOnAttackResolved(e, a, t, true, degree);
   return degree;

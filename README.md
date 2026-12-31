@@ -2,7 +2,7 @@
 
 A turn-based tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small pixel-art diorama. For personal use.
 
-Five heroes (Guardian, Investigator, Cleric, Magus, Wizard) fight ten battles, one for each level from 1 to 10.
+Pick five heroes from eight classes (Guardian, Investigator, Cleric, Magus, Wizard, Fighter, Rogue, Druid) and fight ten battles, one for each level from 1 to 10.
 
 ## Play
 
@@ -22,11 +22,11 @@ Double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22 or newer.
 | F, O | Full screen, options |
 | Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
 
-**Battles** picks the level and battlefield. **Party** sets subclasses and class feats, and shows each class up to level 20. **Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
+**Battles** picks the level and battlefield. **Party** chooses who fights, sets subclasses, class feats, prepared spells and cantrips, and shows each class up to level 20. **Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
 
 ## Rules
 
-Rules follow Archives of Nethys: three actions, multiple attack penalty, degrees of success, cover, flanking, reactions, conditions, afflictions, focus spells and spell slots. Every class feat from level 1 to 10 in `src/data/feats.json` can be chosen. A few do nothing in these battles, because they cover things that never come up here, such as disguising a spell. The Party window says so beside each one.
+Rules follow Archives of Nethys: three actions, multiple attack penalty, degrees of success, cover, flanking, reactions, conditions, afflictions, focus spells, battle forms and spell slots. Every class feat from level 1 to 10 in `src/data/feats.json` can be chosen, and any spell in `src/rules/grimoire.ts` that is on the class's list can be prepared. Some feats and spells are left out or simplified; the ones that are simplified say what they do here. A few do nothing in these battles, because they cover things that never come up here, such as disguising a spell. The Party window says so beside each one.
 
 ## Develop
 
@@ -37,7 +37,7 @@ npm test           # rules, class numbers, random battles, replays
 npm run build
 ```
 
-- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle.
+- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` lists the spells, and each class has its own file.
 - `src/view/`: the board, units, effects, sound and windows.
 - `src/data/`: feats, encounters, maps, and lists of models and sounds.
 - `public/assets/`: art and sound, all CC0. Sources are in [CREDITS.md](CREDITS.md).

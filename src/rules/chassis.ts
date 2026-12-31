@@ -80,11 +80,13 @@ const armorPotency = (level: number) => reached(level, [[18, 3], [11, 2], [5, 1]
 const resilientBonus = (level: number) => reached(level, [[20, 3], [14, 2], [8, 1]]);
 const divineFontSlots = (level: number) => reached(level, [[15, 6], [5, 5], [1, 4]]);
 const strategicStrikeDice = (level: number) => 1 + Math.trunc((level - 1) / 4);
+export const sneakAttackDice = (level: number) => reached(level, [[17, 4], [11, 3], [5, 2], [1, 1]]);
 const highestRank = (level: number) => Math.trunc((level + 1) / 2);
 
 /**
  * Class progressions from Archives of Nethys: Guardian (Battlecry! pg. 37), Investigator (Player Core 2 pg. 100),
- * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9) and Wizard (Player Core pg. 192).
+ * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9), Wizard (Player Core pg. 192),
+ * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164) and Druid (Player Core pg. 122).
  */
 const CLASSES: Record<string, ClassSpec> = {
   Guardian: {
@@ -237,6 +239,94 @@ const CLASSES: Record<string, ClassSpec> = {
       [19, "Archwizard's Spellcraft", 'Legendary Spellcaster'],
     ],
   },
+  Fighter: {
+    hpPerLevel: 10,
+    attributes: ['str', 'con', 'dex', 'wis'],
+    weaponAttribute: 'str',
+    armorType: 'heavy',
+    proficiencies: {
+      perception: { expert: 1, master: 7 },
+      fort: { expert: 1, master: 9 },
+      reflex: { expert: 1, master: 15 },
+      will: { trained: 1, expert: 3 },
+      weapon: { expert: 1, master: 5, legendary: 13 },
+      armor: { trained: 1, expert: 11, master: 17 },
+      classDc: { trained: 1, expert: 11, master: 19 },
+      spell: {},
+    },
+    casting: null,
+    focusPoints: 0,
+    features: [
+      [1, 'Reactive Strike', 'Shield Block'],
+      [3, 'Bravery'],
+      [5, 'Fighter Weapon Mastery'],
+      [7, 'Battlefield Surveyor', 'Weapon Specialization'],
+      [9, 'Battle Hardened', 'Combat Flexibility'],
+      [11, 'Armor Expertise', 'Fighter Expertise'],
+      [13, 'Weapon Legend'],
+      [15, 'Greater Weapon Specialization', 'Improved Flexibility', 'Tempered Reflexes'],
+      [17, 'Armor Mastery'],
+      [19, 'Versatile Legend'],
+    ],
+  },
+  Rogue: {
+    hpPerLevel: 8,
+    attributes: ['dex', 'con', 'str', 'wis'],
+    weaponAttribute: 'dex',
+    armorType: 'light',
+    proficiencies: {
+      perception: { expert: 1, master: 7, legendary: 13 },
+      fort: { trained: 1, expert: 9 },
+      reflex: { expert: 1, master: 7, legendary: 13 },
+      will: { expert: 1, master: 17 },
+      weapon: { trained: 1, expert: 5, master: 13 },
+      armor: { trained: 1, expert: 13, master: 19 },
+      classDc: { trained: 1, expert: 11, master: 19 },
+      spell: {},
+    },
+    casting: null,
+    focusPoints: 0,
+    features: [
+      [1, "Rogue's Racket", level => `Sneak Attack (${sneakAttackDice(level)}d6)`, 'Surprise Attack'],
+      [3, 'Deny Advantage'],
+      [5, 'Weapon Tricks'],
+      [7, 'Evasive Reflexes', 'Perception Mastery', 'Weapon Specialization'],
+      [9, 'Debilitating Strike', 'Rogue Resilience'],
+      [11, 'Rogue Expertise'],
+      [13, 'Greater Rogue Reflexes', 'Light Armor Expertise', 'Master Tricks', 'Perception Legend'],
+      [15, 'Double Debilitation', 'Greater Weapon Specialization'],
+      [17, 'Agile Mind'],
+      [19, 'Light Armor Mastery', 'Master Strike'],
+    ],
+  },
+  Druid: {
+    hpPerLevel: 8,
+    attributes: ['wis', 'con', 'dex', 'str'],
+    weaponAttribute: 'str',
+    armorType: 'medium',
+    proficiencies: {
+      perception: { trained: 1, expert: 3 },
+      fort: { trained: 1, expert: 3 },
+      reflex: { trained: 1, expert: 5 },
+      will: { expert: 1, master: 11 },
+      weapon: { trained: 1, expert: 11 },
+      armor: { trained: 1, expert: 13 },
+      classDc: { trained: 1 },
+      spell: { trained: 1, expert: 7, master: 15, legendary: 19 },
+    },
+    casting: { attribute: 'wis', slotsPerRank: 3, tenthRank: true },
+    focusPoints: 1,
+    features: [
+      [1, 'Anathema', 'Druid Spellcasting', 'Druidic Order', 'Shield Block', 'Voice of Nature', 'Wildsong'],
+      [3, 'Fortitude Expertise', 'Perception Expertise'],
+      [5, 'Reflex Expertise'],
+      [7, 'Expert Spellcaster'],
+      [11, 'Druid Weapon Expertise', 'Wild Willpower'],
+      [13, 'Medium Armor Expertise', 'Weapon Specialization'],
+      [15, 'Master Spellcaster'],
+      [19, 'Legendary Spellcaster', 'Primal Hierophant'],
+    ],
+  },
 };
 
 /** Statistics a subclass changes. */
@@ -266,6 +356,11 @@ const VARIANTS: Record<string, (base: ClassSpec) => ClassSpec> = {
     ],
   }),
   'Starlit Span': base => ({ ...base, attributes: ['dex', 'int', 'con', 'str'], weaponAttribute: 'dex' }),
+  Archer: base => ({ ...base, attributes: ['dex', 'str', 'con', 'wis'], weaponAttribute: 'dex' }),
+  Scoundrel: base => ({ ...base, attributes: ['dex', 'cha', 'con', 'wis'] }),
+  Mastermind: base => ({ ...base, attributes: ['dex', 'int', 'con', 'wis'] }),
+  Ruffian: base => ({ ...base, attributes: ['str', 'con', 'cha', 'dex'], weaponAttribute: 'str', armorType: 'medium' }),
+  Untamed: base => ({ ...base, attributes: ['wis', 'str', 'con', 'dex'], focusPoints: 2 }),
 };
 
 const cache = new Map<string, Chassis>();

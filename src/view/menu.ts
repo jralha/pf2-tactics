@@ -2,7 +2,7 @@ import type { Combatant } from '../rules/combatant';
 import type { Option } from '../rules/types';
 import { attackPenalty } from '../rules/checks';
 import type { Encounter } from '../rules/encounter';
-import { CATEGORIES, categoryOf, type Category, prettyName } from './describe';
+import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
 import { icon } from './icons';
 
@@ -22,8 +22,21 @@ interface Handlers {
 }
 
 /** The name without its action count, for spells offered at one, two and three actions. */
-const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal');
-const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls' };
+const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R');
+const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells' };
+const FONT = /^(Heal|Heal touch|Heal \(3-Action\)|Directed Channel Heal)$/;
+
+/** The heading a spell is listed under. */
+function headingOf(name: string): string {
+  const special = name.match(/^([^:]+): /)?.[1];
+  if (special && SPECIAL[special]) return SPECIAL[special];
+  const rank = name.match(/ R(\d)$/)?.[1];
+  if (rank) return `Rank ${rank}`;
+  if (FONT.test(name)) return 'Divine font';
+  if (name === 'Pop Blister') return 'Sustain';
+  if (name === 'Dismiss Form') return 'Shapes';
+  return name === 'Force Bolt' || spellOf(name)?.focus ? 'Order spells' : 'Cantrips';
+}
 const usable = (option: Option) => option.targets.length > 0;
 
 function entriesOf(options: Option[]): Entry[] {
@@ -37,20 +50,18 @@ function entriesOf(options: Option[]): Entry[] {
 }
 
 /** Spells are grouped by rank; other menus have a single unnamed group. */
-function groupsOf(category: Category, options: Option[], unit: Combatant): Group[] {
+function groupsOf(category: Category, options: Option[], unit: Combatant, focus: number): Group[] {
   if (category !== 'Spells') return [{ title: '', note: '', entries: entriesOf(options) }];
   const groups = new Map<string, Option[]>();
   for (const option of options) {
-    const rank = option.name.match(/ R(\d)$/)?.[1];
-    const special = option.name.match(/^(Bonded|Split|Scroll): /)?.[1];
-    const title = special ? SPECIAL[special] : rank ? `Rank ${rank}` : /^Heal\b/.test(option.name) ? 'Divine font' : 'Cantrips';
+    const title = headingOf(option.name);
     groups.set(title, [...(groups.get(title) ?? []), option]);
   }
   const rankOf = (title: string) => Number(title.match(/^Rank (\d)$/)?.[1] ?? 0);
-  const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : rankOf(title) ? 1 + rankOf(title) : 20;
+  const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : title === 'Order spells' ? 2 : title === 'Shapes' ? 3 : rankOf(title) ? 3 + rankOf(title) : 20;
   return [...groups].sort(([a], [b]) => order(a) - order(b)).map(([title, list]) => {
-    const left = title === 'Divine font' ? unit.font : unit.slots[rankOf(title)] ?? 0;
-    return { title, note: left > 0 ? `${left} left` : '', entries: entriesOf(list) };
+    const left = title === 'Divine font' ? unit.font : title === 'Order spells' || title === 'Shapes' ? focus : unit.slots[rankOf(title)] ?? 0;
+    return { title: title === 'Order spells' && unit.name === 'Wizard' ? 'Focus spells' : title, note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
   });
 }
 
@@ -84,6 +95,9 @@ export class ActionMenu {
     return true;
   }
 
+  /** Focus Points left for the spells in this menu. */
+  private get focus(): number { return this.battle.active.name === 'Druid' ? this.battle.druid.focus : this.battle.active.name === 'Wizard' ? this.battle.wizard.focus : 0; }
+
   /** Number keys open a menu when none is open and choose from it otherwise. */
   digit(number: number): void {
     if (!this.open) {
@@ -100,7 +114,7 @@ export class ActionMenu {
     this.on.click();
     if (this.open === category) { this.close(); return; }
     this.open = category;
-    const groups = groupsOf(category, this.inCategory(category), this.battle.active);
+    const groups = groupsOf(category, this.inCategory(category), this.battle.active, this.focus);
     // Start on the group holding the chosen action, or else the first with something to do.
     const has = (test: (o: Option) => boolean) => groups.find(g => g.entries.some(e => e.variants.some(test)))?.title;
     this.group = has(o => o === this.chosen) ?? has(usable) ?? groups[0].title;
@@ -137,7 +151,9 @@ export class ActionMenu {
     this.tooltip.hidden = true;
     flyout.hidden = !open;
     if (!open) return;
-    const groups = groupsOf(open, this.inCategory(open), a), group = groups.find(g => g.title === this.group) ?? groups[0];
+    const groups = groupsOf(open, this.inCategory(open), a, this.focus), group = groups.find(g => g.title === this.group) ?? groups[0];
+    // The panel is as tall as its longest list, so headings stay put under the pointer.
+    flyout.style.setProperty('--rows', String(Math.max(...groups.map(g => g.entries.length))));
     let key = 0;
     const row = ({ label, variants }: Entry) => {
       const first = variants.find(usable) ?? variants[0], on = variants.includes(this.chosen!), able = variants.some(usable);

@@ -1,10 +1,13 @@
 import { attackPenalty, basicSave, Degree } from './checks';
-import { type AttackRoll, adjust, damage, provoke, spellTargetsForArc, targetAt } from './combat';
+import { clericFocusPoints } from './cleric';
+import { attackDie, type AttackRoll, adjust, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
 import type { Combatant } from './combatant';
-import { spellKind } from './defenses';
+import { type DamageKind, spellKind } from './defenses';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
-import { fireShards, getPrepared, isAreaSpell, optionName, type PreparedEntry, resolveSaveSpell, resolveSpellAttacks, resolveSpellTargets, shapeSpell, spellAims, SPELLS, type SpellSpec } from './spells';
+import { magusFocusPoints } from './magus';
+import { atCost, costsOf } from './spec';
+import { getPrepared, isAreaSpell, optionName, performSpell, type PreparedEntry, spellAims, SPELLS, type SpellSpec } from './spells';
 import type { Option } from './types';
 
 const MAX_FOCUS_POOL = 3;
@@ -41,7 +44,8 @@ const CREATURE_KNOWLEDGE_DCS = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28];
 
 const BATTLE_MAGIC_CURRICULUM = new Set(['Breathe Fire', 'Force Barrage', 'Fireball', 'Impaling Spike', 'Weapon Storm']);
 /** Spells whose damage energy resistance reduces, and Overwhelming Energy can pierce. */
-const RESISTIBLE_ENERGY_SPELLS = new Set(['Breathe Fire', 'Thunderstrike', 'Noise Blast', 'Blazing Bolt', 'Fireball', 'Lightning Bolt', 'Chromatic Ray', 'Cone of Cold']);
+const ENERGY = new Set<DamageKind>(['Fire', 'Cold', 'Acid', 'Electricity', 'Sonic']);
+const isEnergy = (spell: SpellSpec): boolean => spell.chromaticRay || ENERGY.has(spell.kind);
 /** Spells that Nonlethal Spell cannot shape. */
 const NEVER_NONLETHAL_SPELLS = new Set(['Vision of Death', 'Fear']);
 
@@ -51,6 +55,9 @@ export class WizardState {
   focus = 0;
   maxFocus = 0;
   familiarFocusUsed = false;
+  /** Focus Points an ally holds beyond their own through Shared Focus, and who has had one. */
+  shared: { name: string; own: number } | null = null;
+  readonly sharedWith = new Set<string>();
   shieldActive = false;
   shieldBroken = false;
   /** Wizard spellshape waiting for the next action. */
@@ -171,7 +178,7 @@ export function wizardTryCounterspell(e: Encounter, enemyCaster: Combatant, spel
   match.remaining--;
   wizard.slots[match.rank] = Math.max(0, wizard.slots[match.rank] - 1);
 
-  const mod = wizard.dc - 10 - wizard.frightened;
+  const mod = wizard.spellDc - 10;
   const degree = e.check(e.roll(20), mod, spellDc);
   const maxCounteredRank = [-Infinity, match.rank - 1, match.rank + 1, match.rank + 3][degree];
   const countered = spellRank <= maxCounteredRank;
@@ -193,8 +200,8 @@ export function wizardTryConvincingIllusion(e: Encounter, viewer: Combatant, dis
   if (viewer.at.feet(wizard.at) > CONVINCING_ILLUSION_RANGE_FEET) return unchanged;
 
   wizard.reaction = false;
-  const deceptionMod = wizard.cha + e.level + CONVINCING_ILLUSION_EXPERT_PROFICIENCY - wizard.frightened;
-  const perceptionDc = 10 + (viewer.monster?.perception ?? 0) - viewer.frightened;
+  const deceptionMod = wizard.cha + e.level + CONVINCING_ILLUSION_EXPERT_PROFICIENCY - wizard.shaken;
+  const perceptionDc = 10 + (viewer.monster?.perception ?? 0) - viewer.shaken;
   if (e.check(e.roll(20), deceptionMod, perceptionDc) >= Degree.Success) {
     e.history.push(`${wizard.name} · Convincing Illusion → ${viewer.name} fails to disbelieve`);
     return { downgraded: true, degree: Degree.Failure };
@@ -220,6 +227,13 @@ export function wizardTriggerExplosiveArrival(e: Encounter, summonSquare: Square
   return true;
 }
 
+/** An ally's Focus Points. */
+function poolOf(e: Encounter, unit: Combatant): { focus: number; maxFocus: number } | null {
+  if (unit.name === 'Cleric') { clericFocusPoints(e); return e.cleric; }
+  if (unit.name === 'Magus') { magusFocusPoints(e); return e.magus; }
+  return unit.name === 'Druid' ? e.druid : null;
+}
+
 /** Feat options for the active Wizard. */
 export function* wizardOptions(e: Encounter): Generator<Option> {
   ensureInit(e);
@@ -243,6 +257,11 @@ export function* wizardOptions(e: Encounter): Generator<Option> {
   }
   if (a.has('Familiar') && !w.familiarFocusUsed && w.focus < w.maxFocus && e.actions >= 1)
     yield { name: 'Familiar Focus', cost: 1, targets: [a.at] };
+
+  if (a.has('Shared Focus') && e.actions >= 1) {
+    const allies = e.order.filter(u => !u.hostile && u !== a && u.hp > 0 && u.at.feet(a.at) <= 30 && !w.sharedWith.has(u.name) && (poolOf(e, u)?.maxFocus ?? 0) > 0);
+    yield { name: 'Shared Focus', cost: 1, targets: allies.map(u => u.at) };
+  }
 
   if (a.has('Cantrip Expansion')) {
     const shieldCost = e.castCost(1, 0);
@@ -299,14 +318,11 @@ function* bondOptions(e: Encounter, a: Combatant): Generator<Option> {
   if (w.drainActive) {
     for (const { spell, rank } of w.castHistory) {
       if (rank > w.drainMaxRank) continue;
-      const targets = spellAims(e, a, spell);
-      if (targets.length === 0) continue;
-      const cost = e.castCost(2, rank);
-      if (spell.variableActions) {
-        const most = Math.min(3, e.actions + (cost === 1 ? 1 : 0));
-        for (let n = 1; n <= most; n++) yield { name: `Bonded: ${optionName(spell, rank, n)}`, cost: e.castCost(n, rank), targets };
-      } else if (e.actions >= cost) {
-        yield { name: `Bonded: ${optionName(spell, rank, 2)}`, cost, targets };
+      for (const n of costsOf(spell)) {
+        const cost = e.castCost(n, rank);
+        if (cost > e.actions) continue;
+        const targets = spellAims(e, a, atCost(spell, n));
+        if (targets.length > 0) yield { name: `Bonded: ${optionName(spell, rank, n)}`, cost, targets };
       }
     }
   }
@@ -330,6 +346,15 @@ export function wizardAct(e: Encounter, name: string, at: Square): boolean {
     case 'Overwhelming Energy':
       if (!provokeNonSpell(e, a)) primeSpellshape(e, a, name);
       return true;
+
+    case 'Shared Focus': {
+      const t = targetAt(e, at, u => !u.hostile), pool = poolOf(e, t)!;
+      w.shared = { name: t.name, own: pool.focus };
+      w.sharedWith.add(t.name);
+      pool.focus++;
+      e.history.push(`${a.name} · Shared Focus → ${t.name}`);
+      return true;
+    }
 
     case 'Force Bolt': {
       w.focus--;
@@ -428,10 +453,13 @@ function primeSpellshape(e: Encounter, a: Combatant, name: string): void {
 function castTelekineticProjectile(e: Encounter, a: Combatant, t: Combatant): void {
   e.history.push(`${a.name} · Telekinetic Projectile → ${t.name}`);
   applyActiveSpellshape(e, a, e.rank, { energy: false, overwhelming: false, nonlethal: true });
-  const mod = a.dc - 10 - a.frightened + attackPenalty(e.attacks);
+  const mod = a.spellDc - 10 + attackPenalty(e.attacks);
   e.attacks++;
-  const targetAc = t.ac + wizardSpellAttackAcMod(e, a, t);
-  const degree = e.check(e.roll(20), mod, targetAc);
+  if (!seesTarget(e, a, t)) return;
+  const cover = Math.max(0, coverBonus(e, a.at, t, true) - t.shield), open = !t.prone && !t.exposed && isOffGuard(e, a, t, false) ? 2 : 0;
+  const targetAc = t.ac + wizardSpellAttackAcMod(e, a, t) + cover - open;
+  const degree = e.check(attackDie(e, a), mod, targetAc);
+  spendAim(a);
   if (degree < Degree.Success) return;
   const crit = degree === Degree.CriticalSuccess;
   damage(e, t, e.roll(TELEKINETIC_PROJECTILE_DIE_SIDES, e.rank + 1) * (crit ? 2 : 1), true, crit);
@@ -445,8 +473,8 @@ function castSaveCantrip(e: Encounter, a: Combatant, t: Combatant, name: string)
   const targets = spellTargetsForArc(e, t, arc);
   const amount = e.roll(4, e.rank + 1);
   for (const victim of targets) {
-    const saveMod = (arc ? victim.reflex : victim.fort) - victim.frightened + wizardTargetSaveMod(e, a, victim);
-    const save = e.check(e.roll(20), saveMod, a.dc - a.frightened);
+    const saveMod = victim.save(arc ? 'reflex' : 'fort') + wizardTargetSaveMod(e, a, victim);
+    const save = e.check(e.roll(20), saveMod, a.spellDc);
     const dealt = applyEnergyResistance(e, a, victim, basicSave(amount, save), true);
     damage(e, victim, adjust(e, victim, spellKind(name), dealt), false, save === Degree.CriticalFailure);
     wizardAfterSpellDamage(e, a, victim);
@@ -557,6 +585,11 @@ export function wizardOnPreparedCast(e: Encounter, caster: Combatant, spell: Spe
   onSpellCast(e, caster, spell, rank, true);
 }
 
+/** Apply the pending Wizard spellshape to a cantrip. The bonded item only repeats spells from slots. */
+export function wizardOnCantrip(e: Encounter, caster: Combatant, spell: SpellSpec, rank: number): void {
+  if (caster.name === 'Wizard') onSpellCast(e, caster, spell, rank, false);
+}
+
 /** Knowledge Is Power: AC change for the Wizard's next spell attack against this creature. Uses it up. */
 export function wizardSpellAttackAcMod(e: Encounter, caster: Combatant, victim: Combatant): number {
   if (caster.name !== 'Wizard') return 0;
@@ -577,7 +610,7 @@ export function wizardTargetSaveMod(e: Encounter, caster: Combatant, victim: Com
 
 /** Reduce spell damage by the target's energy resistance, allowing for Overwhelming Energy (Player Core pg. 133). */
 export function wizardAdjustSpellDamage(e: Encounter, caster: Combatant, target: Combatant, spell: SpellSpec, amount: number): number {
-  return applyEnergyResistance(e, caster, target, amount, RESISTIBLE_ENERGY_SPELLS.has(spell.name));
+  return applyEnergyResistance(e, caster, target, amount, isEnergy(spell));
 }
 
 /** Record a knockout by a nonlethal spell. */
@@ -597,7 +630,7 @@ export function wizardEnemyDcPenalty(e: Encounter, attacker: Combatant, target: 
 }
 
 /** Status bonus to a save against magic from Spell Protection Array. */
-export const wizardSaveBonus = (e: Encounter, unit: Combatant, isMagic: boolean): number => (isMagic ? wizardSpellProtectionArrayBonus(e, unit) : 0);
+export const wizardSaveBonus = (e: Encounter, unit: Combatant, isMagic: boolean): number => (isMagic ? Math.max(0, wizardSpellProtectionArrayBonus(e, unit) - unit.level('saveStatus')) : 0);
 
 /**
  * Steady Spellcasting (Player Core pg. 103): a DC 15 flat check when a reaction would disrupt a spell.
@@ -682,6 +715,12 @@ export function wizardOnTurnStart(e: Encounter, unit: Combatant): void {
   if (unit.name !== 'Wizard') return;
   const w = e.wizard;
   w.shieldActive = false;
+  if (w.shared) {
+    // The temporary point is spent first, and lost if it was not.
+    const friend = e.order.find(u => u.name === w.shared!.name), pool = friend && poolOf(e, friend);
+    if (pool) pool.focus = Math.min(pool.focus, w.shared.own);
+    w.shared = null;
+  }
   if (unit.hp <= 0) {
     w.arrayTurns = 0;
     w.arrayCenter = null;
@@ -724,7 +763,7 @@ function canStartDrain(e: Encounter): boolean {
 function onSpellCast(e: Encounter, caster: Combatant, spell: SpellSpec, rank: number, recordForBond: boolean): void {
   const { castHistory } = e.wizard;
   if (recordForBond && !castHistory.some(c => c.spell.name === spell.name && c.rank === rank)) castHistory.push({ spell, rank });
-  const overwhelming = RESISTIBLE_ENERGY_SPELLS.has(spell.name);
+  const overwhelming = isEnergy(spell);
   applyActiveSpellshape(e, caster, rank, {
     energy: overwhelming || spell.name === 'Force Barrage',
     overwhelming,
@@ -766,28 +805,15 @@ function applyActiveSpellshape(e: Encounter, caster: Combatant, spellRank: numbe
 
 /** Resolve a spell cast from the bonded item, a split slot or a scroll. */
 function resolveSpell(e: Encounter, a: Combatant, baseSpell: SpellSpec, rank: number, cost: number, at: Square, recordForBond: boolean): void {
-  const spec = shapeSpell(e, baseSpell);
-  const targets = resolveSpellTargets(e, a, spec, at);
-  if (targets.length === 0) return;
-
   onSpellCast(e, a, baseSpell, rank, recordForBond);
   if (a.has('Bespell Strikes')) e.imbueSides = 6;
-
-  const heighten = Math.max(0, rank - spec.baseRank);
-  if (spec.defense === 'AutoHit') {
-    fireShards(e, a, spec, rank, cost, at);
-  } else if (spec.defense === 'SpellAttack') {
-    resolveSpellAttacks(e, a, spec, rank, heighten, targets);
-  } else {
-    resolveSaveSpell(e, a, spec, rank, heighten, targets, at);
-  }
+  performSpell(e, a, baseSpell, rank, cost, at);
 }
 
 function matchCastHistory(e: Encounter, name: string, maxRank: number): { spell: SpellSpec; rank: number; cost: number } | null {
   for (const { spell, rank } of e.wizard.castHistory) {
     if (rank > maxRank) continue;
-    for (const cost of spell.variableActions ? [1, 2, 3] : [2])
-      if (name === optionName(spell, rank, cost)) return { spell, rank, cost };
+    for (const cost of costsOf(spell)) if (name === optionName(spell, rank, cost)) return { spell: atCost(spell, cost), rank, cost };
   }
   return null;
 }
@@ -820,12 +846,12 @@ function applyEnergyResistance(e: Encounter, caster: Combatant, target: Combatan
 
 const arcanaProficiency = (level: number): number => (level >= MASTER_SKILL_LEVEL ? 6 : level >= EXPERT_SKILL_LEVEL ? 4 : 2);
 
-const creatureKnowledgeDc = (level: number): number => (level < 0 ? 13 : CREATURE_KNOWLEDGE_DCS[level] ?? 30);
+export const creatureKnowledgeDc = (level: number): number => (level < 0 ? 13 : CREATURE_KNOWLEDGE_DCS[level] ?? 30);
 
 function resolveRecallKnowledge(e: Encounter, a: Combatant, t: Combatant): void {
   const w = e.wizard;
   w.recalledIds.add(t.id);
-  const mod = a.int + e.level + arcanaProficiency(e.level) + (a.has('Familiar') ? 1 : 0) - a.frightened;
+  const mod = a.int + e.level + arcanaProficiency(e.level) + (a.has('Familiar') ? 1 : 0) - a.shaken;
   const degree = e.check(e.roll(20), mod, creatureKnowledgeDc(t.monster?.level ?? e.level));
   if (degree >= Degree.Success) {
     const lowestSave = t.fort <= t.reflex && t.fort <= t.will ? 'Fort' : t.reflex <= t.will ? 'Reflex' : 'Will';

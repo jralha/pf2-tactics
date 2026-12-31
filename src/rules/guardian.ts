@@ -3,9 +3,10 @@ import { clericExtraWeaponDamage } from './cleric';
 import { investigatorAttackMod, investigatorTargetAcMod } from './investigator';
 import { chassisFor } from './chassis';
 import { attackPenalty, Degree, resolveCheck } from './checks';
-import { damage, type Hit, type PreAttack, provoke, targetAt as livingAt } from './combat';
+import { attackDie, damage, type Hit, isOffGuard, type PreAttack, provoke, seesTarget, spendAim, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
+import { fighterAfterBlock } from './fighter';
 import { sq, type Square, type Travel } from './grid';
 import { ActionLost, type EnemyAttack, type Option } from './types';
 
@@ -139,7 +140,7 @@ function stepDie(sides: number, steps: number): number {
 
 function athleticsMod(e: Encounter, guard: Combatant): number {
   const proficiency = e.level >= MASTER_ATHLETICS_LEVEL ? 6 : e.level >= EXPERT_ATHLETICS_LEVEL ? 4 : 2;
-  return chassis(e).str + e.level + proficiency - guard.frightened;
+  return chassis(e).str + e.level + proficiency - guard.shaken;
 }
 
 function punishingShoveDamage(e: Encounter, crit: boolean): number {
@@ -339,11 +340,11 @@ export function guardianOnTurnStart(e: Encounter, starting: Combatant): void {
  * around the Guardian difficult terrain for foes, and Lock Down keeps a foe within reach.
  */
 export function guardianMoves(
-  e: Encounter, unit: Combatant, speed: number, odd: boolean, allies: Set<Square>, foes: Set<Square>,
+  e: Encounter, unit: Combatant, speed: number, odd: boolean, allies: Set<Square>, foes: Set<Square>, light: boolean | ((at: Square) => boolean) = false,
 ): Map<Square, Travel> {
   const { board } = e;
   const guard = livingGuardian(e);
-  if (!unit.hostile || !guard) return board.moves(unit.at, speed, odd, allies, foes);
+  if (!unit.hostile || !guard) return board.moves(unit.at, speed, odd, allies, foes, light);
   if (guardianIsImmobilized(e, unit)) return new Map();
 
   const addedRough = e.guardian.stance === HAMPERING_STANCE
@@ -436,7 +437,7 @@ export function guardianOnAttackRolled(
 }
 
 /** Weapon damage die for an attack. Shield Warfare steps up the Guardian's die. */
-export function guardianWeaponSides(e: Encounter, attacker: Combatant, profile: EnemyAttack | null): number {
+export function guardianWeaponSides(_: Encounter, attacker: Combatant, profile: EnemyAttack | null): number {
   if (profile) return profile.sides;
   const steps = attacker.build?.weaponDieSteps ?? 0;
   return attacker.name === 'Guardian' && steps > 0 ? stepDie(attacker.sides, steps) : attacker.sides;
@@ -497,6 +498,7 @@ function shieldBlock(e: Encounter, guard: Combatant, hit: Hit): void {
   e.history.push(`Shield Block · ${guard.shieldHp} HP${guard.shield === 0 ? ' · broken' : ''}`);
   if (guard.has('Repositioning Block') && threat.hostile && threat.hp > 0 && guard.at.feet(threat.at) <= 5)
     freeReposition(e, guard, threat);
+  fighterAfterBlock(e, guard);
 }
 
 /** Reflex bonus against areas for an ally next to the Guardian, from Area Armor. */
@@ -544,7 +546,7 @@ function punishingShove(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Shove → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  const degree = e.check(e.roll(20), mod, 10 + t.fort - t.frightened);
+  const degree = e.check(e.roll(20), mod, 10 + t.save('fort'));
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
     pushTarget(e, a, t, crit ? 10 : 5, false);
@@ -608,7 +610,7 @@ function flyingTackle(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Flying Tackle → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  let degree = e.check(e.roll(20), mod, 10 + t.reflex - t.frightened);
+  let degree = e.check(e.roll(20), mod, 10 + t.save('reflex'));
   if (degree === Degree.Success) {
     degree = Degree.CriticalSuccess;
     e.history.push('Flying Tackle upgrades Success to CriticalSuccess');
@@ -676,7 +678,7 @@ function ringTheirBell(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Ring Their Bell → ${t.name}`);
   const { degree, dealt } = meleeStrike(e, a, t, FIST_DIE_SIDES, { agile: true });
   if (degree < Degree.Success || dealt <= 0 || t.hp <= 0) return;
-  let save = e.check(e.roll(20), t.fort - t.frightened, chassis(e).classDc - a.frightened);
+  let save = e.check(e.roll(20), t.save('fort'), chassis(e).classDc - a.shaken);
   // Incapacitation: a foe of higher level than the Guardian improves its save by one step.
   if (t.monster && t.monster.level > e.level && save < Degree.CriticalSuccess) {
     save++;
@@ -691,10 +693,10 @@ function ringTheirBell(e: Encounter, a: Combatant, at: Square): void {
 /** Everyone next to the Guardian, allies included, saves or loses their footing. */
 function stompGround(e: Encounter, a: Combatant): void {
   e.history.push(`${a.name} · Stomp Ground`);
-  const dc = chassis(e).classDc - a.frightened;
+  const dc = chassis(e).classDc - a.shaken;
   const victims = e.order.filter(u => u !== a && u.hp > 0 && a.at.feet(u.at) <= 5).sort((t, u) => t.id - u.id);
   for (const victim of victims) {
-    const mod = victim.reflex - victim.frightened + guardianAllyAreaReflexBonus(e, victim);
+    const mod = victim.save('reflex') + guardianAllyAreaReflexBonus(e, victim);
     const save = e.check(e.roll(20), mod, dc);
     if (save === Degree.CriticalSuccess) continue;
     if (save === Degree.Success) {
@@ -844,26 +846,23 @@ function meleeStrike(
 ): { degree: Degree; dealt: number } {
   const { extraDice = 0, agile = false, ignoreProne = false, applyMap = true } = options;
   let mod = (ignoreProne ? attacker.attack - attacker.frightened : attacker.toHit) + investigatorAttackMod(e, attacker, target, true, false) -
-    Math.max(0, afflictionEnfeebled(e, attacker) - attacker.frightened);
+    Math.max(0, afflictionEnfeebled(e, attacker) - attacker.shaken);
   if (applyMap) {
     mod += attackPenalty(e.attacks, agile);
     e.attacks++;
   }
-  const { at } = target;
-  const flank = !target.prone && !target.exposed && e.order.some(u => u !== attacker && u.hp > 0 &&
-    u.hostile === attacker.hostile && u.at.inReach(at, u.reach) &&
-    Math.sign(u.at.x - at.x) === Math.sign(at.x - attacker.at.x) &&
-    Math.sign(u.at.y - at.y) === Math.sign(at.y - attacker.at.y));
-  const offGuard = flank || (!target.prone && !target.exposed && isOffGuardTo(e, attacker, target, true));
+  if (!seesTarget(e, attacker, target)) return { degree: Degree.Failure, dealt: 0 };
+  const offGuard = !target.prone && !target.exposed && (isOffGuard(e, attacker, target, true) || isOffGuardTo(e, attacker, target, true));
   const targetAc = target.ac - (offGuard ? 2 : 0) - guardianEffectiveClumsyAcPenalty(e, target) +
     investigatorTargetAcMod(e, attacker, target, offGuard || target.prone || target.exposed);
 
-  const degree = e.check(e.roll(20), mod, targetAc);
+  const degree = e.check(attackDie(e, attacker), mod, targetAc);
+  spendAim(attacker);
   if (attacker.name === 'Guardian') spendShoulderCheck(e, target);
   if (degree < Degree.Success) return { degree, dealt: 0 };
 
   const crit = degree === Degree.CriticalSuccess;
-  const hit = e.roll(sides, attacker.dice + extraDice) + attacker.bonus + (attacker.heroic ? 1 : 0) + clericExtraWeaponDamage(e, attacker, target, false);
+  const hit = e.roll(sides, attacker.dice + extraDice) + attacker.bonus + (attacker.heroic ? 1 : 0) + attacker.level('damageStatus') + clericExtraWeaponDamage(e, attacker, target, false);
   const dealt = Math.max(1, hit) * (crit ? 2 : 1);
   damage(e, target, dealt, true, crit);
   return { degree, dealt };
@@ -879,7 +878,7 @@ function reactiveStrike(e: Encounter, guard: Combatant, foe: Combatant): void {
 function freeDisarm(e: Encounter, guard: Combatant, attacker: Combatant): void {
   const g = e.guardian;
   const mod = athleticsMod(e, guard) + armorPotencyBonus(e);
-  const dc = 10 + attacker.reflex - attacker.frightened;
+  const dc = 10 + attacker.save('reflex');
   e.history.push(`Guardian · Disarming Intercept → ${attacker.name}`);
   switch (e.check(e.roll(20), mod, dc)) {
     case Degree.CriticalSuccess:
@@ -901,7 +900,7 @@ function freeDisarm(e: Encounter, guard: Combatant, attacker: Combatant): void {
 /** Repositioning Block: a free Reposition that moves the attacker as far from allies as possible. */
 function freeReposition(e: Encounter, guard: Combatant, attacker: Combatant): void {
   const mod = athleticsMod(e, guard) + shieldItemBonus(e);
-  const dc = 10 + attacker.fort - attacker.frightened;
+  const dc = 10 + attacker.save('fort');
   e.history.push(`Guardian · Repositioning Block → ${attacker.name}`);
   const degree = e.check(e.roll(20), mod, dc);
   if (degree < Degree.Success) return;
