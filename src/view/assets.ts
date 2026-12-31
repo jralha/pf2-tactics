@@ -47,13 +47,30 @@ export function strip(model: THREE.Object3D, without: string[] = []): void {
   for (const part of parts) part.removeFromParent();
 }
 
-/** A crisp, tiling pixel texture. */
+let smooth = false;
+/** Give a texture hard pixels, or blend them in the smooth look. */
+export function soften(texture: THREE.Texture): void {
+  texture.magFilter = smooth ? THREE.LinearFilter : THREE.NearestFilter;
+  texture.minFilter = smooth ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter;
+  texture.generateMipmaps = smooth;
+  texture.anisotropy = smooth ? 4 : 1;
+  if (texture.image) texture.needsUpdate = true;
+}
+
+/** Switch every ground and effect texture between hard and blended pixels. Returns whether that changed anything. */
+export function setSmooth(on: boolean): boolean {
+  if (smooth === on) return false;
+  smooth = on;
+  textures.forEach(soften);
+  return true;
+}
+
+/** A tiling texture, with hard pixels unless the look is smooth. */
 export function pixelTexture(path: string): THREE.Texture {
   let texture = textures.get(path);
   if (!texture) {
     texture = textureLoader.load(url(path));
-    texture.magFilter = texture.minFilter = THREE.NearestFilter;
-    texture.generateMipmaps = false;
+    soften(texture);
     texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
     texture.colorSpace = THREE.SRGBColorSpace;
     textures.set(path, texture);

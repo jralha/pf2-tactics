@@ -97,11 +97,13 @@ export class Director {
           this.effects.text(target.chest, missed ? 'Fails' : word[0], word[1]);
           if (word[1] === 'miss') { this.audio.play('miss', 0.7); await this.wait(0.25); }
         }
-      } else if ((match = line.match(/^(.+) −(\d+) HP · (\d+)\/\d+$/))) {
+      } else if ((match = line.match(/^(.+) −(\d+) HP(?: · (?:(\d+)\/\d+|Defeated))?$/))) {
         const victim = this.find(battle, match[1]);
         if (!victim) continue;
         if (actor && !launched) { await this.launch(actor, victim, action); launched = true; }
-        await this.wound(victim, Number(match[2]), Number(match[3]), action, outcome === 'CriticalSuccess');
+        // The log keeps quiet about the Hit Points of creatures the party has not identified.
+        const left = match[3] ? Number(match[3]) : line.endsWith('Defeated') ? 0 : Math.max(1, victim.shownHp - Number(match[2]));
+        await this.wound(victim, Number(match[2]), left, action, outcome === 'CriticalSuccess');
       } else if ((match = line.match(/^(?:(.+) · )?Restored (\d+) HP$/))) {
         const healed = match[1] ? this.find(battle, match[1]) : target ?? actor;
         if (healed) this.mend(healed, Number(match[2]));
@@ -122,6 +124,12 @@ export class Director {
         }
       } else if ((match = line.match(/^(.+?) · (.+)$/)) && this.find(battle, match[1])) {
         const view = this.find(battle, match[1])!, words = match[2];
+        if (/^(Opens|Closes) a door$/.test(words)) {
+          this.audio.play('shield-block', 0.45);
+          this.stage.terrain.setDoors(battle.board.shut);
+          await this.wait(0.45);
+          continue;
+        }
         if (STATUS.test(words)) {
           this.effects.text(view.chest, words.replace(/ \(.+\)$/, ''), 'status');
           await this.wait(0.12);
@@ -246,7 +254,7 @@ function findPath(battle: Encounter, view: UnitView, to: Square): Square[] {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const next = sq(cell.x + dx, cell.y + dy);
       if (!battle.board.lineOfEffect(cell, next) || (foes.has(next) && next !== to)) continue;
-      if (dx && dy && (battle.board.walls.has(sq(next.x, cell.y)) || battle.board.walls.has(sq(cell.x, next.y)))) continue;
+      if (dx && dy && (!battle.board.isOpen(sq(next.x, cell.y)) || !battle.board.isOpen(sq(cell.x, next.y)))) continue;
       const total = cost.get(cell)! + (dx && dy ? 1.45 : 1) + (battle.board.rough.has(next) ? 1 : 0);
       if (total >= (cost.get(next) ?? Infinity)) continue;
       cost.set(next, total);

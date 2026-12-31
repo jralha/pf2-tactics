@@ -2,6 +2,18 @@
 
 The website always runs the newest version of `master`.
 
+## 0.2.0, 2026-12-31
+
+- A smooth look, now the default, with soft edges, blended ground and sharper portraits. The presets are now Smooth, Painterly and Fast, and the finer graphics settings are folded under Advanced.
+- Battlefields are laid out anew for every battle, from 10 by 10 to 16 by 16 tiles. The two sides start close together or far apart, depending on the enemies.
+- Place your heroes in a starting area before the battle begins.
+- Tall grass, which is difficult terrain and lets you Take Cover. Flying creatures ignore it, and water too.
+- Dungeons with walls, corridors, rooms and doors that open and close, and winding caves.
+- Tile outlines are always on, and much stronger.
+- Heroes holding two weapons are asked which one to Strike with. Shields count as weapons.
+- Enemy HP stays hidden until someone recalls the creature, like AC and saves.
+- Fixed: Shield Warfare improved every weapon of the Guardian instead of only shield attacks.
+
 ## 0.1.0, 2026-12-31
 
 The first open-source version.

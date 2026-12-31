@@ -10,7 +10,7 @@ import { spellNamed, type SpellSpec } from '../rules/spells';
 export type Category = 'Move' | 'Attack' | 'Class' | 'Spells' | 'Skills';
 export const CATEGORIES: Category[] = ['Attack', 'Move', 'Class', 'Spells', 'Skills'];
 
-const MOVES = /^(Stride|Step|Sneak|Mobile Step|Advance|Kip Up|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly|Junction Stride|Junction Step|Steam Leap|Four Winds: .+)$/;
+const MOVES = /^(Open Door|Close Door|Stride|Step|Sneak|Mobile Step|Advance|Kip Up|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly|Junction Stride|Junction Step|Steam Leap|Four Winds: .+)$/;
 const SKILLS = /^(Demoralize|Recall Knowledge|Automatic Knowledge|Expeditious Inspection|Pointed Question|Quick Tincture: .+|Grapple|Disarm|Reposition|Bon Mot|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Evangelize|Disturbing Knowledge|Battle Medicine|First Aid: |Aid$|Parry$|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit|Eat Produce|Reload Ballista)/;
 /** Cantrips and shapes that are not in the spell list. */
 const OWN_SPELLS = /^(Divine Lance|Daze|Void Warp|Shield|Telekinetic Projectile|Heal touch|Heal \(3-Action\)|Directed Channel Heal|Pop Blister|Force Bolt|Dismiss Form)$/;
@@ -95,8 +95,6 @@ export function describeAction(battle: Encounter, unit: Combatant, name: string)
   if (kind) return kind;
   const natural = unit.form?.strikes.find(s => name === `${s.name} Strike`);
   if (natural) return `${natural.dice}d${natural.sides}+${natural.bonus} ${natural.damageType}, reach ${natural.reach} feet${natural.isAgile ? ', agile' : ''}${natural.effect ? `, ${natural.effect}` : ''}.`;
-  const off = unit.offhand && name === `${unit.offhand.name} Strike` ? unit.offhand : null;
-  if (off) return `Strike with your other weapon: d${off.sides}${off.agile ? ', agile, so later attacks take a smaller penalty' : ''}.`;
   if (unit.inHand && name === `${unit.inHand.name} Strike`) return `Strike with your weapon instead of your stance: d${unit.inHand.sides}.`;
   if (name.startsWith('Throw ')) return THROW_TEXT;
   const assured = name.match(/^(.+) \(Assurance\)$/)?.[1];

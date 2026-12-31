@@ -371,7 +371,7 @@ const COMPOSITE: SpellSpec[] = [
   impulse(6, ['Air', 'Water'], ['composite', 'overflow'], { name: 'Rising Hurricane', actions: 3, kind: 'Physical', ...burst(15, 120), defense: 'Fortitude', step: 3, dice: 2, sides: 6, heightenDice: 1,
     text: '2d6 bludgeoning in a 15-foot burst, plus 1d6 every three levels. Basic Fortitude save. A foe that fails is lifted 40 feet, plus 5 every three levels, and dropped: it takes half that in damage and lands prone, unless it can fly.',
     rider: ({ e, caster, up }, t, save) => {
-      if (save > Failure || !t.hostile || t.level('flying') > 0 || FLYERS.has(t.monster?.speciesName ?? '')) return;
+      if (save > Failure || !t.hostile || t.flies) return;
       e.history.push(`${t.name} · Falls ${40 + 5 * up} ft`);
       burn(e, caster, [], t, 'Physical', Math.trunc((40 + 5 * up) / 2));
       topple(e, t);
@@ -387,14 +387,12 @@ const COMPOSITE: SpellSpec[] = [
     effect: c => zoneFrom(c, { center: c.at, rank: 3 + c.up }), sustain: () => {} }),
 ];
 
-const FLYERS = new Set(['Gargoyle', 'Wyvern', 'Young Cinder Dragon']);
-
 function patchOf(e: Encounter, at: Square): Square[] { return e.board.cells().filter(c => c.x >= at.x && c.x <= at.x + 1 && c.y >= at.y && c.y <= at.y + 1); }
 
 /** Heroes among the roots heal for half the worst damage dealt to one foe. */
 function drink({ e, spec, at }: Cast): void {
   const start = e.history.findLastIndex(line => line.startsWith(`${spec.name} · ${spec.areaFeet} ft`)), foes = new Set(e.order.filter(u => u.hostile).map(u => u.name));
-  const worst = Math.max(0, ...e.history.slice(start).map(line => line.match(/^(.+) −(\d+) HP · /)).map(m => (m && foes.has(m[1]) ? Number(m[2]) : 0)));
+  const worst = Math.max(0, ...e.history.slice(start).map(line => line.match(/^(.+) −(\d+) HP/)).map(m => (m && foes.has(m[1]) ? Number(m[2]) : 0)));
   if (worst < 2) return;
   for (const hero of e.order) if (!hero.hostile && hero.dying < 4 && hero.hp < hero.maxHp && hero.at.feet(at) <= spec.areaFeet && e.board.lineOfEffect(at, hero.at)) mend(e, hero, Math.trunc(worst / 2));
 }

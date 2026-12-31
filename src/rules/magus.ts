@@ -790,7 +790,7 @@ function noteStrike(e: Encounter, a: Combatant, t: Combatant, hand: Hand): void 
 
 /** Make a Strike as part of a feat. The caller counts the attack. */
 function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec): Degree {
-  const { sides = a.sides, map, unarmed = false, offGuard = false, hand = 'main', bonus = 0, force = false } = spec;
+  const { sides = a.sides, map, unarmed = false, offGuard = false, hand = unarmed || sides !== a.sides ? 'main' : e.grip, bonus = 0, force = false } = spec;
   const profile = hand === 'off' && a.offhand ? offhandProfile(a) : unarmed || sides !== a.sides ? { ...mainProfile(a), sides, isAgile: unarmed || a.agile, weapon: undefined } : null;
   return strike(e, t, 'Strike', { by: a, profile, penalty: classPenalty(e, a, t, profile?.isAgile ?? a.agile, attackPenalty(map, profile?.isAgile ?? a.agile), map), counts: 0, bonus, offGuard: offGuard || undefined, force }).degree;
 }

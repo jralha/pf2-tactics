@@ -224,7 +224,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   // --- Gear ---
   const HANDS: Record<string, string> = {
     [FREE_HAND]: 'Lets you Trip, Shove, Grapple, Disarm and Reposition without a suitable weapon.', [BOTH_HANDS]: 'Both hands hold the weapon.',
-    [STEEL_SHIELD]: 'Raise it for +2 AC, and use Shield Block if you have it.', [BOSS]: 'A steel shield you can also Strike with: 1d6 bludgeoning.',
+    [STEEL_SHIELD]: 'Raise it for +2 AC, use Shield Block if you have it, or Strike with it for 1d4 bludgeoning.', [BOSS]: 'A steel shield that hits harder: 1d6 bludgeoning, and it holds your runes.',
   };
   const armorText = (a: Armor) => {
     const { str, dex } = now.sheet, suit = worn(a, str, dex);
@@ -246,7 +246,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
       ], weapon => choose({ weapon })), describeWeapon(base)),
       hands.length > 1 ? row('Other hand', picker('Other hand', loadout.other, [['', hands.filter(n => !WEAPONS[n]).map(n => [n, n])], ['Second weapon', hands.filter(n => WEAPONS[n]).map(n => [n, n])]], other => choose({ other })),
         HANDS[loadout.other] ?? describeWeapon(WEAPONS[loadout.other])) : h('p', { className: 'note' }, current === 'Kineticist' ? 'The other hand stays free, because impulses need it.' : HANDS[hands[0]] ?? hands[0]),
-      runes('weaponRunes', weaponRunesFor(level, loadout), 2), loadout.offhand && (build.weaponRunes ?? []).length > 0 && h('p', { className: 'note' }, 'Both weapons share these runes.')),
+      runes('weaponRunes', weaponRunesFor(level, loadout), 2), loadout.offhand && (build.weaponRunes ?? []).length > 0 && h('p', { className: 'note' }, loadout.offhand.plain ? 'A plain shield cannot hold runes.' : 'Both weapons share these runes.')),
     h('section', {}, h('h4', {}, 'Armor'), row('Armor', picker('Armor', armor.name, plain(suits.map(a => a.name)), name => choose({ armor: name })), armorText(armor)),
       runes('armorRunes', armorRunesFor(level, armor), 5)),
     h('section', {}, h('h4', {}, 'Automatic bonuses'), h('p', {}, `At level ${level}: ${[

@@ -123,6 +123,8 @@ export const WEAPONS: Record<string, Weapon> = Object.fromEntries(ROWS.map(([nam
 
 /** A boss bolted to a steel shield. It needs no hand of its own. */
 const SHIELD_BOSS = arm('Shield Boss', 6, 'shield', { type: 'B' });
+/** Any shield is a martial weapon, but only a boss or spikes can hold runes. Player Core pg. 274. */
+const SHIELD_BASH = arm('Shield Bash', 4, 'shield', { type: 'B', plain: true });
 
 export const FREE_HAND = 'Free hand', BOTH_HANDS = 'Both hands', STEEL_SHIELD = 'Steel shield', BOSS = 'Shield boss';
 
@@ -178,10 +180,14 @@ export interface Loadout { weapon: Weapon; offhand: Weapon | null; other: string
 const root = (subclass: string) => subclass.replace(/ \(.*\)$/, '');
 const defaultsFor = (className: string, subclass: string): [string, string] => DEFAULTS[root(subclass)] ?? DEFAULTS[className] ?? ['Dagger', FREE_HAND];
 
+/** Whether a hero is trained in every martial weapon, shields included. */
+export const martiallyTrained = (className: string, level: number, subclass: string, general: readonly string[] = []): boolean =>
+  MARTIAL_CLASSES.has(className) || general.includes('Weapon Proficiency') || (root(subclass) === 'Warpriest' && level >= 3);
+
 /** Weapons a hero can pick. `general` can also name the class feats that open more. */
 export function weaponChoices(className: string, level: number, subclass: string, general: readonly string[] = []): string[] {
   const style = root(subclass);
-  const martial = MARTIAL_CLASSES.has(className) || general.includes('Weapon Proficiency') || (style === 'Warpriest' && level >= 3);
+  const martial = martiallyTrained(className, level, subclass, general);
   const monastic = general.includes('Monastic Weaponry'), archer = general.includes('Monastic Archer Stance');
   return Object.values(WEAPONS).filter(w => {
     if (w.monk && monastic) return true;
@@ -219,7 +225,8 @@ export function otherHandChoices(className: string, subclass: string, weapon: st
   }
   const second = trained.filter(name => WEAPONS[name].hands === 1 && WEAPONS[name].rangeIncrement === 0 && !WEAPONS[name].unarmed);
   if (style === 'Twofold Tine') return second;
-  const boss = MARTIAL_CLASSES.has(className) || trained.includes('Battle Axe');
+  // A deity's favored weapon, a monk's weapons and a stance's bow say nothing about shields.
+  const boss = MARTIAL_CLASSES.has(className) || trained.map(name => WEAPONS[name]).some(x => !x.simple && !x.monk && !x.uncommon && x.group !== 'bow' && !x.unarmed && !FAVORED.has(x.name));
   return [FREE_HAND, ...(w.twoHand > 0 ? [BOTH_HANDS] : []), STEEL_SHIELD, ...(boss ? [BOSS] : []), ...second];
 }
 
@@ -234,7 +241,7 @@ export function loadoutFor(className: string, level: number, subclass: string, c
   if (other === BOTH_HANDS) { weapon.hands = 2; weapon.sides = Math.max(base.sides, base.twoHand); }
   // The hybrid study gives the staff more reach.
   if (root(subclass) === 'Twisting Tree') weapon.reach = 10;
-  return { weapon, other, offhand: other === BOSS ? SHIELD_BOSS : WEAPONS[other] ?? null };
+  return { weapon, other, offhand: other === BOSS ? SHIELD_BOSS : other === STEEL_SHIELD ? SHIELD_BASH : WEAPONS[other] ?? null };
 }
 
 /** A few words on a weapon, for the party window. */
@@ -340,5 +347,5 @@ export const ARMOR_RUNES: ArmorRune[] = [
 export const weaponRuneSlots = (level: number): number => (level >= 16 ? 3 : level >= 10 ? 2 : level >= 2 ? 1 : 0);
 export const armorRuneSlots = (level: number): number => (level >= 18 ? 3 : level >= 11 ? 2 : level >= 5 ? 1 : 0);
 
-export const weaponRunesFor = (level: number, { weapon, offhand }: Loadout): Rune[] => WEAPON_RUNES.filter(r => r.level <= level && (r.fits(weapon) || (offhand !== null && r.fits(offhand))));
+export const weaponRunesFor = (level: number, { weapon, offhand }: Loadout): Rune[] => WEAPON_RUNES.filter(r => r.level <= level && (r.fits(weapon) || (offhand !== null && !offhand.plain && r.fits(offhand))));
 export const armorRunesFor = (level: number, armor: Armor): ArmorRune[] => ARMOR_RUNES.filter(r => r.level <= level && r.fits(armor));

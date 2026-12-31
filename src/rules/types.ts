@@ -2,7 +2,11 @@ import type { Weapon } from './gear';
 import type { Square } from './grid';
 
 /** One entry in the current turn's action palette. */
-export interface Option { name: string; cost: number; targets: Square[] }
+export interface Option {
+  name: string; cost: number; targets: Square[];
+  /** The same action with the main weapon, when this one uses the weapon in the other hand. */
+  base?: string;
+}
 
 /** A reaction removed an action's target or path before it could resolve. */
 export class ActionLost extends Error {}
@@ -43,6 +47,8 @@ export interface EnemyAbility {
 export interface Enemy {
   name: string; speciesName: string; level: number; maxHp: number; ac: number;
   fort: number; reflex: number; will: number; attack: number; perception: number; speed: number;
+  /** Fly Speed, for creatures that have one. */
+  fly?: number;
   dice: number; sides: number; bonus: number; reach: number;
   attackName: string; damageType: string; sourceUrl: string;
   attacks: EnemyAttack[]; abilities: EnemyAbility[];

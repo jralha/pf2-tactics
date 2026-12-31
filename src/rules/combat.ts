@@ -1,5 +1,5 @@
 import { afflictionEnfeebled, afflictionOnHit, petrified } from './afflictions';
-import { criticalDice, forcefulDamage, runeEffects, specialize, specializes, traitBonus, unnerve, unnervedPenalty, volleyPenalty, heldWeapon, wielded } from './arms';
+import { criticalDice, forcefulDamage, runeEffects, specialize, specializes, traitBonus, unnerve, unnervedPenalty, volleyPenalty, heldWeapon, offhandProfile, wielded } from './arms';
 import { attackPenalty, Degree, stack } from './checks';
 import { clericAcBonus, clericExtraWeaponDamage, clericMitigateDamage, clericModifyAttack, clericOnAllyDown, clericOnAttackResolved, clericResistsDisruption, clericWeaponSides } from './cleric';
 import { aid } from './aid';
@@ -9,7 +9,7 @@ import { druidOnStruck } from './druid';
 import { type Condition, cure, ignite, stir } from './effects';
 import type { Encounter } from './encounter';
 import { fighterAttackMod, fighterDamage, fighterDefend, fighterMitigateDamage, fighterOnAttack, fighterShields } from './fighter';
-import { RESISTED, type Weapon } from './gear';
+import { aimOf, RESISTED, type Weapon } from './gear';
 import type { Square } from './grid';
 import { guardianIsAttritionLockedOut, guardianMitigateDamage, guardianOnAttackRolled, guardianOnPreAttack, guardianWeaponSides } from './guardian';
 import { attackBonus, type Blow, braced, classDamage, classMitigate, classPenalty, classSides, classSpecializes, defended, guarded, hasClassOpening, onAttacked, onHarmed, onSettled, seesClearly, steadied } from './hooks';
@@ -59,8 +59,9 @@ function plainCover(e: Encounter, from: Square, target: Combatant, ranged: boole
   if (from === target.at) return 0;
   if (target.takingCover && target.prone && ranged && !area) return 4;
   const dx = from.x - target.at.x, dy = from.y - target.at.y;
-  if (target.takingCover && [...e.board.walls, ...e.board.raised].some(w =>
+  if (target.takingCover && [...e.board.barriers()].some(w =>
     w.feet(target.at) <= 5 && (w.x - target.at.x) * dx + (w.y - target.at.y) * dy > 0)) return 2;
+  if (target.takingCover && e.board.grass.has(target.at)) return 2;
   if (area || from.feet(target.at) <= 5) return 0;
   const shooter = e.order.find(u => u.at === from);
   // Through Spell passes through creatures, and Phalanx Formation leaves allies a clear line.
@@ -182,9 +183,12 @@ function rangePenalty(e: Encounter, a: Combatant, t: Combatant, increment: numbe
   return past === 1 && steadied(e, a, t) ? 0 : 2 * past;
 }
 
+/** The profile of the weapon in the other hand, while the current action uses that one. */
+export const gripped = (e: Encounter, a: Combatant): EnemyAttack | null => (e.grip === 'off' && a === e.active && a.offhand ? offhandProfile(a) : null);
+
 /** Resolve one attack with any changes its activity makes. */
 export function strike(e: Encounter, t: Combatant, name: string, options: StrikeOptions = {}): StrikeResult {
-  const { profile = null, die: sharedDie = null, bonus = 0 } = options;
+  const { die: sharedDie = null, bonus = 0 } = options;
   const a = options.by ?? e.active, own = a === e.active;
   const result: StrikeResult = { degree: Degree.CriticalFailure, dealt: 0, offGuard: false, sneak: false, total: 0, dice: 0 };
   const done = (degree: Degree) => { result.degree = degree; return result; };
@@ -192,8 +196,10 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   if (a.hp <= 0) return done(Degree.Failure);
   const imbued = name === 'Spellstrike';
   const weapon = name === 'Strike' || imbued;
+  const profile = options.profile ?? (weapon && own ? gripped(e, a) : null);
   const arms = weapon ? wielded(a, profile) : null;
-  const strategic = own && a.name === 'Investigator' && e.devised === t && weapon;
+  // Devise a Stratagem fixes the die of any Strike, but only a light or ranged weapon makes use of the plan.
+  const strategic = own && a.name === 'Investigator' && e.devised === t && weapon, clever = strategic && (!arms || arms.agile || arms.finesse || arms.rangeIncrement > 0);
   let mod = weapon ? a.toHit : a.spellDc - 10;
   const shot = weapon && profile === null && a.rangeIncrement > 0;
   const ranged = shot || (profile !== null && profile.rangeIncrement > 0) || (!weapon && (name !== 'Ignition' || a.at.feet(t.at) > 5));
@@ -203,7 +209,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   }
   mod += bonus;
   if (shot) mod -= rangePenalty(e, a, t, a.rangeIncrement);
-  if (strategic) mod += a.int - a.swing;
+  if (clever) mod += a.int - (arms ? aimOf(arms, a) : a.swing);
   if (arms && ranged) mod -= volleyPenalty(a, t, arms);
   if (a.hostile && weapon) mod -= unnervedPenalty(a, t, !ranged) + (a.level('disarmed') > 0 && profile !== null && profile.name === heldWeapon(a)?.name ? 2 : 0);
   if (a.taunted && t.name !== 'Guardian') { mod--; a.exposed = true; }
@@ -252,7 +258,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   const pastSwings = arms && own ? forcefulDamage(e, arms, profile?.dice ?? a.dice) : 0;
   if (arms && own) e.swings.push({ weapon: arms.name, target: t.id, hit: degree >= Degree.Success });
   if (degree < Degree.Success) {
-    investigatorAfterAttack(e, a, t, weapon, strategic, degree);
+    investigatorAfterAttack(e, a, t, weapon, clever, degree);
     clericOnAttackResolved(e, a, t, weapon, degree);
     if (weapon) { fighterOnAttack(e, a, t, melee, degree); rogueOnAttack(e, a, t, melee, degree, profile, result); }
     onAttacked(e, a, t, blow, degree, 0);
@@ -260,7 +266,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   }
   const crit = degree === Degree.CriticalSuccess;
   const multiplier = crit ? 2 : 1;
-  if (weapon) resolveWeaponDamage(e, a, t, profile, { ranged, strategic, weakened, crit, multiplier, offGuard, own, arms, forceful: pastSwings, blow }, options, result);
+  if (weapon) resolveWeaponDamage(e, a, t, profile, { ranged, strategic: clever, weakened, crit, multiplier, offGuard, own, arms, forceful: pastSwings, blow }, options, result);
   if (arms && t.hp > 0) runeEffects(e, a, t, arms, crit);
   if (weapon && melee) unnerve(e, a, t);
   if ((!weapon || imbued) && t.hp > 0) {
@@ -277,7 +283,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   if (own && weapon && t.hp <= 0 && a.armorRunes.includes('Advancing')) e.advance = true;
   if (own && weapon) e.recent = { id: t.id, dealt: result.dealt, sneak: result.sneak, melee, crit, felled: t.hp <= 0, shoved: false, natural: a.form || profile ? profile?.damageType ?? '' : '' };
   magusOnAttackResolved(e, a, t, name, degree, prior);
-  investigatorAfterAttack(e, a, t, weapon, strategic, degree);
+  investigatorAfterAttack(e, a, t, weapon, clever, degree);
   clericOnAttackResolved(e, a, t, weapon, degree);
   if (weapon) { fighterOnAttack(e, a, t, melee, degree); rogueOnAttack(e, a, t, melee, degree, profile, result); druidOnStruck(e, a, t, melee, degree); kineticistOnStruck(e, a, t, melee, profile, result.dealt); }
   if (melee && crit) boilingBlood(e, a, t);
@@ -324,7 +330,7 @@ function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: 
     hit += e.roll(pack.sides, pack.dice);
   if (strategic) hit += e.roll(6, Math.trunc((e.level + 3) / 4));
   hit += clericExtraWeaponDamage(e, a, t, ranged);
-  hit += investigatorExtraWeaponDamage(e, a, t, strategic);
+  if (!arms || arms.agile || arms.finesse || ranged) hit += investigatorExtraWeaponDamage(e, a, t, strategic);
   if (shared && shared.amount === null) shared.amount = rolled;
   if (a.heroic) hit++;
   if (own && e.imbueSides > 0) hit += e.roll(e.imbueSides);
@@ -405,7 +411,7 @@ function deal(e: Encounter, unit: Combatant, amount: number, physical: boolean, 
     target.wounded++;
     e.history.push(`${target.name} · Ferocity`);
   }
-  e.history.push(`${target.name} −${amount} HP · ${target.hp}/${target.maxHp}`);
+  e.history.push(`${target.name} −${amount} HP${e.hpLeft(target)}`);
   if (target.hp > 0 && target.effects.length > 0) stir(e, target);
   const taken: Hit = { target, amount };
   if (target.hp > 0 || target.hostile) return taken;

@@ -545,7 +545,7 @@ function hurl(e: Encounter, a: Combatant, t: Combatant): void {
   }
   const flown = t.at.feet(start);
   if (flown > 0) e.history.push(`${t.name} · Pushed ${flown} ft`);
-  const crashed = flown >= 10 && flown < far && [...e.board.walls, ...e.board.raised].some(w => w.x === t.at.x + dx && w.y === t.at.y + dy);
+  const crashed = flown >= 10 && flown < far && [...e.board.barriers()].some(w => w.x === t.at.x + dx && w.y === t.at.y + dy);
   if (degree === CriticalSuccess && !t.prone) { t.prone = true; e.history.push(`${t.name} · Prone`); }
   const dice = Math.trunc((crashed ? far : flown) / 10);
   damage(e, t, Math.max(0, a.str) + (dice > 0 ? e.roll(6, dice) : 0), true, false);

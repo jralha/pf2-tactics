@@ -4,19 +4,20 @@ import { type Build, resolve } from './character';
 import { rampage } from './confusion';
 import { attackPenalty, basicSave, Degree, resolveCheck, signed } from './checks';
 import { ClericState, clericAct, clericOnTurnEnd, clericOnTurnStart, clericOptions, clericSpeedPenalty } from './cleric';
-import { adjust, attack, canStrike, damage, provoke, type Recent, spellTargetsForArc, targetAt } from './combat';
+import { adjust, attack, canStrike, damage, gripped, provoke, type Recent, spellTargetsForArc, targetAt } from './combat';
+import { type Battlefield, prefersRange } from './battlefields';
 import { Combatant } from './combatant';
 import { cure, rouse, runHazards, tickEffects, type Zone } from './effects';
 import { DruidState, druidAct, druidOptions, druidSetup, druidTurnStart, eatFruit, fruitOptions, ignoresRough } from './druid';
 import { FighterState, fighterAct, fighterOptions, fighterTurnStart, settleNerves } from './fighter';
-import { heldWeapon, offhandProfile, type Swing } from './arms';
+import { heldWeapon, otherWeapon, type Swing } from './arms';
 import { advanceSquares, battleCries, demoralize, DIVERSION, dropHolds, maneuver, maneuverOptions, skillMod, longStep, stepSquares } from './maneuvers';
 import { RogueState, rogueAct, rogueOptions, rogueTurnEnd, rogueTurnStart } from './rogue';
 import { reveal, settleHiding, stealth } from './stealth';
 import { type DamageKind, spellKind } from './defenses';
 import { blessedRune, blessedShield, ChampionState } from './champion';
 import { evaluateFeats, grantedFeats } from './feats';
-import { worn } from './gear';
+import { type Weapon, worn } from './gear';
 import { Grid, sq, type Square, type Travel } from './grid';
 import { GuardianState, guardianAct, guardianIsImmobilized, guardianMoves, guardianOnAfterMove, guardianOnTurnEnd, guardianOnTurnStart, guardianOptions } from './guardian';
 import { beforeEnemy, classAct, classOptions, onMoved, onSetup, onTurnEnd, onTurnStart, quenchBonus, speedChange, surefooted } from './hooks';
@@ -53,13 +54,25 @@ export const AI_COMMAND = 'Enemy decision';
 export const MODE_COMMAND = 'Mode: ';
 
 const HERO_STARTS = [sq(3, 5), sq(2, 6), sq(1, 5), sq(3, 3), sq(1, 3)];
+/** Classes that fight from behind the others. */
+const BACK_ROW = new Set(['Wizard', 'Cleric', 'Druid', 'Kineticist', 'Investigator']);
+const OPEN_DOOR = 'Open Door', CLOSE_DOOR = 'Close Door';
 const SPELLSHAPES = ['Reach Spell', 'Widen Spell', 'Heroic Recovery', 'Quickened Casting', 'Snowdrift Spell', 'Current Spell', 'Thunderclap Spell', 'Healing Transformation',
   'Detonating Spell', 'Through Spell', 'Knockback Spell', 'Elemental Defense'];
-const MANIPULATE_ACTIONS = new Set(['Ignition', 'Spellstrike', 'Electric Arc', 'Frostbite', 'Heal', 'Heal touch', 'Divine Lance']);
+/** Joins an action to the weapon in the other hand, as in "Strike with Shield Bash". */
+const WITH = ' with ';
+/** Activities of a single melee Strike that either weapon can make. The long ones also move or stretch. */
+const EITHER_WEAPON = new Set(['Combat Assessment', 'Exacting Strike', 'Vicious Swing', 'Intimidating Strike', 'Quick Reversal', 'Swipe', 'Advantageous Assault', 'Shatter Defenses', 'Certain Strike',
+  'Taunting Strike', 'Proud Nail', 'Lock Down', 'Momentum Strike', 'Channel Smite (Harm)', 'Channel Smite (Heal)', 'Restorative Strike',
+  'Spellstrike', 'Expansive Spellstrike', 'Devastating Spellstrike', 'Distracting Spellstrike', 'Standby Spellstrike']);
+const LONG_STRIKES = new Set(['Sudden Charge', 'Lunge', 'Juggernaut Charge', 'Skirmish Strike', 'Underhanded Assault', 'Lunging Spellstrike', 'Meteoric Spellstrike']);
+/** The action behind a name, whichever weapon it uses. */
+const plainName = (name: string): string => { const [base] = name.split(WITH); return base === 'Strike' || EITHER_WEAPON.has(base) || LONG_STRIKES.has(base) ? base : name; };
+const MANIPULATE_ACTIONS = new Set(['Ignition', 'Spellstrike', 'Electric Arc', 'Frostbite', 'Heal', 'Heal touch', 'Divine Lance', OPEN_DOOR, CLOSE_DOOR]);
 
 /** One deterministic tactical battle. The same seed, builds and commands always give the same result. */
 export class Encounter {
-  readonly board = new Grid(10, 10);
+  readonly board: Grid;
   readonly level: number;
   readonly seed: bigint;
   readonly rng: Rng;
@@ -110,6 +123,8 @@ export class Encounter {
   zones: Zone[] = [];
   /** Spells kept up by Sustaining them. */
   sustained: Sustained[] = [];
+  /** Which weapon the current action Strikes with. */
+  grip: 'main' | 'off' = 'main';
   /** The hasted action, only for a Strike or Stride. */
   extraAction = false;
   /** A Step granted by another action, to take before anything else. */
@@ -151,12 +166,19 @@ export class Encounter {
   /** The Advancing rune grants a free Stride. */
   advance = false;
 
-  /** Build the heroes and the enemies for their level (1 to 10). */
+  /** The player is still placing the heroes. Nobody acts until the battle begins. */
+  deploying = false;
+  /** Where everyone stood when the battle began, by id. */
+  starts: Square[] = [];
+
+  /** Build the heroes and the enemies for their level (1 to 10). On a battlefield, the heroes can be moved until `begin`. */
   constructor(level: number, seed: number | bigint, builds: Builds = {}, readonly party: readonly string[] = DEFAULT_PARTY,
-    readonly difficulty: Difficulty = 'Moderate', readonly variant = 0) {
+    readonly difficulty: Difficulty = 'Moderate', readonly variant = 0, readonly field: Battlefield | null = null) {
     if (party.length !== PARTY_SIZE || new Set(party).size !== PARTY_SIZE || party.some(name => !(CLASS_NAMES as readonly string[]).includes(name)))
       throw new Error(`A party is ${PARTY_SIZE} different classes.`);
     const roster = this.roster = rosterFor(level, difficulty, variant);
+    this.board = new Grid(field?.map.width ?? 10, field?.map.depth ?? 10);
+    if (field) this.board.loadTerrain(field.map);
     this.level = level;
     this.seed = BigInt(seed);
     this.rng = Rng.forBattle(this.seed, level);
@@ -169,6 +191,40 @@ export class Encounter {
       }));
     });
     this.order.sort((a, b) => b.initiative - a.initiative || Number(b.hostile) - Number(a.hostile));
+    if (field) {
+      this.deploying = true;
+      this.formUp(field);
+    } else this.begin();
+  }
+
+  /** Put both sides in formation: fighters in front, archers and casters behind. */
+  private formUp({ zone, foes }: Battlefield): void {
+    const enemies = this.order.filter(u => u.hostile).sort((a, b) => Number(prefersRange(a.monster!)) - Number(prefersRange(b.monster!)) || a.id - b.id);
+    enemies.forEach((u, i) => { u.at = foes[i]; });
+    const threat = (at: Square) => Math.min(...foes.map(f => f.feet(at))), front = threat(zone[0]);
+    const caution = (u: Combatant) => (u.rangeIncrement > 0 ? 2 : 0) + (BACK_ROW.has(u.name) ? 2 : 0) + (u.weapon?.shield ? 0 : 1), taken: Square[] = [];
+    for (const hero of this.order.filter(u => !u.hostile).sort((a, b) => caution(a) - caution(b) || a.id - b.id)) {
+      const depth = front + (caution(hero) >= 2 ? 10 : 0);
+      const cost = (at: Square) => Math.abs(threat(at) - depth) + taken.filter(t => t.feet(at) <= 5).length * 4 + taken.reduce((sum, t) => sum + t.feet(at), 0) / 12 + (this.board.rough.has(at) ? 9 : 0);
+      hero.at = zone.filter(at => !taken.includes(at)).sort((p, q) => cost(p) - cost(q))[0];
+      taken.push(hero.at);
+    }
+  }
+
+  /** Put a hero on another square of the starting area, trading places with whoever is there. */
+  place(id: number, at: Square): boolean {
+    const hero = this.order.find(u => u.id === id && !u.hostile);
+    if (!this.deploying || !hero || !this.field!.zone.includes(at)) return false;
+    const other = this.order.find(u => u !== hero && u.at === at);
+    if (other) other.at = hero.at;
+    hero.at = at;
+    return true;
+  }
+
+  /** Start the first round. */
+  begin(): void {
+    this.deploying = false;
+    for (const u of this.order) this.starts[u.id] = u.at;
     druidSetup(this);
     onSetup(this);
     this.history.push(`Round 1 · ${this.active.name} acts first`);
@@ -253,14 +309,17 @@ export class Encounter {
     return this.clues.get(unit.monster!.speciesName)?.[stat] ?? [-Infinity, Infinity];
   }
 
-  /** Whether the party knows a creature's AC and saves. Knowledge covers every creature of its kind. */
+  /** What the log says of a creature's Hit Points after it loses some. */
+  hpLeft(unit: Combatant): string { return this.knows(unit) ? ` · ${unit.hp}/${unit.maxHp}` : unit.hp <= 0 ? ' · Defeated' : ''; }
+
+  /** Whether the party knows a creature's Hit Points, AC and saves. Knowledge covers every creature of its kind. */
   knows(unit: Combatant): boolean { return !unit.monster || this.known.has(unit.monster.speciesName); }
 
-  /** Learn a creature's AC and saves. */
+  /** Learn a creature's Hit Points, AC and saves. */
   identify(unit: Combatant): void {
     if (!unit.monster) return;
     this.known.add(unit.monster.speciesName);
-    this.history.push(`Recall Knowledge · ${unit.monster.speciesName} AC ${unit.monster.ac}, Fortitude ${signed(unit.fort)}, Reflex ${signed(unit.reflex)}, Will ${signed(unit.will)}`);
+    this.history.push(`Recall Knowledge · ${unit.monster.speciesName} AC ${unit.monster.ac}, Fortitude ${signed(unit.fort)}, Reflex ${signed(unit.reflex)}, Will ${signed(unit.will)}, ${unit.maxHp} HP`);
   }
 
   /** Actions a spell costs with the current spellshape. */
@@ -281,7 +340,7 @@ export class Encounter {
 
   /** Advance to the next combatant able to act, handling recovery and durations. */
   endTurn(): void {
-    if (this.result) return;
+    if (this.result || this.deploying) return;
     this.record(PASS_COMMAND, this.active.at);
     this.canCascade = false;
     guardianOnTurnEnd(this, this.active);
@@ -423,7 +482,7 @@ export class Encounter {
   /** Speed with every bonus and penalty, never below 5 feet. */
   speedOf(a: Combatant): number {
     const bonus = Math.max(a.heroic ? 5 : 0, magusSpeedBonus(a), a.level('speedBonus'));
-    return Math.max(5, kineticistSpeed(this, a, a.speed + bonus + speedChange(this, a) - Math.max(clericSpeedPenalty(this, a), a.level('speedPenalty'))));
+    return Math.max(5, kineticistSpeed(this, a, Math.max(a.speed, a.monster?.fly ?? 0) + bonus + speedChange(this, a) - Math.max(clericSpeedPenalty(this, a), a.level('speedPenalty'))));
   }
 
   /** Whether an action can be paid for, counting a hasted action for a Strike or Stride. */
@@ -438,7 +497,7 @@ export class Encounter {
 
   private *listOptions(): Generator<Option> {
     const a = this.active;
-    if (this.result || a.hp === 0) return;
+    if (this.result || this.deploying || a.hp === 0) return;
     if (a.name === 'Investigator')
       for (const option of investigatorOptions(this)) if (option.cost <= this.actions) yield option;
     if (this.freeStep) yield { name: 'Free Step', cost: 0, targets: stepSquares(this, a) };
@@ -450,7 +509,22 @@ export class Encounter {
       if (!a.hostile && !a.form) for (const option of classOptions(this, a)) if (option.cost === 0) yield option;
       return;
     }
-    for (const option of this.listActions()) if (this.affords(option.name, option.cost)) yield option;
+    const other = otherWeapon(a);
+    for (const option of this.listActions()) {
+      if (!this.affords(option.name, option.cost)) continue;
+      yield option;
+      const swapped = other && this.otherHand(option, other);
+      if (swapped) yield swapped;
+    }
+  }
+
+  /** The same Strike with the weapon in the other hand, or null for an action that needs the main one. */
+  private otherHand({ name, cost, targets }: Option, weapon: Weapon): Option | null {
+    const a = this.active, reach = weapon.reach + a.level('longReach');
+    const swapped = { name: `${name}${WITH}${weapon.name}`, cost, base: name };
+    if (name === 'Strike') return { ...swapped, targets: this.order.filter(u => u.hostile && u.hp > 0 && a.at.inReach(u.at, reach) && !investigatorBlocksStrike(this, a, u)).map(u => u.at) };
+    if (a.meleeReach === 0 || !(EITHER_WEAPON.has(name) || (LONG_STRIKES.has(name) && reach === a.meleeReach))) return null;
+    return { ...swapped, targets: reach >= a.meleeReach ? targets : targets.filter(at => a.at.inReach(at, reach)) };
   }
 
   private *listActions(): Generator<Option> {
@@ -458,7 +532,7 @@ export class Encounter {
     const foes = this.order.filter(u => u.hostile !== a.hostile && u.hp > 0);
     const inRange = (feet: number) =>
       foes.filter(u => u.at.feet(a.at) <= feet && this.board.lineOfEffect(a.at, u.at)).map(u => u.at);
-    const nearWall = () => [...this.board.walls, ...this.board.raised].some(w => w.feet(a.at) <= 5);
+    const sheltered = () => this.board.grass.has(a.at) || [...this.board.barriers()].some(w => w.feet(a.at) <= 5);
     const moves = this.moves();
     yield { name: a.prone ? 'Crawl' : 'Stride', cost: 1, targets: [...moves.keys()] };
     if (!a.prone && !a.hostile)
@@ -472,12 +546,12 @@ export class Encounter {
       return;
     }
     yield { name: 'Strike', cost: 1, targets: foes.filter(u => canStrike(this, a, u, 6) && !investigatorBlocksStrike(this, a, u)).map(u => u.at) };
+    if (this.board.doors.size > 0) yield* this.doorOptions(a);
     if (a.hostile) return;
-    if (a.offhand && (a.offhand.name !== a.weapon?.name || a.subclass === 'Twofold Tine')) yield { name: `${a.offhand.name} Strike`, cost: 1, targets: foes.filter(u => a.at.inReach(u.at, a.offhand!.reach)).map(u => u.at) };
 
     yield* afflictionOptions(this);
     if (a.takingCover) yield { name: 'Leave Cover', cost: 0, targets: [a.at] };
-    else if (a.prone || nearWall()) yield { name: 'Take Cover', cost: 1, targets: [a.at] };
+    else if (a.prone || sheltered()) yield { name: 'Take Cover', cost: 1, targets: [a.at] };
     for (const shape of SPELLSHAPES) {
       if (!a.has(shape) || this.shape !== '' || (a.name === 'Wizard' && wizardHasActiveShape(this))) continue;
       if (shape === 'Quickened Casting' && a.quickenedUsed) continue;
@@ -531,11 +605,24 @@ export class Encounter {
     yield* spellOptions(this);
   }
 
+  /** An unlocked door takes an Interact action to open. GM Core pg. 92. */
+  private *doorOptions(a: Combatant): Generator<Option> {
+    const near = [...this.board.doors].filter(d => d !== a.at && d.feet(a.at) <= 5), shut = near.filter(d => this.board.shut.has(d));
+    const clear = near.filter(d => !shut.includes(d) && !this.board.raised.has(d) && !this.order.some(u => u.at === d && (u.hp > 0 || !u.hostile)));
+    if (shut.length > 0) yield { name: OPEN_DOOR, cost: 1, targets: shut };
+    if (clear.length > 0) yield { name: CLOSE_DOOR, cost: 1, targets: clear };
+  }
+
   /** Take an action. Returns false, changing nothing, when it is not currently legal. */
   act(name: string, at: Square): boolean {
     const option = this.options().find(o => o.name === name && o.targets.includes(at));
     if (!option) return false;
     this.record(name, at);
+    this.grip = option.base ? 'off' : 'main';
+    try { return this.perform(option.base ?? name, at, option); } finally { this.grip = 'main'; }
+  }
+
+  private perform(name: string, at: Square, option: Option): boolean {
     const a = this.active;
     this.pay(name, option.cost);
     this.canCascade = name === 'Spellstrike' || name === 'Ignition';
@@ -599,10 +686,10 @@ export class Encounter {
     if (conjuredAct(this, name)) return true;
     if (name === 'Eat Fruit') { eatFruit(this); return true; }
     if (maneuver(this, name, at)) return true;
-    const profile = a.form?.strikes.find(s => name === `${s.name} Strike`) ?? (a.offhand && name === `${a.offhand.name} Strike` ? offhandProfile(a) : null);
+    const profile = a.form?.strikes.find(s => name === `${s.name} Strike`) ?? (name === 'Strike' ? gripped(this, a) : null);
     if (profile && !a.hostile) {
       const foe = targetAt(this, at);
-      this.history.push(`${a.name} · ${name} → ${foe.name}`);
+      this.history.push(`${a.name} · ${name === 'Strike' ? `${profile.name} Strike` : name} → ${foe.name}`);
       attack(this, foe, 'Strike', profile);
       return true;
     }
@@ -610,7 +697,7 @@ export class Encounter {
     if (a.hostile && move && beforeEnemy(this, a, 'move')) return true;
     const casting = a.hostile ? null : findSpell(this, name);
     const manipulate = MANIPULATE_ACTIONS.has(name) || (casting !== null && !name.startsWith('Sustain') && !casting.spell.traits.includes('verbal'));
-    const shot = a.rangeIncrement > 0 && name === 'Strike' && this.fighter.stance !== 'Mobile Shot Stance';
+    const shot = a.rangeIncrement > 0 && this.grip === 'main' && name === 'Strike' && this.fighter.stance !== 'Mobile Shot Stance';
     const travelled = name === 'Stride' ? this.moves().get(at)?.feet ?? 0 : Infinity;
     // Mobility and Shielded Stride let a hero slip away at half Speed.
     const careful = travelled * 2 <= this.speedOf(a) && (a.has('Mobility') || (a.has('Shielded Stride') && a.shield > 0));
@@ -618,6 +705,12 @@ export class Encounter {
       if (name === 'Spellstrike') a.charged = false;
       if (name === 'Heal' || name === 'Heal touch') a.font--;
       loseSpell(this, name);
+      return true;
+    }
+    if (name === OPEN_DOOR || name === CLOSE_DOOR) {
+      if (a.hostile && beforeEnemy(this, a, 'handle')) return true;
+      if (name === OPEN_DOOR) this.board.shut.delete(at); else this.board.shut.add(at);
+      this.history.push(`${a.name} · ${name === OPEN_DOOR ? 'Opens' : 'Closes'} a door`);
       return true;
     }
     if (sneaking || name === 'Stride' || name === 'Crawl' || name === 'Step') {
@@ -693,6 +786,7 @@ export class Encounter {
 
   /** How many targets, or individual shards, a spell can be aimed at. */
   targetLimit(name: string): number {
+    name = plainName(name);
     if (name === 'Electric Arc' || name === 'Swipe') return 2;
     if (name === 'Double Shot') return 2;
     const strikes = monkLimit(this, name);
@@ -717,7 +811,7 @@ export class Encounter {
 
   /** Resolve one enemy decision. Call repeatedly while the active combatant is hostile. */
   enemyStep(): void {
-    if (!this.active.hostile || this.result) return;
+    if (!this.active.hostile || this.result || this.deploying) return;
     this.record(AI_COMMAND, this.active.at);
     this.resolvingEnemy = true;
     try { this.chooseEnemyAction(); kineticistAfterAction(this, ''); settleHiding(this); } finally { this.resolvingEnemy = false; }
@@ -747,15 +841,25 @@ export class Encounter {
       afterMonsterStrike(this, a, hero, strike, attack(this, hero, 'Strike', strike));
       return;
     }
-    const goal = heroes[0];
     if (held) {
       if (a.holds.length > 0) this.act('Escape', a.at);
       else this.endTurn();
       return;
     }
-    const move = [...this.moves()].sort(([p, m], [q, n]) => p.feet(goal.at) - q.feet(goal.at) || m.feet - n.feet)[0];
-    if (!move || move[0].feet(goal.at) >= a.at.feet(goal.at)) { if (!kineticistBesiege(this, a)) this.endTurn(); }
-    else this.act('Stride', move[0]);
+    this.closeIn(a, heroes);
+  }
+
+  /** Walk towards a hero, around walls and through doors. The Guardian who taunted the creature comes first, then the nearest. */
+  private closeIn(a: Combatant, heroes: Combatant[]): void {
+    const light = surefooted(this, a, ignoresRough(a, this)), ways = heroes.map(hero => ({ hero, way: this.board.distances(hero.at, light) }));
+    const { way } = ways.find(w => a.taunted && w.hero.name === 'Guardian' && w.way.has(a.at)) ?? ways.sort((p, q) => (p.way.get(a.at) ?? Infinity) - (q.way.get(a.at) ?? Infinity))[0];
+    const left = (at: Square) => way.get(at) ?? Infinity, here = left(a.at);
+    const move = [...this.moves()].sort(([p, m], [q, n]) => left(p) - left(q) || m.feet - n.feet)[0];
+    const door = [...this.board.shut].filter(d => d.feet(a.at) <= 5 && left(d) < here).sort((p, q) => left(p) - left(q))[0];
+    // A door in reach on the way is worth more than shuffling closer to it.
+    if (door && (!move || left(move[0]) >= left(door))) this.act(OPEN_DOOR, door);
+    else if (move && left(move[0]) < here) this.act('Stride', move[0]);
+    else if (!kineticistBesiege(this, a)) this.endTurn();
   }
 
   /** A fleeing creature runs, and a commanded one wastes its actions. Returns true if it did either. */

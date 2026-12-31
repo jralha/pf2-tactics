@@ -66,7 +66,7 @@ export class UnitView {
     pick.userData.pick = () => this.shownAt;
     this.root.add(this.body, this.ring, pick);
     stage.terrain.position(unit.at, this.root.position);
-    this.turnTo(new THREE.Vector3(5, 0, 5), true);
+    this.turnTo(new THREE.Vector3(stage.terrain.map.width / 2, 0, stage.terrain.map.depth / 2), true);
 
     this.plate.className = `plate ${unit.hostile ? 'foe' : 'ally'}`;
     this.plate.innerHTML = '<span class="plate-name"></span><span class="plate-bar"><i></i></span>';
@@ -159,6 +159,9 @@ export class UnitView {
     return action.getClip().duration / action.timeScale;
   }
 
+  /** Whether the party can see how hurt this creature is. */
+  setKnown(known: boolean): void { this.plate.classList.toggle('secret', !known); }
+
   setHp(hp: number): void {
     this.shownHp = hp;
     this.fill.style.width = `${Math.max(0, (hp / this.unit.maxHp) * 100)}%`;
@@ -209,6 +212,12 @@ export class UnitView {
     this.shownAt = cells[cells.length - 1];
     if (!run) this.play('walk', 0.1);
     return new Promise(resolve => { this.arrived = resolve; });
+  }
+
+  /** Stand on a tile at once. */
+  put(cell: Square): void {
+    this.shownAt = cell;
+    this.stage.terrain.position(cell, this.root.position);
   }
 
   /** Lean towards a target during an attack, for models whose clips stay in place. */
@@ -314,18 +323,19 @@ function measure(model: THREE.Object3D): THREE.Box3 {
 }
 
 const portraits = new Map<string, Promise<string>>();
-const remember = (key: string, draw: () => Promise<string>): Promise<string> => {
+const remember = (stage: Stage, who: string, draw: () => Promise<string>): Promise<string> => {
+  const key = `${stage.pixels.smooth} ${who}`;
   let image = portraits.get(key);
   if (!image) portraits.set(key, (image = draw()));
   return image;
 };
 
-/** A small pixel portrait of a species or a hero, drawn from its model. */
+/** A small portrait of a species or a hero, drawn from its model. It has large pixels unless the look is smooth. */
 export const portrait = (species: string, stage: Stage, outfit?: Outfit): Promise<string> =>
-  remember(outfit ? `face ${JSON.stringify(outfit)}` : species, () => draw(stage, 56, outfit ?? species));
+  remember(stage, outfit ? `face ${JSON.stringify(outfit)}` : species, () => draw(stage, stage.pixels.smooth ? 160 : 56, outfit ?? species));
 
 /** A hero from head to toe, with everything they wear and hold. */
-export const figure = (outfit: Outfit, stage: Stage): Promise<string> => remember(`figure ${JSON.stringify(outfit)}`, () => draw(stage, 96, outfit, true));
+export const figure = (outfit: Outfit, stage: Stage): Promise<string> => remember(stage, `figure ${JSON.stringify(outfit)}`, () => draw(stage, stage.pixels.smooth ? 384 : 96, outfit, true));
 
 async function draw(stage: Stage, pixels: number, who: string | Outfit, whole = false): Promise<string> {
   const loaded = await assemble(who);

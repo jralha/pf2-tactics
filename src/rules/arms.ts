@@ -41,6 +41,12 @@ export function offhandProfile(a: Combatant): EnemyAttack {
   };
 }
 
+/** The other weapon a hero can Strike with instead of the main one, or null when there is nothing to choose. */
+export function otherWeapon(a: Combatant): Weapon | null {
+  const { weapon, offhand } = a;
+  return !a.hostile && offhand && weapon && (offhand.name !== weapon.name || a.subclass === 'Twofold Tine') ? offhand : null;
+}
+
 /** Statistics of a weapon when thrown. Dexterity aims it and Strength drives it. */
 export function thrownProfile(a: Combatant, offhand: boolean): EnemyAttack {
   const held = offhand ? offhandProfile(a) : mainProfile(a), weapon = held.weapon!;
@@ -151,7 +157,7 @@ export function specialize(e: Encounter, a: Combatant, t: Combatant, w: Weapon, 
     case 'flail': if (!resists('reflex')) { topple(); if (grievous) push(e, a, t, 1); } break;
     case 'pick': damage(e, t, a.dice * (grievous ? 4 : 2), true, false); break;
     case 'bow':
-      if ([...e.board.walls].some(x => x.feet(t.at) <= 5)) afflict(e, t, 'immobilized', 1, 'minute', { source: a, name: 'Pinned', dc: grievous ? 20 : 10 });
+      if ([...e.board.barriers()].some(x => x.feet(t.at) <= 5)) afflict(e, t, 'immobilized', 1, 'minute', { source: a, name: 'Pinned', dc: grievous ? 20 : 10 });
       break;
   }
 }

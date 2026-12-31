@@ -1,6 +1,6 @@
 import { mainProfile } from './arms';
 import { attackPenalty, Degree, resolveCheck } from './checks';
-import { damage, type Hit, type PreAttack, provoke, strike, type StrikeResult, targetAt as livingAt } from './combat';
+import { damage, gripped, type Hit, type PreAttack, provoke, strike, type StrikeResult, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { fighterAfterBlock } from './fighter';
@@ -435,11 +435,10 @@ function shieldHelps(e: Encounter, attacker: Combatant, target: Combatant, after
   return reacts(e, target, 'Reactive Shield', `${attacker.name} ${before === Degree.CriticalSuccess ? 'critically hits' : 'hits'} you. +2 AC ${change}.`, after < before);
 }
 
-/** Weapon damage die for an attack. Shield Warfare steps up the Guardian's die. */
+/** Weapon damage die for an attack. Shield Warfare steps up the die of a shield. */
 export function guardianWeaponSides(_: Encounter, attacker: Combatant, profile: EnemyAttack | null): number {
-  if (profile) return profile.sides;
-  const steps = attacker.build?.weaponDieSteps ?? 0;
-  return attacker.name === 'Guardian' && steps > 0 ? stepDie(attacker.sides, steps) : attacker.sides;
+  const sides = profile?.sides ?? attacker.sides, steps = attacker.build?.weaponDieSteps ?? 0;
+  return attacker.name === 'Guardian' && steps > 0 && profile?.weapon?.group === 'shield' ? stepDie(sides, steps) : sides;
 }
 
 /** Redirect damage to the Guardian with Intercept Attack, then apply armor, Shield Block and temporary HP. */
@@ -849,7 +848,8 @@ function meleeStrike(
   e: Encounter, attacker: Combatant, target: Combatant, sides: number, options: StrikeOptions = {},
 ): StrikeResult {
   const { extraDice = 0, agile = false, ignoreProne = false, applyMap = true, unarmed = agile } = options;
-  const profile = { ...mainProfile(attacker), sides, isAgile: agile || attacker.agile };
+  const other = unarmed ? null : gripped(e, attacker);
+  const profile = other ?? { ...mainProfile(attacker), sides, isAgile: agile || attacker.agile };
   if (unarmed) Object.assign(profile, { weapon: undefined, isAgile: agile });
   return strike(e, target, 'Strike', { by: attacker, profile, extraDice, bonus: ignoreProne && attacker.prone ? 2 : 0, ...(applyMap ? {} : { penalty: 0, counts: 0 }) });
 }
@@ -949,7 +949,7 @@ function inBounds(e: Encounter, p: Square): boolean {
 }
 
 function isOpen(e: Encounter, p: Square, occupied: ReadonlySet<Square>): boolean {
-  return inBounds(e, p) && !e.board.walls.has(p) && !occupied.has(p);
+  return e.board.isOpen(p) && !occupied.has(p);
 }
 
 /** Whether a diagonal step passes the corner of a wall. */

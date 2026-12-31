@@ -1,7 +1,7 @@
 import { attributesAt, type Chassis, chassisFor, classShape } from './chassis';
 import { roomFor, suggestedFeats, validateSelection } from './feats';
 import {
-  type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, driveOf, type Loadout, loadoutFor, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
+  type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, driveOf, type Loadout, loadoutFor, martiallyTrained, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
 } from './gear';
 import { ancestrySlots, fitOrigins, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, skillFeats } from './origins';
 import { type Attribute, ATTRIBUTES, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
@@ -113,9 +113,12 @@ const swingOf = (w: Weapon, { str, dex }: Record<Attribute, number>): number => 
 export const attributeDamage = (w: Weapon, { str, dex }: { str: number; dex: number }, subclass: string): number =>
   w.rangeIncrement === 0 && w.finesse && subclass === 'Thief' ? Math.max(str, dex) : driveOf(w, { str, dex });
 
+/** The item bonus to attacks from automatic bonus progression. */
+const potencyAt = (level: number): number => (level >= 16 ? 3 : level >= 10 ? 2 : level >= 2 ? 1 : 0);
+
 /** Weapon specialization: 2 damage as an expert, 3 as a master, doubled by the greater version. */
 function specialization({ features, weaponBase, level }: Chassis): number {
-  const potency = level >= 16 ? 3 : level >= 10 ? 2 : level >= 2 ? 1 : 0, rank = (weaponBase - potency - level) / 2;
+  const rank = (weaponBase - potencyAt(level) - level) / 2;
   return !features.includes('Weapon Specialization') || rank < 2 ? 0 : rank * (features.includes('Greater Weapon Specialization') ? 2 : 1);
 }
 
@@ -226,13 +229,14 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   const chassis = chassisFor(className, level, subclass, { attributes: modifiers, armor: suit, key: keyOf(className, subclass, build.start), master: className === 'Monk' && choices.path ? [CANNY[choices.path] as 'fort' | 'reflex' | 'will'] : [], expert: general.kept.flatMap(n => CANNY[n.match(/^Canny Acumen \((.+)\)$/)?.[1] ?? ''] ?? []) });
   const { weapon, offhand } = loadout, special = specialization(chassis);
   // A Fighter masters one weapon group at level 5, that of the main weapon.
+  const skilled = martiallyTrained(className, level, subclass, opening) || offhand?.group !== 'shield', bash = skilled ? chassis.weaponBase : potencyAt(level);
   const awkward = className === 'Fighter' && level >= 5 && offhand && offhand.group !== weapon.group ? 1 : 0;
   const sheet: Sheet = {
     ...chassis, ...(className === 'Wizard' && { spellSlots: allSlots(className, level, subclass, build) }), loadout, armor, checkPenalty: suit.check, ranks, skillItem,
     extras: [...general.kept, ...ancestry.kept, ...(has('Clever Improviser') && !has('Untrained Improvisation') ? ['Untrained Improvisation'] : []), ...skillFeats(level, ranks, modifiers)],
     maxHp: chassis.maxHp + (has('Toughness') ? level : 0), speed: chassis.speed + (has('Fleet') ? 5 : 0),
     swing: swingOf(weapon, modifiers), attack: chassis.weaponBase + swingOf(weapon, modifiers), damage: special + attributeDamage(weapon, modifiers, subclass),
-    offhandAttack: offhand ? chassis.weaponBase + swingOf(offhand, modifiers) - awkward * 2 : 0, offhandDamage: offhand ? Math.max(0, special - awkward) + attributeDamage(offhand, modifiers, subclass) : 0,
+    offhandAttack: offhand ? bash + swingOf(offhand, modifiers) - awkward * 2 : 0, offhandDamage: offhand ? (skilled ? Math.max(0, special - awkward) : 0) + attributeDamage(offhand, modifiers, subclass) : 0,
   };
   return { sheet, build, errors: [...new Set(errors)], skills: skills.kept };
 }

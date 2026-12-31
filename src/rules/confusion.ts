@@ -35,7 +35,7 @@ export function rampage(e: Encounter, a: Combatant): boolean {
     (s.rangeIncrement > 0 ? a.at.feet(t.at) <= s.rangeIncrement : a.at.inReach(t.at, s.reach)));
   const others = e.order.filter(u => u !== a && u.hp > 0 && !petrified(e, u)), targets = others.filter(u => usable(u).length > 0);
   if (targets.length === 0) {
-    const nearest = (at: typeof a.at) => Math.min(...others.map(u => u.at.feet(at)));
+    const ways = others.map(u => e.board.distances(u.at)), nearest = (at: typeof a.at) => Math.min(...ways.map(way => way.get(at) ?? Infinity));
     const move = a.held ? undefined : [...e.moves()].sort(([p, m], [q, n]) => nearest(p) - nearest(q) || m.feet - n.feet)[0];
     if (move && nearest(move[0]) < nearest(a.at) && e.act('Stride', move[0])) return true;
     e.actions--;

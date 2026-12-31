@@ -39,8 +39,10 @@ export interface Travel { feet: number; odd: boolean }
 /** One tile of a map file. */
 export interface MapCell {
   x: number; y: number; height: number; material: string;
-  slope: { direction: 'North' | 'East' | 'South' | 'West'; rise: number } | null;
+  /** Something that fills the tile, by model. A "wall" is solid from edge to edge. */
   obstacle?: { kind: string; height?: number };
+  grass?: boolean;
+  door?: 'shut' | 'open';
 }
 
 /** A battle map: painted terrain, heights and obstacles. */
@@ -56,6 +58,11 @@ export class Grid {
   readonly rough = new Set<Square>();
   /** The difficult terrain that is shallow water. */
   readonly water = new Set<Square>();
+  /** The difficult terrain that is tall grass, where creatures can Take Cover. GM Core pg. 91. */
+  readonly grass = new Set<Square>();
+  /** Every door, and the ones now shut, which block the way like a wall. */
+  readonly doors = new Set<Square>();
+  readonly shut = new Set<Square>();
   /** Difficult terrain made by spells during the battle, by extra feet to enter. */
   readonly mire = new Map<Square, number>();
   /** Squares blocked by walls raised during the battle. */
@@ -72,18 +79,52 @@ export class Grid {
   loadTerrain(map: BattleMap): void {
     if (map.width !== this.width || map.depth !== this.depth)
       throw new Error('Map dimensions differ from the encounter grid.');
-    this.walls.clear();
-    this.rough.clear();
-    this.water.clear();
+    for (const set of [this.walls, this.rough, this.water, this.grass, this.doors, this.shut]) set.clear();
     for (const cell of map.cells) {
-      if (cell.obstacle) this.walls.add(sq(cell.x, cell.y));
-      if (ROUGH_MATERIALS.has(cell.material)) this.rough.add(sq(cell.x, cell.y));
-      if (cell.material === 'shallow-water') this.water.add(sq(cell.x, cell.y));
+      const at = sq(cell.x, cell.y);
+      if (cell.obstacle) { this.walls.add(at); continue; }
+      if (ROUGH_MATERIALS.has(cell.material) || cell.grass) this.rough.add(at);
+      if (cell.material === 'shallow-water') this.water.add(at);
+      if (cell.grass) this.grass.add(at);
+      if (cell.door) this.doors.add(at);
+      if (cell.door === 'shut') this.shut.add(at);
     }
   }
 
   private open(x: number, y: number): boolean {
-    return x >= 0 && y >= 0 && x < this.width && y < this.depth && !this.walls.has(sq(x, y)) && !this.raised.has(sq(x, y));
+    return x >= 0 && y >= 0 && x < this.width && y < this.depth && !this.walls.has(sq(x, y)) && !this.raised.has(sq(x, y)) && !this.shut.has(sq(x, y));
+  }
+
+  /** Whether creatures and effects can enter a square. */
+  isOpen({ x, y }: Square): boolean { return this.open(x, y); }
+
+  /** Everything solid: walls, shut doors and walls raised by magic. */
+  *barriers(): Generator<Square> {
+    yield* this.walls;
+    yield* this.raised;
+    yield* this.shut;
+  }
+
+  /**
+   * How far a creature has to walk to a square from everywhere else, in feet, to find a way around walls.
+   * Shut doors count as passable with some delay, and creatures in the way are left out.
+   */
+  distances(to: Square, light: boolean | ((at: Square) => boolean) = false): Map<Square, number> {
+    const ignores = typeof light === 'function' ? light : () => light, result = new Map<Square, number>();
+    const passable = (x: number, y: number) => this.open(x, y) || this.shut.has(sq(x, y));
+    // Costs are multiples of 2.5 feet, because a diagonal averages 7.5.
+    const buckets: Square[][] = [[to]];
+    for (let step = 0; step < buckets.length; step++) for (const cell of buckets[step] ?? []) {
+      if (result.has(cell)) continue;
+      result.set(cell, step * 2.5);
+      const slow = (this.shut.has(cell) ? 15 : 0) + (ignores(cell) ? 0 : Math.max(this.rough.has(cell) ? 5 : 0, this.mire.get(cell) ?? 0));
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const x = cell.x + dx, y = cell.y + dy;
+        if ((!dx && !dy) || !passable(x, y) || result.has(sq(x, y)) || (dx && dy && (!this.open(x, cell.y) || !this.open(cell.x, y)))) continue;
+        (buckets[step + (slow + (dx && dy ? 7.5 : 5)) / 2.5] ??= []).push(sq(x, y));
+      }
+    }
+    return result;
   }
 
   /** Every open square, for choosing spell origins. */

@@ -56,6 +56,20 @@ describe('unknown creatures', () => {
     expect(e.history.find(l => l.startsWith('d20 9'))).toMatch(/^d20 9 vs \d+ · /);
     expect(e.estimate(foes[0], 'fort')).not.toEqual([-Infinity, Infinity]);
   });
+  test('the log tells a foe’s HP only once it is known', () => {
+    const { e, foes: [foe] } = duel(), hits = () => e.history.filter(line => line.startsWith(`${foe.name} −`));
+    foe.reaction = false;
+    fixDice(e, 19);
+    e.act('Strike', foe.at);
+    expect(hits()).toHaveLength(1);
+    expect(hits()[0]).toMatch(/−\d+ HP( · Defeated)?$/);
+    foe.hp = foe.maxHp;
+    e.identify(foe);
+    expect(e.history.at(-1)).toContain(`${foe.maxHp} HP`);
+    e.attacks = 0;
+    e.act('Strike', foe.at);
+    expect(hits()[1]).toMatch(/−\d+ HP · \d+\/\d+$/);
+  });
   test('every class can Recall Knowledge, and success covers the whole kind', () => {
     for (const name of ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid', 'Kineticist', 'Champion', 'Monk', 'Ranger']) {
       const party = [name, ...['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard'].filter(n => n !== name)].slice(0, 5);

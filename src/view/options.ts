@@ -18,37 +18,50 @@ export interface Settings extends SceneOptions {
   /** Highest frame rate, 0 for no limit. */
   frames: number;
   counter: boolean;
+  /** Which set of presets the options were saved with. */
+  look: number;
 }
 
 const PICTURE = { shading: 4, shadows: 'hard', shadowSize: 2048, levels: 26, dither: 0.85, outline: 1, glow: 0.5, scenery: true, air: true, motion: true, particles: 1 } as const;
+/** Bundles of the options that decide how the picture looks and how hard the computer works. */
+const PRESETS = {
+  Smooth: { text: 'Full resolution, soft edges', values: { ...PICTURE, pixel: 1, shading: 24, shadows: 'soft', shadowSize: 4096, levels: 255, dither: 0, outline: 0.6, particles: 1.7 } },
+  Painterly: { text: 'Large pixels, painted colours', values: { ...PICTURE, pixel: 0 } },
+  Fast: { text: 'For slow computers', values: { ...PICTURE, pixel: 4, shading: 3, shadows: 'off', shadowSize: 1024, glow: 0, scenery: false, air: false, motion: false, particles: 0.4 } },
+} satisfies Record<string, { text: string; values: Partial<Settings> }>;
+type Preset = keyof typeof PRESETS;
+
 export const DEFAULTS: Settings = {
-  ...PICTURE, pixel: 0, grade: 'painterly', brightness: 1, contrast: 1, saturation: 1, vignette: 0.2, surface: 0,
-  grid: 0.26, tiles: 1, palette: 'standard', shake: 1, pitch: 33,
-  effects: 0.7, music: 0.35, speed: 1, names: 'all', bars: 'all', words: true, scale: 1, frames: 0, counter: false,
+  ...PRESETS.Smooth.values, grade: 'painterly', brightness: 1, contrast: 1, saturation: 1, vignette: 0.2, surface: 0,
+  tiles: 1, palette: 'standard', shake: 1, pitch: 33,
+  effects: 0.7, music: 0.35, speed: 1, names: 'all', bars: 'all', words: true, scale: 1, frames: 0, counter: false, look: 2,
 };
 
-/** Bundles of the options that decide how the picture looks and how hard the computer works. */
-const PRESETS: Record<string, { text: string; values: Partial<Settings> }> = {
-  Fast: { text: 'For slow computers', values: { ...PICTURE, pixel: 4, shading: 3, shadows: 'off', shadowSize: 1024, glow: 0, scenery: false, air: false, motion: false, particles: 0.4 } },
-  Classic: { text: 'Large pixels, few colours', values: { ...PICTURE, pixel: 4, shading: 3, shadowSize: 1024, levels: 12, glow: 0 } },
-  Painterly: { text: 'The intended look', values: { ...PICTURE, pixel: 0 } },
-  Detailed: { text: 'Small pixels, soft shadows', values: { ...PICTURE, pixel: 2, shading: 6, shadows: 'soft', shadowSize: 4096, levels: 48, dither: 0.4, particles: 1.7 } },
-  Smooth: { text: 'Full resolution', values: { ...PICTURE, pixel: 1, shading: 24, shadows: 'soft', shadowSize: 4096, levels: 255, dither: 0, outline: 0.6, particles: 1.7 } },
-};
+/** Presets of the first look. Painterly was the default, so a save that has one untouched never chose against Smooth. */
+const RETIRED: Partial<Settings>[] = [
+  PRESETS.Painterly.values,
+  { ...PICTURE, pixel: 4, shading: 3, shadowSize: 1024, levels: 12, glow: 0 },
+  { ...PICTURE, pixel: 2, shading: 6, shadows: 'soft', shadowSize: 4096, levels: 48, dither: 0.4, particles: 1.7 },
+];
+const matches = (settings: Settings, values: Partial<Settings>) => Object.entries(values).every(([key, value]) => settings[key as keyof Settings] === value);
 
 /** Saved options over the defaults. Anything unknown or of the wrong type is ignored. */
 export function readSettings(saved: Record<string, unknown> = {}): Settings {
   const known = Object.entries(saved).filter(([key, value]) => key in DEFAULTS && typeof value === typeof DEFAULTS[key as keyof Settings]);
-  return { ...DEFAULTS, ...Object.fromEntries(known) };
+  if (known.length === 0 || 'look' in saved) return { ...DEFAULTS, ...Object.fromEntries(known) };
+  const old: Settings = { ...DEFAULTS, ...PRESETS.Painterly.values, ...Object.fromEntries(known) };
+  return RETIRED.some(values => matches(old, values)) ? { ...old, ...PRESETS.Smooth.values } : old;
 }
 
 type Tab = 'Graphics' | 'Interface' | 'Sound' | 'Controls';
 let tab: Tab = 'Graphics';
+/** Whether the finer graphics options are unfolded. */
+let advanced = false;
 
 const KEYS: [string, string][] = [
-  ['1 to 9', 'Open a menu, then choose from it'], ['Space', 'End the turn'], ['Esc', 'Go back or cancel aiming'], ['Left click', 'Aim, Strike a foe in reach or walk'],
+  ['1 to 9', 'Open a menu, then choose from it'], ['Space', 'Begin the battle or end the turn'], ['Esc', 'Go back or cancel aiming'], ['Left click', 'Aim, Strike a foe in reach or walk'],
   ['Shift + click', 'Split shards, or aim both rays at one foe'], ['Right drag', 'Move the camera'], ['Wheel', 'Zoom'], ['Q, E', 'Turn the camera'], ['R', 'Overhead view'],
-  ['Home', 'Reset the camera'], ['G', 'Show or hide the grid'], ['F', 'Full screen'], ['O', 'Options'],
+  ['Home', 'Reset the camera'], ['F', 'Full screen'], ['O', 'Options'],
 ];
 
 export const toggleFullScreen = (): void => {
@@ -59,7 +72,7 @@ export const toggleFullScreen = (): void => {
 export function openOptions(settings: Settings, onChange: () => void): void {
   type Key<T> = { [K in keyof Settings]: Settings[K] extends T ? K : never }[keyof Settings];
   const set = <K extends keyof Settings>(key: K, value: Settings[K], redraw = false) => { settings[key] = value; onChange(); if (redraw) draw(); else markPreset(); };
-  const active = () => Object.keys(PRESETS).find(name => Object.entries(PRESETS[name].values).every(([key, value]) => settings[key as keyof Settings] === value));
+  const active = () => (Object.keys(PRESETS) as Preset[]).find(name => matches(settings, PRESETS[name].values));
   const markPreset = () => { const now = active(); for (const b of document.querySelectorAll<HTMLElement>('.presets button')) b.classList.toggle('on', b.dataset.name === now); };
 
   const slider = (label: string, key: Key<number>, min: number, max: number, step: number, show: (value: number) => string) => {
@@ -90,30 +103,31 @@ export function openOptions(settings: Settings, onChange: () => void): void {
         button.dataset.name = name;
         return button;
       }))),
-      group('Pixels and colour',
-        list('Pixel size', 'pixel', [['Suit the window', 0], ['1, full resolution', 1], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['6', 6], ['8', 8]]),
-        list('Colours', 'levels', [['All', 255], ['Many', 48], ['Painted', 26], ['Few', 12], ['Very few', 7]]),
-        choice('Dithering', 'dither', [['Off', 0], ['Light', 0.4], ['Normal', 0.85], ['Heavy', 1]]),
-        choice('Outlines', 'outline', [['Off', 0], ['Soft', 0.6], ['Strong', 1]]),
-        list('Colour mood', 'grade', [['Painterly', 'painterly'], ['Natural', 'natural'], ['Golden hour', 'sunset'], ['Moonlit', 'moonlit'], ['Old parchment', 'parchment'], ['Ink', 'ink']] as [string, Grade][]),
-        share('Brightness', 'brightness', 0.6, 1.5), share('Contrast', 'contrast', 0.6, 1.5), share('Saturation', 'saturation', 0, 1.6),
-        choice('Surface', 'surface', [['Plain', 0], ['Canvas', 1], ['Scanlines', 2]])),
-      group('Light',
-        choice('Shading', 'shading', [['2 tones', 2], ['3', 3], ['4', 4], ['6', 6], ['Smooth', 24]]),
-        choice('Shadows', 'shadows', [['Off', 'off'], ['Hard', 'hard'], ['Soft', 'soft']]),
-        choice('Shadow detail', 'shadowSize', [['Low', 1024], ['Medium', 2048], ['High', 4096]]),
-        share('Glow', 'glow'), share('Dark corners', 'vignette')),
-      group('Scene',
-        toggle('Scenery around the board', 'scenery'), toggle('Weather and drifting motes', 'air'), toggle('Moving sky and water', 'motion'),
-        choice('Spell particles', 'particles', [['Few', 0.4], ['Normal', 1], ['Many', 1.7]]),
-        share('Screen shake', 'shake'), slider('Camera angle', 'pitch', 22, 55, 1, value => `${value}°`)),
-      group('Performance',
-        choice('Frame limit', 'frames', [['None', 0], ['60', 60], ['30', 30]]), toggle('Show frame rate', 'counter')),
+      h('details', { className: 'advanced', open: advanced, onToggle: (e: Event) => { advanced = (e.target as HTMLDetailsElement).open; } }, h('summary', {}, 'Advanced'),
+        group('Pixels and colour',
+          list('Pixel size', 'pixel', [['Suit the window', 0], ['1, full resolution', 1], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['6', 6], ['8', 8]]),
+          list('Colours', 'levels', [['All', 255], ['Many', 48], ['Painted', 26], ['Few', 12], ['Very few', 7]]),
+          choice('Dithering', 'dither', [['Off', 0], ['Light', 0.4], ['Normal', 0.85], ['Heavy', 1]]),
+          choice('Outlines', 'outline', [['Off', 0], ['Soft', 0.6], ['Strong', 1]]),
+          list('Colour mood', 'grade', [['Painterly', 'painterly'], ['Natural', 'natural'], ['Golden hour', 'sunset'], ['Moonlit', 'moonlit'], ['Old parchment', 'parchment'], ['Ink', 'ink']] as [string, Grade][]),
+          share('Brightness', 'brightness', 0.6, 1.5), share('Contrast', 'contrast', 0.6, 1.5), share('Saturation', 'saturation', 0, 1.6),
+          choice('Surface', 'surface', [['Plain', 0], ['Canvas', 1], ['Scanlines', 2]])),
+        group('Light',
+          choice('Shading', 'shading', [['2 tones', 2], ['3', 3], ['4', 4], ['6', 6], ['Smooth', 24]]),
+          choice('Shadows', 'shadows', [['Off', 'off'], ['Hard', 'hard'], ['Soft', 'soft']]),
+          choice('Shadow detail', 'shadowSize', [['Low', 1024], ['Medium', 2048], ['High', 4096]]),
+          share('Glow', 'glow'), share('Dark corners', 'vignette')),
+        group('Scene',
+          toggle('Scenery around the board', 'scenery'), toggle('Weather and drifting motes', 'air'), toggle('Moving sky and water', 'motion'),
+          choice('Spell particles', 'particles', [['Few', 0.4], ['Normal', 1], ['Many', 1.7]]),
+          share('Screen shake', 'shake'), slider('Camera angle', 'pitch', 22, 55, 1, value => `${value}°`)),
+        group('Performance',
+          choice('Frame limit', 'frames', [['None', 0], ['60', 60], ['30', 30]]), toggle('Show frame rate', 'counter'))),
     ],
     Interface: () => [
       group('Menus', choice('Menu size', 'scale', [['Small', 0.85], ['Normal', 1], ['Large', 1.15], ['Huge', 1.3]]),
         h('div', { className: 'option' }, h('span', {}, 'Full screen'), h('button', { className: 'plain-button', onClick: toggleFullScreen }, 'Turn on or off'))),
-      group('Board', choice('Grid lines', 'grid', [['Off', 0], ['Faint', 0.26], ['Strong', 0.6]]), share('Tile highlights', 'tiles', 0.4, 1.4),
+      group('Board', share('Tile highlights', 'tiles', 0.4, 1.4),
         choice('Tile and team colours', 'palette', [['Standard', 'standard'], ['Colour-blind safe', 'safe']])),
       group('Units', choice('Names', 'names', [['Everyone', 'all'], ['Acting unit', 'active'], ['Off', 'none']]),
         choice('Health bars', 'bars', [['Everyone', 'all'], ['Wounded', 'hurt'], ['Off', 'none']]), toggle('Damage numbers and words', 'words')),

@@ -239,7 +239,7 @@ const ICY = new Set(['Howling Blizzard', 'Ice Storm', 'Snowdrift', 'Winter’s C
 
 /** Whether a creature ignores difficult terrain, everywhere or only in some squares. */
 export function ignoresRough(unit: Combatant, e: Encounter): boolean | ((at: Square) => boolean) {
-  if (unit.form?.flying || unit.level('flying') > 0 || unit.has('Light Step')) return true;
+  if (unit.flies || unit.has('Light Step')) return true;
   // Ice Stride: a frost giant walks over ice and snow freely.
   if (unit.ability('Ice Stride')) {
     const others = new Set(e.zones.filter(z => z.rough > 0 && !ICY.has(z.name)).flatMap(z => z.squares));

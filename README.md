@@ -4,11 +4,11 @@
 [![Publish the game](https://github.com/jralha/pf2-tactics/actions/workflows/pages.yml/badge.svg)](https://github.com/jralha/pf2-tactics/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 
-A free, open-source tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small pixel-art diorama.
+A free, open-source tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small painted diorama.
 
 **[Play it in your browser](https://jralha.github.io/pf2-tactics/)**: nothing to install.
 
-![A battle in the Cinderlands](docs/battle.png)
+![A battle in the halls of Gallowspire Crypt](docs/battle.png)
 
 Pick five heroes from twelve classes (Guardian, Investigator, Cleric, Magus, Wizard, Fighter, Rogue, Druid, Kineticist, Champion, Monk, Ranger) and fight at any level from 1 to 10. Each level has three difficulties (Moderate, Severe and Extreme) with three battles each, picked at random.
 
@@ -24,19 +24,18 @@ To play offline on Windows, download the repository and double-click `Play PF2.c
 
 | Input | Does |
 | --- | --- |
-| Left click | Pick a target or tile. With no action chosen, click a foe in reach to Strike or open ground to Stride |
+| Left click | Pick a target or tile. With no action chosen, click a foe in reach to Strike or open ground to Stride. When you hold two weapons, or a weapon and a shield, the game asks which one to use |
 | 1 to 5 | Open a menu in the action bar; then 1 to 9 choose from it |
-| Space | End the turn |
+| Space | End the turn. Before a battle, Space or Enter begins it |
 | Esc | Close a menu, cancel aiming or close a window |
 | Right drag, wheel | Move and zoom the camera |
 | Q and E | Turn the camera |
 | R | Switch between the low and high view |
-| G | Show or hide the grid |
 | Home | Reset the camera |
 | F, O | Full screen, options |
 | Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
 
-The game starts by asking who fights, then for the level, difficulty and battlefield. **Battles** and **Party** open those windows again. The Party window sets everything about a hero, starting from a suggested build. Each hero can have its own build at every level from 1 to 10. A level without one follows the nearest level below that has one, or else the nearest above:
+The game starts by asking who fights, then for the level, difficulty and battlefield. Every battle gets a new field of 10 to 16 tiles a side, where archers and fast foes start far away and brawlers close. Place your heroes on the marked tiles, then begin. Tall grass, water and thorns are difficult terrain for anyone who can't fly or otherwise ignore them, tall grass lets you Take Cover, and dungeons have walls, corridors and doors that take an action to open. **Battles** and **Party** open those windows again. The Party window sets everything about a hero, starting from a suggested build. Each hero can have its own build at every level from 1 to 10. A level without one follows the nearest level below that has one, or else the nearest above:
 
 - **Subclass and other class choices,** such as a Wizard's school and thesis or a Champion's cause.
 - **Attributes:** the starting ones, and the boosts at levels 5 and 10.
@@ -56,9 +55,9 @@ Every hero is human. **Reactions** says what each hero does when a reaction come
 | Manual | Asks every time |
 | Don't React | Never uses it |
 
-A foe's AC and saves are hidden until a hero succeeds at Recall Knowledge about its kind. Until then the game narrows them down from the rolls you see: a miss that totals 24 shows the AC as over 24. Bonuses and penalties that applied to that roll are taken off first, so the range is about the foe's normal AC.
+A foe's HP, AC and saves are hidden until a hero succeeds at Recall Knowledge about its kind. Until then the game narrows down the AC and saves from the rolls you see: a miss that totals 24 shows the AC as over 24. Bonuses and penalties that applied to that roll are taken off first, so the range is about the foe's normal AC.
 
-**Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
+**Log** lists every roll and exports a replay. **Options** has three looks (Smooth, Painterly with large pixels, and Fast for slow computers), finer graphics settings under Advanced, menu size, sound and the controls. Changes show on the board at once.
 
 ## Rules
 
@@ -75,9 +74,9 @@ npm test           # rules, class numbers, random battles, replays
 npm run build
 ```
 
-- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` and `grimoire2.ts` list the spells, with shared parts in `riders.ts`, and each class has its own file. `character.ts` turns the player's choices into a legal hero, using `gear.ts`, `skills.ts` and `origins.ts` (heritages, ancestry, general and skill feats). `arms.ts` has weapon traits and runes in play, `maneuvers.ts` the skill actions, `stealth.ts` Hide and Sneak, and `aid.ts` the Aid reaction. The Kineticist is split into `gates.ts`, `impulses.ts` and `kineticist.ts`. The Champion, Monk, Ranger, the Wizard's schools (`schools.ts`) and the Investigator's methodologies (`methodologies.ts`) plug into a battle through the hooks in `hooks.ts`. `theses.ts` works out a Wizard's slots, `subclasses.ts` lists the choices each class makes, and `plans.ts` keeps a build for each level. `reactions.ts` decides or asks about reactions, and `knowledge.ts` handles what the party knows about a foe.
+- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` and `grimoire2.ts` list the spells, with shared parts in `riders.ts`, and each class has its own file. `character.ts` turns the player's choices into a legal hero, using `gear.ts`, `skills.ts` and `origins.ts` (heritages, ancestry, general and skill feats). `arms.ts` has weapon traits and runes in play, `maneuvers.ts` the skill actions, `stealth.ts` Hide and Sneak, and `aid.ts` the Aid reaction. The Kineticist is split into `gates.ts`, `impulses.ts` and `kineticist.ts`. The Champion, Monk, Ranger, the Wizard's schools (`schools.ts`) and the Investigator's methodologies (`methodologies.ts`) plug into a battle through the hooks in `hooks.ts`. `theses.ts` works out a Wizard's slots, `subclasses.ts` lists the choices each class makes, and `plans.ts` keeps a build for each level. `reactions.ts` decides or asks about reactions, and `knowledge.ts` handles what the party knows about a foe. `battlefields.ts` lays out each battlefield from the seed.
 - `src/view/`: the board, units, effects, sound and windows. `party.ts` is the Party window. `heroes.ts` dresses each hero for their class, subclass, armor, weapons and runes from one file of parts, `heroes.glb`, which `tools/make-heroes.py` packs. `weapons.ts` says which model each weapon uses and builds the rest in code.
-- `src/data/`: feats, monsters (`bestiary.json`), encounters (`encounters.json`), maps, and lists of models and sounds.
+- `src/data/`: feats, monsters (`bestiary.json`), encounters (`encounters.json`), and lists of models and sounds.
 - `public/assets/`: art and sound, all free to use. Most of it is CC0, and some models are CC-BY and need credit. Sources and licences are in [CREDITS.md](CREDITS.md).
 
 `?seed=5` fixes the dice and `?skip` skips the title screen.

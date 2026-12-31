@@ -1,5 +1,5 @@
 import { Degree } from './checks';
-import { canStrike, damage, isOffGuard, NEXT_ATTACK, provoke, strike, type StrikeOptions, type StrikeResult, targetAt } from './combat';
+import { canStrike, damage, gripped, isOffGuard, NEXT_ATTACK, provoke, strike, type StrikeOptions, type StrikeResult, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { sizeOf } from './defenses';
 import { afflict, frighten } from './effects';
@@ -228,7 +228,7 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
     case 'Spear Dancer': hit(); e.freeStep = true; break;
     case 'Incredible Aim': hit({ bonus: 2 }); break;
     case 'Positioning Assault': if (landed(hit()) && t.hp > 0) reposition(e, a, t, 1); break;
-    case 'Certain Strike': if (hit().degree === Degree.Failure) damage(e, t, Math.max(1, a.bonus + fighterDamage(e, a, t, false)), true, false); break;
+    case 'Certain Strike': if (hit().degree === Degree.Failure) damage(e, t, Math.max(1, (gripped(e, a)?.bonus ?? a.bonus) + fighterDamage(e, a, t, false)), true, false); break;
     case 'Debilitating Shot': { const r = hit(); if (landed(r) && r.dealt > 0) afflict(e, t, 'slowed', 1, 'theirs', { name }); break; }
   }
   return true;

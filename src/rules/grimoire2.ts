@@ -752,7 +752,7 @@ const RANK_5: SpellSpec[] = [
       if (degree < Success) return;
       const steps = degree === CriticalSuccess ? 4 : 2, from = t.at;
       pushAway(e, caster.at, t, steps);
-      if (from.feet(t.at) < steps * 5 && [...e.board.walls].some(w => w.feet(t.at) <= 5 && w.feet(caster.at) > t.at.feet(caster.at)))
+      if (from.feet(t.at) < steps * 5 && [...e.board.barriers()].some(w => w.feet(t.at) <= 5 && w.feet(caster.at) > t.at.feet(caster.at)))
         afflict(e, t, 'immobilized', 1, 'minute', { source: caster, name: 'Glacial Skewer', dc: caster.spellDc });
     } }),
   spell({ name: "Horizon's Veil", traditions: A, baseRank: 5, actions: 3, rangeFeet: 60, area: 'Burst', areaFeet: 20, ...none, defense: 'None',

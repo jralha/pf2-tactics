@@ -28,6 +28,11 @@ export class Rng {
     return new Rng(splitMix64((seed + GOLDEN * BigInt(level)) & MASK), splitMix64(GOLDEN));
   }
 
+  /** Rolls for laying out a battlefield, apart from the combat dice. */
+  static forBattlefield(seed: bigint, kind: number): Rng {
+    return new Rng(splitMix64((seed ^ GOLDEN) & MASK), splitMix64(BigInt(kind) + 1n));
+  }
+
   private step(): number {
     const old = this.state;
     this.state = (old * MULTIPLIER + this.increment) & MASK;

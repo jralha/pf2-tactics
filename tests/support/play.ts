@@ -1,9 +1,9 @@
-import { DIFFICULTIES } from '../../src/rules/bestiary';
+import { BIOMES, createBattlefield } from '../../src/rules/battlefields';
+import { DIFFICULTIES, rosterFor } from '../../src/rules/bestiary';
 import { resolve, startProblem } from '../../src/rules/character';
 import { type Build, type Builds, Encounter } from '../../src/rules/encounter';
 import { featsFor, validateSelection } from '../../src/rules/feats';
 import { ARMOR_RUNES, ARMORS, otherHandChoices, WEAPON_RUNES, weaponChoices } from '../../src/rules/gear';
-import type { BattleMap } from '../../src/rules/grid';
 import { GENERAL_FEATS, HERITAGES, HUMAN_FEATS } from '../../src/rules/origins';
 import { type Attribute, ATTRIBUTES, SKILLS } from '../../src/rules/skills';
 import { curriculumFor, schoolRanks } from '../../src/rules/schools';
@@ -11,8 +11,6 @@ import { choicesFor, defaultSubclass, SUBCLASSES } from '../../src/rules/subclas
 import { openBlends, staffCharges } from '../../src/rules/theses';
 import { cantripChoices, cantripsFor, isCaster, slotsFor, spellsFor } from '../../src/rules/spells';
 import { CLASS_NAMES, PARTY_SIZE } from '../../src/rules/types';
-
-export const MAPS = Object.values(import.meta.glob<BattleMap>('../../src/data/maps/*.json', { eager: true, import: 'default' }));
 
 /** A small generator for choices, separate from the battle's own dice. */
 export function chooser(seed: number): (count: number) => number {
@@ -103,10 +101,11 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
 export function battle(level: number, seed: number): { e: Encounter; pick: (count: number) => number } {
   const pick = chooser(seed);
   const builds = randomBuilds(level, pick), party = randomParty(pick);
-  const e = new Encounter(level, BigInt(seed), builds, party, DIFFICULTIES[pick(3)], pick(3));
-  // The game only offers maps whose walls miss every starting square.
-  const maps = MAPS.filter(map => !map.cells.some(c => c.obstacle && e.order.some(u => u.at.x === c.x && u.at.y === c.y)));
-  e.board.loadTerrain(maps[pick(maps.length)]);
+  const difficulty = DIFFICULTIES[pick(3)], variant = pick(3);
+  const field = createBattlefield(BIOMES[pick(BIOMES.length)].name, BigInt(seed), rosterFor(level, difficulty, variant).enemies);
+  const e = new Encounter(level, BigInt(seed), builds, party, difficulty, variant, field);
+  for (let i = pick(6); i > 0; i--) e.place(e.order[pick(e.order.length)].id, field.zone[pick(field.zone.length)]);
+  e.begin();
   return { e, pick };
 }
 
@@ -141,7 +140,7 @@ export function faults(battle: Encounter): string[] {
   for (const u of battle.order) {
     if (!Number.isInteger(u.hp) || u.hp < 0 || u.hp > u.maxHp) found.push(`${u.name} has ${u.hp} of ${u.maxHp} HP`);
     if (u.slots.some(n => n < 0) || u.font < 0) found.push(`${u.name} has negative slots`);
-    if (battle.board.walls.has(u.at) || u.at.x < 0 || u.at.y < 0 || u.at.x > 9 || u.at.y > 9) found.push(`${u.name} stands in a wall or off the board`);
+    if (battle.board.walls.has(u.at) || u.at.x < 0 || u.at.y < 0 || u.at.x >= battle.board.width || u.at.y >= battle.board.depth) found.push(`${u.name} stands in a wall or off the board`);
     if (u.hp <= 0) continue;
     if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
     squares.set(u.at, u.name);

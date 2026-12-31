@@ -64,9 +64,9 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
       h('div', { className: 'identity' }, picture, h('div', {},
         h('p', {}, monster ? `Level ${monster.level} creature` : `Level ${battle.level}${unit.subclass ? `, ${unit.subclass}` : ''}`),
         h('p', { className: 'conditions' }, conditions.length > 0 ? conditions.join(', ') : 'No conditions'))),
-      h('dl', { className: 'stats' }, stat('HP', `${unit.hp}/${unit.maxHp}`), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
+      h('dl', { className: 'stats' }, stat('HP', battle.knows(unit) ? `${unit.hp}/${unit.maxHp}` : '??'), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
         stat('Fortitude', known('fort')), stat('Reflex', known('reflex')), stat('Will', known('will')), stat('Initiative', unit.initiative)),
-      !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them.'),
+      !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them, and its HP.'),
       defenses.length > 0 && h('p', { className: 'note' }, defenses.join(', ')),
       monster && h('section', {}, h('h3', {}, 'Strikes'), h('ul', { className: 'plain' }, monster.attacks.map(a =>
         h('li', {}, h('strong', {}, `${a.name} ${signed(a.attackBonus)}`), ` ${a.dice}d${a.sides}${a.bonus ? signed(a.bonus) : ''} ${a.damageType}, ${a.reach ? `reach ${a.reach} feet` : `range ${a.rangeIncrement} feet`}${a.effect ? `. ${a.effect}` : ''}`)))),
@@ -135,29 +135,29 @@ const THREATS: Record<Difficulty, string> = {
 
 interface SetupOptions {
   level: number; difficulty: Difficulty; mapName: string; maps: { name: string; title: string; region: string }[];
-  mapsFor: (level: number, difficulty: Difficulty) => string[]; defaultMap: (level: number, difficulty: Difficulty) => string;
+  defaultMap: (level: number) => string;
   first: boolean; party: () => string[]; onParty: () => void; /** Edit the heroes at a level, then come back. */ onBuilds: (level: number, back: () => void) => void; onStart: (level: number, difficulty: Difficulty, map: string) => void; portrait: (name: string) => HTMLElement;
 }
 
-/** Choose a battle: a level, a difficulty and any battlefield that fits. */
-export function openSetup({ level, difficulty, mapName, maps, mapsFor, defaultMap, first, party, onParty, onBuilds, onStart, portrait }: SetupOptions): void {
+/** Choose a battle: a level, a difficulty and a kind of battlefield. */
+export function openSetup({ level, difficulty, mapName, maps, defaultMap, first, party, onParty, onBuilds, onStart, portrait }: SetupOptions): void {
   let map = mapName;
   const draw = () => {
-    const allowed = mapsFor(level, difficulty), rosters = rostersFor(level, difficulty);
-    if (!allowed.includes(map)) map = defaultMap(level, difficulty);
+    const rosters = rostersFor(level, difficulty);
     openDialog(`sheet setup${first ? ' first' : ''}`,
       first ? h('header', { className: 'title' }, h('h1', {}, 'PF2 Tactics'), h('p', {}, 'Choose a battle.')) : heading('Choose a battle'),
       h('div', { className: 'setup-body' },
         h('section', { className: 'terms' },
           h('h3', {}, 'Party level'),
           h('div', { className: 'segments levels', role: 'group', ariaLabel: 'Party level' }, Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map(n =>
-            h('button', { className: n === level ? 'on' : '', ariaPressed: String(n === level), onClick: () => { level = n; map = defaultMap(n, difficulty); draw(); } }, n))),
+            h('button', { className: n === level ? 'on' : '', ariaPressed: String(n === level), onClick: () => { level = n; map = defaultMap(n); draw(); } }, n))),
           h('h3', {}, 'Difficulty'),
           h('div', { className: 'segments', role: 'group', ariaLabel: 'Difficulty' }, DIFFICULTIES.map(d =>
             h('button', { className: d === difficulty ? 'on' : '', ariaPressed: String(d === difficulty), onClick: () => { difficulty = d; draw(); } }, d))),
           h('p', { className: 'note' }, `${THREATS[difficulty]} About ${BUDGETS[difficulty]} XP.`),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
-            maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
+            maps.map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
+          h('p', { className: 'note' }, 'Its size and layout are new for every battle.'),
           h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party().join(', ')), h('button', { onClick: onParty }, 'Change'), h('button', { onClick: () => onBuilds(level, draw) }, `Edit level ${level} builds`)))),
         h('section', { className: 'brief' }, h('h3', {}, 'One of these, at random'),
           h('ul', { className: 'foes' }, rosters.map(r => {

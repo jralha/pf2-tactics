@@ -13,6 +13,7 @@ uniform float depthRange;
 uniform float levels, dither, outline, brightness, contrast, saturation, vignette, glow, mono;
 uniform vec3 shadowTint, lightTint;
 uniform int surface;
+uniform bool smoothed;
 varying vec2 vUv;
 
 float depthAt(vec2 offset) { return texture2D(tDepth, vUv + offset * texel).r * depthRange; }
@@ -42,8 +43,19 @@ void main() {
   }
 
   float here = depthAt(vec2(0.0));
-  float nearest = min(min(depthAt(vec2(1.0, 0.0)), depthAt(vec2(-1.0, 0.0))), min(depthAt(vec2(0.0, 1.0)), depthAt(vec2(0.0, -1.0))));
-  float edge = smoothstep(0.35, 0.6, here - nearest) * step(here, depthRange * 0.98);
+  float edge = 0.0;
+  if (smoothed) {
+    // Counting the nearer neighbours fades the line at both sides, so slanted outlines have no steps.
+    for (int i = 0; i < 8; i++) {
+      float turn = float(i) * 0.7854;
+      edge += smoothstep(0.35, 0.6, here - depthAt(vec2(cos(turn), sin(turn)) * 1.4));
+    }
+    edge = min(edge / 4.0, 1.0);
+  } else {
+    float nearest = min(min(depthAt(vec2(1.0, 0.0)), depthAt(vec2(-1.0, 0.0))), min(depthAt(vec2(0.0, 1.0)), depthAt(vec2(0.0, -1.0))));
+    edge = smoothstep(0.35, 0.6, here - nearest);
+  }
+  edge *= step(here, depthRange * 0.98);
   color = mix(color, color * vec3(0.30, 0.24, 0.30), edge * outline);
 
   // One tint for shadows and one for lights, like gouache on toned paper.
@@ -98,7 +110,7 @@ export interface PictureOptions {
 /** Rows of art pixels when their size follows the window. */
 const AUTO_LINES = 420;
 
-/** Renders the scene at a low resolution and enlarges it with hard pixels. */
+/** Renders the scene at a low resolution and enlarges it with hard pixels, or at full resolution with soft edges. */
 export class PixelRenderer {
   readonly renderer: THREE.WebGLRenderer;
   private readonly target: THREE.WebGLRenderTarget;
@@ -108,6 +120,9 @@ export class PixelRenderer {
   /** Screen pixels per art pixel. */
   scale = 3;
   private pixel = 0;
+
+  /** Whether the picture is drawn at full resolution, without visible pixels. */
+  get smooth(): boolean { return this.pixel === 1; }
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -124,7 +139,7 @@ export class PixelRenderer {
         tColor: { value: this.target.texture }, tDepth: { value: depthTexture },
         texel: { value: new THREE.Vector2() }, depthRange: { value: 1 },
         levels: { value: 26 }, dither: { value: 0.85 }, outline: { value: 1 }, brightness: { value: 1 }, contrast: { value: 1 }, saturation: { value: 0.94 },
-        vignette: { value: 0 }, glow: { value: 0 }, mono: { value: 0 }, surface: { value: 0 },
+        vignette: { value: 0 }, glow: { value: 0 }, mono: { value: 0 }, surface: { value: 0 }, smoothed: { value: false },
         shadowTint: { value: new THREE.Vector3(1, 1, 1) }, lightTint: { value: new THREE.Vector3(1, 1, 1) },
       },
     }));
@@ -135,6 +150,9 @@ export class PixelRenderer {
   setPicture(options: PictureOptions): void {
     const { uniforms } = this.screen.material, { shadow, light, mono } = MOOD_GRADES[options.grade];
     this.pixel = options.pixel;
+    uniforms.smoothed.value = this.smooth;
+    const samples = this.smooth ? 4 : 0;
+    if (this.target.samples !== samples) { this.target.samples = samples; this.target.dispose(); }
     for (const key of ['levels', 'dither', 'outline', 'brightness', 'contrast', 'vignette', 'glow', 'surface'] as const) uniforms[key].value = options[key];
     // The house style is slightly faded, so 1 on the slider means 0.94.
     uniforms.saturation.value = options.saturation * 0.94;
@@ -167,7 +185,7 @@ export class PixelRenderer {
 
   /** Draw a scene into a small image, for portraits. */
   snapshot(scene: THREE.Scene, camera: THREE.Camera, size: number): string {
-    const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    const target = new THREE.WebGLRenderTarget(size, size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, samples: this.smooth ? 4 : 0 });
     target.texture.colorSpace = THREE.SRGBColorSpace;
     this.renderer.setRenderTarget(target);
     this.renderer.setClearColor(0x000000, 0);

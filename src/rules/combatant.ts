@@ -214,7 +214,12 @@ export class Combatant {
   /** Range increment of a hero's weapon, or 0 for a melee weapon. */
   get rangeIncrement(): number { return this.form ? 0 : (this.stance?.weapon?.rangeIncrement ?? this.own.rangeIncrement ?? 0) * this.farther; }
   get weapon(): Weapon | null { return this.form ? null : this.arm ?? null; }
-  get offhand(): Weapon | null { return this.form || this.stance?.only ? null : this.own.offhand ?? null; }
+  get offhand(): Weapon | null {
+    const held = this.own.offhand ?? null;
+    return this.form || this.stance?.only || (held?.group === 'shield' && this.shieldMax > 0 && this.shieldHp <= Math.trunc(this.shieldMax / 2)) ? null : held;
+  }
+  /** Moves through the air, over difficult terrain. */
+  get flies(): boolean { return (this.form?.flying ?? false) || this.level('flying') > 0 || (this.monster?.fly ?? 0) > 0; }
   /** The main weapon has the agile trait. */
   get agile(): boolean { return this.form?.strikes[0].isAgile ?? this.arm?.agile ?? false; }
   /** Has a hand to grab with. A bow only needs both hands to shoot. */

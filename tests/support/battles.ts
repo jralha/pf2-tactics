@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { cloneBattle } from '../src/rules/forecast';
-import { exportReplay, playReplay } from '../src/rules/replay';
-import { battle, chooser, faults, playRandom } from './support/play';
+import { cloneBattle } from '../../src/rules/forecast';
+import { exportReplay, playReplay } from '../../src/rules/replay';
+import { battle, chooser, faults, playRandom } from './play';
 
 const COPIES = 4;
 
-describe('random play', () => {
-  const levels = Array.from({ length: 10 }, (_, i) => i + 1);
+/** Whole battles with random choices. Each test file takes a few levels, so they run side by side. */
+export const randomPlay = (levels: number[]): void => void describe('random play', () => {
   test.each(levels)('level %i never reaches an impossible state', level => {
     for (let i = 0; i < 12; i++) {
       const { e, pick } = battle(level, level * 1000 + i + 1);
@@ -21,6 +21,9 @@ describe('random play', () => {
     expect(again.history).toEqual(e.history);
     expect(again.order.map(u => [u.name, u.hp, u.at])).toEqual(e.order.map(u => [u.name, u.hp, u.at]));
   });
+});
+
+export const copiedPlay = (levels: number[]): void => void describe('random play, copied', () => {
   // Reaction prompts and forecasts copy the battle, so lasting effects must not hold on to the one they began in.
   test.each(levels)('a level %i battle survives being copied before every step', level => {
     for (let seed = 1; seed <= COPIES; seed++) {

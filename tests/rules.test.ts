@@ -116,7 +116,7 @@ describe('hybrid studies', () => {
     foes[0].hp = 60;
     e.act('Strike', sq(5, 4));
     const before = foes[0].hp;
-    e.act('Shortsword Strike', sq(5, 4));
+    e.act('Strike with Shortsword', sq(5, 4));
     // Two six-sided dice, Strength and the empowered cascade.
     expect(before - foes[0].hp).toBe(12 + hero.bonus + 2);
   });
