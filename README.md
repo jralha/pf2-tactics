@@ -43,3 +43,5 @@ npm run build
 - `public/assets/`: art and sound, all CC0. Sources are in [CREDITS.md](CREDITS.md).
 
 `?seed=5` fixes the dice and `?skip` skips the title screen.
+
+Each push to `master` runs the tests and publishes the game with GitHub Pages (`.github/workflows/pages.yml`). The site is open to anyone with the link, even though the repository is private; search engines are asked not to list it.
