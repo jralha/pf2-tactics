@@ -2,6 +2,10 @@
 
 The website always runs the newest version of `master`.
 
+## 0.2.1, 2026-12-31
+
+- The program code is now under the PolyForm Noncommercial License 1.0.0. Versions 0.1.0 and 0.2.0 stay under the MIT License.
+
 ## 0.2.0, 2026-12-31
 
 - A smooth look, now the default, with soft edges, blended ground and sharper portraits. The presets are now Smooth, Painterly and Fast, and the finer graphics settings are folded under Advanced.

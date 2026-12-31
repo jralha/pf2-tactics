@@ -30,4 +30,4 @@ Bug reports, rules corrections and pull requests are all welcome. By taking part
 
 ## Licence of what you send
 
-Code you contribute is under the [MIT License](LICENSE). Rules and assets keep the licences they came with.
+Code you contribute is under the [PolyForm Noncommercial License](LICENSE), like the rest of the project. Rules and assets keep the licences they came with.

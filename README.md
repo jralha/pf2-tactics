@@ -2,7 +2,7 @@
 
 [![Play in your browser](https://img.shields.io/badge/play-in_your_browser-cf9a3c)](https://jralha.github.io/pf2-tactics/)
 [![Publish the game](https://github.com/jralha/pf2-tactics/actions/workflows/pages.yml/badge.svg)](https://github.com/jralha/pf2-tactics/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![License: PolyForm Noncommercial](https://img.shields.io/badge/code-PolyForm%20Noncommercial-blue)](LICENSE)
 
 A free, open-source tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small painted diorama.
 
@@ -91,7 +91,7 @@ Bug reports, rules corrections and pull requests are welcome. Start with [CONTRI
 
 | What | Licence |
 | --- | --- |
-| Program code | [MIT](LICENSE) |
+| Program code | [PolyForm Noncommercial 1.0.0](LICENSE) |
 | Most rules, including their text and numbers in `src/` | [ORC License](https://paizo.com/orclicense) |
 | Rules from older books: Owlbear, Hill Giant, Salamander, the Kineticist and a few feats, spells and druid orders | Open Game License 1.0a |
 | Art, sound and fonts | Mostly CC0, some CC-BY 3.0; see [CREDITS.md](CREDITS.md) |
@@ -99,4 +99,4 @@ Bug reports, rules corrections and pull requests are welcome. Start with [CONTRI
 
 A free, unofficial fan game. PF2 Tactics uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy ([paizo.com/licenses/communityuse](https://paizo.com/licenses/communityuse)). We are expressly prohibited from charging you to use or access this content. PF2 Tactics is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit [paizo.com](https://paizo.com).
 
-The MIT License lets you reuse the code in any project, but a copy that keeps Paizo's names must follow that policy and stay free. **Legal and credits**, on the title screen and in Options, has the full notices. Its text is in `src/view/legal.ts` and `src/data/legal.json`.
+The code's licence lets you use, change and share it for any noncommercial purpose, but not sell it. Versions 0.1.0 and 0.2.0 were released under the MIT License and stay under it. A copy that keeps Paizo's names must also follow Paizo's policy and stay free. **Legal and credits**, on the title screen and in Options, has the full notices. Its text is in `src/view/legal.ts` and `src/data/legal.json`.
