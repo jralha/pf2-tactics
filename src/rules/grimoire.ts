@@ -1,17 +1,15 @@
-import { basicSave, Degree } from './checks';
+import { basicSave, type Degree } from './checks';
 import { adjust, damage } from './combat';
 import type { Combatant } from './combatant';
-import { canParalyze, isAnimal, type DamageKind } from './defenses';
-import { afflict, type Condition, frighten, grantTempHp, ignite, layZone, mend, type Span } from './effects';
+import { canParalyze, isAnimal } from './defenses';
+import { afflict, frighten, grantTempHp, layZone, mend, type Span } from './effects';
 import type { Encounter } from './encounter';
-import type { Square } from './grid';
-import { settleSave } from './saves';
-import { type Cast, spell, type SpellSpec, type Tradition } from './spec';
+import { MORE_SPELLS } from './grimoire2';
+import { A, AD, ADP, allies, AP, boon, burn, burst, byDegree, cantrip, CriticalFailure, CriticalSuccess, D, DP, drag, drain, Failure, grant, inside, lacks, none, P, patch, repeatAttack, resist, self, shove, single, strikeArea, Success, topple } from './riders';
+import { spell, type SpellSpec } from './spec';
 import { pushAway } from './spells';
 
-const A: Tradition[] = ['arcane'], D: Tradition[] = ['divine'], P: Tradition[] = ['primal'];
-const AP: Tradition[] = ['arcane', 'primal'], AD: Tradition[] = ['arcane', 'divine'], DP: Tradition[] = ['divine', 'primal'];
-const ADP: Tradition[] = ['arcane', 'divine', 'primal'];
+export { drain, patch } from './riders';
 
 /** Spells the first five classes prepare, checked against Archives of Nethys (Player Core, Player Core 2, Secrets of Magic). */
 export const SPELLS = {
@@ -42,54 +40,6 @@ export const SPELLS = {
   ShadowBlast: spell({ name: 'Shadow Blast', traditions: AD, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 15, defense: 'ReflexOrWill', dice: 6, sides: 8, heightenDice: 1 }),
   RipTheSpirit: spell({ name: 'Rip the Spirit', traditions: D, kind: 'Spirit', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 10, sides: 6, heightenDice: 2 }),
 };
-
-// --- Helpers for riders -------------------------------------------------------------------------
-
-const { CriticalSuccess, Success, Failure, CriticalFailure } = Degree;
-/** Give the victim a condition by save result: [critical failure, failure, success] as value and span. */
-const byDegree = (kind: Condition, table: [number, Span][], name: string) => (c: Cast, victim: Combatant, save: Degree) => {
-  const entry = table[save];
-  if (entry) afflict(c.e, victim, kind, entry[0], entry[1], { source: c.caster, name });
-};
-const shove = (failure: number, critical: number) => ({ e, caster }: Cast, victim: Combatant, save: Degree) => {
-  if (save <= Failure) pushAway(e, caster.at, victim, save === CriticalFailure ? critical : failure);
-};
-const burn = (e: Encounter, victim: Combatant, kind: DamageKind, dice: number, sides: number, flat = 0) => ignite(e, victim, { kind, dice, sides, flat });
-/** Put a bonus on every target of a harmless spell. */
-const grant = (kind: Condition, value: number | ((c: Cast) => number), span: Span, name: string) => (c: Cast) => {
-  for (const t of c.targets) afflict(c.e, t, kind, typeof value === 'number' ? value : value(c), span, { source: c.caster, name });
-};
-const lacks = (kind: Condition) => (_e: Encounter, _a: Combatant, t: Combatant) => t.level(kind) === 0;
-const allies = (e: Encounter) => e.order.filter(u => !u.hostile && u.hp > 0);
-/** Every open square within a burst that the spell can reach. */
-const burst = (e: Encounter, at: Square, feet: number): Square[] => e.board.cells().filter(c => c.feet(at) <= feet && e.board.lineOfEffect(at, c));
-/** The four squares of a patch, from its near corner. */
-export const patch = (e: Encounter, at: Square): Square[] => e.board.cells().filter(c => c.x >= at.x && c.x <= at.x + 1 && c.y >= at.y && c.y <= at.y + 1);
-function topple(e: Encounter, t: Combatant): void {
-  if (t.hp <= 0 || t.prone) return;
-  t.prone = true;
-  e.history.push(`${t.name} · Prone`);
-}
-/** Drained costs Hit Points equal to the creature's level for each step. */
-export function drain(e: Encounter, victim: Combatant, value: number, caster: Combatant, name: string): void {
-  const before = victim.level('drained');
-  if (value <= before) return;
-  afflict(e, victim, 'drained', value, 'battle', { source: caster, name });
-  damage(e, victim, Math.max(1, victim.monster?.level ?? e.level) * (value - before), false, false);
-}
-/** A saving throw against an area that is already on the board. */
-function resist(e: Encounter, unit: Combatant, which: 'fort' | 'reflex' | 'will', dc: number): Degree {
-  return settleSave(e, unit, which, e.check(e.roll(20), unit.save(which), dc, unit, which, true));
-}
-/** Name the creature a lasting area is about to affect. */
-const inside = (e: Encounter, unit: Combatant, name: string) => e.history.push(`${name} · ${unit.name}`);
-
-const single = { area: 'Single', areaFeet: 0 } as const;
-const none = { dice: 0, sides: 0 } as const;
-/** A harmless spell on one willing creature within reach, or yourself. */
-const boon = { ...single, ...none, defense: 'None', aim: 'ally', rangeFeet: 5 } as const;
-const self = { ...boon, aim: 'self', rangeFeet: 0 } as const;
-const cantrip = { cantrip: true, baseRank: 1 } as const;
 
 // --- Cantrips -----------------------------------------------------------------------------------
 
@@ -166,7 +116,7 @@ const CANTRIPS: SpellSpec[] = [
 const RANK_1: SpellSpec[] = [
   spell({ name: 'Heal', traditions: DP, traits: ['healing'], baseRank: 1, ...boon, variableActions: true,
     byCost: { 1: { rangeFeet: 5 }, 2: { rangeFeet: 30 }, 3: { rangeFeet: 0, area: 'Emanation', areaFeet: 30 } },
-    fits: (_e, _a, t) => t.hp < t.maxHp && t.dying < 4,
+    fits: (_e, _a, t) => t.hp < t.maxHp && !t.dead,
     text: 'Restore 1d8 HP per rank. One action touches, two reach 30 feet and add 8 per rank, and three heal every ally within 30 feet.',
     effect: ({ e, caster, rank, cost, targets }) => {
       const amount = e.roll(caster.has('Healing Hands') ? 10 : 8, rank) + (cost === 2 ? 8 * rank : 0);
@@ -454,7 +404,7 @@ const RANK_5: SpellSpec[] = [
 ];
 
 /** Every spell except the Druid's order spells. */
-export const GRIMOIRE: SpellSpec[] = [...CANTRIPS, ...Object.values(SPELLS), ...RANK_1, ...RANK_2, ...RANK_3, ...RANK_4, ...RANK_5];
+export const GRIMOIRE: SpellSpec[] = [...CANTRIPS, ...Object.values(SPELLS), ...RANK_1, ...RANK_2, ...RANK_3, ...RANK_4, ...RANK_5, ...MORE_SPELLS];
 
 // --- Shared resolutions -------------------------------------------------------------------------
 
@@ -474,36 +424,4 @@ function snakebite(e: Encounter, unit: Combatant, save: Degree, owner: number, d
   if (unit.hp <= 0) return;
   burn(e, unit, 'Poison', 1, 6);
   afflict(e, unit, 'grabbed', 1, 'minute', { source: e.order.find(u => u.id === owner), name: 'Slither', dc });
-}
-
-/** A sustained spell attacks one foe again. */
-function repeatAttack(c: Cast): void {
-  const { e, caster, spec, up, targets } = c;
-  for (const t of targets) {
-    const degree = e.check(e.roll(20), caster.spellDc - 10 + caster.level('attackStatus') - 5 * Math.min(2, e.attacks), t.ac, t);
-    e.attacks++;
-    if (degree < Success) continue;
-    const crit = degree === CriticalSuccess;
-    damage(e, t, adjust(e, t, spec.kind, e.roll(spec.sides, spec.dice + up * spec.heightenDice) * (crit ? 2 : 1)), false, crit);
-  }
-}
-
-/** A sustained spell damages the creatures in its area again. */
-function strikeArea(c: Cast, kind: DamageKind, dice: number, sides: number, which: 'fort' | 'reflex' | 'will', then?: (t: Combatant, save: Degree) => void): void {
-  const { e, caster, targets } = c;
-  const amount = e.roll(sides, dice);
-  for (const t of targets) {
-    const save = resist(e, t, which, caster.spellDc);
-    damage(e, t, adjust(e, t, kind, basicSave(amount, save)), false, save === CriticalFailure);
-    if (t.hp > 0) then?.(t, save);
-  }
-}
-
-/** Move a creature towards a square, stopping at obstacles. */
-function drag(e: Encounter, t: Combatant, to: Square, steps: number): void {
-  const from = t.at, taken = new Set(e.order.filter(u => u !== t && (!u.hostile || u.hp > 0)).map(u => u.at));
-  const best = [...e.board.moves(t.at, steps * 5, false, taken, new Set(), true).keys()].sort((p, q) => p.feet(to) - q.feet(to) || p.feet(from) - q.feet(from))[0];
-  if (!best || best === from || best.feet(to) >= from.feet(to)) return;
-  t.at = best;
-  e.history.push(`${t.name} · Pulled ${from.feet(best)} ft`);
 }

@@ -164,6 +164,7 @@ kbd { font: inherit; font-size: 13px; opacity: 0.6; }
 dialog { padding: 0; max-width: none; max-height: none; margin: auto; }
 dialog::backdrop { background: #17111ab0; }
 .sheet { width: min(1080px, calc(100vw / var(--ui) - 48px)); height: min(720px, calc(100vh / var(--ui) - 48px)); }
+.sheet * { scrollbar-color: var(--edge-light) transparent; }
 .sheet[open] { display: flex; flex-direction: column; }
 .sheet-head { display: flex; align-items: center; gap: 22px; padding: 18px 22px 12px; }
 .sheet-head h2 { font-size: 32px; }
@@ -203,11 +204,25 @@ dialog::backdrop { background: #17111ab0; }
 .tabs button.away { opacity: 0.55; }
 .member { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--ink-soft); }
 .member select { flex: 1; min-width: 0; }
-.spell-list h4 { margin: 14px 0 6px; font: 400 21px var(--title); }
-.spell-list section:first-child h4 { margin-top: 0; }
-.slot { display: grid; grid-template-columns: 210px 1fr; gap: 14px; align-items: start; padding: 7px 0; border-top: 1px solid #a98a5c80; }
-.spell-list .slot .feat-text { grid-column: 2; }
-.spell-list .reset { margin: 14px 0; }
+.feat-list h4 { margin: 16px 0 6px; font: 400 21px var(--title); }
+.feat-list section:first-child h4 { margin-top: 0; }
+.choice, .slot { display: grid; grid-template-columns: 96px 216px 1fr; gap: 14px; align-items: start; padding: 7px 0; border-top: 1px solid #a98a5c80; }
+.choice select, .slot select { width: 100%; }
+.choice p { margin: 0; }
+.choice .feat-text, .slot .feat-text { grid-column: auto; }
+.scores { display: grid; grid-template-columns: auto auto auto 1fr; gap: 8px 18px; align-items: center; margin-bottom: 12px; }
+.scores .stepper { margin: 0; gap: 8px; }
+.scores .stepper strong { min-width: 30px; text-align: center; }
+.scores > strong { font: 400 21px var(--title); text-align: center; }
+.scores .feat-text { grid-column: auto; }
+.boosts { width: max-content; }
+.boosts button:disabled { opacity: 0.5; }
+.skill-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.strikes { padding: 10px 0; border-top: 2px solid var(--edge-light); }
+.strikes p { margin: 0 0 3px; }
+.tabs small { color: var(--foe); }
+.slot { grid-template-columns: 216px 1fr; }
+.feat-list .reset { margin: 14px 0; }
 .roster { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-foot { display: flex; gap: 10px; padding: 14px 22px 18px; }
 .spacer { flex: 1; }

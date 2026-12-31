@@ -3465,7 +3465,7 @@
       "Fighter",
       "Flourish"
     ],
-    "description": "Grip your longsword in both hands for one Strike with a d10. Flourish.",
+    "description": "Grip your one-handed weapon in both hands for one Strike with a bigger die. Flourish.",
     "prerequisiteText": "",
     "requiredFeats": [],
     "requiredFeatures": [],
@@ -3473,7 +3473,7 @@
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4789",
     "effect": {
       "kind": "ActionGrant",
-      "combatRule": "Grip your longsword in both hands for one Strike with a d10. Flourish.",
+      "combatRule": "Grip your one-handed weapon in both hands for one Strike with a bigger die. Flourish.",
       "grantsAction": "Dual-Handed Assault"
     }
   },
@@ -6034,6 +6034,2995 @@
       "kind": "ActionGrant",
       "combatRule": "Give an ally within 30 feet an extra Focus Point until your next turn. Once per ally.",
       "grantsAction": "Shared Focus"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Aerial Boomerang",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "2d4 slashing in a 60-foot line, plus 1d4 every two levels. Basic Reflex save. The boomerang whirls in the last square and hurts whoever ends their turn there. On your next turn, spend an action to call it back along a line to you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4206",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2d4 slashing in a 60-foot line, plus 1d4 every two levels. Basic Reflex save. The boomerang whirls in the last square and hurts whoever ends their turn there. On your next turn, spend an action to call it back along a line to you.",
+      "grantsAction": "Aerial Boomerang"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Armor in Earth",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "Stone armor with +4 AC and a Dexterity cap of +1, or +5 AC from level 3. It resists slashing damage but slows you by 10 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4221",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Stone armor with +4 AC and a Dexterity cap of +1, or +5 AC from level 3. It resists slashing damage but slows you by 10 feet.",
+      "grantsAction": "Armor in Earth"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Burning Jet",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "Shoot forward up to 40 feet in a straight line, ignoring difficult terrain and without triggering reactions. From level 6 the distance is 60 feet, or you can leap up to 40 feet over others.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4236",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Shoot forward up to 40 feet in a straight line, ignoring difficult terrain and without triggering reactions. From level 6 the distance is 60 feet, or you can leap up to 40 feet over others.",
+      "grantsAction": "Burning Jet"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Deflecting Wave",
+    "level": 1,
+    "actionCost": "Reaction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Water"
+    ],
+    "description": "Reaction: when a foe’s acid, fire, bludgeoning or slashing damage would hurt you, resist it by your level, or twice that for acid and fire. Not while off-guard. Needs your aura.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4266",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: when a foe’s acid, fire, bludgeoning or slashing damage would hurt you, resist it by your level, or twice that for acid and fire. Not while off-guard. Needs your aura.",
+      "grantsAction": "Deflecting Wave"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Flying Flame",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "A small flame flies up to 30 feet and burns every foe on its path for 1d6 fire, plus 1d6 every two levels. Basic Reflex save. It takes the path through your target that passes the most foes and goes around allies.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4238",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A small flame flies up to 30 feet and burns every foe on its path for 1d6 fire, plus 1d6 every two levels. Basic Reflex save. It takes the path through your target that passes the most foes and goes around allies.",
+      "grantsAction": "Flying Flame"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Four Winds",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "Up to four heroes within 30 feet can each Stride up to half their Speed, or their full Speed from level 10. Choose who moves after using it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4208",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Up to four heroes within 30 feet can each Stride up to half their Speed, or their full Speed from level 10. Choose who moves after using it.",
+      "grantsAction": "Four Winds"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fresh Produce",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Healing",
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Vitality",
+      "Wood"
+    ],
+    "description": "Grow food for someone in your aura. Until your next turn they can spend an action to eat it and regain 1d4+1 HP, plus 1d4+5 every two levels. Once per hero.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4281",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Grow food for someone in your aura. Until your next turn they can spend an action to eat it and regain 1d4+1 HP, plus 1d4+5 every two levels. Once per hero.",
+      "grantsAction": "Fresh Produce"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Hail of Splinters",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Wood"
+    ],
+    "description": "1d4 piercing and 1d4 persistent bleed in a 30-foot cone, plus 1d4 each every two levels. Basic Reflex save; a success halves the damage and the bleed dice.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4282",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1d4 piercing and 1d4 persistent bleed in a 30-foot cone, plus 1d4 each every two levels. Basic Reflex save; a success halves the damage and the bleed dice.",
+      "grantsAction": "Hail of Splinters"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Hardwood Armor",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Bark armor with +3 AC and a Dexterity cap of +2, 5 feet slower, and a wooden shield you can raise and block with. The shield gains 1 Hardness and 4 HP every three levels.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4283",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Bark armor with +3 AC and a Dexterity cap of +2, 5 feet slower, and a wooden shield you can raise and block with. The shield gains 1 Hardness and 4 HP every three levels.",
+      "grantsAction": "Hardwood Armor"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Magnetic Pinions",
+    "level": 1,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Attack",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "Impulse attacks against up to three foes within 60 feet for 2d4 physical damage each, plus 2d4 every two levels. +1 against metal armor. The multiple attack penalty grows only after all three.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4252",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Impulse attacks against up to three foes within 60 feet for 2d4 physical damage each, plus 2d4 every two levels. +1 against metal armor. The multiple attack penalty grows only after all three.",
+      "grantsAction": "Magnetic Pinions"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Metal Carapace",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "Rusted armor with +3 AC and a Dexterity cap of +2, 5 feet slower, and a steel shield you can raise and block with. The shield gains 1 Hardness and 4 HP every three levels. Damage from a critical hit shatters everything.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4253",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Rusted armor with +3 AC and a Dexterity cap of +2, 5 feet slower, and a steel shield you can raise and block with. The shield gains 1 Hardness and 4 HP every three levels. Damage from a critical hit shatters everything.",
+      "grantsAction": "Metal Carapace"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Ocean's Balm",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Healing",
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Primal",
+      "Vitality",
+      "Water"
+    ],
+    "description": "You or an ally in reach regains 1d8 HP and resists 2 fire damage for a minute, plus 1d8 and 1 every two levels. It may also put out persistent fire. Once per hero.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4267",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "You or an ally in reach regains 1d8 HP and resists 2 fire damage for a minute, plus 1d8 and 1 every two levels. It may also put out persistent fire. Once per hero.",
+      "grantsAction": "Ocean's Balm"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Scorching Column",
+    "level": 1,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "1d6 fire in a block of four squares, plus 1d6 every three levels. Basic Reflex save. The flames stay until the end of your next turn, and you can Sustain them. Creatures take 1 fire for each burning square they enter, plus 2 every three levels.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4239",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1d6 fire in a block of four squares, plus 1d6 every three levels. Basic Reflex save. The flames stay until the end of your next turn, and you can Sustain them. Creatures take 1 fire for each burning square they enter, plus 2 every three levels.",
+      "grantsAction": "Scorching Column"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Shard Strike",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "Choose shards or spines. Shards: 1d6 slashing in a 15-foot cone, with persistent bleed on a critical failure. Spines: 1d6 piercing in a 30-foot line, and a critical failure makes the foe clumsy 1. Both add 1d6 every two levels and use a basic Reflex save.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4254",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Choose shards or spines. Shards: 1d6 slashing in a 15-foot cone, with persistent bleed on a critical failure. Spines: 1d6 piercing in a 30-foot line, and a critical failure makes the foe clumsy 1. Both add 1d6 every two levels and use a basic Reflex save.",
+      "grantsAction": "Shard Strike"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Stepping Stones",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Primal"
+    ],
+    "description": "A path of stones 20 feet long, plus 10 feet every two levels, from beside you. Nobody on it is slowed by difficult terrain or hurt by hazardous ground. Lasts until the end of your next turn, and you can Sustain it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4223",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A path of stones 20 feet long, plus 10 feet every two levels, from beside you. Nobody on it is slowed by difficult terrain or hurt by hazardous ground. Lasts until the end of your next turn, and you can Sustain it.",
+      "grantsAction": "Stepping Stones"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Tidal Hands",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Water"
+    ],
+    "description": "1d8 bludgeoning, plus 1d8 every two levels, in one 30-foot cone or two 15-foot cones. Basic Reflex save; a critical failure also pushes 5 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4268",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1d8 bludgeoning, plus 1d8 every two levels, in one 30-foot cone or two 15-foot cones. Basic Reflex save; a critical failure also pushes 5 feet.",
+      "grantsAction": "Tidal Hands"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Timber Sentinel",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Grow a tree within 30 feet for a minute. When a Strike hits a hero beside it, the tree takes the damage first. It has 10 HP, plus 10 every two levels. A new tree replaces the last.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4284",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Grow a tree within 30 feet for a minute. When a Strike hits a hero beside it, the tree takes the damage first. It has 10 HP, plus 10 every two levels. A new tree replaces the last.",
+      "grantsAction": "Timber Sentinel"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Tremor",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "1d8 bludgeoning in a 10-foot burst, plus 1d8 every two levels. Basic Fortitude save; a critical failure knocks prone. The ground is difficult terrain until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4224",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1d8 bludgeoning in a 10-foot burst, plus 1d8 every two levels. Basic Fortitude save; a critical failure knocks prone. The ground is difficult terrain until your next turn.",
+      "grantsAction": "Tremor"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Versatile Blasts",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "More damage types for your blasts: cold for air and fire, poison for earth and wood, electricity for metal and acid for water.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4185",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "More damage types for your blasts: cold for air and fire, poison for earth and wood, electricity for metal and acid for water."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Weapon Infusion",
+    "level": 1,
+    "actionCost": "Free",
+    "traits": [
+      "Infusion",
+      "Kineticist"
+    ],
+    "description": "Free action: shape your next blast like a weapon. It can deal physical damage. In melee it can be agile, forceful, backswing, sweep or have 10-foot reach. At range it can fly farther, or add half or all of your Strength to damage at a shorter increment.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 21",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4186",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Free action: shape your next blast like a weapon. It can deal physical damage. In melee it can be agile, forceful, backswing, sweep or have 10-foot reach. At range it can fly farther, or add half or all of your Strength to damage at a shorter increment.",
+      "grantsAction": "Weapon Infusion"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Winter's Clutch",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Cold",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Water"
+    ],
+    "description": "2d4 cold in a 10-foot burst, plus 1d4 every two levels. Basic Reflex save. Leaves snow, which is difficult terrain until fire damage melts it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4269",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2d4 cold in a 10-foot burst, plus 1d4 every two levels. Basic Reflex save. Leaves snow, which is difficult terrain until fire damage melts it.",
+      "grantsAction": "Winter's Clutch"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Air Shroud",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Air",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance"
+    ],
+    "description": "Stance. Ranged weapon attacks that pass through your aura take −1.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4210",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Ranged weapon attacks that pass through your aura take −1.",
+      "grantsAction": "Air Shroud"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Ambush Bladderwort",
+    "level": 4,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Water",
+      "Wood"
+    ],
+    "description": "Plant a seed in an open square within 30 feet. The first creature to enter it makes a Reflex save or is trapped inside the plant until it Escapes. Stays until used, or until you plant another. The healing fruit is left out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element",
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4296",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Plant a seed in an open square within 30 feet. The first creature to enter it makes a Reflex save or is trapped inside the plant until it Escapes. Stays until used, or until you plant another. The healing fruit is left out.",
+      "grantsAction": "Ambush Bladderwort"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Blazing Wave",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "4d6 fire in a 30-foot cone, plus 1d6 every two levels. Basic Reflex save; a critical failure knocks prone.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4240",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "4d6 fire in a 30-foot cone, plus 1d6 every two levels. Basic Reflex save; a critical failure knocks prone.",
+      "grantsAction": "Blazing Wave"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Calcifying Sand",
+    "level": 4,
+    "actionCost": "Reaction",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Incapacitation",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "Reaction: when a close melee attack damages you, resist it by your level. The attacker makes a Fortitude save: a failure slows it 1, and a critical failure turns it to stone until the end of its next turn. Once per foe. Ends your aura.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4225",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: when a close melee attack damages you, resist it by your level. The attacker makes a Fortitude save: a failure slows it 1, and a critical failure turns it to stone until the end of its next turn. Once per foe. Ends your aura.",
+      "grantsAction": "Calcifying Sand"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Lava Leap",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Composite",
+      "Earth",
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "Leap up to your Speed. Every creature within 10 feet of where you land takes 1d6 bludgeoning and 2d6 fire, plus 1d6 each every three levels. Basic Reflex save. You gain +2 AC until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element",
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4297",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Leap up to your Speed. Every creature within 10 feet of where you land takes 1d6 bludgeoning and 2d6 fire, plus 1d6 each every three levels. Basic Reflex save. You gain +2 AC until your next turn.",
+      "grantsAction": "Lava Leap"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Lightning Dash",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Electricity",
+      "Impulse",
+      "Kineticist",
+      "Move",
+      "Overflow",
+      "Polymorph",
+      "Primal"
+    ],
+    "description": "Turn into lightning and fly up to 30 feet in a line, plus 5 feet every three levels. Creatures you pass take 2d12 electricity, plus 1d12 every three levels. Basic Reflex save. Doesn’t trigger reactions.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4211",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Turn into lightning and fly up to 30 feet in a line, plus 5 feet every three levels. Creatures you pass take 2d12 electricity, plus 1d12 every three levels. Basic Reflex save. Doesn’t trigger reactions.",
+      "grantsAction": "Lightning Dash"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Living Bonfire",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Composite",
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Grow a bonfire on four open squares within 30 feet. Your ranged wood blasts can come from it, for 1d6 more fire damage, plus 1d6 every five levels. Each one uses up a square.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element",
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4298",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Grow a bonfire on four open squares within 30 feet. Your ranged wood blasts can come from it, for 1d6 more fire damage, plus 1d6 every five levels. Each one uses up a square.",
+      "grantsAction": "Living Bonfire"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Magnetic Field",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal",
+      "Stance"
+    ],
+    "description": "Stance. Your aura is difficult terrain for creatures in metal armor that move away from you or towards you, as you choose. Switch for free at the start of your turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4255",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Your aura is difficult terrain for creatures in metal armor that move away from you or towards you, as you choose. Switch for free at the start of your turn.",
+      "grantsAction": "Magnetic Field"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Rain of Rust",
+    "level": 4,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal",
+      "Water"
+    ],
+    "description": "Rusty rain in a 10-foot burst for a minute. Creatures in metal armor are clumsy 1 inside, and take 3d6 damage when they start their turn there, plus 1d6 every two levels (basic Fortitude). A failure adds 1d6 persistent damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element",
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4299",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Rusty rain in a 10-foot burst for a minute. Creatures in metal armor are clumsy 1 inside, and take 3d6 damage when they start their turn there, plus 1d6 every two levels (basic Fortitude). A failure adds 1d6 persistent damage.",
+      "grantsAction": "Rain of Rust"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Ravel of Thorns",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Stance",
+      "Wood"
+    ],
+    "description": "Stance. Thorns cover your aura. Creatures that start their turn there are 10 feet slower, and each square of it they enter deals 2 piercing damage, plus 1 every four levels, doubled if any of it is water. This includes allies.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4285",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Thorns cover your aura. Creatures that start their turn there are 10 feet slower, and each square of it they enter deals 2 piercing damage, plus 1 every four levels, doubled if any of it is water. This includes allies.",
+      "grantsAction": "Ravel of Thorns"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Safe Elements",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Your aura and stances no longer harm allies. Also adds Pacifying Infusion: spend an action so your next area impulse spares allies.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4190",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your aura and stances no longer harm allies. Also adds Pacifying Infusion: spend an action so your next area impulse spares allies."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Thermal Nimbus",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance"
+    ],
+    "description": "Stance. Choose fire or cold. You and allies in your aura resist that damage by your level, and foes that start their turn there or move into it take half your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4241",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Choose fire or cold. You and allies in your aura resist that damage by your level, and foes that start their turn there or move into it take half your level.",
+      "grantsAction": "Thermal Nimbus"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Tumbling Lumber",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Wood"
+    ],
+    "description": "2d8 bludgeoning in a line 30 feet long and 10 feet wide, plus 1d8 every three levels. Basic Reflex save; a failure pushes the foe out of the way and a critical failure knocks it prone. Flattening difficult terrain is left out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4286",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2d8 bludgeoning in a line 30 feet long and 10 feet wide, plus 1d8 every three levels. Basic Reflex save; a failure pushes the foe out of the way and a critical failure knocks it prone. Flattening difficult terrain is left out.",
+      "grantsAction": "Tumbling Lumber"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Whirling Grindstone",
+    "level": 4,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Attack",
+      "Composite",
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "A grindstone appears beside a foe within 30 feet. Impulse attack for 2d6 slashing and 1d6 fire, plus 1d6 each every five levels. Lasts until the end of your next turn. Sustain it to roll 20 feet and attack again.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element",
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4300",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A grindstone appears beside a foe within 30 feet. Impulse attack for 2d6 slashing and 1d6 fire, plus 1d6 each every five levels. Lasts until the end of your next turn. Sustain it to roll 20 feet and attack again.",
+      "grantsAction": "Whirling Grindstone"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Winter Sleet",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Cold",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance",
+      "Water"
+    ],
+    "description": "Stance. Your aura is slippery ice. Creatures that move on it, except by Stepping or Crawling, fall unless they succeed at a Reflex save at DC −2. This includes allies. A foe on the ice that critically fails against your water impulses is slowed 1.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4271",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Your aura is slippery ice. Creatures that move on it, except by Stepping or Crawling, fall unless they succeed at a Reflex save at DC −2. This includes allies. A foe on the ice that critically fails against your water impulses is slowed 1.",
+      "grantsAction": "Winter Sleet"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Air Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: you and allies that start a turn in your aura gain 10 feet of Speed for that turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: you and allies that start a turn in your aura gain 10 feet of Speed for that turn."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Air Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with an air blast pushes the foe up to 10 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with an air blast pushes the foe up to 10 feet."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Air Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: after an air impulse of two or more actions, Step or Stride up to half your Speed. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: after an air impulse of two or more actions, Step or Stride up to half your Speed. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Air Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist electricity and air creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist electricity and air creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Earth Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: your aura is difficult terrain for foes moving away from you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: your aura is difficult terrain for foes moving away from you."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Earth Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with an earth blast knocks the foe prone.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with an earth blast knocks the foe prone."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Earth Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: an earth impulse of two or more actions gives you +1 AC until your next turn. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: an earth impulse of two or more actions gives you +1 AC until your next turn. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Earth Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist poison and earth creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist poison and earth creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Air Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Stealth, and +1 to it while your aura is active, or +2 from level 10. You use it to Hide and Sneak.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Stealth, and +1 to it while your aura is active, or +2 from level 10. You use it to Hide and Sneak."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Earth Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Athletics, and +1 to it while your aura is active, or +2 from level 10. You use it for maneuvers and to Escape.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Athletics, and +1 to it while your aura is active, or +2 from level 10. You use it for maneuvers and to Escape."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Fire Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: foes in your aura take extra damage from your fire impulses, equal to half your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: foes in your aura take extra damage from your fire impulses, equal to half your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Fire Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with a fire blast adds 1d6 persistent fire damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with a fire blast adds 1d6 persistent fire damage."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Fire Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: fire damage dice grow one size on a fire impulse of two or more actions. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: fire damage dice grow one size on a fire impulse of two or more actions. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Fire Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist fire, cold and fire creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist fire, cold and fire creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Fire Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Intimidation, and +1 to it while your aura is active, or +2 from level 10.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Intimidation, and +1 to it while your aura is active, or +2 from level 10."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Metal Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Crafting, and +1 to it while your aura is active, or +2 from level 10.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Crafting, and +1 to it while your aura is active, or +2 from level 10."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Metal Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: foes in your aura take −1 to attacks with metal weapons, and −1 AC if they wear metal armor.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: foes in your aura take −1 to attacks with metal weapons, and −1 AC if they wear metal armor."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Metal Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with a metal blast adds 1d6 persistent bleed damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with a metal blast adds 1d6 persistent bleed damage."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Metal Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: after a metal impulse of two or more actions, close melee attacks against you cost the attacker electricity damage equal to half your level. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: after a metal impulse of two or more actions, close melee attacks against you cost the attacker electricity damage equal to half your level. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Metal Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist electricity and metal creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist electricity and metal creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Water Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: everyone in your aura resists fire damage by half your level. This includes foes.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: everyone in your aura resists fire damage by half your level. This includes foes."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Water Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with a water blast splashes 2 damage per die on the foe and everyone beside it. Not used when an ally would be splashed.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with a water blast splashes 2 damage per die on the foe and everyone beside it. Not used when an ally would be splashed."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Water Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: after a water impulse of two or more actions, move one creature it affected 5 feet, or 10 feet in water. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: after a water impulse of two or more actions, move one creature it affected 5 feet, or 10 feet in water. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Water Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist fire and water creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist fire and water creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Water Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Athletics, and +1 to it while your aura is active, or +2 from level 10. You use it for maneuvers and to Escape.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Athletics, and +1 to it while your aura is active, or +2 from level 10. You use it for maneuvers and to Escape."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Wood Skill)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: trained in Survival, and +1 to it while your aura is active, or +2 from level 10.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: trained in Survival, and +1 to it while your aura is active, or +2 from level 10."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Wood Aura)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: allies that start a turn in your aura gain 1 temporary HP, or 2 from level 10, until their next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: allies that start a turn in your aura gain 1 temporary HP, or 2 from level 10, until their next turn."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Wood Critical Blast)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a critical hit with a wood blast immobilizes the foe until it breaks free (DC 10).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a critical hit with a wood blast immobilizes the foe until it breaks free (DC 10)."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Wood Impulse)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: a wood impulse of two or more actions gives you temporary HP equal to your level until your next turn. One impulse junction works per round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: a wood impulse of two or more actions gives you temporary HP equal to your level until your next turn. One impulse junction works per round."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Expand the Portal (Wood Resistance)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: with your aura active, resist poison and wood creatures by your level.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: with your aura active, resist poison and wood creatures by your level."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Air)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel air. Your impulse for this threshold must be an air impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel air. Your impulse for this threshold must be an air impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Earth)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel earth. Your impulse for this threshold must be an earth impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel earth. Your impulse for this threshold must be an earth impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Fire)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel fire. Your impulse for this threshold must be a fire impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel fire. Your impulse for this threshold must be a fire impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Metal)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel metal. Your impulse for this threshold must be a metal impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel metal. Your impulse for this threshold must be a metal impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Water)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel water. Your impulse for this threshold must be a water impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel water. Your impulse for this threshold must be a water impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Fork the Path (Wood)",
+    "level": 5,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Gate’s Threshold: also channel wood. Your impulse for this threshold must be a wood impulse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 13",
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=23",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Gate’s Threshold: also channel wood. Your impulse for this threshold must be a wood impulse."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Ash Strider",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Composite",
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Polymorph",
+      "Primal"
+    ],
+    "description": "Stride as a cloud of ash through creatures and rough ground, without triggering reactions. The first foe on a straight path takes 3d6 fire, plus 1d6 every two levels (basic Reflex). You are concealed until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element",
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4301",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Stride as a cloud of ash through creatures and rough ground, without triggering reactions. The first foe on a straight path takes 3d6 fire, plus 1d6 every two levels (basic Reflex). You are concealed until your next turn.",
+      "grantsAction": "Ash Strider"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Clear as Air",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Illusion",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "You are invisible until the end of your next turn, and can Sustain it. A hostile action ends it. From level 10 you become concealed until your next turn instead. After the first use in a battle you are only concealed.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4212",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "You are invisible until the end of your next turn, and can Sustain it. A hostile action ends it. From level 10 you become concealed until your next turn instead. After the first use in a battle you are only concealed.",
+      "grantsAction": "Clear as Air"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Consume Power",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "Reaction: when acid, electricity, fire or sonic damage would hurt you, resist it by your level. Your next metal impulse before the end of your next turn deals half your level more damage.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4257",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: when acid, electricity, fire or sonic damage would hurt you, resist it by your level. Your next metal impulse before the end of your next turn deals half your level more damage.",
+      "grantsAction": "Consume Power"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Crawling Fire",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Primal"
+    ],
+    "description": "A beast of flame appears within 30 feet. Your other fire impulses can start from it instead of you. Lasts until the end of your next turn. Sustain it to move it up to 40 feet. Foes here ignore it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4242",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A beast of flame appears within 30 feet. Your other fire impulses can start from it instead of you. Lasts until the end of your next turn. Sustain it to move it up to 40 feet. Foes here ignore it.",
+      "grantsAction": "Crawling Fire"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Dash of Herbs",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Healing",
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Vitality",
+      "Wood"
+    ],
+    "description": "Someone within 30 feet regains 2d10+4 HP, plus 1d10 every two levels. Or they regain 2d8+4 HP and save again against a poison. Once per hero.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4287",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Someone within 30 feet regains 2d10+4 HP, plus 1d10 every two levels. Or they regain 2d8+4 HP and save again against a poison. Once per hero.",
+      "grantsAction": "Dash of Herbs"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Desert Wind",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Air",
+      "Composite",
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance"
+    ],
+    "description": "Stance. Creatures inside and outside your aura are concealed from each other, but you see out clearly. Your air impulses deal 1 more damage when they hit someone in the aura, or 2 with a single target, and as much again every two levels.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element",
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4302",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Creatures inside and outside your aura are concealed from each other, but you see out clearly. Your air impulses deal 1 more damage when they hit someone in the aura, or 2 with a single target, and as much again every two levels.",
+      "grantsAction": "Desert Wind"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Driving Rain",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Water"
+    ],
+    "description": "3d8 bludgeoning in a 15-foot burst, plus 1d8 every two levels. Basic Reflex save. Until your next turn, creatures inside and outside the rain are concealed from each other.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4272",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "3d8 bludgeoning in a 15-foot burst, plus 1d8 every two levels. Basic Reflex save. Until your next turn, creatures inside and outside the rain are concealed from each other.",
+      "grantsAction": "Driving Rain"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Artillery",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Attack",
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Build a ballista beside you and shoot a foe within 120 feet. Impulse attack for 3d12 piercing, plus 1d12 every three levels. It needs two actions to reload before it can shoot again: Sustain it, or reload it by hand while beside it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element",
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4303",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Build a ballista beside you and shoot a foe within 120 feet. Impulse attack for 3d12 piercing, plus 1d12 every three levels. It needs two actions to reload before it can shoot again: Sustain it, or reload it by hand while beside it.",
+      "grantsAction": "Elemental Artillery"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Flinging Updraft",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "A creature within 60 feet jumps up to 30 feet, plus 15 feet every two levels. A foe makes a Reflex save: it jumps half as far on a failure, and not at all on a success. Choose where it lands.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4213",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A creature within 60 feet jumps up to 30 feet, plus 15 feet every two levels. A foe makes a Reflex save: it jumps half as far on a failure, and not at all on a success. Choose where it lands.",
+      "grantsAction": "Flinging Updraft"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Jagged Berms",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Composite",
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Raise a row of up to six mounds that block the way for the rest of the battle. Each has 20 HP, plus 10 every two levels, and Hardness 10. Stakes stick out on their far side: 2d6 piercing for each such square a creature enters, plus 1d6 every two levels.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element",
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4304",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Raise a row of up to six mounds that block the way for the rest of the battle. Each has 20 HP, plus 10 every two levels, and Hardness 10. Stakes stick out on their far side: 2d6 piercing for each such square a creature enters, plus 1d6 every two levels.",
+      "grantsAction": "Jagged Berms"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Lightning Rod",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Air",
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "A 2-action metal blast that also deals 1d12 electricity, plus 1d12 every six levels. A hit leaves the foe with −1 to AC and saves against electricity, or −2 in metal armor, for the rest of the battle. Pulling the rod free is left out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element",
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4305",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A 2-action metal blast that also deals 1d12 electricity, plus 1d12 every six levels. A hit leaves the foe with −1 to AC and saves against electricity, or −2 in metal armor, for the rest of the battle. Pulling the rod free is left out.",
+      "grantsAction": "Lightning Rod"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Molten Wire",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Attack",
+      "Composite",
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Primal"
+    ],
+    "description": "Impulse attack within 15 feet for 2d6 slashing, plus 1d6 every four levels. A hit wraps the foe in wire for a minute: it is clumsy 1 and takes 2d4 fire at the start of each turn, plus 1d4 every four levels (basic Reflex).",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element",
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4306",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Impulse attack within 15 feet for 2d6 slashing, plus 1d6 every four levels. A hit wraps the foe in wire for a minute: it is clumsy 1 and takes 2d4 fire at the start of each turn, plus 1d4 every four levels (basic Reflex).",
+      "grantsAction": "Molten Wire"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Rising Hurricane",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Air",
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Water"
+    ],
+    "description": "2d6 bludgeoning in a 15-foot burst, plus 1d6 every three levels. Basic Fortitude save. A foe that fails is lifted 40 feet, plus 5 every three levels, and dropped: it takes half that in damage and lands prone, unless it can fly.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element",
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4307",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2d6 bludgeoning in a 15-foot burst, plus 1d6 every three levels. Basic Fortitude save. A foe that fails is lifted 40 feet, plus 5 every three levels, and dropped: it takes half that in damage and lands prone, unless it can fly.",
+      "grantsAction": "Rising Hurricane"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Roiling Mudslide",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Composite",
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Water"
+    ],
+    "description": "2d8 bludgeoning in a 30-foot cone, plus 1d8 every four levels. Basic Fortitude save. A failure pushes 5 feet, or 10 on a critical failure, and coats the foe in mud until the end of its next turn. Muddy creatures fall after moving unless they succeed at a Reflex save.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element",
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4308",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2d8 bludgeoning in a 30-foot cone, plus 1d8 every four levels. Basic Fortitude save. A failure pushes 5 feet, or 10 on a critical failure, and coats the foe in mud until the end of its next turn. Muddy creatures fall after moving unless they succeed at a Reflex save.",
+      "grantsAction": "Roiling Mudslide"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Sand Snatcher",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "A figure of sand rises beside a foe within 30 feet, flanks it and tries to grab it with your impulse attack against its Fortitude DC. Sustain it to grab again, or to move up to 20 feet to another foe. It can’t grab Huge creatures.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4227",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A figure of sand rises beside a foe within 30 feet, flanks it and tries to grab it with your impulse attack against its Fortitude DC. Sustain it to grab again, or to move up to 20 feet to another foe. It can’t grab Huge creatures.",
+      "grantsAction": "Sand Snatcher"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Scrap Barricade",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Metal",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "A wall across your line of sight, 30 feet long plus 10 feet every two levels. Each 10-foot section has 20 HP, plus 10 every two levels, and Hardness 10. When one breaks, the whole wall falls and creatures beside it take 2d8 slashing, plus 1d8 every two levels (basic Reflex). Lasts until the end of your next turn, and you can Sustain it. Here it fills a row of squares.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4258",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A wall across your line of sight, 30 feet long plus 10 feet every two levels. Each 10-foot section has 20 HP, plus 10 every two levels, and Hardness 10. When one breaks, the whole wall falls and creatures beside it take 2d8 slashing, plus 1d8 every two levels (basic Reflex). Lasts until the end of your next turn, and you can Sustain it. Here it fills a row of squares.",
+      "grantsAction": "Scrap Barricade"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Steam Knight",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Composite",
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance",
+      "Water"
+    ],
+    "description": "Stance. +10 feet to Speed. You can leap as far as your Speed, scalding foes you jump over. At the start of your turn you can release steam: 2d6 fire to everyone else in your aura, plus 1d6 every five levels (basic Reflex), and a failure pushes 5 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element",
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4309",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. +10 feet to Speed. You can leap as far as your Speed, scalding foes you jump over. At the start of your turn you can release steam: 2d6 fire to everyone else in your aura, plus 1d6 every five levels (basic Reflex), and a failure pushes 5 feet.",
+      "grantsAction": "Steam Knight"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Torrent in the Blood",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Healing",
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Overflow",
+      "Primal",
+      "Vitality",
+      "Water"
+    ],
+    "description": "Every creature in a 30-foot cone regains 3d8 HP, plus 1d8 every two levels, and can save again against a poison. This includes foes. Once per creature.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4273",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Every creature in a 30-foot cone regains 3d8 HP, plus 1d8 every two levels, and can save again against a poison. This includes foes. Once per creature.",
+      "grantsAction": "Torrent in the Blood"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Tree of Duality",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Air",
+      "Composite",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Wood"
+    ],
+    "description": "A floating tree within 60 feet affects everyone within 10 feet of it. Heroes there regain 3d4 HP once, plus 1d4 every two levels, and foes there are dazzled. Lasts until the end of your next turn, and you can Sustain it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element",
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4310",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A floating tree within 60 feet affects everyone within 10 feet of it. Heroes there regain 3d4 HP once, plus 1d4 every two levels, and foes there are dazzled. Lasts until the end of your next turn, and you can Sustain it.",
+      "grantsAction": "Tree of Duality"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Two-Element Infusion",
+    "level": 6,
+    "actionCost": "Free",
+    "traits": [
+      "Infusion",
+      "Kineticist"
+    ],
+    "description": "Your blasts can mix two of your elements. They use the better range and die, split the damage between both types, and gain the critical blast junctions of both.",
+    "prerequisiteText": "two or more kinetic elements",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Two or more elements"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4193",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Your blasts can mix two of your elements. They use the better range and die, split the damage between both types, and gain the critical blast junctions of both.",
+      "grantsAction": "Two-Element Infusion"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Volcanic Escape",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "Reaction: when a foe in your aura damages you with a Strike, it takes 1d6 fire, plus 1d6 every four levels (basic Reflex), and you leap up to half your Speed away. Ends your aura.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 28",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4243",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction: when a foe in your aura damages you with a Strike, it takes 1d6 fire, plus 1d6 every four levels (basic Reflex), and you leap up to half your Speed away. Ends your aura.",
+      "grantsAction": "Volcanic Escape"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Weight of Stone",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "4d8 bludgeoning in a 10-foot burst within 120 feet, plus 1d8 every two levels. Basic Reflex save. A failure brings a flying creature down.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4228",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "4d8 bludgeoning in a 10-foot burst within 120 feet, plus 1d8 every two levels. Basic Reflex save. A failure brings a flying creature down.",
+      "grantsAction": "Weight of Stone"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Wooden Palisade",
+    "level": 6,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Overflow",
+      "Primal",
+      "Wood"
+    ],
+    "description": "A wall across your line of sight, 30 feet long plus 10 feet every two levels. Each 10-foot section has 20 HP, plus 10 every two levels, and Hardness 10. Lasts until the end of your next turn, and you can Sustain it. Here it fills a row of squares.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 34",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4288",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A wall across your line of sight, 30 feet long plus 10 feet every two levels. Each 10-foot section has 20 HP, plus 10 every two levels, and Hardness 10. Lasts until the end of your next turn, and you can Sustain it. Here it fills a row of squares.",
+      "grantsAction": "Wooden Palisade"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Call the Hurricane",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Water"
+    ],
+    "description": "6d8 bludgeoning to every other creature within 20 feet, plus 1d8 every two levels. Basic Reflex save; a failure pushes 10 feet and a critical failure 20.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4274",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "6d8 bludgeoning to every other creature within 20 feet, plus 1d8 every two levels. Basic Reflex save; a failure pushes 10 feet and a critical failure 20.",
+      "grantsAction": "Call the Hurricane"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Conductive Sphere",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Electricity",
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Metal",
+      "Primal"
+    ],
+    "description": "A crackling ball appears beside a foe within 30 feet and deals 1d12 electricity, plus 1d12 every three levels. Basic Reflex save. Allies beside it resist electricity equal to your level, and their Strikes with metal weapons deal 1d6 more electricity. Sustain it to zap a neighbour, or to fly 20 feet to another foe.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4259",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "A crackling ball appears beside a foe within 30 feet and deals 1d12 electricity, plus 1d12 every three levels. Basic Reflex save. Allies beside it resist electricity equal to your level, and their Strikes with metal weapons deal 1d6 more electricity. Sustain it to zap a neighbour, or to fly 20 feet to another foe.",
+      "grantsAction": "Conductive Sphere"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Cyclonic Ascent",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Air",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "You fly for the rest of the battle, at 30 feet or your Speed if higher. Difficult terrain no longer slows you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4214",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "You fly for the rest of the battle, at 30 feet or your Speed if higher. Difficult terrain no longer slows you.",
+      "grantsAction": "Cyclonic Ascent"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Drifting Pollen",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Plant",
+      "Primal",
+      "Stance",
+      "Wood"
+    ],
+    "description": "Stance. Creatures in your aura now, or that later enter it or end their turn there, make a Fortitude save. A failure sickens them 1 and dazzles them, and a critical failure sickens them 2. This includes allies.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 35",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4289",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. Creatures in your aura now, or that later enter it or end their turn there, make a Fortitude save. A failure sickens them 1 and dazzles them, and a critical failure sickens them 2. This includes allies.",
+      "grantsAction": "Drifting Pollen"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Ambush Bladderwort)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Ambush Bladderwort, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Water element|Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Ambush Bladderwort, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Ash Strider)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Ash Strider, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Air element|Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Ash Strider, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Desert Wind)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Desert Wind, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Air element|Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Desert Wind, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Elemental Artillery)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Elemental Artillery, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Metal element|Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Elemental Artillery, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Jagged Berms)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Jagged Berms, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Earth element|Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Jagged Berms, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Lava Leap)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Lava Leap, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Earth element|Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Lava Leap, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Lightning Rod)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Lightning Rod, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Air element|Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Lightning Rod, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Living Bonfire)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Living Bonfire, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Fire element|Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Living Bonfire, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Molten Wire)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Molten Wire, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Fire element|Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Molten Wire, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Rain of Rust)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Rain of Rust, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Metal element|Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Rain of Rust, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Rising Hurricane)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Rising Hurricane, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Air element|Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Rising Hurricane, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Roiling Mudslide)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Roiling Mudslide, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Earth element|Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Roiling Mudslide, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Steam Knight)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Steam Knight, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Fire element|Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Steam Knight, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Tree of Duality)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Tree of Duality, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Air element|Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Tree of Duality, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Overlap (Whirling Grindstone)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Learn Whirling Grindstone, though you only channel one of its elements.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element",
+      "Earth element|Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4194",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Whirling Grindstone, though you only channel one of its elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Impenetrable Fog",
+    "level": 8,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Manipulate",
+      "Overflow",
+      "Primal",
+      "Water"
+    ],
+    "description": "Dense fog in a 10-foot burst. Creatures inside and outside are concealed from each other, and the area is difficult terrain. Lasts until the end of your next turn, and you can Sustain it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Water element"
+    ],
+    "sourceBook": "Rage of Elements pg. 33",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4275",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Dense fog in a 10-foot burst. Creatures inside and outside are concealed from each other, and the area is difficult terrain. Lasts until the end of your next turn, and you can Sustain it.",
+      "grantsAction": "Impenetrable Fog"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Kindle Inner Flames",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Kineticist",
+      "Primal",
+      "Stance"
+    ],
+    "description": "Stance. You and allies in your aura gain +1 to Reflex saves and a free Step at the start of each turn. After moving, their Strikes deal 2 more fire damage that turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 29",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4244",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "Stance. You and allies in your aura gain +1 to Reflex saves and a free Step at the start of each turn. After moving, their Strikes deal 2 more fire damage that turn.",
+      "grantsAction": "Kindle Inner Flames"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Retch Rust",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Metal",
+      "Overflow",
+      "Primal"
+    ],
+    "description": "4d10 slashing in a 30-foot cone, plus 1d10 every two levels. Basic Fortitude save. The lasting damage only affects metal creatures, and there are none here.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Metal element"
+    ],
+    "sourceBook": "Rage of Elements pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4260",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "4d10 slashing in a 30-foot cone, plus 1d10 every two levels. Basic Fortitude save. The lasting damage only affects metal creatures, and there are none here.",
+      "grantsAction": "Retch Rust"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Sanguivolent Roots",
+    "level": 8,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Plant",
+      "Primal",
+      "Wood"
+    ],
+    "description": "Roots drain foes in a 15-foot burst for 3d6 piercing, plus 1d6 every two levels. Basic Fortitude save. Heroes in the area regain half the most damage dealt to one foe. Lasts until the end of your next turn. Sustain it to drain again.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Wood element"
+    ],
+    "sourceBook": "Rage of Elements pg. 35",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4290",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Roots drain foes in a 15-foot burst for 3d6 piercing, plus 1d6 every two levels. Basic Fortitude save. Heroes in the area regain half the most damage dealt to one foe. Lasts until the end of your next turn. Sustain it to drain again.",
+      "grantsAction": "Sanguivolent Roots"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Solar Detonation",
+    "level": 8,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Fire",
+      "Impulse",
+      "Incapacitation",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Vitality"
+    ],
+    "description": "6d6 fire in a 20-foot burst, plus 1d6 every two levels. Basic Reflex save. A success dazzles until your next turn, a failure blinds until then and a critical failure blinds for a minute. Each creature can be dazzled or blinded by it once.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Fire element"
+    ],
+    "sourceBook": "Rage of Elements pg. 29",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4245",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "6d6 fire in a 20-foot burst, plus 1d6 every two levels. Basic Reflex save. A success dazzles until your next turn, a failure blinds until then and a critical failure blinds for a minute. Each creature can be dazzled or blinded by it once.",
+      "grantsAction": "Solar Detonation"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Spike Skin",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Earth",
+      "Impulse",
+      "Kineticist",
+      "Primal"
+    ],
+    "description": "You or an ally in reach resists 4 physical damage, plus 2 every two levels. Foes that hit them with unarmed attacks or weapons without reach take half as much piercing damage. Ends after ten hits. Once per hero.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Earth element"
+    ],
+    "sourceBook": "Rage of Elements pg. 27",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4229",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "You or an ally in reach resists 4 physical damage, plus 2 every two levels. Foes that hit them with unarmed attacks or weapons without reach take half as much piercing damage. Ends after ten hits. Once per hero.",
+      "grantsAction": "Spike Skin"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Storm Spiral",
+    "level": 8,
+    "actionCost": "ThreeActions",
+    "traits": [
+      "Air",
+      "Electricity",
+      "Impulse",
+      "Kineticist",
+      "Overflow",
+      "Primal",
+      "Sonic"
+    ],
+    "description": "3d12 electricity and 1d10 sonic in a 20-foot burst, plus 1d12 electricity every three levels. Basic Reflex save, at −1 for foes in metal armor. Deafness has no effect here.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Air element"
+    ],
+    "sourceBook": "Rage of Elements pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4215",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "3d12 electricity and 1d10 sonic in a 20-foot burst, plus 1d12 electricity every three levels. Basic Reflex save, at −1 for foes in metal armor. Deafness has no effect here.",
+      "grantsAction": "Storm Spiral"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Aura Shaping",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Kineticist"
+    ],
+    "description": "Your kinetic aura can reach 20 feet. Choose 10 or 20 feet when you Channel Elements.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4196",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Your kinetic aura can reach 20 feet. Choose 10 or 20 feet when you Channel Elements."
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Chain Infusion",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Infusion",
+      "Kineticist"
+    ],
+    "description": "Spend an action before a blast. When it hits, it jumps to the nearest other foe in range, up to five targets. Damage is rolled once.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Rage of Elements pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4197",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Spend an action before a blast. When it hits, it jumps to the nearest other foe in range, up to five targets. Damage is rolled once.",
+      "grantsAction": "Chain Infusion"
+    }
+  },
+  {
+    "className": "Kineticist",
+    "name": "Elemental Transformation",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Kineticist",
+      "Polymorph",
+      "Primal"
+    ],
+    "description": "With your aura inactive, become an elemental for a minute: 29 AC at level 10, 10 temporary HP and its own Strike. You can’t use impulses in this shape. Once per battle.",
+    "prerequisiteText": "exactly one kinetic element",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Exactly one element"
+    ],
+    "sourceBook": "Rage of Elements pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4198",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "With your aura inactive, become an elemental for a minute: 29 AC at level 10, 10 temporary HP and its own Strike. You can’t use impulses in this shape. Once per battle.",
+      "grantsAction": "Elemental Transformation"
     }
   }
 ]

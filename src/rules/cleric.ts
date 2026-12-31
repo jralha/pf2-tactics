@@ -1,12 +1,12 @@
 import { basicSave, Degree } from './checks';
-import { type AttackRoll, attack, attackDie, damage, isOffGuard, provoke, seesTarget, spendAim, targetAt } from './combat';
+import { type AttackRoll, attack, damage, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
+import { rouse } from './effects';
 import type { Encounter } from './encounter';
 import type { Square, Travel } from './grid';
 import { drain } from './grimoire';
 import { getPrepared, type PreparedEntry } from './spells';
 import type { EnemyAttack, Option } from './types';
-import { boilingBlood } from './monsters';
 import { reacts } from './reactions';
 
 const BASE_FOCUS_POOL = 1;
@@ -218,7 +218,7 @@ function findPreparedHarm(e: Encounter, cleric: Combatant): PreparedEntry | null
   return best;
 }
 
-const canBeHealed = (u: Combatant) => !u.hostile && u.hp < u.maxHp && u.dying < 4;
+const canBeHealed = (u: Combatant) => !u.hostile && u.hp < u.maxHp && !u.dead;
 
 /** Dying allies first, then the lowest Hit Points. */
 const byNeed = (x: Combatant, y: Combatant) =>
@@ -241,7 +241,7 @@ export function* clericOptions(e: Encounter): Generator<Option> {
   const foes = e.order.filter(u => u.hostile && u.hp > 0);
   const allies = e.order.filter(u => !u.hostile && u.hp > 0);
   const injuredAllies = e.order.filter(canBeHealed);
-  const meleeFoes = foes.filter(u => a.at.inReach(u.at, a.reach));
+  const meleeFoes = foes.filter(u => a.at.inReach(u.at, a.meleeReach));
   const melee = meleeFoes.map(u => u.at);
   const inRange = (u: Combatant, feet: number) => u.at.feet(a.at) <= feet && e.board.lineOfEffect(a.at, u.at);
 
@@ -505,13 +505,13 @@ export function clericResistsDisruption(e: Encounter, actor: Combatant): boolean
 export function clericDivineRebuttal(e: Encounter, source: Combatant, targets: readonly Combatant[]): number {
   const cleric = clericUnit(e);
   if (!cleric || cleric.hp <= 0 || !cleric.reaction || !cleric.has('Divine Rebuttal')) return 0;
-  if (!source.hostile || source.hp <= 0 || !cleric.at.inReach(source.at, cleric.reach)) return 0;
+  if (!source.hostile || source.hp <= 0 || !cleric.at.inReach(source.at, cleric.meleeReach)) return 0;
   if (!targets.some(u => !u.hostile && u !== cleric && u.hp > 0)) return 0;
 
   if (!reacts(e, cleric, 'Divine Rebuttal', `${source.name} targets your allies with magic. Strike it to help their saves.`)) return 0;
   cleric.reaction = false;
   e.history.push(`${cleric.name} · Divine Rebuttal → ${source.name}`);
-  const degree = favoredWeaponStrike(e, cleric, source);
+  const { degree } = strike(e, source, 'Strike', { by: cleric });
   if (degree < Degree.Success) return 0;
 
   const bonus = degree === Degree.CriticalSuccess ? DIVINE_REBUTTAL_CRIT_BONUS : DIVINE_REBUTTAL_HIT_BONUS;
@@ -574,7 +574,7 @@ function tryResolveSingleHeal(e: Encounter, a: Combatant, name: string, at: Squa
   const s = e.cleric;
   const build = a.build!;
   const twoActions = name === 'Heal';
-  const injured = (u: Combatant) => !u.hostile && u.dying < 4;
+  const injured = (u: Combatant) => !u.hostile && !u.dead;
   let t = targetAt(e, at, injured);
   const needsCustom = s.activeShape === 'Divine Infusion' || s.activeShape === 'Martyr' ||
     s.healersBlessingRank.has(t.id) ||
@@ -601,7 +601,7 @@ function tryResolveSingleHeal(e: Encounter, a: Combatant, name: string, at: Squa
     amount += lost;
     e.history.push(`${a.name} · Martyr −${lost} HP · ${a.hp}/${a.maxHp}`);
     if (a.hp === 0) {
-      a.dying = Math.min(4, a.wounded + 1);
+      a.dying = Math.min(a.deathAt, a.wounded + 1);
       a.prone = true;
       a.reaction = false;
       e.actions = 0;
@@ -735,7 +735,7 @@ function channelSmiteHeal(e: Encounter, a: Combatant, at: Square): void {
   tryGrantDivineWeapon(e, a);
 }
 
-const inAreaHeal = (u: Combatant) => u.hp > 0 || (!u.hostile && u.dying < 4);
+const inAreaHeal = (u: Combatant) => u.hp > 0 || (!u.hostile && !u.dead);
 
 function healThreeAction(e: Encounter, a: Combatant): void {
   a.font--;
@@ -814,7 +814,7 @@ function rebukeDeath(e: Encounter, a: Combatant, at: Square, actionsSpent: numbe
   const rolled = e.roll(REBUKE_DEATH_DIE_SIDES, dice);
   e.history.push(`${a.name} · Rebuke Death (${actionsSpent}) · ${dice}d6`);
 
-  const primary = targetAt(e, at, u => !u.hostile && u.dying < 4);
+  const primary = targetAt(e, at, u => !u.hostile && !u.dead);
   const extras = e.order
     .filter(u => canBeHealed(u) && u !== primary && !clericIsUndead(e, u) && u.at.feet(a.at) <= REBUKE_DEATH_RANGE_FEET)
     .sort(byNeed).slice(0, actionsSpent - 1);
@@ -832,10 +832,7 @@ function sanctifyArmament(e: Encounter, a: Combatant, at: Square): void {
 }
 
 function applyVitalityHeal(e: Encounter, target: Combatant, amount: number, increaseWounded = true, logPrefix: string | null = null): void {
-  if (target.dying > 0) {
-    target.dying = 0;
-    if (increaseWounded) target.wounded++;
-  }
+  amount += rouse(e, target, { wound: increaseWounded });
   const restored = Math.min(amount, target.maxHp - target.hp);
   target.hp = Math.min(target.maxHp, target.hp + amount);
   e.history.push(logPrefix === null ? `Restored ${restored} HP` : `${logPrefix} +${restored} HP`);
@@ -911,22 +908,4 @@ function tryZealousRush(e: Encounter, a: Combatant, spellActions: number): void 
   a.at = best;
   e.odd = bestTravel.odd;
   e.history.push(`${a.name} · Zealous Rush · Stride ${bestTravel.feet} ft`);
-}
-
-/** One melee Strike with the deity's favored weapon on another creature's turn. */
-function favoredWeaponStrike(e: Encounter, a: Combatant, t: Combatant): Degree {
-  if (!seesTarget(e, a, t)) return Degree.Failure;
-  const degree = e.check(attackDie(e, a), a.toHit, t.ac - (!t.prone && !t.exposed && isOffGuard(e, a, t, true) ? 2 : 0), t);
-  spendAim(a);
-  if (degree < Degree.Success) return degree;
-
-  const crit = degree === Degree.CriticalSuccess;
-  let hit = e.roll(clericWeaponSides(e, a, a.sides, null), a.dice) + a.bonus;
-  if (a.heroic) hit++;
-  if (e.imbueSides > 0) hit += e.roll(e.imbueSides);
-  hit += a.level('damageStatus') + clericExtraWeaponDamage(e, a, t, false);
-  damage(e, t, Math.max(1, hit) * (crit ? 2 : 1), true, crit);
-  clericOnAttackResolved(e, a, t, true, degree);
-  if (crit) boilingBlood(e, a, t);
-  return degree;
 }

@@ -9,6 +9,7 @@ import type { Stage } from './stage';
 import type { UnitView } from './units';
 
 const ELEMENTS: [RegExp, Element][] = [
+  [/\(cold\)/, 'cold'], [/\((acid|poison)\)/, 'nature'], [/^(Earth|Wood|Water|Bonfire)\b.* Blast/, 'nature'], [/^(Air|Metal)\b.* Blast( \((slashing|piercing|physical)\)|$)/, 'force'],
   [/fire|ignition|blazing|burn|immolation|bomb|flam|lava|pyre/i, 'fire'], [/cold|frost|ice|icicle|chill|winter/i, 'cold'], [/electric|lightning|thunder/i, 'electricity'],
   [/heal|lance|holy|divine|radiance|faith|sanctify|smite|font|blessing|martyr|restorative|rebuke|choir/i, 'holy'],
   [/harm|void|death|shadow|spirit|blight|despair|petrif|venom/i, 'void'], [/force|telekinetic|spike|storm|shield|array|ablation/i, 'force'],
@@ -22,9 +23,11 @@ const ELEMENT_SOUND: Record<Element, string> = {
 const KINDS: Partial<Record<DamageKind, Element>> = {
   Fire: 'fire', Cold: 'cold', Electricity: 'electricity', Acid: 'nature', Poison: 'nature', Sonic: 'mind', Mental: 'mind', Void: 'void', Spirit: 'holy', Force: 'force', Physical: 'nature',
 };
+/** Actions that act on someone without a blow. */
+const WORDS = /^(Taunt|Demoralize|Devise a Stratagem|Shielding Taunt|Recall Knowledge|Bon Mot|Evangelize|Disturbing Knowledge|Battle Cry|Battle Medicine|First Aid|Feint)/;
 /** Conditions worth floating above a unit. */
-const STATUS = /^(Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted|Swat Projectile|Boiling Blood$|Frozen in place)/;
-const RANGED = /R\d$|Lance|Ignition|Arc$|Frostbite|Rock|Boulder|Icicle|^Flame$|Bow|Projectile|Daze|Bolt|Ray|Bomb|Spine|Gaze|Void Warp|Fang/;
+const STATUS = /^(Restrained|Weak grip|Loses sight of|Spots |No longer hidden|Distracted|Drops its|Stable|Breaks free|The bleeding stops|Prepares to Aid|Weakness|Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Fatigued|Asleep|Calmed|Confused|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted|Swat Projectile|Boiling Blood$|Frozen in place|No longer confused|Wakes up|Hits itself|Flung|Falls|Skewered|Open to your impulses|Metal Carapace shatters|Doomed to|.+ stage \d$|.+ ends$)/;
+const RANGED = /R\d$|Lance|Ignition|Arc$|Frostbite|Rock|Boulder|Icicle|^Flame$|Bow|Projectile|Daze|Bolt|Ray|Bomb|Spine|Gaze|Void Warp|Fang| Blast|Lightning Rod|Ballista/;
 const OUTCOMES: Record<string, [string, string]> = {
   CriticalSuccess: ['Critical!', 'crit'], Failure: ['Miss', 'miss'], CriticalFailure: ['Miss', 'miss'],
 };
@@ -40,7 +43,7 @@ export function elementOf(action: string): Element {
 /** Whether an action is resolved with a saving throw rather than an attack roll. */
 const usesSave = (action: string): boolean => {
   const spec = spellOf(action);
-  return spec ? spec.defense !== 'SpellAttack' : /R\d$|Arc|Frostbite|Breath$|Roaring wind|Screech|Gaze|Heal|Harm/.test(action);
+  return spec ? spec.defense !== 'SpellAttack' : /R\d$|Arc|Frostbite|Breath$|Roaring wind|Screech|Gaze|Heal|Harm|Extract Element/.test(action);
 };
 
 /** Who is doing what as the log plays. */
@@ -77,7 +80,7 @@ export class Director {
         await this.settle(battle);
         this.audio.play('turn-start', 0.5);
         await this.wait(0.18);
-      } else if ((match = line.match(/^(.+) · (Stride|Crawl|Step) \d+ ft$/))) {
+      } else if ((match = line.match(/^(.+) · (Stride|Sneak|Crawl|Step) \d+ ft$/))) {
         const view = this.find(battle, match[1]);
         if (view) await this.walk(battle, view, view.unit.at);
       } else if (/ save \(DC \d+\)$/.test(line)) {
@@ -90,7 +93,8 @@ export class Director {
         if (actor && target && !launched) { await this.launch(actor, target, action); launched = true; }
         const word = OUTCOMES[outcome];
         if (word && target && !usesSave(action) && action !== 'Demoralize') {
-          this.effects.text(target.chest, word[0], word[1]);
+          const missed = word[1] === 'miss' && categoryOf(action) === 'Skills';
+          this.effects.text(target.chest, missed ? 'Fails' : word[0], word[1]);
           if (word[1] === 'miss') { this.audio.play('miss', 0.7); await this.wait(0.25); }
         }
       } else if ((match = line.match(/^(.+) −(\d+) HP · (\d+)\/\d+$/))) {
@@ -102,12 +106,17 @@ export class Director {
         const healed = match[1] ? this.find(battle, match[1]) : target ?? actor;
         if (healed) this.mend(healed, Number(match[2]));
         await this.wait(0.35);
+      } else if ((match = line.match(/^(.+) · Aid → .+$/)) && this.find(battle, match[1])) {
+        // An ally helps with a check that is under way. The next roll is the ally's.
+        this.effects.text(this.find(battle, match[1])!.chest, 'Aid', 'label');
+        saving = true;
+        await this.wait(0.2);
       } else if ((match = line.match(/^(.+?) · (.+?) → (.+)$/)) && this.find(battle, match[1]) && this.find(battle, match[3])) {
         [actor, action, target] = [this.find(battle, match[1]), match[2], this.find(battle, match[3])];
         launched = false;
         outcome = '';
         if (!/Strike|Fang|Fist|Claw|Jaws|Heal/.test(action)) await this.wait(0.05);
-        if (/^(Taunt|Demoralize|Devise a Stratagem|Shielding Taunt|Recall Knowledge)/.test(action) || /^(Heal|Raise|Shield)/.test(action)) {
+        if (WORDS.test(action) || /^(Heal|Raise|Shield)/.test(action)) {
           await this.gesture(actor!, action, target);
           launched = true;
         }
@@ -149,10 +158,10 @@ export class Director {
 
   /** Swing at, or shoot at, a target. */
   private async launch(actor: UnitView, target: UnitView, action: string): Promise<void> {
-    const far = actor.unit.at.feet(target.unit.at) > 10 || RANGED.test(action) || (spellOf(action)?.rangeFeet ?? 0) > 5;
-    const element = elementOf(action);
+    const far = actor.unit.at.feet(target.unit.at) > 10 || RANGED.test(action) || actor.unit.rangeIncrement > 0 || (spellOf(action)?.rangeFeet ?? 0) > 5;
+    const element = elementOf(action), shoots = RANGED.test(action) || /^Throw /.test(action) || (actor.unit.rangeIncrement > 0 && far);
     actor.turnTo(target.root.position);
-    if (!far || element === 'physical' && !RANGED.test(action)) {
+    if (!far || element === 'physical' && !shoots) {
       actor.strike(target.root.position);
       actor.play('attack');
       await this.wait(0.36);

@@ -1,5 +1,5 @@
-import { chassisFor } from './chassis';
 import { attackPenalty, Degree, signed, stack } from './checks';
+import { demoralize, skillMod } from './maneuvers';
 import { adjust, attack, damage, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
 import { resolveDefense } from './defenses';
@@ -175,8 +175,7 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
     case 'Demoralize': {
       if (!a.has('Just One More Thing') && inv.stupefiedRounds === 0) return false;
       const t = announceTarget();
-      t.demoralizedBy.add(a.id);
-      const degree = demoralize(e, a, t, 0);
+      const degree = demoralize(e, a, t, 0, stupefiedPenalty(e));
       inv.lastDemoralizeTargetId = t.id;
       inv.lastDemoralizeFailed = degree === Degree.Failure;
       return true;
@@ -192,8 +191,8 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
     case 'Takedown Strike': {
       const t = announceTarget();
       const club: EnemyAttack = {
-        name: 'Sap', attackBonus: a.attack, dice: a.dice, sides: a.sides, bonus: a.bonus, damageType: 'bludgeoning',
-        reach: a.reach, rangeIncrement: 0, isAgile: true, actionCost: 1, effect: null,
+        name: 'Sap', attackBonus: a.attack, dice: a.dice, sides: 6, bonus: a.bonus, damageType: 'bludgeoning',
+        reach: 5, rangeIncrement: 0, isAgile: true, actionCost: 1, effect: null,
       };
       inv.currentStrikeBludgeoning = true;
       try {
@@ -243,7 +242,7 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
       inv.justOneMoreThingImmune.add(t.id);
       inv.lastDemoralizeFailed = false;
       const bonus = isLead(e, t) ? investigationBonus(e) * 2 : 0;
-      demoralize(e, a, t, bonus);
+      demoralize(e, a, t, bonus, stupefiedPenalty(e));
       if (bonus > 0) e.history.push(`Investigator · Just One More Thing (+${bonus} lead bonus)`);
       return true;
     }
@@ -461,14 +460,6 @@ function useConnectBuff(e: Encounter, actor: Combatant, target: Combatant): numb
   return buff.bonus;
 }
 
-/** Roll to Demoralize and apply frightened. */
-function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus: number): Degree {
-  const mod = a.cha + e.level + 2 - a.shaken - stupefiedPenalty(e) + bonus;
-  const degree = e.check(e.roll(20), mod, 10 + t.save('will'), t, 'will');
-  t.frightened = Math.max(t.frightened, degree - 1);
-  return degree;
-}
-
 /** The highest-level enemy, with the lowest id breaking ties, is a lead from the start. */
 function primaryLeadId(e: Encounter): number {
   let best: Combatant | null = null;
@@ -568,8 +559,7 @@ export function investigatorOnRecall(e: Encounter, a: Combatant, target: Combata
 
 function athleticManeuver(e: Encounter, a: Combatant, target: Combatant, isTrip: boolean): void {
   const strategic = e.devised === target;
-  const attribute = strategic ? a.int : chassisFor('Investigator', e.level).str;
-  const mod = e.level + 2 + attribute - a.shaken + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
+  const mod = skillMod(e, a, 'Athletics', true) + (strategic ? a.int - a.str : 0) + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
   e.attacks++;
   const dc = 10 + (isTrip ? target.reflex : target.fort) - target.shaken;
   const degree = e.check(strategic ? e.forecast : e.roll(20), mod, dc, target, isTrip ? 'reflex' : 'fort');
@@ -613,7 +603,7 @@ function connectTheDots(e: Encounter, a: Combatant, ally: Combatant, target: Com
   const inv = e.investigator;
   inv.connectedAllies.add(ally.id);
   inv.connectedFoes.add(target.id);
-  const perception = chassisFor('Investigator', e.level).perception - a.shaken - stupefiedPenalty(e);
+  const perception = a.perception - a.shaken - stupefiedPenalty(e);
   const degree = e.check(e.roll(20), perception, 10 + target.save('will'), target, 'will');
   if (degree >= Degree.Success) {
     const bonus = investigationBonus(e);
@@ -633,7 +623,7 @@ function alchemistsFire(e: Encounter, a: Combatant, target: Combatant): void {
   // The bomb's +1 item bonus replaces the +2 weapon potency included in the attack modifier at level 10.
   const itemAdjustment = e.level >= 10 ? -1 : 0;
   const rangePenalty = 2 * Math.max(0, Math.trunc((a.at.feet(target.at) - 1) / 20));
-  const mod = a.toHit + itemAdjustment + (strategic ? a.int - a.dex : 0) - rangePenalty +
+  const mod = a.toHit + itemAdjustment + (strategic ? a.int : a.dex) - a.swing - rangePenalty +
     investigatorAttackMod(e, a, target, true, strategic) + attackPenalty(e.attacks);
   e.attacks++;
   const acChange = investigatorTargetAcMod(e, a, target, target.prone || target.exposed);

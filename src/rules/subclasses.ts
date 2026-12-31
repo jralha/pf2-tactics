@@ -1,24 +1,7 @@
+import { GATES } from './gates';
+
 /** A choice made at level 1 that changes a class's gear, features and available feats. */
 export interface Subclass { name: string; text: string }
-
-/** The weapon a hero fights with. */
-export interface Weapon {
-  name: string; sides: number;
-  /** Melee reach in feet. */
-  reach: number;
-  /** Range increment in feet, or 0 for a melee weapon. */
-  rangeIncrement: number;
-  /** Carries a steel shield in the other hand. */
-  shield: boolean;
-  hands: 1 | 2;
-  /** Weapon group, which decides the critical specialization effect. */
-  group: 'sword' | 'knife' | 'club' | 'bow' | 'polearm' | 'spear';
-  agile: boolean; finesse: boolean;
-  /** Sides of the deadly die, or 0. */
-  deadly: number;
-  /** Can be used to Trip or Shove. */
-  trip: boolean; shove: boolean;
-}
 
 export const HARMFUL = '(harmful font)';
 
@@ -63,49 +46,10 @@ export const SUBCLASSES: Record<string, Subclass[]> = {
     { name: 'Stone', text: 'Crushing Ground traps and batters one foe. Starts with Steadying Stone.' },
     { name: 'Wave', text: 'Rising Surf carries you 35 feet over rough ground. Starts with Shore Step.' },
   ],
+  Kineticist: GATES,
 };
-
-const arm = (name: string, sides: number, group: Weapon['group'], more: Partial<Weapon> = {}): Weapon =>
-  ({ name, sides, group, reach: 5, rangeIncrement: 0, shield: false, hands: 1, agile: false, finesse: false, deadly: 0, trip: false, shove: false, ...more });
-const longsword = arm('Longsword', 8, 'sword'), shieldedSword = arm('Longsword', 8, 'sword', { shield: true });
-const greatsword = arm('Greatsword', 12, 'sword', { hands: 2 });
-const shortsword = arm('Shortsword', 6, 'sword', { agile: true, finesse: true });
-const rapier = arm('Rapier', 6, 'sword', { finesse: true, deadly: 8 });
-const dagger = arm('Dagger', 4, 'knife', { agile: true, finesse: true });
-
-const WEAPONS: Record<string, Weapon> = {
-  Guardian: shieldedSword,
-  Investigator: rapier,
-  Cleric: arm('Mace', 6, 'club', { shove: true }),
-  Wizard: arm('Staff', 8, 'club', { hands: 2 }),
-  Warpriest: arm('Mace', 6, 'club', { shield: true, shove: true }),
-  'Laughing Shadow': longsword,
-  'Inexorable Iron': greatsword,
-  'Sparkling Targe': shieldedSword,
-  // The Magus rules add this bow's deadly die themselves.
-  'Starlit Span': arm('Shortbow', 6, 'bow', { rangeIncrement: 60, hands: 2 }),
-  'Twisting Tree': arm('Staff', 8, 'club', { reach: 10, hands: 2 }),
-  'Twofold Tine': longsword,
-  'Sword and shield': shieldedSword,
-  Greatsword: greatsword,
-  'Twin blades': longsword,
-  'Free hand': longsword,
-  Archer: arm('Composite shortbow', 6, 'bow', { rangeIncrement: 60, hands: 2, deadly: 10 }),
-  Polearm: arm('Guisarme', 10, 'polearm', { reach: 10, hands: 2, trip: true }),
-  Thief: shortsword,
-  Scoundrel: rapier,
-  Ruffian: arm('Mace', 6, 'club', { shove: true }),
-  Mastermind: arm('Shortbow', 6, 'bow', { rangeIncrement: 60, hands: 2, deadly: 10 }),
-  Druid: arm('Spear', 6, 'spear', { shield: true }),
-};
-
-const OFFHANDS: Record<string, Weapon> = { 'Twin blades': shortsword, Thief: shortsword, Scoundrel: dagger };
-/** The weapon in a hero's other hand, or null. */
-export const offhandFor = (subclass: string): Weapon | null => OFFHANDS[subclass] ?? null;
 
 export const defaultSubclass = (className: string): string => SUBCLASSES[className]?.[0].name ?? '';
 
 /** The part of a subclass that decides statistics and gear, without the font. */
 export const baseSubclass = (subclass: string): string => subclass.replace(` ${HARMFUL}`, '');
-
-export const weaponFor = (className: string, subclass: string): Weapon => WEAPONS[baseSubclass(subclass)] ?? WEAPONS[className];

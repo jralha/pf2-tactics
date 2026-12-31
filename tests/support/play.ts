@@ -1,7 +1,11 @@
 import { DIFFICULTIES } from '../../src/rules/bestiary';
+import { resolve, startProblem } from '../../src/rules/character';
 import { type Build, type Builds, Encounter } from '../../src/rules/encounter';
 import { featsFor, validateSelection } from '../../src/rules/feats';
+import { ARMOR_RUNES, ARMORS, otherHandChoices, WEAPON_RUNES, weaponChoices } from '../../src/rules/gear';
 import type { BattleMap } from '../../src/rules/grid';
+import { GENERAL_FEATS, HERITAGES, HUMAN_FEATS } from '../../src/rules/origins';
+import { type Attribute, ATTRIBUTES, SKILLS } from '../../src/rules/skills';
 import { defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
 import { cantripChoices, cantripsFor, isCaster, slotsFor, spellsFor } from '../../src/rules/spells';
 import { CLASS_NAMES, PARTY_SIZE } from '../../src/rules/types';
@@ -36,17 +40,43 @@ function randomSpells(name: string, level: number, subclass: string, pick: (coun
   return { spells, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name)) }, () => pool.splice(pick(pool.length), 1)[0]) };
 }
 
-/** Random legal subclasses, feats and spells for every class. */
+/** Random legal attributes, gear, skills, general and ancestry feats. About a third of each is left to the defaults. */
+function randomTraining(name: string, level: number, subclass: string, pick: (count: number) => number): Partial<Build> {
+  const one = <T>(list: readonly T[]): T => list[pick(list.length)];
+  const some = <T>(list: readonly T[], count: number): T[] => { const left = [...list]; return Array.from({ length: Math.min(count, left.length) }, () => left.splice(pick(left.length), 1)[0]); };
+  const maybe = <K extends keyof Build>(key: K, make: () => Build[K]): Partial<Build> => (pick(3) === 0 ? {} : { [key]: make() });
+  const start = (): Record<Attribute, number> => {
+    for (;;) {
+      const boosts = Object.fromEntries(ATTRIBUTES.map(a => [a, 0])) as Record<Attribute, number>;
+      for (let i = 0; i < 9; i++) boosts[one(ATTRIBUTES)]++;
+      if (!startProblem(name, subclass, boosts)) return boosts;
+    }
+  };
+  const raw: Partial<Build> = {
+    ...maybe('start', start), ...maybe('five', () => some(ATTRIBUTES, 4)), ...maybe('ten', () => some(ATTRIBUTES, 4)), heritage: one(HERITAGES).name, skilled: one(SKILLS),
+    ...maybe('ancestry', () => [...some(HUMAN_FEATS, 6).map(f => f.name)]), ...maybe('general', () => some(GENERAL_FEATS, 9).map(f => f.name)),
+    ...maybe('trained', () => some(SKILLS, 14)), ...maybe('increases', () => Array.from({ length: 20 }, () => one(SKILLS))), ...maybe('potency', () => some(SKILLS, 2)),
+    ...maybe('armor', () => one(ARMORS).name), ...maybe('weaponRunes', () => some(WEAPON_RUNES, 12).map(r => r.name)), ...maybe('armorRunes', () => some(ARMOR_RUNES, 8).map(r => r.name)),
+  };
+  const weapons = weaponChoices(name, level, subclass, resolve(name, level, { ...raw, subclass, feats: [] }).build.general ?? []);
+  raw.weapon = one(weapons);
+  raw.other = one(otherHandChoices(name, subclass, raw.weapon, weapons));
+  return raw;
+}
+
+/** Random legal choices for every class. */
 export function randomBuilds(level: number, pick: (count: number) => number): Builds {
   return Object.fromEntries(CLASS_NAMES.map(name => {
     const subclasses = SUBCLASSES[name];
     const subclass = subclasses ? subclasses[pick(subclasses.length)].name : defaultSubclass(name);
-    const feats: string[] = [];
+    const training = randomTraining(name, level, subclass, pick), feats: string[] = [];
+    const { ranks } = resolve(name, level, { ...training, subclass, feats }).sheet;
     // Sample high-level feats first so they are not crowded out.
     const pool = featsFor(name, level).map(f => ({ f, key: pick(1000) + f.level * 60 })).sort((a, b) => b.key - a.key).map(x => x.f.name);
     for (let pass = 0; pass < 2; pass++)
-      for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass).valid) feats.push(feat);
-    return [name, { subclass, feats, ...randomSpells(name, level, subclass, pick) }];
+      for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass, ranks).valid) feats.push(feat);
+    // Keep only what is legal.
+    return [name, resolve(name, level, { ...training, subclass, feats, ...randomSpells(name, level, subclass, pick) }).build];
   }));
 }
 

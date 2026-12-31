@@ -57,7 +57,7 @@ describe('unknown creatures', () => {
     expect(e.estimate(foes[0], 'fort')).not.toEqual([-Infinity, Infinity]);
   });
   test('every class can Recall Knowledge, and success covers the whole kind', () => {
-    for (const name of ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid']) {
+    for (const name of ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid', 'Kineticist']) {
       const party = [name, ...['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard'].filter(n => n !== name)].slice(0, 5);
       const { e, foes } = scene(4, {}, name, { [name]: [2, 4], foe0: [6, 4], foe1: [6, 6], foe2: [8, 6] }, party);
       const twins = foes.filter(f => f.monster!.speciesName === foes[1].monster!.speciesName);

@@ -1,12 +1,12 @@
-import { chassisFor, sneakAttackDice } from './chassis';
+import { mainProfile, offhandProfile } from './arms';
+import { sneakAttackDice } from './chassis';
 import { Degree } from './checks';
 import { adjust, canStrike, damage, isOffGuard, provoke, strike, type StrikeResult, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { afflict, frighten, ignite } from './effects';
 import type { Encounter } from './encounter';
-import { specialize } from './fighter';
 import type { Square } from './grid';
-import { approach, athletics, demoralize, offhandProfile, perceptionDc, skillMod, travel, tripped } from './maneuvers';
+import { approach, athletics, demoralize, perceptionDc, skillMod, travel, tripped } from './maneuvers';
 import type { EnemyAttack, Option } from './types';
 import { creatureKnowledgeDc, identified } from './knowledge';
 import { reacts } from './reactions';
@@ -36,13 +36,14 @@ export class RogueState {
 
 const findRogue = (e: Encounter): Combatant | undefined => e.order.find(u => u.name === 'Rogue' && u.hp > 0);
 
-/** Whether an attack can sneak attack: agile, finesse, ranged, or a simple weapon for a Ruffian. */
-function canSneak(a: Combatant, ranged: boolean, profile: EnemyAttack | null): boolean {
-  return a.name === 'Rogue' && (ranged || profile !== null || a.subclass === 'Ruffian' || (a.weapon?.agile ?? false) || (a.weapon?.finesse ?? false));
+/** Whether an attack can sneak attack: agile, finesse, unarmed or ranged, or a simple weapon up to d8 or a martial one up to d6 for a Ruffian. */
+export function canSneak(a: Combatant, ranged: boolean, profile: EnemyAttack | null): boolean {
+  if (a.name !== 'Rogue') return false;
+  const w = profile ? profile.weapon : a.weapon;
+  return ranged || !w || w.agile || w.finesse || (a.subclass === 'Ruffian' && w.sides <= (w.simple ? 8 : 6));
 }
 
-const FIST = (a: Combatant): EnemyAttack =>
-  ({ name: 'Fist', attackBonus: a.attack, dice: a.dice, sides: 4, bonus: a.bonus, damageType: 'bludgeoning', reach: 5, rangeIncrement: 0, isAgile: true, actionCost: 1, effect: null });
+const FIST = (a: Combatant): EnemyAttack => ({ ...mainProfile(a), name: 'Fist', sides: 4, damageType: 'bludgeoning', reach: 5, rangeIncrement: 0, isAgile: true, weapon: undefined });
 
 export function rogueTurnStart(e: Encounter, unit: Combatant): void {
   if (unit.name === 'Rogue') e.rogue.read = null;
@@ -128,8 +129,7 @@ export function rogueAct(e: Encounter, name: string, at: Square): boolean {
       break;
     }
     case 'Predictable!': {
-      const { perception } = chassisFor(a.name, e.level, a.subclass);
-      const degree = e.check(e.roll(20), perception - a.shaken, creatureKnowledgeDc(t.monster?.level ?? e.level) + 2);
+      const degree = e.check(e.roll(20), a.perception - a.shaken, creatureKnowledgeDc(t.monster?.level ?? e.level) + 2);
       r.read = { id: t.id, bonus: [-1, 0, 1, 2][degree], save: true };
       if (r.read.bonus !== 0) e.history.push(`${a.name} · ${r.read.bonus > 0 ? '+' : ''}${r.read.bonus} AC against ${t.name}`);
       break;
@@ -201,7 +201,7 @@ export function rogueDamage(e: Encounter, a: Combatant, t: Combatant, { profile,
 /** What follows a Strike by the Rogue, on the Rogue, or beside the Rogue. */
 export function rogueOnAttack(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degree: Degree, profile: EnemyAttack | null, result: StrikeResult): void {
   if (t.name === 'Rogue' && a.hostile) evade(e, a, t, degree, profile);
-  if (a.name === 'Rogue') followUp(e, a, t, melee, degree, profile, result);
+  if (a.name === 'Rogue') followUp(e, a, t, degree, result);
   else if (!a.hostile && melee && degree >= Degree.Success && t.hostile && t.hp > 0) {
     const r = findRogue(e);
     if (!r || !r.reaction || !r.has('Opportune Backstab') || r.rangeIncrement > 0 || !r.at.inReach(t.at, r.reach)) return;
@@ -233,7 +233,7 @@ function evade(e: Encounter, a: Combatant, t: Combatant, degree: Degree, profile
   if (again >= Degree.Success) damage(e, other, (e.roll(profile.sides, profile.dice) + profile.bonus) * (again === Degree.CriticalSuccess ? 2 : 1), true, false);
 }
 
-function followUp(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degree: Degree, profile: EnemyAttack | null, result: StrikeResult): void {
+function followUp(e: Encounter, a: Combatant, t: Combatant, degree: Degree, result: StrikeResult): void {
   const r = e.rogue;
   if (r.poisoned && !(degree === Degree.CriticalFailure && a.has('Improved Poison Weapon'))) {
     if (degree >= Degree.Success || degree === Degree.CriticalFailure) r.poisoned = false;
@@ -242,10 +242,6 @@ function followUp(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degr
   if (degree < Degree.Success) return;
   const crit = degree === Degree.CriticalSuccess;
   if (t.hp <= 0) { menace(e, a); return; }
-  if (crit && e.level >= 5 && result.offGuard && canSneak(a, !melee, profile)) {
-    const weapon = profile?.name === a.offhand?.name ? a.offhand : profile ? null : a.weapon;
-    if (weapon) specialize(e, a, t, weapon);
-  }
   if (crit && result.dealt > 0 && t.hp > 0) {
     if (a.has('Brutal Beating')) frighten(e, t, 1);
     if (a.has('Unbalancing Blow')) afflict(e, t, 'offGuardTo', 1, 'end', { source: a, name: 'Unbalancing Blow' });

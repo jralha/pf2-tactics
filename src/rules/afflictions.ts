@@ -1,3 +1,4 @@
+import { hiddenFrom } from './stealth';
 import { Degree, stack } from './checks';
 import { clericDivineRebuttal } from './cleric';
 import { adjust, damage } from './combat';
@@ -78,6 +79,7 @@ export function petrified(e: Encounter, unit: Combatant): boolean {
 export function afflictionStatus(e: Encounter, unit: Combatant): string {
   if (petrified(e, unit)) return 'Petrified';
   const parts: string[] = [];
+  if (!unit.hostile && e.order.some(u => u.hp > 0 && hiddenFrom(u, unit))) parts.push('Hidden');
   if (isGazeSlowed(e, unit)) parts.push('Slowed 1');
   for (const poison of e.afflictions.activePoisons.get(unit.id) ?? []) parts.push(`${poison.spec.name} S${poison.stage}`);
   const enfeebled = afflictionEnfeebled(e, unit);
@@ -199,6 +201,18 @@ function progressPoison(e: Encounter, unit: Combatant, poisons: ActivePoison[], 
   }
   poison.stage = nextStage;
   applyPoisonStage(e, unit, poison);
+}
+
+/** A new save against the first poison affecting a creature. It can only help. */
+export function treatPoison(e: Encounter, unit: Combatant): void {
+  const poisons = e.afflictions.activePoisons.get(unit.id), poison = poisons?.[0];
+  if (!poisons || !poison) return;
+  e.history.push(`${unit.name} · ${poison.spec.name} save (DC ${poison.dc})`);
+  const degree = rollFortSave(e, unit, null, poison.dc, false, false);
+  poison.stage -= Math.max(0, degree - 1);
+  if (poison.stage > 0) return;
+  e.history.push(`${unit.name} · ${poison.spec.name} cured`);
+  if (poisons.length === 1) e.afflictions.activePoisons.delete(unit.id); else poisons.shift();
 }
 
 /** A medusa's passive gaze: a visual aura that slows opponents ending their turn in range and line of effect. */

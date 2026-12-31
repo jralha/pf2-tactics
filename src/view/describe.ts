@@ -3,14 +3,15 @@ import type { Combatant } from '../rules/combatant';
 import { describeForm } from '../rules/druid';
 import { conditionLabel } from '../rules/effects';
 import type { Encounter } from '../rules/encounter';
+import { describeBlast, impulseFeat } from '../rules/kineticist';
 import { type Feat, FEATS } from '../rules/feats';
 import { spellNamed, type SpellSpec } from '../rules/spells';
 
 export type Category = 'Move' | 'Attack' | 'Class' | 'Spells' | 'Skills';
 export const CATEGORIES: Category[] = ['Attack', 'Move', 'Class', 'Spells', 'Skills'];
 
-const MOVES = /^(Stride|Step|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly)$/;
-const SKILLS = /^(Demoralize|Recall Knowledge|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit)/;
+const MOVES = /^(Stride|Step|Sneak|Mobile Step|Advance|Kip Up|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly|Junction Stride|Junction Step|Steam Leap|Four Winds: .+)$/;
+const SKILLS = /^(Demoralize|Recall Knowledge|Automatic Knowledge|Grapple|Disarm|Reposition|Bon Mot|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Evangelize|Disturbing Knowledge|Battle Medicine|First Aid: |Aid$|Parry$|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit|Eat Produce|Reload Ballista)/;
 /** Cantrips and shapes that are not in the spell list. */
 const OWN_SPELLS = /^(Divine Lance|Daze|Void Warp|Shield|Telekinetic Projectile|Heal touch|Heal \(3-Action\)|Directed Channel Heal|Pop Blister|Force Bolt|Dismiss Form)$/;
 /** Attacks that do not say so in their name. */
@@ -20,7 +21,7 @@ const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple
   'Spinning Staff', 'Dimensional Assault', 'Brutish Shove', 'Quick Reversal', 'Shatter Defenses', 'Sleek Reposition', 'Spear Dancer', 'Mobile Shot', 'Stomp Ground', 'Shoulder Check']);
 
 /** A spell option's name without its source, actions and rank. */
-export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Sustain): /, '').replace(/( \d)? R\d$/, '');
+export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
 /** The spell an action casts, if any. */
 export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test(name) ? undefined : spellNamed(spellName(name)));
 
@@ -28,12 +29,12 @@ export function categoryOf(name: string): Category {
   if (MOVES.test(name) && !/ R\d$/.test(name)) return 'Move';
   if (SKILLS.test(name)) return 'Skills';
   if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Sustain|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
-  if (/Strike\b|Spellstrike|Swipe|Smite|Fist$|Fang$/.test(name) || ATTACKS.has(name)) return 'Attack';
+  if (/Strike\b|^Throw |Spellstrike|Swipe|Smite|Fist$|Fang$|Blast( \(|$)|^(Lightning Rod|Fire Ballista)$/.test(name) || ATTACKS.has(name)) return 'Attack';
   return 'Class';
 }
 
 /** Spell names as players read them. */
-export const prettyName = (name: string) => name.replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift): /, '');
+export const prettyName = (name: string) => name.replace(/ \(2 actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift): /, '');
 
 const DEFENSES = { AutoHit: 'no roll', SpellAttack: 'spell attack', Reflex: 'Reflex save', Fortitude: 'Fortitude save', Will: 'Will save', ReflexOrWill: 'Reflex or Will save', None: 'no roll' };
 
@@ -47,8 +48,8 @@ function damageAt(spec: SpellSpec, rank: number): string {
 /** What a spell does when cast at a rank. */
 export function spellText(spec: SpellSpec, rank = spec.baseRank): string {
   if (spec.text) {
-    const now = damageAt(spec, rank);
-    return `${spec.text}${rank > spec.baseRank && now && !spec.byCost && spec.heightenDice > 0 ? ` At rank ${rank}: ${now}.` : ''}${spec.rangeFeet > 5 && !/ range|within|reach|line|cone/.test(spec.text) ? ` Range ${spec.rangeFeet} feet.` : ''}`;
+    const now = damageAt(spec, rank), scale = spec.traits.includes('impulse') ? 'level' : 'rank';
+    return `${spec.text}${rank > spec.baseRank && now && !spec.byCost && spec.heightenDice > 0 ? ` At ${scale} ${rank}: ${now}.` : ''}${spec.rangeFeet > 5 && !/ range|within|reach|line|cone/.test(spec.text) ? ` Range ${spec.rangeFeet} feet.` : ''}`;
   }
   const parts: string[] = [];
   if (spec.variableActions) parts.push('Shards of force that never miss. Each deals 1d4+1');
@@ -64,10 +65,12 @@ export function spellText(spec: SpellSpec, rank = spec.baseRank): string {
 
 /** The feat an action comes from, if any. */
 export const featBehind = (unit: Combatant, action: string): Feat | undefined => {
-  const plain = action.replace(/ \(.+\)$/, '').replace(/: .+$/, '');
+  const plain = impulseFeat(action).replace(/^(Channel|Crawling Fire): /, '').replace(/: .+$/, '');
   return unit.build?.selectedFeats.find(f => f.effect.grantsAction === plain || f.name === plain) ??
     FEATS.find(f => f.className === unit.name && (f.effect.grantsAction === plain || f.name === plain));
 };
+
+const THROW_TEXT = 'Throw the weapon. Without the Returning rune it takes two actions, because you draw another.';
 
 /** What an action does, in a sentence or two. */
 export function describeAction(battle: Encounter, unit: Combatant, name: string): string {
@@ -76,11 +79,18 @@ export function describeAction(battle: Encounter, unit: Combatant, name: string)
   const spec = spellOf(name);
   if (name.startsWith('Sustain: ')) return `Keep ${spellName(name)} going. ${spec?.text ?? ''}`;
   if (ACTION_TEXT[name]) return ACTION_TEXT[name];
-  if (spec) return spellText(spec, Number(name.match(/ R(\d)$/)?.[1] ?? battle.rank));
+  const blast = unit.name === 'Kineticist' ? describeBlast(battle, unit, name) : '';
+  if (blast) return blast;
+  if (spec) return `${name.startsWith('Channel: ') ? 'Open your aura and enter this stance. ' : ''}${spellText(spec, spec.traits.includes('impulse') ? battle.level : Number(name.match(/ R(\d)$/)?.[1] ?? battle.rank))}`;
+  const kind = ACTION_TEXT[name.replace(/: .+$/, '')];
+  if (kind) return kind;
   const natural = unit.form?.strikes.find(s => name === `${s.name} Strike`);
   if (natural) return `${natural.dice}d${natural.sides}+${natural.bonus} ${natural.damageType}, reach ${natural.reach} feet${natural.isAgile ? ', agile' : ''}${natural.effect ? `, ${natural.effect}` : ''}.`;
   const off = unit.offhand && name === `${unit.offhand.name} Strike` ? unit.offhand : null;
   if (off) return `Strike with your other weapon: d${off.sides}${off.agile ? ', agile, so later attacks take a smaller penalty' : ''}.`;
+  if (name.startsWith('Throw ')) return THROW_TEXT;
+  const assured = name.match(/^(.+) \(Assurance\)$/)?.[1];
+  if (assured) return `${ACTION_TEXT[assured]} Uses a fixed result of 10 plus your proficiency instead of a roll, so the penalty for earlier attacks does not matter.`;
   return featBehind(unit, name)?.effect.combatRule ?? '';
 }
 
@@ -88,7 +98,7 @@ export function describeAction(battle: Encounter, unit: Combatant, name: string)
 export function conditionsOf(unit: Combatant, affliction: string): string[] {
   const list: string[] = [];
   if (unit.blinded) list.push('Blinded'); else if (unit.dazzled > 0) list.push('Dazzled');
-  if (unit.dying >= 4) list.push('Dead'); else if (unit.dying > 0) list.push(`Dying ${unit.dying}`);
+  if (unit.dead) list.push('Dead'); else if (unit.dying > 0) list.push(`Dying ${unit.dying}`); else if (unit.hp <= 0 && !unit.hostile) list.push('Unconscious');
   if (unit.form) list.push(`${unit.form.name} form`);
   if (unit.wounded > 0) list.push(`Wounded ${unit.wounded}`);
   if (unit.frightened > 0) list.push(`Frightened ${unit.frightened}`);

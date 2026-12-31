@@ -1,6 +1,7 @@
+import type { ArmorType } from './gear';
+import { type Attribute } from './skills';
 import { baseSubclass, defaultSubclass } from './subclasses';
 
-type Attribute = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha';
 
 /** A class's statistics at one level, before feats. */
 export interface Chassis {
@@ -15,6 +16,8 @@ export interface Chassis {
   will: number;
   /** Weapon attack modifier. The Investigator uses Dexterity here; a stratagem swaps in Intelligence. */
   attack: number;
+  /** The attack modifier without an attribute, for weapons that use another one. */
+  weaponBase: number;
   /** 0 for classes without spells. */
   spellDc: number;
   spellAttack: number;
@@ -63,7 +66,7 @@ interface ClassSpec {
   /** Key attribute first. They start at +4, +3, +1 and +1, and all four take every later boost. */
   attributes: [Attribute, Attribute, Attribute, Attribute];
   weaponAttribute: Attribute;
-  armorType: 'unarmored' | 'light' | 'medium' | 'heavy';
+  armorType: ArmorType;
   proficiencies: Record<Statistic, Track>;
   /** Slots per rank, fewer at a rank gained this level. */
   casting: { attribute: Attribute; slotsPerRank: number; tenthRank: boolean } | null;
@@ -77,7 +80,13 @@ const reached = (level: number, steps: [level: number, value: number][]) => step
 
 const weaponPotency = (level: number) => reached(level, [[16, 3], [10, 2], [2, 1]]);
 const armorPotency = (level: number) => reached(level, [[18, 3], [11, 2], [5, 1]]);
+/** Perception potency from Automatic Bonus Progression, GM Core pg. 83. */
+const perceptionPotency = (level: number) => reached(level, [[19, 3], [13, 2], [7, 1]]);
 const resilientBonus = (level: number) => reached(level, [[20, 3], [14, 2], [8, 1]]);
+/** Everything a level grants from Automatic Bonus Progression, apart from skills. */
+export const automaticBonuses = (level: number) => ({
+  attack: weaponPotency(level), dice: reached(level, [[19, 4], [12, 3], [4, 2], [1, 1]]), armor: armorPotency(level), saves: resilientBonus(level), perception: perceptionPotency(level),
+});
 const divineFontSlots = (level: number) => reached(level, [[15, 6], [5, 5], [1, 4]]);
 const strategicStrikeDice = (level: number) => 1 + Math.trunc((level - 1) / 4);
 export const sneakAttackDice = (level: number) => reached(level, [[17, 4], [11, 3], [5, 2], [1, 1]]);
@@ -239,6 +248,36 @@ const CLASSES: Record<string, ClassSpec> = {
       [19, "Archwizard's Spellcraft", 'Legendary Spellcaster'],
     ],
   },
+  Kineticist: {
+    hpPerLevel: 8,
+    attributes: ['con', 'dex', 'wis', 'str'],
+    weaponAttribute: 'dex',
+    armorType: 'light',
+    proficiencies: {
+      perception: { trained: 1, expert: 9 },
+      fort: { expert: 1, master: 7, legendary: 15 },
+      reflex: { expert: 1, master: 11 },
+      will: { trained: 1, expert: 3 },
+      weapon: { trained: 1, expert: 11 },
+      armor: { trained: 1, expert: 13, master: 19 },
+      classDc: { trained: 1, expert: 7, master: 15, legendary: 19 },
+      spell: {},
+    },
+    casting: null,
+    focusPoints: 0,
+    features: [
+      [1, 'Kinetic Gate', 'Kinetic Aura', 'Impulses'],
+      [3, 'Extract Element', 'Will Expertise'],
+      [5, "Gate's Threshold"],
+      [7, 'Kinetic Durability', 'Kinetic Expertise'],
+      [9, 'Perception Expertise'],
+      [11, 'Kinetic Quickness', 'Reflow Elements', 'Weapon Expertise'],
+      [13, 'Light Armor Expertise', 'Weapon Specialization'],
+      [15, 'Greater Kinetic Durability', 'Kinetic Mastery'],
+      [17, 'Double Reflow'],
+      [19, 'Final Gate', 'Kinetic Legend', 'Light Armor Mastery'],
+    ],
+  },
   Fighter: {
     hpPerLevel: 10,
     attributes: ['str', 'con', 'dex', 'wis'],
@@ -301,7 +340,7 @@ const CLASSES: Record<string, ClassSpec> = {
   },
   Druid: {
     hpPerLevel: 8,
-    attributes: ['wis', 'con', 'dex', 'str'],
+    attributes: ['wis', 'dex', 'con', 'str'],
     weaponAttribute: 'str',
     armorType: 'medium',
     proficiencies: {
@@ -364,42 +403,56 @@ const VARIANTS: Record<string, (base: ClassSpec) => ClassSpec> = {
 };
 
 const cache = new Map<string, Chassis>();
+const specOf = (className: string, subclass: string): ClassSpec => {
+  const base = CLASSES[className];
+  return VARIANTS[baseSubclass(subclass)]?.(base) ?? base;
+};
+
+/** Attribute modifiers, armor and trained statistics a player chose instead of the usual ones. */
+export interface Custom { attributes: Record<Attribute, number>; armor: { ac: number; speed: number }; expert?: readonly ('fort' | 'reflex' | 'will' | 'perception')[] }
+
+/** The attributes a class boosts, most important first, and its heaviest armor. */
+export const classShape = (className: string, subclass = defaultSubclass(className)): Pick<ClassSpec, 'attributes' | 'armorType'> => specOf(className, subclass);
 
 /** The statistics of a class at a level from 1 to 20. */
-export function chassisFor(className: string, level: number, subclass = defaultSubclass(className)): Chassis {
+export function chassisFor(className: string, level: number, subclass = defaultSubclass(className), custom?: Custom): Chassis {
   const key = `${className} ${subclass} ${level}`;
   const known = cache.get(key);
-  if (known) return known;
+  if (known && !custom) return known;
   if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL)
     throw new RangeError(`Level must be between 1 and ${MAX_LEVEL}, not ${level}.`);
   if (!Object.hasOwn(CLASSES, className))
     throw new Error(`Unknown class '${className}'. Expected one of: ${Object.keys(CLASSES).join(', ')}.`);
-  const base = CLASSES[className];
-  const chassis = build(className, VARIANTS[baseSubclass(subclass)]?.(base) ?? base, level);
-  cache.set(key, chassis);
+  const chassis = build(className, specOf(className, subclass), level, custom);
+  if (!custom) cache.set(key, chassis);
   return chassis;
 }
 
-function build(className: string, spec: ClassSpec, level: number): Chassis {
-  const attributes = attributesAt(spec.attributes, level);
+function build(className: string, spec: ClassSpec, level: number, custom?: Custom): Chassis {
+  const attributes = custom?.attributes ?? attributesAt(spec.attributes, level);
   const { dex, con, wis } = attributes;
-  const proficiency = (statistic: Statistic) => proficiencyBonus(spec.proficiencies[statistic], level);
+  const proficiency = (statistic: Statistic) => {
+    const bonus = proficiencyBonus(spec.proficiencies[statistic], level);
+    return (custom?.expert as readonly string[] | undefined)?.includes(statistic) ? Math.max(bonus, PROFICIENCY_BONUS.expert + level) : bonus;
+  };
+  const weaponBase = proficiency('weapon') + weaponPotency(level);
   const resilient = resilientBonus(level);
   const spellAttack = spec.casting ? proficiency('spell') + attributes[spec.casting.attribute] : 0;
   return {
     className,
     level,
     maxHp: ANCESTRY_HP + level * (spec.hpPerLevel + con),
-    ac: BASE_DC + proficiency('armor') + armorAndDex(spec.armorType, dex) + armorPotency(level),
+    ac: BASE_DC + proficiency('armor') + (custom?.armor.ac ?? armorAndDex(spec.armorType, dex)) + armorPotency(level),
     fort: proficiency('fort') + con + resilient,
     reflex: proficiency('reflex') + dex + resilient,
     will: proficiency('will') + wis + resilient,
-    attack: proficiency('weapon') + attributes[spec.weaponAttribute] + weaponPotency(level),
+    attack: weaponBase + attributes[spec.weaponAttribute],
+    weaponBase,
     spellDc: spec.casting ? BASE_DC + spellAttack : 0,
     spellAttack,
     classDc: BASE_DC + proficiency('classDc') + attributes[spec.attributes[0]],
-    perception: proficiency('perception') + wis,
-    speed: BASE_SPEED_FEET - (spec.armorType === 'heavy' ? HEAVY_ARMOR_SPEED_PENALTY_FEET : 0),
+    perception: proficiency('perception') + wis + perceptionPotency(level),
+    speed: BASE_SPEED_FEET - (custom?.armor.speed ?? (spec.armorType === 'heavy' ? HEAVY_ARMOR_SPEED_PENALTY_FEET : 0)),
     ...attributes,
     cantrips: spec.casting ? CASTER_CANTRIPS : 0,
     focusPoints: spec.focusPoints,
@@ -433,7 +486,7 @@ function armorAndDex(armor: ClassSpec['armorType'], dex: number): number {
  * Attribute modifiers after the boosts at levels 5, 10, 15 and 20. From +4 upwards a modifier needs
  * two boosts to rise. The key attribute also gains an apex item at level 17.
  */
-function attributesAt(boosted: ClassSpec['attributes'], level: number): Record<Attribute, number> {
+export function attributesAt(boosted: ClassSpec['attributes'], level: number): Record<Attribute, number> {
   const [key, secondary, tertiary, quaternary] = boosted;
   const modifiers: Record<Attribute, number> = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
   modifiers[key] = 4;

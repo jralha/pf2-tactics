@@ -68,7 +68,7 @@ test('every reaction in the panel belongs to a hero that can have it', () => {
   const { e } = scene(10, {}, 'Fighter', {}, ['Fighter', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
   expect(reactionsOf(e.order.find(u => u.name === 'Fighter')!).map(r => r.name)).toContain('Reactive Strike');
   expect(reactionsOf(e.order.find(u => u.hostile)!)).toEqual([]);
-  expect(CLASS_NAMES.length).toBe(8);
+  expect(CLASS_NAMES.length).toBe(9);
 });
 
 /** Run one command as the interface does: answer each question and start the command over. */
@@ -100,7 +100,7 @@ test.each([1, 4, 7, 10])('level %i battles with random answers and modes replay 
     for (let step = 0; step < 300 && !live.e.result; step++) {
       const { active } = live.e;
       if (pick(25) === 0) {
-        const hero = live.e.order.filter(u => !u.hostile)[pick(5)], list = reactionsOf(hero);
+        const hero = live.e.order.filter(u => !u.hostile)[pick(5)], list = reactionsOf(hero, live.e.order);
         if (list.length > 0) live.e.setMode(`${hero.name}:${list[pick(list.length)].name}`, REACTION_MODES[pick(5)]);
       }
       if (active.hostile) { asked += answering(live, pick, b => b.enemyStep()); continue; }

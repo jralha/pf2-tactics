@@ -50,7 +50,7 @@ export function cloneBattle(battle: Encounter): Encounter {
 function rollerOf(battle: Encounter, actor: Combatant, name: string): Forecast['kind'] {
   if (name === 'Electric Arc' || name === 'Frostbite' || /^(Daze|Void Warp|Rebuke Death|Cast Down)/.test(name)) return 'save';
   const match = actor.hostile ? null : findSpell(battle, name);
-  return !match || match.spell.defense === 'SpellAttack' ? 'attack' : 'save';
+  return !match || match.spell.defense === 'SpellAttack' || match.spell.traits.includes('attack') ? 'attack' : 'save';
 }
 
 /** The first roll an action would make against its target, or null when it needs none. */

@@ -7,7 +7,7 @@ type Save = 'fort' | 'reflex' | 'will';
 
 /** Levels at which a class turns a success on a save into a critical success. */
 const RESOLVE: Record<string, Partial<Record<Save, number>>> = {
-  Guardian: { fort: 9 }, Cleric: { will: 9 }, Magus: { will: 9 }, Fighter: { fort: 9 }, Rogue: { reflex: 7, fort: 9 },
+  Guardian: { fort: 9 }, Cleric: { will: 9 }, Magus: { will: 9 }, Fighter: { fort: 9 }, Rogue: { reflex: 7, fort: 9 }, Kineticist: { fort: 7, reflex: 11 },
 };
 
 /** Apply class features that improve a hero's saving throw, and what follows from a very good one. */

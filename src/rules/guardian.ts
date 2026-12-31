@@ -1,23 +1,18 @@
-import { afflictionEnfeebled } from './afflictions';
-import { clericExtraWeaponDamage } from './cleric';
-import { investigatorAttackMod, investigatorTargetAcMod } from './investigator';
-import { chassisFor } from './chassis';
+import { mainProfile } from './arms';
 import { attackPenalty, Degree, resolveCheck } from './checks';
-import { attackDie, damage, type Hit, isOffGuard, type PreAttack, provoke, seesTarget, spendAim, targetAt as livingAt } from './combat';
+import { damage, type Hit, type PreAttack, provoke, strike, type StrikeResult, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { fighterAfterBlock } from './fighter';
 import { sq, type Square, type Travel } from './grid';
 import { ActionLost, type EnemyAttack, type Option } from './types';
-import { boilingBlood } from './monsters';
+import { skillMod } from './maneuvers';
 import { reacts } from './reactions';
 
 const LEAP_FEET = 10;
 const FIST_DIE_SIDES = 4;
 const SHIELD_STRIKE_DIE_SIDES = 6;
 const PROUD_NAIL_SECOND_DIE_LEVEL = 10;
-const EXPERT_ATHLETICS_LEVEL = 3;
-const MASTER_ATHLETICS_LEVEL = 7;
 const ARMOR_POTENCY_LEVEL = 5;
 const SHIELD_ITEM_BONUS_LEVEL_1 = 4;
 const SHIELD_ITEM_BONUS_LEVEL_2 = 10;
@@ -125,8 +120,6 @@ export function guardianEffectiveClumsyAcPenalty(e: Encounter, unit: Combatant):
 
 // Statistics
 
-const chassis = (e: Encounter) => chassisFor('Guardian', e.level);
-
 const findGuardian = (e: Encounter): Combatant | undefined => e.order.find(u => u.name === 'Guardian');
 
 function livingGuardian(e: Encounter): Combatant | undefined {
@@ -140,14 +133,11 @@ function stepDie(sides: number, steps: number): number {
   return DIE_LADDER[Math.min(DIE_LADDER.length - 1, Math.max(0, index + steps))];
 }
 
-function athleticsMod(e: Encounter, guard: Combatant): number {
-  const proficiency = e.level >= MASTER_ATHLETICS_LEVEL ? 6 : e.level >= EXPERT_ATHLETICS_LEVEL ? 4 : 2;
-  return chassis(e).str + e.level + proficiency - guard.shaken;
-}
+const athleticsMod = (e: Encounter, guard: Combatant): number => skillMod(e, guard, 'Athletics', true);
 
-function punishingShoveDamage(e: Encounter, crit: boolean): number {
-  const rankBonus = e.level >= MASTER_ATHLETICS_LEVEL ? 6 : e.level >= EXPERT_ATHLETICS_LEVEL ? 2 : 0;
-  const base = Math.max(1, chassis(e).str + rankBonus);
+/** Punishing Shove adds 2 damage for an expert in Athletics and 6 for a master. */
+function punishingShoveDamage(guard: Combatant, crit: boolean): number {
+  const base = Math.max(1, guard.str + [0, 0, 2, 6][guard.ranks.Athletics ?? 0]);
   return crit ? base * 2 : base;
 }
 
@@ -167,9 +157,9 @@ export function* guardianOptions(e: Encounter): Generator<Option> {
   if (a.name !== 'Guardian' || e.actions <= 0 || e.result) return;
 
   const foes = e.order.filter(u => u.hostile && u.hp > 0);
-  const melee = foes.filter(u => a.at.inReach(u.at, a.reach)).map(u => u.at);
+  const melee = foes.filter(u => a.at.inReach(u.at, a.meleeReach)).map(u => u.at);
   const exposedTauntedMelee = foes
-    .filter(u => a.at.inReach(u.at, a.reach) && u.exposed && (u.taunted || g.tauntIgnoredIds.has(u.id)))
+    .filter(u => a.at.inReach(u.at, a.meleeReach) && u.exposed && (u.taunted || g.tauntIgnoredIds.has(u.id)))
     .map(u => u.at);
 
   // Level 1
@@ -215,7 +205,7 @@ export function* guardianOptions(e: Encounter): Generator<Option> {
   if (a.has('Juggernaut Charge') && !g.flourishUsed && e.actions >= 2 && !a.prone) {
     const cells = [...e.moves().keys()];
     const targets = foes
-      .filter(foe => a.at.inReach(foe.at, a.reach) || cells.some(cell => cell.inReach(foe.at, a.reach)))
+      .filter(foe => a.at.inReach(foe.at, a.meleeReach) || cells.some(cell => cell.inReach(foe.at, a.meleeReach)))
       .map(foe => foe.at);
     if (targets.length > 0) yield { name: 'Juggernaut Charge', cost: 2, targets };
   }
@@ -243,7 +233,7 @@ export function guardianAct(e: Encounter, name: string, at: Square): boolean {
   if (a.name !== 'Guardian') return false;
   switch (name) {
     case 'Stride': case 'Crawl': case 'Step': releaseHolds(g); return false;
-    case 'Stand': g.bellyFlopTargetId = null; return false;
+    case 'Stand': case 'Kip Up': g.bellyFlopTargetId = null; return false;
     case 'Strike': g.lockedDownTargetId = null; return false;
     case 'Taunt': {
       const target = livingAt(e, at);
@@ -252,7 +242,7 @@ export function guardianAct(e: Encounter, name: string, at: Square): boolean {
       return true;
     }
     case 'Defensive Advance': defensiveAdvance(e, a, at); return true;
-    case 'Shove': punishingShove(e, a, at); return true;
+    case 'Shove': if (!a.has('Punishing Shove')) return false; punishingShove(e, a, at); return true;
     case 'Shoulder Check': shoulderCheck(e, a, at); return true;
     case COVERING_STANCE:
       g.stance = COVERING_STANCE;
@@ -360,7 +350,7 @@ export function guardianMoves(
     for (const cell of addedRough) board.rough.delete(cell);
   }
   if (e.guardian.lockedDownTargetId !== unit.id) return moves;
-  return new Map([...moves].filter(([cell]) => guard.at.inReach(cell, guard.reach)));
+  return new Map([...moves].filter(([cell]) => guard.at.inReach(cell, guard.meleeReach)));
 }
 
 /** Reactive Strike when a foe moves or stands within the Guardian's reach. */
@@ -368,7 +358,7 @@ export function guardianOnAfterMove(e: Encounter, mover: Combatant, from: Square
   if (!mover.hostile || mover.hp <= 0) return;
   const guard = livingGuardian(e);
   if (!guard || !guard.reaction || !guard.has('Reactive Strike')) return;
-  if (!guard.at.inReach(from, guard.reach) || !reacts(e, guard, 'Reactive Strike', `${mover.name} moved within reach.`)) return;
+  if (!guard.at.inReach(from, guard.meleeReach) || !reacts(e, guard, 'Reactive Strike', `${mover.name} moved within reach.`)) return;
   reactiveStrike(e, guard, mover);
 }
 
@@ -384,7 +374,7 @@ export function guardianOnPreAttack(
 
   // Ranged attacks made within the Guardian's reach provoke a Reactive Strike.
   if (attacker.hostile && ranged && guard && guard.hp > 0 && guard.reaction &&
-    guard.has('Reactive Strike') && guard.at.inReach(attacker.at, guard.reach) && reacts(e, guard, 'Reactive Strike', `${attacker.name} is about to shoot within reach.`)) {
+    guard.has('Reactive Strike') && guard.at.inReach(attacker.at, guard.meleeReach) && reacts(e, guard, 'Reactive Strike', `${attacker.name} is about to shoot within reach.`)) {
     reactiveStrike(e, guard, attacker);
     if (attacker.hp <= 0) return false;
   }
@@ -548,7 +538,7 @@ function defensiveAdvance(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Defensive Advance ${travel.feet} ft`);
 
   const target = e.order
-    .filter(u => u.hostile && u.hp > 0 && a.at.inReach(u.at, a.reach))
+    .filter(u => u.hostile && u.hp > 0 && a.at.inReach(u.at, a.meleeReach))
     .sort((t, u) => t.hp - u.hp || a.at.feet(t.at) - a.at.feet(u.at) || t.id - u.id)[0];
   if (!target) return;
   e.history.push(`${a.name} · Defensive Advance Strike → ${target.name}`);
@@ -564,7 +554,7 @@ function punishingShove(e: Encounter, a: Combatant, at: Square): void {
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
     pushTarget(e, a, t, crit ? 10 : 5, false);
-    const amount = punishingShoveDamage(e, crit);
+    const amount = punishingShoveDamage(a, crit);
     e.history.push(`Punishing Shove · ${amount} bludgeoning`);
     damage(e, t, amount, true, crit);
   } else if (degree === Degree.CriticalFailure) {
@@ -692,7 +682,7 @@ function ringTheirBell(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Ring Their Bell → ${t.name}`);
   const { degree, dealt } = meleeStrike(e, a, t, FIST_DIE_SIDES, { agile: true });
   if (degree < Degree.Success || dealt <= 0 || t.hp <= 0) return;
-  let save = e.check(e.roll(20), t.save('fort'), chassis(e).classDc - a.shaken, t, 'fort', true);
+  let save = e.check(e.roll(20), t.save('fort'), a.classDc - a.shaken, t, 'fort', true);
   // Incapacitation: a foe of higher level than the Guardian improves its save by one step.
   if (t.monster && t.monster.level > e.level && save < Degree.CriticalSuccess) {
     save++;
@@ -707,7 +697,7 @@ function ringTheirBell(e: Encounter, a: Combatant, at: Square): void {
 /** Everyone next to the Guardian, allies included, saves or loses their footing. */
 function stompGround(e: Encounter, a: Combatant): void {
   e.history.push(`${a.name} · Stomp Ground`);
-  const dc = chassis(e).classDc - a.shaken;
+  const dc = a.classDc - a.shaken;
   const victims = e.order.filter(u => u !== a && u.hp > 0 && a.at.feet(u.at) <= 5).sort((t, u) => t.id - u.id);
   for (const victim of victims) {
     const mod = victim.save('reflex') + guardianAllyAreaReflexBonus(e, victim);
@@ -729,7 +719,7 @@ function juggernautCharge(e: Encounter, a: Combatant, at: Square): void {
   e.guardian.flourishUsed = true;
   let t = livingAt(e, at);
   const start = a.at;
-  if (!a.at.inReach(t.at, a.reach)) {
+  if (!a.at.inReach(t.at, a.meleeReach)) {
     if (provoke(e, a, false)) return;
     t = livingAt(e, at);
     const approach = bestApproach(e, a, t);
@@ -759,7 +749,7 @@ function shieldWallop(e: Encounter, a: Combatant, at: Square): void {
   const t = beginFlourishStrike(e, at);
   const sides = stepDie(SHIELD_STRIKE_DIE_SIDES, a.build?.weaponDieSteps ?? 0);
   e.history.push(`${a.name} · Shield Wallop → ${t.name}`);
-  const { degree, dealt } = meleeStrike(e, a, t, sides);
+  const { degree, dealt } = meleeStrike(e, a, t, sides, { unarmed: true });
   if (degree < Degree.Success || dealt <= 0 || t.hp <= 0) return;
   const value = degree === Degree.CriticalSuccess ? 2 : 1;
   e.guardian.stupefied.set(t.id, Math.max(guardianStupefied(e, t), value));
@@ -852,35 +842,16 @@ function spendShoulderCheck(e: Encounter, target: Combatant): void {
   if (g.shoulderCheckTargetId === target.id && !g.shoulderCheckUntilEndOfNextTurn) g.shoulderCheckTargetId = null;
 }
 
-interface StrikeOptions { extraDice?: number; agile?: boolean; ignoreProne?: boolean; applyMap?: boolean }
+interface StrikeOptions { extraDice?: number; agile?: boolean; ignoreProne?: boolean; applyMap?: boolean; unarmed?: boolean }
 
-/** Resolve a melee Strike made as part of a feat. `dealt` is the damage before the target's defenses. */
+/** Resolve a melee Strike made as part of a feat, with the main weapon unless it is a fist or a shield. */
 function meleeStrike(
   e: Encounter, attacker: Combatant, target: Combatant, sides: number, options: StrikeOptions = {},
-): { degree: Degree; dealt: number } {
-  const { extraDice = 0, agile = false, ignoreProne = false, applyMap = true } = options;
-  let mod = (ignoreProne ? attacker.attack - attacker.frightened : attacker.toHit) + investigatorAttackMod(e, attacker, target, true, false) -
-    Math.max(0, afflictionEnfeebled(e, attacker) - attacker.shaken);
-  if (applyMap) {
-    mod += attackPenalty(e.attacks, agile);
-    e.attacks++;
-  }
-  if (!seesTarget(e, attacker, target)) return { degree: Degree.Failure, dealt: 0 };
-  const offGuard = !target.prone && !target.exposed && (isOffGuard(e, attacker, target, true) || isOffGuardTo(e, attacker, target, true));
-  const targetAc = target.ac - (offGuard ? 2 : 0) - guardianEffectiveClumsyAcPenalty(e, target) +
-    investigatorTargetAcMod(e, attacker, target, offGuard || target.prone || target.exposed);
-
-  const degree = e.check(attackDie(e, attacker), mod, targetAc, target);
-  spendAim(attacker);
-  if (attacker.name === 'Guardian') spendShoulderCheck(e, target);
-  if (degree < Degree.Success) return { degree, dealt: 0 };
-
-  const crit = degree === Degree.CriticalSuccess;
-  const hit = e.roll(sides, attacker.dice + extraDice) + attacker.bonus + (attacker.heroic ? 1 : 0) + attacker.level('damageStatus') + clericExtraWeaponDamage(e, attacker, target, false);
-  const dealt = Math.max(1, hit) * (crit ? 2 : 1);
-  damage(e, target, dealt, true, crit);
-  if (crit) boilingBlood(e, attacker, target);
-  return { degree, dealt };
+): StrikeResult {
+  const { extraDice = 0, agile = false, ignoreProne = false, applyMap = true, unarmed = agile } = options;
+  const profile = { ...mainProfile(attacker), sides, isAgile: agile || attacker.agile };
+  if (unarmed) Object.assign(profile, { weapon: undefined, isAgile: agile });
+  return strike(e, target, 'Strike', { by: attacker, profile, extraDice, bonus: ignoreProne && attacker.prone ? 2 : 0, ...(applyMap ? {} : { penalty: 0, counts: 0 }) });
 }
 
 function reactiveStrike(e: Encounter, guard: Combatant, foe: Combatant): void {
@@ -925,7 +896,7 @@ function freeReposition(e: Encounter, guard: Combatant, attacker: Combatant): vo
   const distance = (cell: Square) =>
     allies.length === 0 ? cell.feet(guard.at) : Math.min(...allies.map(ally => cell.feet(ally.at)));
   const best = openCells(e, attacker)
-    .filter(cell => attacker.at.feet(cell) <= maxFeet && guard.at.inReach(cell, Math.max(guard.reach, maxFeet)))
+    .filter(cell => attacker.at.feet(cell) <= maxFeet && guard.at.inReach(cell, Math.max(guard.meleeReach, maxFeet)))
     .sort((p, q) => distance(q) - distance(p) || byPosition(p, q))[0];
   if (!best) return;
   attacker.at = best;
@@ -958,7 +929,7 @@ function pushTarget(e: Encounter, pusher: Combatant, target: Combatant, maxFeet:
     const blocker = e.order.find(u => u !== target && u.hp > 0 && u.at === next);
     if (blocker) {
       if (collide && blocker !== pusher) {
-        const amount = Math.max(1, 2 * chassis(e).str);
+        const amount = Math.max(1, 2 * pusher.str);
         e.history.push(`Momentum Strike collision → ${blocker.name} (${amount} bludgeoning)`);
         damage(e, blocker, amount, true, false);
       }
@@ -1040,7 +1011,7 @@ function bestFlyingTackleSquare(e: Encounter, a: Combatant, foe: Combatant): Squ
 /** The cheapest square to reach from which the Guardian can Strike a foe. */
 function bestApproach(e: Encounter, a: Combatant, foe: Combatant): { cell: Square; travel: Travel } | null {
   const best = [...e.moves()]
-    .filter(([cell]) => cell.inReach(foe.at, a.reach))
+    .filter(([cell]) => cell.inReach(foe.at, a.meleeReach))
     .sort(([p, m], [q, n]) => m.feet - n.feet || byPosition(p, q))[0];
   return best ? { cell: best[0], travel: best[1] } : null;
 }

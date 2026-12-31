@@ -1,3 +1,4 @@
+import { reveal } from './stealth';
 import { attackPenalty, basicSave, Degree } from './checks';
 import { clericFocusPoints } from './cleric';
 import { attackDie, type AttackRoll, adjust, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
@@ -312,7 +313,7 @@ function* bondOptions(e: Encounter, a: Combatant): Generator<Option> {
       for (const n of costsOf(spell)) {
         const cost = e.castCost(n, rank);
         if (cost > e.actions) continue;
-        const targets = spellAims(e, a, atCost(spell, n));
+        const targets = spellAims(e, a, atCost(spell, n, rank));
         if (targets.length > 0) yield { name: `Bonded: ${optionName(spell, rank, n)}`, cost, targets };
       }
     }
@@ -440,6 +441,7 @@ function castTelekineticProjectile(e: Encounter, a: Combatant, t: Combatant): vo
   applyActiveSpellshape(e, a, e.rank, { energy: false, overwhelming: false, nonlethal: true });
   const mod = a.spellDc - 10 + attackPenalty(e.attacks);
   e.attacks++;
+  reveal(e, a);
   if (!seesTarget(e, a, t)) return;
   const cover = Math.max(0, coverBonus(e, a.at, t, true) - t.shield), open = !t.prone && !t.exposed && isOffGuard(e, a, t, false) ? 2 : 0;
   const targetAc = t.ac + wizardSpellAttackAcMod(e, a, t) + cover - open;
@@ -799,7 +801,7 @@ function resolveSpell(e: Encounter, a: Combatant, baseSpell: SpellSpec, rank: nu
 function matchCastHistory(e: Encounter, name: string, maxRank: number): { spell: SpellSpec; rank: number; cost: number } | null {
   for (const { spell, rank } of e.wizard.castHistory) {
     if (rank > maxRank) continue;
-    for (const cost of costsOf(spell)) if (name === optionName(spell, rank, cost)) return { spell: atCost(spell, cost), rank, cost };
+    for (const cost of costsOf(spell)) if (name === optionName(spell, rank, cost)) return { spell: atCost(spell, cost, rank), rank, cost };
   }
   return null;
 }

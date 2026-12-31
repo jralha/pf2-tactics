@@ -112,6 +112,21 @@
         "death": "Death_A"
       }
     },
+    "Kineticist": {
+      "file": "models/magus.glb",
+      "height": 1.36,
+      "yaw": 0,
+      "tint": "#ffc890",
+      "without": ["K_atlas.001", "M_atlas.001"],
+      "clips": {
+        "idle": "Idle",
+        "walk": "Walking_A",
+        "attack": "Spellcast_Shoot",
+        "cast": "Spellcast_Raise",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
     "Goblin Warrior": {
       "file": "models/goblin_warrior.glb",
       "height": 1.02,
@@ -648,6 +663,34 @@
         "cast": "Headbutt",
         "hit": "HitReact",
         "death": "Death"
+      }
+    },
+    "Metal Elemental form": {
+      "yaw": 0,
+      "tint": "#b8c4d0",
+      "file": "models/stone_giant.glb",
+      "height": 1.8,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
+      }
+    },
+    "Wood Elemental form": {
+      "yaw": 0,
+      "tint": "#8fc060",
+      "file": "models/stone_giant.glb",
+      "height": 1.8,
+      "clips": {
+        "idle": "2H_Melee_Idle",
+        "walk": "Walking_A",
+        "attack": "2H_Melee_Attack_Chop",
+        "cast": "2H_Melee_Attack_Spin",
+        "hit": "Hit_A",
+        "death": "Death_A"
       }
     },
     "Arboreal form": {

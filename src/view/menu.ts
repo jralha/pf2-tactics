@@ -2,6 +2,7 @@ import type { Combatant } from '../rules/combatant';
 import type { Option } from '../rules/types';
 import { attackPenalty } from '../rules/checks';
 import type { Encounter } from '../rules/encounter';
+import { ELEMENTS } from '../rules/gates';
 import { describeRange } from '../rules/knowledge';
 import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
@@ -23,8 +24,8 @@ interface Handlers {
 }
 
 /** The name without its action count, for spells offered at one, two and three actions. */
-const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R');
-const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells' };
+const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R').replace(/ \(2 actions\)$/, '');
+const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells', Channel: 'Stances', 'Crawling Fire': 'Crawling fire' };
 const FONT = /^(Heal|Heal touch|Heal \(3-Action\)|Directed Channel Heal)$/;
 
 /** The heading a spell is listed under. */
@@ -34,10 +35,17 @@ function headingOf(name: string): string {
   const rank = name.match(/ R(\d)$/)?.[1];
   if (rank) return `Rank ${rank}`;
   if (FONT.test(name)) return 'Divine font';
+  const impulse = spellOf(name);
+  if (impulse?.traits.includes('impulse')) return impulse.traits.includes('stance') ? 'Stances' : impulse.traits.includes('composite') ? 'Composite' : ELEMENTS.find(x => impulse.traits.includes(x.toLowerCase())) ?? 'Composite';
   if (name === 'Pop Blister') return 'Sustain';
   if (name === 'Dismiss Form') return 'Shapes';
   return name === 'Force Bolt' || spellOf(name)?.focus ? 'Order spells' : 'Cantrips';
 }
+/** The headings of the Skills menu, in order. */
+const SKILL_GROUPS: [string, RegExp][] = [
+  ['Maneuvers', /^(Trip|Shove|Grapple|Disarm|Reposition|Escape|Strategic (Shove|Trip))/], ['Tricks', /^(Feint|Create a Diversion|Hide$|Distracting Performance|Dirty Trick)/],
+  ['Words', /^(Demoralize|Bon Mot|Evangelize|Disturbing Knowledge|Dazzling Display|Deimatic Display)/], ['Knowledge', /Knowledge|Analy/], ['Medicine', /^(Battle Medicine|First Aid|Eat Fruit)/], ['Defense and aid', /./],
+];
 const usable = (option: Option) => option.targets.length > 0;
 
 function entriesOf(options: Option[]): Entry[] {
@@ -50,8 +58,11 @@ function entriesOf(options: Option[]): Entry[] {
   return [...entries.values()];
 }
 
-/** Spells are grouped by rank; other menus have a single unnamed group. */
+/** Spells are grouped by rank and skills by use. Other menus have a single unnamed group. */
 function groupsOf(category: Category, options: Option[], unit: Combatant, focus: number): Group[] {
+  if (category === 'Skills') return SKILL_GROUPS.map(([title, pattern], i) => ({
+    title, note: '', entries: entriesOf(options.filter(o => pattern.test(o.name) && !SKILL_GROUPS.slice(0, i).some(([, earlier]) => earlier.test(o.name)))),
+  })).filter(g => g.entries.length > 0);
   if (category !== 'Spells') return [{ title: '', note: '', entries: entriesOf(options) }];
   const groups = new Map<string, Option[]>();
   for (const option of options) {
@@ -128,6 +139,8 @@ export class ActionMenu {
     const penalty = attackPenalty(battle.attacks), share = Math.max(0, a.hp / a.maxHp);
     const facts = [
       a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
+      a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
+      a.name === 'Kineticist' && battle.kineticist.overflowed && 'Overflow spent',
       !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}`,
     ].filter((x): x is string => !!x);
     bar.classList.toggle('waiting', idle);
@@ -141,7 +154,7 @@ export class ActionMenu {
         return h('button', {
           className: `menu-button${this.open === category ? ' on' : ''}${this.chosen && !this.open && categoryOf(this.chosen.name) === category ? ' current' : ''}`,
           disabled: idle || list.length === 0, ariaExpanded: String(this.open === category), ariaHasPopup: 'menu', onClick: () => this.toggle(category),
-        }, h('kbd', {}, i + 1), icon(category), h('span', {}, category), h('small', {}, ready > 0 ? `${ready} ready` : ' '));
+        }, h('kbd', {}, i + 1), icon(category), h('span', {}, category === 'Spells' && a.name === 'Kineticist' ? 'Impulses' : category), h('small', {}, ready > 0 ? `${ready} ready` : ' '));
       })),
       h('button', { className: `menu-button end${battle.actions === 0 && !idle ? ' primary' : ''}`, disabled: idle, onClick: () => this.on.end() },
         icon('End'), h('span', {}, 'End turn'), h('small', {}, 'Space')));

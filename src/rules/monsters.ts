@@ -5,12 +5,13 @@ import { DAMAGE_KINDS } from './defenses';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { sq, type Square } from './grid';
+import { heldWeapon } from './arms';
 import { guardianAllyAreaReflexBonus, guardianStupefied, guardianTauntSavePenalty } from './guardian';
 import { investigatorSaveMod } from './investigator';
 import { magusSaveBonus } from './magus';
 import { settleSave } from './saves';
 import { rogueSaveBonus } from './rogue';
-import { afflict, frighten, ignite, layZone } from './effects';
+import { afflict, cure, frighten, ignite, layZone } from './effects';
 import { inCone, inLine } from './spells';
 import type { EnemyAbility, EnemyAttack } from './types';
 
@@ -72,7 +73,8 @@ function areaDc(e: Encounter, a: Combatant, dc: number, targets: Combatant[]): n
 function heroSave(e: Encounter, a: Combatant, hero: Combatant, which: 'fort' | 'reflex', dc: number, { area = false, bonus = 0 } = {}): Degree {
   const reflex = which === 'reflex', die = e.roll(20);
   const circumstance = Math.max(bonus, hero.raisedSymbol ? 2 : 0, area && reflex ? guardianAllyAreaReflexBonus(e, hero) : 0);
-  const mod = hero.save(which) + circumstance + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a);
+  // Every ability here that calls for a Reflex save deals damage, which full plate helps against.
+  const mod = hero.save(which) + (reflex ? hero.bulwark : 0) + circumstance + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a);
   return settleSave(e, hero, which, e.check(die, mod + (reflex ? rogueSaveBonus(e, hero, circumstance) : 0), dc));
 }
 
@@ -152,6 +154,18 @@ export function afterMonsterStrike(e: Encounter, a: Combatant, hero: Combatant, 
   if (heroSave(e, a, hero, 'reflex', dc) >= Degree.Success) return;
   hero.prone = true;
   e.history.push(`${hero.name} · Prone`);
+}
+
+/** Pick up a weapon knocked to the ground, or get a firm grip on one again. Returns true if it took an action. */
+export function recoverGrip(e: Encounter): boolean {
+  const a = e.active, weapon = heldWeapon(a);
+  if (!weapon || a.level('restrained') > 0 || !(a.gripLost || (a.level('disarmed') > 0 && e.actions === 3))) return false;
+  e.actions--;
+  const dropped = a.gripLost;
+  e.history.push(`${a.name} · ${dropped ? 'Takes up' : 'Steadies'} its ${weapon.name}`);
+  a.gripLost = false;
+  cure(a, 'disarmed');
+  return true;
 }
 
 /** Whether a creature's senses ignore the concealment of a zone. */

@@ -7,6 +7,8 @@ A Pathfinder 2e tactics game in TypeScript and Three.js. See README.md for the l
 - **Every offered target must be accepted.** If `options()` lists a target, `act()` must take it; the random battles in `tests/battles.test.ts` check this.
 - **Hero reactions go through `reacts`** in `src/rules/reactions.ts`, and are listed in `reactionsOf`, so the player's reaction modes apply. Decide before rolling or changing anything.
 - **Rolls against a creature pass it to `Encounter.check`**, with the save if it isn't AC. That keeps unknown numbers out of the log and narrows down what the party knows.
+- **Stored callbacks never hold on to the battle.** Reaction prompts and forecasts copy it, so an effect's `pulse` or a zone's `hazard` uses the battle and unit it is given, finds others by id, and keeps its state in `memo` or the zone.
+- **Every hero comes from `resolve`** in `src/rules/character.ts`, which drops choices that are not legal and says why. New choices belong in `Build`, in `resolve` and in the random builds of `tests/support/play.ts`.
 - **The view reads the battle log** (`Encounter.history`) to animate. A new kind of log line may need a case in `src/view/director.ts`.
 - **Assets must be CC0**, with the source and licence recorded in `CREDITS.md`. Never use generative models for art or sound. Code-made assets are fine.
 - Run `npm run typecheck` and `npm test` before committing. For visible changes, also look at the game.

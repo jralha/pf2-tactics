@@ -1,11 +1,13 @@
 import { afflictionStatus } from './rules/afflictions';
 import { DIFFICULTIES, type Difficulty, MAX_LEVEL, rostersFor } from './rules/bestiary';
+import { resolve } from './rules/character';
 import { Degree } from './rules/checks';
 import type { Combatant } from './rules/combatant';
 import { coverBonus } from './rules/combat';
 import { type Builds, Encounter } from './rules/encounter';
 import { cloneBattle, type Forecast, forecast } from './rules/forecast';
 import { type BattleMap, type Square } from './rules/grid';
+import { auraSquares } from './rules/kineticist';
 import { describeRange } from './rules/knowledge';
 import { DEFAULT_MODE, Question, type ReactionMode } from './rules/reactions';
 import { exportReplay } from './rules/replay';
@@ -18,7 +20,8 @@ import { h } from './view/dom';
 import { Effects } from './view/effects';
 import { ActionMenu } from './view/menu';
 import { DEFAULTS, openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
-import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openPick, openReactions, openSetup, openSlots, openUnit, partyBuilds, partyOf } from './view/sheets';
+import { closeDialog, dialogOpen, lineClass, lineText, openLog, openPick, openReactions, openSetup, openUnit, partyOf } from './view/sheets';
+import { openParty, openSlots, partyBuilds } from './view/party';
 import { Stage } from './view/stage';
 import { portrait, speciesOf, UnitView } from './view/units';
 
@@ -138,7 +141,7 @@ class Game {
     const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds, this.save.party);
     const button = $('tools').children[1] as HTMLElement;
     button.textContent = open > 0 ? `Party +${open}` : 'Party';
-    button.title = open > 0 ? `${open} ${open === 1 ? 'feat' : 'feats'} left to choose` : '';
+    button.title = open > 0 ? `${open} ${open === 1 ? 'choice' : 'choices'} left to make` : '';
     this.battle = new Encounter(level, seed, builds, this.save.party, difficulty, variant);
     this.battle.asking = true;
     const map = MAPS.find(m => m.name === mapName)!;
@@ -147,7 +150,7 @@ class Game {
     for (const view of this.views.values()) view.dispose();
     this.views.clear();
     for (const unit of this.battle.order) {
-      const view = new UnitView(unit, this.stage);
+      const view = new UnitView(unit, this.stage, unit.build && resolve(unit.name, level, builds[unit.name]).sheet.loadout.other);
       this.views.set(unit.id, view);
       this.stage.units.add(view.root);
       $('overlay').append(view.plate);
@@ -279,7 +282,7 @@ class Game {
       else if (!chosen) hint = battle.actions === 0 ? 'No actions left. End the turn.' : 'Choose an action.';
       else if (chosen.targets.length === 0) hint = 'Nothing is in range.';
       else if (this.limit() > 1 && chosen.name.startsWith('Force Barrage')) hint = `${chosen.name.replace(/ \d R\d$/, '')}: click to fire all shards, or Shift + click to split them.`;
-      else if (this.limit() > 1) hint = `${prettyName(chosen.name)}: choose two targets, or Shift + click for one.`;
+      else if (this.limit() > 1) hint = `${prettyName(chosen.name)}: choose ${this.limit() > 2 ? `up to ${this.limit()}` : 'two'} targets, or Shift + click for ${this.limit() > 2 ? 'fewer' : 'one'}.`;
       else hint = `${prettyName(chosen.name)}: choose a ${categoryOf(chosen.name) === 'Move' ? 'tile' : 'target'}.`;
     }
     $('hint').textContent = hint;
@@ -319,7 +322,7 @@ class Game {
     const more = barrage ? shift : !repeated && chosen.targets.length > 1 && !shift;
     if (this.pending.length < limit && more) {
       this.stage.highlight('pick', new Set(this.pending));
-      this.setHint(barrage ? `${limit - this.pending.length} shards left. Click to send the rest.` : 'Choose a second target, or click the first again.');
+      this.setHint(barrage ? `${limit - this.pending.length} shards left. Click to send the rest.` : limit > 2 ? 'Choose another target, or click one again to go ahead.' : 'Choose a second target, or click the first again.');
       return;
     }
     if (barrage) while (this.pending.length < limit) this.pending.push(cell);
@@ -376,8 +379,8 @@ class Game {
       this.options.find(o => o.name === 'Stride' && o.targets.length > 0) ?? null;
     this.pending = [];
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result);
-    // Spells that linger on the ground stay marked.
-    this.stage.highlight('zone', new Set(battle.zones.flatMap(z => z.squares)));
+    // Spells that linger on the ground stay marked, and so does a kinetic aura.
+    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle)]));
     this.drawInitiative();
     this.drawBanner();
     this.drawCommand();

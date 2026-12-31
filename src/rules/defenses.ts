@@ -21,10 +21,15 @@ const LARGE = new Set(['Owlbear', 'Minotaur Hunter', 'Ogre Warrior', 'Hill Giant
 /** Size in steps above Medium. */
 export const sizeOf = (species: string): number => (HUGE.has(species) ? 2 : LARGE.has(species) ? 1 : 0);
 const ANIMALS = new Set(['Owlbear', 'Wolf', 'Dire Wolf']);
+/** Creatures that do not know the common tongue. */
+const FOREIGN = new Set(['Owlbear', 'Wolf', 'Dire Wolf', 'Wyvern', 'Ogre Warrior']);
+export const speaksCommon = (species: string): boolean => !FOREIGN.has(species);
 export const isAnimal = (species: string): boolean => ANIMALS.has(species);
 
 /** Creatures identified with Nature. Dragons and elementals call for Arcana, and people for Society. */
 const NATURAL = new Set(['Owlbear', 'Wolf', 'Dire Wolf', 'Witchwarg', 'Minotaur Hunter', 'Medusa', 'Wyvern']);
+const ARCANE = new Set(['Young Cinder Dragon', 'Salamander', 'Gargoyle']);
+export const isArcane = (species: string): boolean => ARCANE.has(species);
 export const isNatural = (species: string): boolean => NATURAL.has(species);
 
 /** Apply a creature's defenses to one damage component, after save and critical multipliers. */

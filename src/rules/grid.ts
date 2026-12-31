@@ -58,6 +58,10 @@ export class Grid {
   readonly water = new Set<Square>();
   /** Difficult terrain made by spells during the battle, by extra feet to enter. */
   readonly mire = new Map<Square, number>();
+  /** Squares blocked by walls raised during the battle. */
+  readonly raised = new Set<Square>();
+  /** Whether a step from one square to the next counts as difficult terrain for the creature now moving. */
+  drag: ((from: Square, to: Square) => boolean) | null = null;
 
   constructor(readonly width: number, readonly depth: number) {}
 
@@ -76,7 +80,7 @@ export class Grid {
   }
 
   private open(x: number, y: number): boolean {
-    return x >= 0 && y >= 0 && x < this.width && y < this.depth && !this.walls.has(sq(x, y));
+    return x >= 0 && y >= 0 && x < this.width && y < this.depth && !this.walls.has(sq(x, y)) && !this.raised.has(sq(x, y));
   }
 
   /** Every open square, for choosing spell origins. */
@@ -137,7 +141,7 @@ export class Grid {
             if (!this.open(x, y) || foes.has(sq(x, y))) continue;
             const diagonal = dx !== 0 && dy !== 0;
             if (diagonal && (!this.open(x, cell.y) || !this.open(cell.x, y))) continue;
-            const next = cost + (diagonal && parity ? 10 : 5) + (ignores(sq(x, y)) ? 0 : Math.max(this.rough.has(sq(x, y)) ? 5 : 0, this.mire.get(sq(x, y)) ?? 0));
+            const next = cost + (diagonal && parity ? 10 : 5) + (ignores(sq(x, y)) ? 0 : Math.max(this.rough.has(sq(x, y)) ? 5 : 0, this.mire.get(sq(x, y)) ?? 0, this.drag?.(cell, sq(x, y)) ? 5 : 0));
             if (next <= speed) (buckets[next / 5] ??= []).push({ cell: sq(x, y), odd: parity !== diagonal });
           }
       }

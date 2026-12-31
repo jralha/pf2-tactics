@@ -1,5 +1,5 @@
 import type { Difficulty } from './bestiary';
-import { AI_COMMAND, type Build, type Builds, Encounter, MODE_COMMAND, PASS_COMMAND } from './encounter';
+import { AI_COMMAND, type Builds, Encounter, MODE_COMMAND, PASS_COMMAND } from './encounter';
 import { sq } from './grid';
 import type { ReactionMode } from './reactions';
 
@@ -29,15 +29,8 @@ const point = ({ x, y }: Point): Point => ({ x, y });
 
 /** Copy a battle's starting conditions and decisions. */
 export function exportReplay(e: Encounter): BattleReplay {
-  const builds: Builds = {};
-  for (const hero of e.order) if (hero.build) {
-    const build: Build = { subclass: hero.subclass, feats: hero.build.selectedFeats.map(f => f.name) };
-    if (Object.keys(hero.chosenSpells).length > 0) build.spells = Object.fromEntries(Object.entries(hero.chosenSpells).map(([rank, names]) => [rank, [...names]]));
-    if (hero.chosenCantrips) build.cantrips = [...hero.chosenCantrips];
-    builds[hero.name] = build;
-  }
   return {
-    level: e.level, difficulty: e.difficulty, variant: e.variant, asking: e.asking, seed: e.seed.toString(), party: [...e.party], builds,
+    level: e.level, difficulty: e.difficulty, variant: e.variant, asking: e.asking, seed: e.seed.toString(), party: [...e.party], builds: structuredClone(e.builds),
     walls: [...e.board.walls].map(point), difficultTerrain: [...e.board.rough].map(point), water: [...e.board.water].map(point),
     commands: e.commands.map(c => ({ ...c, at: point(c.at), targets: c.targets && c.targets.map(point) })),
   };

@@ -2,13 +2,13 @@ import { Degree } from './checks';
 import { canStrike, damage, isOffGuard, NEXT_ATTACK, provoke, strike, type StrikeOptions, type StrikeResult, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { sizeOf } from './defenses';
-import { afflict, frighten, ignite } from './effects';
+import { afflict, frighten } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
-import { approach, athletics, dropHolds, offhandProfile, push, reposition, skillMod, stepSquares, travel, tripped } from './maneuvers';
+import { mainProfile, offhandProfile } from './arms';
+import { approach, athletics, dropHolds, push, reposition, skillMod, stepSquares, travel, tripped } from './maneuvers';
 import { recall } from './knowledge';
-import type { EnemyAttack, Option } from './types';
-import type { Weapon } from './subclasses';
+import type { Option } from './types';
 import { reacts } from './reactions';
 
 /** The Fighter's stance, extra reactions and once-a-battle abilities. */
@@ -80,8 +80,8 @@ export function* fighterOptions(e: Encounter): Generator<Option> {
   if (has('Slam Down') && fresh) yield { name: 'Slam Down', cost: 2, targets: a.freeHand || twoHanded(a) ? at(melee.filter(u => sizeOf(u.monster!.speciesName) <= 1)) : [] };
   if (has('Swipe') && fresh) yield { name: 'Swipe', cost: 2, targets: at(melee.filter(u => melee.some(v => v !== u && v.at.feet(u.at) <= 5))) };
   if (has('Twin Parry') && f.parry === '') yield { name: 'Twin Parry', cost: 1, targets: a.offhand ? [a.at] : [] };
-  if (has('Advantageous Assault') && press) yield { name: 'Advantageous Assault', cost: 1, targets: at([...melee, ...shots].filter(u => u.prone || u.level('grabbed') > 0)) };
-  if (has('Dazing Blow') && press) yield { name: 'Dazing Blow', cost: 1, targets: at(melee.filter(u => u.from('grabbed', a))) };
+  if (has('Advantageous Assault') && press) yield { name: 'Advantageous Assault', cost: 1, targets: at([...melee, ...shots].filter(u => u.prone || u.level('grabbed') > 0 || u.level('restrained') > 0)) };
+  if (has('Dazing Blow') && press) yield { name: 'Dazing Blow', cost: 1, targets: at(melee.filter(u => u.from('grabbed', a) || u.from('restrained', a))) };
   if (has('Shatter Defenses') && press) yield { name: 'Shatter Defenses', cost: 1, targets: at(melee.filter(u => u.frightened > 0)) };
   if (has('Spear Dancer')) yield { name: 'Spear Dancer', cost: 1, targets: a.weapon?.group === 'polearm' ? at(melee) : [] };
   if (has('Incredible Aim')) yield { name: 'Incredible Aim', cost: 2, targets: at(shots) };
@@ -108,7 +108,7 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
   if (STANCES.includes(name)) { f.stance = name; e.history.push(`${a.name} · ${name}`); return true; }
   if (name === 'Dueling Parry' || name === 'Twin Parry') {
     f.parry = name;
-    afflict(e, a, 'acCircumstance', name === 'Dueling Parry' ? 2 : 1, 'start', { name });
+    afflict(e, a, 'acCircumstance', name === 'Dueling Parry' || a.weapon?.parry || a.offhand?.parry ? 2 : 1, 'start', { name });
     e.history.push(`${a.name} · ${name}`);
     return true;
   }
@@ -151,7 +151,7 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
       if (landed(r) && t.hp > 0) push(e, a, t, crit(r) ? 2 : 1);
       break;
     }
-    case 'Combat Grab': if (landed(hit())) afflict(e, t, 'grabbed', 1, 'end', { name, dc: 10 + skillMod(e, a, 'Athletics') }); break;
+    case 'Combat Grab': if (landed(hit())) afflict(e, t, 'grabbed', 1, 'end', { name, dc: 10 + skillMod(e, a, 'Athletics', true) }); break;
     case 'Intimidating Strike': { const r = hit(); if (landed(r) && r.dealt > 0) frighten(e, t, crit(r) ? 2 : 1); break; }
     case 'Lunge': hit(); break;
     case 'Sleek Reposition': {
@@ -172,7 +172,7 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
       for (let i = 0; i < 3 && t.hp > 0; i++) hit({ bonus: -4, counts: 0 });
       e.attacks = prior + 3;
       break;
-    case 'Dual-Handed Assault': hit({ profile: { ...ownProfile(a), sides: 10 } }); break;
+    case 'Dual-Handed Assault': hit({ profile: { ...mainProfile(a), sides: a.weapon!.twoHand || steps(a.sides) }, extraDamage: a.weapon!.twoHand > 0 ? a.dice : 0 }); break;
     case 'Parting Shot': {
       const away = stepSquares(e, a).sort((p, q) => q.feet(t.at) - p.feet(t.at))[0];
       if (away) { a.at = away; e.history.push(`${a.name} · Step 5 ft`); }
@@ -232,10 +232,8 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
   return true;
 }
 
-/** The main weapon as a Strike profile, for attacks that change it. */
-function ownProfile(a: Combatant): EnemyAttack {
-  return { name: a.weapon!.name, attackBonus: a.attack, dice: a.dice, sides: a.sides, bonus: a.bonus, damageType: 'Physical', reach: a.reach, rangeIncrement: a.rangeIncrement, isAgile: a.agile, actionCost: 1, effect: null };
-}
+/** One die size larger. */
+const steps = (sides: number): number => Math.min(12, sides + 2);
 
 /** Assisting Shot helps whoever attacks next. */
 export function fighterAttackMod(_e: Encounter, a: Combatant, t: Combatant): number {
@@ -280,9 +278,8 @@ export function fighterShields(e: Encounter, a: Combatant, t: Combatant, melee: 
   return e.check(roll.die, roll.mod, roll.ac + gain);
 }
 
-/** Critical specialization, and ripostes against a foe that misses badly. */
-export function fighterOnAttack(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degree: Degree, _result: StrikeResult): void {
-  if (a.name === 'Fighter' && degree === Degree.CriticalSuccess && e.level >= 5 && t.hp > 0 && a.weapon) specialize(e, a, t, a.weapon);
+/** Ripostes against a foe that misses badly. */
+export function fighterOnAttack(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degree: Degree): void {
   if (t.name !== 'Fighter' || !melee || degree !== Degree.CriticalFailure || !a.hostile || !t.reaction || t.hp <= 0 || !t.at.inReach(a.at, t.reach)) return;
   const { parry } = e.fighter;
   if ((parry === 'Dueling Parry' && t.has('Dueling Riposte')) || (parry === 'Twin Parry' && t.has('Twin Riposte'))) {
@@ -294,32 +291,18 @@ export function fighterOnAttack(e: Encounter, a: Combatant, t: Combatant, melee:
   }
 }
 
-/** The critical specialization effect of a weapon group. */
-export function specialize(e: Encounter, a: Combatant, t: Combatant, weapon: Weapon): void {
-  switch (weapon.group) {
-    case 'sword': afflict(e, t, 'offGuard', 1, 'start', { source: a, name: 'Critical specialization' }); break;
-    case 'knife': ignite(e, t, { kind: 'Bleed', dice: 1, sides: 6, flat: e.level >= 10 ? 2 : e.level >= 2 ? 1 : 0 }); break;
-    case 'club': push(e, a, t, 2); break;
-    case 'spear': afflict(e, t, 'clumsy', 1, 'start', { source: a, name: 'Critical specialization' }); break;
-    case 'polearm': push(e, a, t, 1); break;
-    case 'bow':
-      if ([...e.board.walls].some(w => w.feet(t.at) <= 5)) afflict(e, t, 'immobilized', 1, 'minute', { source: a, name: 'Pinned', dc: 10 });
-      break;
-  }
-}
-
 /**
  * Reactive Strike by the Fighter against a foe that moves, shoots or casts in reach. Returns true when the
  * triggering action is lost.
  */
-export function fighterBeforeEnemy(e: Encounter, foe: Combatant, cause: 'move' | 'ranged' | 'cast'): boolean {
+export function fighterBeforeEnemy(e: Encounter, foe: Combatant, cause: 'move' | 'ranged' | 'cast' | 'handle'): boolean {
   dropHolds(e);
   const f = findFighter(e);
   if (!f || !canReact(e, f, 'strike')) return false;
   const archer = f.rangeIncrement > 0;
   if (archer && e.fighter.stance !== 'Mobile Shot Stance') return false;
   if (!f.at.inReach(foe.at, archer ? 5 : f.reach)) return false;
-  if (!reacts(e, f, 'Reactive Strike', `${foe.name} ${cause === 'move' ? 'is about to move' : cause === 'ranged' ? 'is about to shoot' : 'is casting'} within reach.`)) return false;
+  if (!reacts(e, f, 'Reactive Strike', `${foe.name} ${cause === 'move' ? 'is about to move' : cause === 'ranged' ? 'is about to shoot' : cause === 'handle' ? 'is about to handle its weapon' : 'is casting'} within reach.`)) return false;
   react(e, f, 'strike');
   e.history.push(`${f.name} · Reactive Strike → ${foe.name}`);
   const { degree } = strike(e, foe, 'Strike', { by: f });

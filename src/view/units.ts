@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import type { Combatant } from '../rules/combatant';
 import type { Square } from '../rules/grid';
-import { type ClipName, loadGltf, modelSpec, type ModelSpec, toon } from './assets';
+import { type ClipName, loadGltf, modelSpec, type ModelSpec, toon, strip } from './assets';
 import type { Stage } from './stage';
 import { shade } from './terrain';
+import { equip } from './weapons';
 
 const WALK_SPEED = 4.2;
 
@@ -40,7 +41,8 @@ export class UnitView {
   private readonly materials: THREE.MeshToonMaterial[] = [];
   height = 1.4;
 
-  constructor(public unit: Combatant, private readonly stage: Stage) {
+  /** `other` is what a hero's other hand holds. */
+  constructor(public unit: Combatant, private readonly stage: Stage, private readonly other = '') {
     this.shownAt = unit.at;
     this.shownHp = unit.hp;
     this.look = looksLike(unit);
@@ -76,6 +78,7 @@ export class UnitView {
     // The unit may have changed shape while this was loading.
     if (look !== this.look) return;
     const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+    strip(model, this.spec.without);
     shade(model, this.spec.tint);
     this.mixer = new THREE.AnimationMixer(model);
     for (const [name, clipName] of Object.entries(this.spec.clips) as [ClipName, string][]) {
@@ -95,6 +98,7 @@ export class UnitView {
     holder.scale.setScalar(scale);
     holder.rotation.y = THREE.MathUtils.degToRad(this.spec.yaw);
     model.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+    if (!this.unit.hostile && !this.unit.form) equip(model, this.unit, this.other);
     this.body.add(holder);
     this.collectMaterials();
   }
@@ -283,6 +287,7 @@ async function drawPortrait(species: string, stage: Stage): Promise<string> {
   if (!spec) return '';
   const gltf = await loadGltf(spec.file);
   const model = SkeletonUtils.clone(gltf.scene) as THREE.Group;
+  strip(model, spec.without);
   shade(model, spec.tint);
   const scene = new THREE.Scene();
   const pivot = new THREE.Group();

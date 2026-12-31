@@ -1,3 +1,4 @@
+import type { Weapon } from './gear';
 import type { Square } from './grid';
 
 /** One entry in the current turn's action palette. */
@@ -6,7 +7,7 @@ export interface Option { name: string; cost: number; targets: Square[] }
 /** A reaction removed an action's target or path before it could resolve. */
 export class ActionLost extends Error {}
 
-export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid'] as const;
+export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid', 'Kineticist'] as const;
 export type ClassName = (typeof CLASS_NAMES)[number];
 
 /** Heroes in a battle, at most one of each class. */
@@ -27,6 +28,8 @@ export interface EnemyAttack {
   isAgile: boolean; actionCost: number;
   /** On-hit rider or extra damage, such as "Knockdown" or "plus 2d6 fire". */
   effect: string | null;
+  /** The hero's weapon behind the Strike, if it is one. */
+  weapon?: Weapon;
 }
 
 /** One special ability in a creature's stat block. */

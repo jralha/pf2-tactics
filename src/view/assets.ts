@@ -10,6 +10,8 @@ export interface ModelSpec {
   /** Degrees that turn the model to face +Z. */
   yaw: number;
   tint: string | null;
+  /** Materials of parts to leave off, such as a weapon. */
+  without?: string[];
   clips: Partial<Record<ClipName, string>>;
 }
 export type ClipName = 'idle' | 'walk' | 'attack' | 'cast' | 'hit' | 'death';
@@ -34,6 +36,13 @@ export function loadGltf(file: string): Promise<GLTF> {
   let gltf = gltfs.get(file);
   if (!gltf) gltfs.set(file, (gltf = gltfLoader.loadAsync(url(file))));
   return gltf;
+}
+
+/** Take the unwanted parts off a copy of a model. */
+export function strip(model: THREE.Object3D, without: string[] = []): void {
+  const parts: THREE.Object3D[] = [];
+  model.traverse(node => { if (node instanceof THREE.Mesh && without.includes((node.material as THREE.Material).name)) parts.push(node); });
+  for (const part of parts) part.removeFromParent();
 }
 
 /** A crisp, tiling pixel texture. */

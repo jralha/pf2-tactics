@@ -12,7 +12,9 @@ function openGameContent(): [string, string][] {
   return [
     ['Monsters', `${sorted(legal.oglMonsters)}, with their statistics and abilities`],
     ['Spells', sorted(legal.oglSpells)],
+    ['Armor rune', 'Rooting'],
     ['Druid orders', `${sorted(legal.oglOrders)}, with their order spells and first feats`],
+    ['Kineticist', 'the class, its kinetic gates and junctions, Elemental Blasts and impulses'],
     ['Feats', sorted(old.map(f => `${f.name} (${f.className})`))],
   ];
 }

@@ -1,16 +1,14 @@
-import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree, resolveCheck } from './checks';
-import { clericExtraWeaponDamage } from './cleric';
-import { adjust, attackDie, type AttackRoll, canStrike, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
+import { mainProfile, offhandProfile } from './arms';
+import { adjust, type AttackRoll, canStrike, damage, provoke, spellTargetsForArc, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { afflict } from './effects';
 import type { Encounter } from './encounter';
 import { canReact, fighterAfterBlock, react } from './fighter';
 import { sq, type Square, type Travel } from './grid';
-import { investigatorAttackMod, investigatorTargetAcMod } from './investigator';
 import { canRecall, recall } from './knowledge';
 import type { Option } from './types';
-import { boilingBlood, swatProjectile } from './monsters';
+import { perceptionDc, skillMod } from './maneuvers';
 import { reacts } from './reactions';
 
 const MAX_FOCUS_POOL = 3;
@@ -34,8 +32,6 @@ const KNOWLEDGE_PENALTY = 1;
 const SHIELD_AC_BONUS = 2;
 const WEAPON_SPECIALIZATION_LEVEL = 7;
 const FORCE_FLING_FEET = 15;
-const SECOND_WEAPON_SIDES = 6;
-const SHORTBOW_DEADLY_SIDES = 10;
 const STAFF_DEADLY_SIDES = 6;
 const ROUNDS_PER_MINUTE = 10;
 const DEVASTATING_SPLASH_BASE = 2;
@@ -192,7 +188,6 @@ function gainIronTempHp(e: Encounter, a: Combatant): void {
 
 /** Extra damage dice and effects of a critical hit with the subclass's weapon. */
 export function magusCritical(e: Encounter, a: Combatant, t: Combatant): number {
-  if (a.subclass === 'Starlit Span') return e.roll(SHORTBOW_DEADLY_SIDES);
   if (!a.has('Student of the Staff')) return 0;
   pushTargetAway(e, a, t, 2);
   return a.cascade ? e.roll(STAFF_DEADLY_SIDES) : 0;
@@ -229,9 +224,9 @@ function raiseEmergencyTarge(e: Encounter, t: Combatant, better: Degree): Degree
   return better;
 }
 
-/** Shield Block for a Warpriest or a Sparkling Targe Magus. Returns the damage that gets through. */
+/** Shield Block for anyone but the Guardian. Returns the damage that gets through. */
 export function shieldBlock(e: Encounter, unit: Combatant, amount: number, physical: boolean): number {
-  if (amount <= 0 || unit.hostile || unit.name === 'Guardian' || !canReact(e, unit, 'block') || unit.shield < SHIELD_AC_BONUS || !shieldIntact(unit)) return amount;
+  if (amount <= 0 || unit.hostile || !unit.blocks || unit.name === 'Guardian' || !canReact(e, unit, 'block') || unit.shield < SHIELD_AC_BONUS || !shieldIntact(unit)) return amount;
   if (unit.name === 'Magus' && e.magus.tomeRaised) return amount;
   const magical = !physical;
   if (magical && !(unit.cascade && unit.subclass === 'Sparkling Targe' && e.active.hostile)) return amount;
@@ -369,7 +364,7 @@ function resolveRechargingFlurry(e: Encounter, a: Combatant, t: Combatant): void
   const second = inReach.find(u => u !== t && !e.magus.attackedIds.has(u.id)) ?? (t.hp > 0 ? t : inReach[0]);
   if (second) {
     const eased = e.magus.attackedIds.has(second.id) ? 0 : e.attacks === 1 ? 1 : 2;
-    weaponStrike(e, a, second, { sides: SECOND_WEAPON_SIDES, map: e.attacks, agile: true, hand: 'off', bonus: eased });
+    weaponStrike(e, a, second, { map: e.attacks, hand: 'off', bonus: eased });
     e.attacks++;
   }
   a.charged = true;
@@ -401,8 +396,7 @@ function resolveSplitSpellstrike(e: Encounter, a: Combatant, t: Combatant): void
   const map = e.attacks;
   for (const [target, hand] of [[t, 'main'], [second, 'off']] as const) {
     if (!target || target.hp <= 0) continue;
-    const off = hand === 'off';
-    const degree = weaponStrike(e, a, target, { sides: off ? SECOND_WEAPON_SIDES : a.sides, map: e.attacks, agile: off, hand });
+    const degree = weaponStrike(e, a, target, { map: e.attacks, hand });
     e.attacks++;
     if (degree < Degree.Success) continue;
     const crit = degree === Degree.CriticalSuccess;
@@ -419,8 +413,6 @@ export function* magusOptions(e: Encounter): Generator<Option> {
 
   const foes = livingFoes(e);
   yield* confluxOptions(e, a, foes);
-  if (a.subclass === 'Twofold Tine')
-    yield { name: 'Second Weapon Strike', cost: 1, targets: foes.filter(u => a.at.inReach(u.at, a.reach)).map(u => u.at) };
   if (!hasFeats(a)) return;
   const squares = (when: (u: Combatant) => boolean) => foes.filter(when).map(u => u.at);
   const inRange = (feet: number) => squares(u => u.at.feet(a.at) <= feet && e.board.lineOfEffect(a.at, u.at));
@@ -630,10 +622,6 @@ const TARGETED_ACTIONS: Partial<Record<string, (e: Encounter, a: Combatant, t: C
   'Shooting Star': resolveShootingStar,
   'Spinning Staff': resolveSpinningStaff,
   'Force Fling': resolveForceFling,
-  'Second Weapon Strike': (e, a, t) => {
-    weaponStrike(e, a, t, { sides: SECOND_WEAPON_SIDES, map: e.attacks, agile: true, hand: 'off' });
-    e.attacks++;
-  },
   'Lunging Spellstrike': (e, a, t) => { slottedSpellstrike(e, a, t); },
   'Meteoric Spellstrike': resolveMeteoricSpellstrike,
   'Split Spellstrike': resolveSplitSpellstrike,
@@ -679,10 +667,10 @@ export const magusBeforeEnemyMove = (e: Encounter, mover: Combatant): boolean =>
 export const magusBeforeEnemyRanged = (e: Encounter, attacker: Combatant): boolean => tryReactiveStrike(e, attacker, 'shoot');
 
 /** Apply the Knowledge Is Power penalties to an attack by or against the Magus. */
-export function magusModifyAttack(e: Encounter, attacker: Combatant, target: Combatant, roll: AttackRoll): void {
+export function magusModifyAttack(e: Encounter, attacker: Combatant, target: Combatant, roll: AttackRoll, hand: Hand): void {
   if (attacker.name === 'Magus') {
     roll.targetAc -= consumeKnowledgeDefPenalty(e, target);
-    noteStrike(e, attacker, target, 'main');
+    noteStrike(e, attacker, target, hand);
   } else if (target.name === 'Magus' && e.magus.knowledgeAtkPenaltyIds.delete(attacker.id)) roll.mod -= KNOWLEDGE_PENALTY;
 }
 
@@ -780,10 +768,11 @@ const consumeKnowledgeDefPenalty = (e: Encounter, target: Combatant): number =>
 
 
 interface StrikeSpec {
-  sides: number;
+  /** Damage die, if it is not the main weapon's. */
+  sides?: number;
   /** Attacks already made this turn. */
   map: number;
-  agile?: boolean;
+  unarmed?: boolean;
   /** The target is off-guard even without flanking. */
   offGuard?: boolean;
   hand?: Hand;
@@ -798,30 +787,11 @@ function noteStrike(e: Encounter, a: Combatant, t: Combatant, hand: Hand): void 
   if (a.cascade && a.subclass === 'Twofold Tine') e.magus.intensified.add(hand === 'main' ? 'off' : 'main');
 }
 
-/** Make a Strike as part of a feat, with weapon damage and on-hit effects. */
+/** Make a Strike as part of a feat. The caller counts the attack. */
 function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec): Degree {
-  const { sides, map, agile = false, offGuard = false, hand = 'main', bonus = 0, force = false } = spec;
-  const ranged = a.rangeIncrement > 0 && a.at.feet(t.at) > a.reach;
-  const mod = a.toHit + bonus + attackPenalty(map, agile) - (ranged ? 2 * Math.trunc((a.at.feet(t.at) - 1) / a.rangeIncrement) : 0) + investigatorAttackMod(e, a, t, true, false);
-  // Prone and exposed targets already have the penalty in their AC.
-  const penalized = offGuard ? !t.prone && !t.exposed : !t.prone && !t.exposed && isOffGuard(e, a, t, !ranged);
-  noteStrike(e, a, t, hand);
-  if (!seesTarget(e, a, t)) return Degree.Failure;
-  const targetAc = t.ac + (ranged ? Math.max(coverBonus(e, a.at, t, true), swatProjectile(e, t)) : 0) - (penalized ? 2 : 0) - consumeKnowledgeDefPenalty(e, t) +
-    investigatorTargetAcMod(e, a, t, penalized || t.prone || t.exposed);
-
-  const degree = e.check(attackDie(e, a), mod, targetAc, t);
-  spendAim(a);
-  if (degree < Degree.Success) return degree;
-
-  const crit = degree === Degree.CriticalSuccess;
-  const hit = e.roll(sides, a.dice) + a.bonus + magusCascadeDamage(e, a, hand, penalized || t.prone || t.exposed) +
-    (a.heroic ? 1 : 0) + a.level('damageStatus') + clericExtraWeaponDamage(e, a, t, ranged);
-  damage(e, t, Math.max(1, hit) * (crit ? 2 : 1) + (crit ? magusCritical(e, a, t) : 0), !force, crit);
-  e.magus.hitThisTurn.add(t.id);
-  applyWeaponRiders(e, a, t, crit);
-  if (crit && !ranged) boilingBlood(e, a, t);
-  return degree;
+  const { sides = a.sides, map, unarmed = false, offGuard = false, hand = 'main', bonus = 0, force = false } = spec;
+  const profile = hand === 'off' && a.offhand ? offhandProfile(a) : unarmed || sides !== a.sides ? { ...mainProfile(a), sides, isAgile: unarmed || a.agile, weapon: undefined } : null;
+  return strike(e, t, 'Strike', { by: a, profile, penalty: attackPenalty(map, profile?.isAgile ?? a.agile), counts: 0, bonus, offGuard: offGuard || undefined, force }).degree;
 }
 
 /** The Strike of a Spellstrike. It uses the charge and counts as two attacks. */
@@ -884,11 +854,11 @@ function triggerBurningCascade(e: Encounter, a: Combatant): void {
 }
 
 function resolveArcaneFist(e: Encounter, a: Combatant, t: Combatant): void {
-  const degree = weaponStrike(e, a, t, { sides: ARCANE_FIST_DIE_SIDES, map: e.attacks, agile: true });
+  const degree = weaponStrike(e, a, t, { sides: ARCANE_FIST_DIE_SIDES, map: e.attacks, unarmed: true });
   e.attacks++;
   if (degree !== Degree.CriticalSuccess || e.level < BRAWLING_CRIT_SPEC_MIN_LEVEL || t.hp <= 0) return;
 
-  const classDc = chassisFor('Magus', e.level).classDc - a.shaken;
+  const classDc = a.classDc - a.shaken;
   const save = e.check(e.roll(20), t.save('fort'), classDc, t, 'fort', true);
   if (save <= Degree.Failure) {
     e.magus.slowedIds.add(t.id);
@@ -926,8 +896,7 @@ function resolveForceFang(e: Encounter, a: Combatant, t: Combatant): void {
 }
 
 function resolveDistractingSpellstrike(e: Encounter, a: Combatant, t: Combatant): void {
-  const perceptionDc = 10 + (t.monster?.perception ?? 0) - t.shaken;
-  const feint = e.check(e.roll(20), a.cha + e.level + 2 - a.shaken + magusCascadeDamage(e, a, 'main', false), perceptionDc);
+  const feint = e.check(e.roll(20), skillMod(e, a, 'Deception') + magusCascadeDamage(e, a, 'main', false), perceptionDc(t));
   if (feint === Degree.CriticalSuccess) t.exposed = true;
   resolveVariantSpellstrike(e, a, t, a.sides, feint >= Degree.Success, false);
 }
@@ -1059,7 +1028,7 @@ function resolveCascadingRay(e: Encounter, a: Combatant, t: Combatant, last: Spe
 function tryReactiveStrike(e: Encounter, trigger: Combatant, cause: 'move' | 'shoot'): boolean {
   ensureInit(e);
   const m = magusUnit(e);
-  if (!m || m.hp <= 0 || !m.reaction || !m.has('Reactive Strike') || !m.at.inReach(trigger.at, m.reach)) return false;
+  if (!m || m.hp <= 0 || !m.reaction || !m.has('Reactive Strike') || !m.at.inReach(trigger.at, m.meleeReach)) return false;
 
   if (!reacts(e, m, 'Reactive Strike', `${trigger.name} is about to ${cause} within reach.`)) return false;
   m.reaction = false;

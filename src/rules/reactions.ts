@@ -1,3 +1,4 @@
+import { reveal } from './stealth';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 
@@ -24,8 +25,13 @@ export class Question extends Error {
   constructor(readonly unit: Combatant, readonly reaction: string, readonly text: string) { super(`${unit.name}: ${reaction}?`); }
 }
 
-/** Whether a unit uses a reaction it is able to use. `matters` says whether it would change anything. */
+/** Whether a unit uses a reaction it is able to use. `matters` says whether it would change anything. A hidden hero who reacts is seen. */
 export function reacts(e: Encounter, unit: Combatant, reaction: string, text: string, matters = true): boolean {
+  const used = decides(e, unit, reaction, text, matters);
+  if (used) reveal(e, unit);
+  return used;
+}
+function decides(e: Encounter, unit: Combatant, reaction: string, text: string, matters: boolean): boolean {
   if (unit.hostile) return matters;
   const mode = e.modes.get(modeKey(unit.name, reaction)) ?? DEFAULT_MODE;
   if (mode === 'Always React') return true;
@@ -42,7 +48,9 @@ export function reacts(e: Encounter, unit: Combatant, reaction: string, text: st
 interface Reaction { name: string; text: string; has: (unit: Combatant) => boolean }
 
 const feat = (name: string, text: string, needs = name): Reaction => ({ name, text, has: unit => unit.has(needs) });
-const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'Raised shield: reduce the damage of a hit by its Hardness.', has: u => u.shieldMax > 0 || u.has('Emblazon Armament') };
+const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'Raised shield: reduce the damage of a hit by its Hardness.', has: u => (u.blocks && u.shieldMax > 0) || u.has('Emblazon Armament') };
+const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, distract the foe they act against.', has: () => true };
+const TEAMWORK: Reaction = { name: 'Tumbling Teamwork', text: 'Step to a better square after an ally tumbles through the foe beside you.', has: () => true };
 
 /** Every reaction each class can have. */
 const REACTIONS: Record<string, Reaction[]> = {
@@ -75,8 +83,18 @@ const REACTIONS: Record<string, Reaction[]> = {
     feat('Nimble Dodge', '+2 AC against an attack.'), feat('Nimble Roll', '+2 to a Reflex save.'), feat('Sidestep', 'Turn an attack that missed you onto another foe.'),
     feat('Opportune Backstab', 'Strike a foe in reach that an ally just hit.'), feat("You're Next", 'Demoralize a foe after felling one.'),
   ],
+  Kineticist: [
+    feat('Deflecting Wave', 'Resist acid, fire, bludgeoning or slashing damage from a foe.'), feat('Consume Power', 'Resist energy damage and power your next metal impulse.'),
+    feat('Calcifying Sand', 'Resist a close melee hit and slow the attacker, or turn it to stone. Ends your aura.'), feat('Volcanic Escape', 'Burn a foe in your aura that hit you and leap away. Ends your aura.'),
+    { ...SHIELD_BLOCK, has: u => u.has('Metal Carapace') || u.has('Hardwood Armor') },
+  ],
   Druid: [feat('Storm Retribution', 'Answer a critical hit with Tempest Surge, for a Focus Point.'), feat('Fiery Retort', 'Burn a foe that attacks you in melee. Once per minute.')],
 };
 
-/** The reactions a hero has. */
-export const reactionsOf = (unit: Combatant): Reaction[] => (REACTIONS[unit.name] ?? []).filter(r => r.has(unit));
+/** The reactions a hero has. An ally's feat can give one more. */
+export function reactionsOf(unit: Combatant, party: readonly Combatant[] = [unit]): Reaction[] {
+  if (unit.hostile) return [];
+  const own = (REACTIONS[unit.name] ?? []).filter(r => r.has(unit));
+  if (!own.some(r => r.name === SHIELD_BLOCK.name) && SHIELD_BLOCK.has(unit)) own.push(SHIELD_BLOCK);
+  return [...own, AID, ...(party.some(u => u !== unit && u.has(TEAMWORK.name)) ? [TEAMWORK] : [])];
+}

@@ -11,6 +11,7 @@ import { settleSave } from './saves';
 import { type Cast, spell, type SpellSpec } from './spec';
 import { type FreeSpell, performSpell, pushAway } from './spells';
 import type { EnemyAttack, Option } from './types';
+import { onStones } from './kineticist';
 import { reacts } from './reactions';
 
 const MAX_FOCUS = 3;
@@ -234,7 +235,7 @@ export function druidTurnStart(e: Encounter, unit: Combatant): void {
   if (d.shift && --d.shiftTurns <= 0) d.shift = null;
 }
 
-const ICY = new Set(['Howling Blizzard', 'Ice Storm', 'Snowdrift']);
+const ICY = new Set(['Howling Blizzard', 'Ice Storm', 'Snowdrift', 'Winter’s Clutch']);
 
 /** Whether a creature ignores difficult terrain, everywhere or only in some squares. */
 export function ignoresRough(unit: Combatant, e: Encounter): boolean | ((at: Square) => boolean) {
@@ -245,7 +246,7 @@ export function ignoresRough(unit: Combatant, e: Encounter): boolean | ((at: Squ
     return at => !e.board.rough.has(at) && !others.has(at);
   }
   if (unit.cascade && unit.has('Convergent Tides')) return at => e.board.water.has(at);
-  if (unit.name !== 'Druid') return false;
+  if (unit.name !== 'Druid') return onStones(e);
   const shore = inOrder(unit, 'Wave'), forest = unit.has('Forest Passage');
   if (!shore && !forest) return false;
   const vines = e.zones.filter(z => z.name === 'Entangling Flora').flatMap(z => z.squares);

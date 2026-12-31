@@ -6,10 +6,10 @@ import type { Square } from './grid';
 
 /** `None` spells need no roll: they buff, heal or change the ground. */
 export type SpellDefense = 'AutoHit' | 'SpellAttack' | 'Reflex' | 'Fortitude' | 'Will' | 'ReflexOrWill' | 'None';
-/** A `Patch` is a block of four squares. */
-export type SpellArea = 'Single' | 'TwoTargets' | 'Burst' | 'Cone' | 'Line' | 'Emanation' | 'Patch';
-/** Who a spell without an area can be aimed at. */
-export type SpellAim = 'foe' | 'ally' | 'self';
+/** A `Patch` is a block of four squares. A `Wall` is a straight line across the caster's view. */
+export type SpellArea = 'Single' | 'TwoTargets' | 'Burst' | 'Cone' | 'Line' | 'Emanation' | 'Patch' | 'Wall';
+/** Who a spell without an area can be aimed at. A `space` spell moves its caster to an open square. */
+export type SpellAim = 'foe' | 'ally' | 'self' | 'space';
 export type Tradition = 'arcane' | 'divine' | 'primal' | 'occult';
 
 /** One casting of a spell, as its special effects see it. */
@@ -61,7 +61,7 @@ export interface SpellSpec {
   readonly aim: SpellAim;
   /** Ranks per heightening step. */
   readonly step: number;
-  /** Flat damage on top of the dice, per rank above the base when it grows. */
+  /** Flat damage on top of the dice. */
   readonly flat: number;
   /** Creatures of a level above twice the spell's rank improve their save by one degree. */
   readonly incapacitation: boolean;
@@ -85,10 +85,36 @@ export interface SpellSpec {
   readonly sustainAims: boolean;
   /** How far from its last spot a Sustained spell can be aimed, or 0 for its full range. */
   readonly sustainFeet: number;
+  /** Sustaining moves the spell, so the next aim is measured from its new spot. */
+  readonly roams: boolean;
+  /** Keeps going on turns when it is not Sustained. */
+  readonly lingers: boolean;
+  /** Turns the spell can last, counting the one it is cast on. */
+  readonly turns: number;
   /** What changes with the actions spent. */
   readonly byCost: Readonly<Partial<Record<1 | 2 | 3, Partial<SpellSpec>>>> | null;
+  /** What changes with the rank of the slot. */
+  readonly byRank: ((rank: number) => Partial<SpellSpec>) | null;
+  /** The most creatures it affects, nearest first, or 0 for no limit. */
+  readonly most: number;
+  /** Must be aimed at an empty square. A wall also stops at creatures. */
+  readonly clear: boolean;
+  /** Circumstance bonus to AC that a spell attack ignores. */
+  readonly pierce: number;
+  /** The save whose DC a spell attack is rolled against, instead of AC. */
+  readonly against: 'fort' | 'reflex' | 'will' | null;
+  /** Changes one creature's save against the spell. */
+  readonly saveMod: ((e: Encounter, victim: Combatant) => number) | null;
+  /** Where a `space` spell can take its caster. */
+  readonly spaces: ((e: Encounter, caster: Combatant) => Square[]) | null;
   /** Whether a target is worth offering. */
   readonly fits: ((e: Encounter, caster: Combatant, target: Combatant) => boolean) | null;
+  /** Finds the squares to aim at, instead of the usual rules. Such a spell can be aimed at empty ground. */
+  readonly aims: ((e: Encounter, caster: Combatant, spec: SpellSpec) => Square[]) | null;
+  /** Finds the squares inside an area with an unusual shape. */
+  readonly squares: ((e: Encounter, caster: Combatant, spec: SpellSpec, at: Square) => Square[]) | null;
+  /** Finds the creatures affected, instead of the usual rules. */
+  readonly gather: ((e: Encounter, caster: Combatant, spec: SpellSpec, at: Square) => Combatant[]) | null;
 }
 
 type RequiredSpell = 'name' | 'baseRank' | 'rangeFeet' | 'area' | 'areaFeet' | 'defense' | 'dice' | 'sides';
@@ -99,11 +125,13 @@ export const spell = (spec: Pick<SpellSpec, RequiredSpell> & Partial<SpellSpec>)
   persistentFireDice: 0, persistentFireHeightenDice: 0, frightenedSuccess: 0, frightenedFailure: 0, frightenedCritFailure: 0,
   useWeaponDie: false, chromaticRay: false, knockback: false, exposeOnCritFail: false,
   traditions: [], kind: 'Other', extraKind: null, actions: 2, aim: 'foe', step: 1, flat: 0, incapacitation: false, selective: false,
-  traits: [], text: '', cantrip: false, focus: false, rider: null, after: null, effect: null, sustain: null, sustainAims: false, sustainFeet: 0, byCost: null, fits: null, ...spec,
+  traits: [], text: '', cantrip: false, focus: false, rider: null, after: null, effect: null, sustain: null, sustainAims: false, sustainFeet: 0, byCost: null, fits: null,
+  roams: false, lingers: false, turns: 10, byRank: null, most: 0, clear: false, pierce: 0, against: null, saveMod: null, spaces: null, aims: null, squares: null, gather: null, ...spec,
 });
 
 /** Action counts a spell can be cast with. */
 export const costsOf = (spec: SpellSpec): number[] => (spec.byCost ? Object.keys(spec.byCost).map(Number) : spec.variableActions ? [1, 2, 3] : [spec.actions]);
 
-/** A spell as cast with this many actions. */
-export const atCost = (spec: SpellSpec, cost: number): SpellSpec => (spec.byCost ? { ...spec, ...spec.byCost[cost as 1 | 2 | 3] } : spec);
+/** A spell as cast with this many actions from a slot of this rank. */
+export const atCost = (spec: SpellSpec, cost: number, rank: number): SpellSpec =>
+  (spec.byCost || spec.byRank ? { ...spec, ...spec.byCost?.[cost as 1 | 2 | 3], ...spec.byRank?.(rank) } : spec);

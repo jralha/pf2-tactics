@@ -1,5 +1,7 @@
 import catalogue from '../data/feats.json';
 import { chassisFor } from './chassis';
+import { GATE_BUILDS, gateErrors, gateFeatures, KINETICIST_SLOTS } from './gates';
+import { RANK_NAMES, type Ranks, suggestSkills, rankSkills, trainedPicks } from './skills';
 import { baseSubclass, defaultSubclass, HARMFUL, SUBCLASSES } from './subclasses';
 import { CLASS_NAMES, type FeatActionCost, type FeatEffectKind } from './types';
 
@@ -79,8 +81,9 @@ export const featsFor = (className: string, level: number) => FEATS.filter(f => 
 export const findFeat = (className: string, name: string) => FEATS.find(f => f.className === className && f.name === name);
 
 /** The levels at which a class has gained a class feat. */
-export function featSlots(className: string, level: number): number[] {
-  const early = ['Guardian', 'Investigator', 'Fighter', 'Rogue'].includes(className) ? [1] : [];
+export function featSlots(className: string, level: number, extra = 0): number[] {
+  if (className === 'Kineticist') return [...Array.from({ length: extra }, () => 1), ...KINETICIST_SLOTS.filter(slot => slot <= level)];
+  const early = [...(['Guardian', 'Investigator', 'Fighter', 'Rogue'].includes(className) ? [1] : []), ...Array.from({ length: extra }, () => 1)];
   const slots = [...early, 2, 4, 6, 8, 10].filter(slot => slot <= level);
   // Combat Flexibility: a Fighter can use one more feat of up to 8th level each day.
   if (className === 'Fighter' && level >= 9) slots.splice(slots.indexOf(8), 0, 8);
@@ -120,19 +123,26 @@ const SUGGESTED_FOR: Record<string, string[]> = {
   Stone: ['Reach Spell', 'Order Explorer (Storm)', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Harden Flesh'],
   Wave: ['Reach Spell', 'Widen Spell', 'Advanced Elemental Spell', 'Steady Spellcasting', 'Current Spell'],
   'Twofold Tine': ['Force Fang', 'Running Recharge', 'Reactive Strike', 'Capture Magic', 'Split Spellstrike'],
+  ...GATE_BUILDS,
 };
 
 /** A ready-made build that fills every slot at this level. */
 export const suggestedFeats = (className: string, level: number, subclass = defaultSubclass(className)) =>
   (SUGGESTED_FOR[subclass] ?? SUGGESTED[className]).slice(0, featSlots(className, level).length);
 
+/** Skill ranks a class has when the player has chosen none. */
+function usualRanks(className: string, level: number, subclass: string): Ranks {
+  const picks = trainedPicks(className, subclass, chassisFor(className, level, subclass).int);
+  return rankSkills(className, subclass, level, picks, suggestSkills(className, subclass, level, picks)).ranks;
+}
+
 /** Features and proficiencies that count towards feat prerequisites. */
-export function defaultFeatures(className: string, level: number, subclass = defaultSubclass(className)): string[] {
+export function defaultFeatures(className: string, level: number, subclass = defaultSubclass(className), ranks = usualRanks(className, level, subclass)): string[] {
   const features = [...chassisFor(className, level, subclass).features];
+  for (const [skill, rank] of Object.entries(ranks)) for (let r = 1; r <= rank; r++) features.push(`${RANK_NAMES[r]} in ${skill}`);
   switch (className) {
-    case 'Guardian': features.push('Trained in Athletics'); break;
     case 'Investigator':
-      features.push('Strategic Strike', 'Trained in Athletics');
+      features.push('Strategic Strike');
       if (level >= 7) features.push('Master in Perception');
       break;
     case 'Cleric':
@@ -143,21 +153,16 @@ export function defaultFeatures(className: string, level: number, subclass = def
       features.push(subclass.endsWith(HARMFUL) ? 'Harmful Font' : 'Healing Font', 'Holy or Unholy Trait', 'Deity With Simple or Unarmed Favored Weapon', "Trained in Deity's Favored Weapon");
       break;
     case 'Magus': features.push('Focus Pool', `${subclass} Hybrid Study`); break;
-    case 'Wizard': 
-      features.push('Focus Pool', 'Trained in Arcana');
-      if (level >= 3) features.push('Expert in Deception');
-      break;
+    case 'Wizard': features.push('Focus Pool'); break;
     case 'Fighter':
-      features.push('Trained in Athletics');
       if (level >= 7) features.push('Master in Perception');
       break;
     case 'Rogue':
-      features.push(`${subclass} racket`, 'Trained in Athletics', 'Trained in Deception', 'Trained in Intimidation', 'Trained in Stealth');
+      features.push(`${subclass} racket`);
       if (level >= 5) features.push('Sneak attack 2d6');
       if (level >= 7) features.push('Master in Perception');
-      if (level >= 2 && subclass === 'Ruffian') features.push('Expert in Intimidation');
       break;
-    case 'Druid': features.push(`${subclass} order`, 'Trained in Intimidation'); if (subclass === 'Storm') features.push('Tempest Surge'); break;
+    case 'Druid': features.push(`${subclass} order`); if (subclass === 'Storm') features.push('Tempest Surge'); break;
   }
   return features;
 }
@@ -180,7 +185,7 @@ function unmetPrerequisite(feat: Feat, level: number, otherFeats: string[], feat
 }
 
 /** Check a set of feat choices: real feats, no duplicates, enough slots, prerequisites met. */
-export function validateSelection(className: string, level: number, names: string[], subclass = defaultSubclass(className)): { valid: boolean; errors: string[] } {
+export function validateSelection(className: string, level: number, names: string[], subclass = defaultSubclass(className), ranks?: Ranks, extra = 0): { valid: boolean; errors: string[] } {
   if (!(CLASS_NAMES as readonly string[]).includes(className)) throw new Error(`Unknown class '${className}'.`);
   const errors: string[] = [];
   if (subclass !== defaultSubclass(className) && !SUBCLASSES[className]?.some(s => s.name === subclass))
@@ -192,15 +197,15 @@ export function validateSelection(className: string, level: number, names: strin
     else if (feats.includes(feat)) errors.push(`${name} is already selected.`);
     else feats.push(feat);
   }
-  const slots = featSlots(className, level);
+  const slots = featSlots(className, level, extra);
   // Give each feat the lowest slot that can hold it.
   const free = [...slots];
-  for (const feat of [...feats].sort((a, b) => a.level - b.level)) {
+  if (className !== 'Kineticist') for (const feat of [...feats].sort((a, b) => a.level - b.level)) {
     const slot = free.findIndex(s => s >= feat.level);
     if (slot < 0) { errors.push(`No class feat slot is left for ${feat.name}.`); break; }
     free.splice(slot, 1);
   }
-  const features = defaultFeatures(className, level, subclass);
+  const features = defaultFeatures(className, level, subclass, ranks);
   if (className === 'Druid') for (const { name } of feats) {
     // Joining another order counts as belonging to it.
     const order = name.match(/^Order Explorer \((.+)\)$/)?.[1];
@@ -208,10 +213,12 @@ export function validateSelection(className: string, level: number, names: strin
     if (order) features.push(`${order} order`);
     if (name === 'Order Magic (Storm)') features.push('Tempest Surge');
   }
+  if (className === 'Kineticist') features.push(...gateFeatures(subclass, names));
   for (const feat of feats) {
     const reason = unmetPrerequisite(feat, level, feats.filter(f => f !== feat).map(f => f.name), features);
     if (reason) errors.push(`${feat.name}: ${reason}`);
   }
+  if (className === 'Kineticist' && errors.length === 0) errors.push(...gateErrors(level, subclass, feats, extra, FEATS.filter(f => f.className === className && f.traits.includes('Impulse'))));
   return { valid: errors.length === 0, errors };
 }
 

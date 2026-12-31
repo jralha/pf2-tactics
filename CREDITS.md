@@ -44,7 +44,9 @@ Every source asset below is CC0 1.0 (public domain); licences were checked on 20
 | models/form_raptor.glb | Velociraptor | Quaternius | https://poly.pizza/m/cnlGH2UcDd | "CC0 1.0" on https://poly.pizza/m/cnlGH2UcDd | recoloured; six clips kept |
 | models/form_whirl.glb | Hywirl | Quaternius | https://poly.pizza/m/zjr7CmWGER | "CC0 1.0" on https://poly.pizza/m/zjr7CmWGER | recoloured; six clips kept |
 
-The `form_` files are the Druid's shapes. Some shapes share a file or reuse an enemy model with another tint; `src/data/models.json` lists which.
+The `form_` files are the shapes of the Druid and the Kineticist. The Kineticist uses the Magus model with another tint and empty hands. Some shapes share a file or reuse an enemy model with another tint; `src/data/models.json` lists which.
+
+The weapons and shields heroes hold, other than those a model already came with, are built in code (`src/view/weapons.ts`).
 
 ## Props
 
