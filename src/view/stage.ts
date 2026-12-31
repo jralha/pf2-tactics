@@ -37,7 +37,7 @@ export interface SceneOptions extends PictureOptions {
   palette: keyof typeof PALETTES;
   scenery: boolean;
   air: boolean;
-  /** Moving sky, water and lava. */
+  /** Moving sky and water. */
   motion: boolean;
   shake: number;
   /** Camera pitch in degrees. */

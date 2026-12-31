@@ -1,5 +1,5 @@
 import { AfflictionState, afflictionAct, afflictionOptions, afflictionTurnEnd, afflictionTurnStart, petrified, tryFocusGaze } from './afflictions';
-import { rosterFor } from './bestiary';
+import { type Difficulty, rosterFor } from './bestiary';
 import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree, resolveCheck, signed } from './checks';
 import { ClericState, clericAct, clericOnTurnEnd, clericOnTurnStart, clericOptions, clericSpeedPenalty } from './cleric';
@@ -15,12 +15,14 @@ import { evaluateFeats, validateSelection } from './feats';
 import { Grid, sq, type Square, type Travel } from './grid';
 import { GuardianState, guardianAct, guardianIsImmobilized, guardianMoves, guardianOnAfterMove, guardianOnTurnEnd, guardianOnTurnStart, guardianOptions } from './guardian';
 import { InvestigatorState, investigatorAct, investigatorAllySkillMod, investigatorBlocksStrike, investigatorEndTurnTick, investigatorOptions, investigatorStartTurn } from './investigator';
+import { deduce, type Defense, type Range, recall, recallTargets } from './knowledge';
 import { MagusState, magusAct, magusBeforeEnemyMove, magusBeforeEnemyRanged, magusEnterCascade, magusOnTurnEnd, magusOnTurnStart, magusOptions, magusRoundStart, magusSpeedBonus } from './magus';
-import { monsterSpecial } from './monsters';
+import { afterMonsterStrike, frozenTurnEnd, monsterSpecial, strikeLabel } from './monsters';
+import type { ReactionMode } from './reactions';
 import { Rng } from './rng';
 import { settleSave } from './saves';
 import { castSpell, detonate, findSpell, loseSpell, type PreparedEntry, shards, spellOptions, type Sustained, sustainEnd, validateSpells } from './spells';
-import { ActionLost, CLASS_NAMES, DEFAULT_PARTY, type EnemyAttack, type Option, PARTY_SIZE } from './types';
+import { ActionLost, CLASS_NAMES, DEFAULT_PARTY, type EncounterRoster, type EnemyAttack, type Option, PARTY_SIZE } from './types';
 import { defaultSubclass, HARMFUL, offhandFor, weaponFor } from './subclasses';
 import { WizardState, wizardAct, wizardAfterAction, wizardHasActiveShape, wizardOnBaseSpellshape, wizardOnTurnEnd, wizardOnTurnStart, wizardOptions } from './wizard';
 
@@ -37,10 +39,16 @@ export interface Build {
 export type Builds = Record<string, Build>;
 
 /** One accepted command. The round and actor let a replay detect a mismatch. */
-export interface Decision { round: number; actor: number; action: string; at: Square; targets: Square[] | null }
+export interface Decision {
+  round: number; actor: number; action: string; at: Square; targets: Square[] | null;
+  /** The player's answers about reactions, in the order they came up. */
+  answers?: boolean[];
+}
 
 export const PASS_COMMAND = 'End turn';
 export const AI_COMMAND = 'Enemy decision';
+/** Starts the command that sets a reaction mode, as "Mode: Hero:Reaction = Mode". */
+export const MODE_COMMAND = 'Mode: ';
 
 const HERO_STARTS = [sq(3, 5), sq(2, 6), sq(1, 5), sq(3, 3), sq(1, 3)];
 const SPELLSHAPES = ['Reach Spell', 'Widen Spell', 'Heroic Recovery', 'Quickened Casting', 'Snowdrift Spell', 'Current Spell', 'Thunderclap Spell', 'Healing Transformation',
@@ -53,6 +61,7 @@ export class Encounter {
   readonly level: number;
   readonly seed: bigint;
   readonly rng: Rng;
+  readonly roster: EncounterRoster;
   /** Initiative order, including downed combatants. */
   readonly order: Combatant[] = [];
   /** Index of the acting combatant in the initiative order. */
@@ -105,12 +114,25 @@ export class Encounter {
   /** Heroes who have had a once-only spell, as "Spell id". */
   readonly immune = new Set<string>();
   readonly afflictions = new AfflictionState();
+  /** How each hero decides on each reaction, by modeKey. */
+  readonly modes = new Map<string, ReactionMode>();
+  /** Whether a player is there to answer about reactions, and the answers for the current command. */
+  asking = false;
+  answers: boolean[] = [];
+  /** Kinds of creature whose AC and saves the party has learned. */
+  readonly known = new Set<string>();
+  /** What rolls have given away about the others. */
+  readonly clues = new Map<string, Partial<Record<Defense, Range>>>();
+  /** Recall Knowledge successes, as "Hero:Species", and the kinds a hero can learn no more about. */
+  readonly studies = new Map<string, number>();
+  readonly puzzled = new Set<string>();
 
   /** Build the heroes and the enemies for their level (1 to 10). */
-  constructor(level: number, seed: number | bigint, builds: Builds = {}, readonly party: readonly string[] = DEFAULT_PARTY) {
+  constructor(level: number, seed: number | bigint, builds: Builds = {}, readonly party: readonly string[] = DEFAULT_PARTY,
+    readonly difficulty: Difficulty = 'Moderate', readonly variant = 0) {
     if (party.length !== PARTY_SIZE || new Set(party).size !== PARTY_SIZE || party.some(name => !(CLASS_NAMES as readonly string[]).includes(name)))
       throw new Error(`A party is ${PARTY_SIZE} different classes.`);
-    const roster = rosterFor(level);
+    const roster = this.roster = rosterFor(level, difficulty, variant);
     this.level = level;
     this.seed = BigInt(seed);
     this.rng = Rng.forBattle(this.seed, level);
@@ -176,11 +198,40 @@ export class Encounter {
 
   roll(sides: number, count = 1): number { return this.rng.roll(sides, count); }
 
-  /** Resolve a d20 check and write it to the log. */
-  check(die: number, mod: number, dc: number): Degree {
-    const result = resolveCheck(die, mod, dc);
-    this.history.push(`d20 ${die} ${signed(mod)} = ${die + mod} vs ${dc} · ${Degree[result]}`);
+  /**
+   * Resolve a d20 check and write it to the log. `unit` and `stat` say whose AC or save the check uses,
+   * and `rolls` that the creature makes the check itself. While that creature is unknown, the log leaves
+   * the number out and the party learns what the result gives away.
+   */
+  check(die: number, mod: number, dc: number, unit?: Combatant, stat: Defense = 'ac', rolls = false): Degree {
+    const result = resolveCheck(die, mod, dc), secret = unit !== undefined && !this.knows(unit);
+    const roll = secret && rolls ? `d20 ${die}` : `d20 ${die} ${signed(mod)} = ${die + mod}`;
+    this.history.push(`${roll}${secret && !rolls ? '' : ` vs ${dc}`} · ${Degree[result]}`);
+    const seen = secret && deduce(die, mod, dc, unit.monster![stat], rolls);
+    if (seen) this.learn(unit, stat, seen);
     return result;
+  }
+
+  /** Narrow down a creature's AC or save. */
+  learn(unit: Combatant, stat: Defense, [low, high]: Range): void {
+    const { speciesName } = unit.monster!, known = this.clues.get(speciesName) ?? {}, [least, most] = known[stat] ?? [-Infinity, Infinity];
+    this.clues.set(speciesName, { ...known, [stat]: [Math.max(least, low), Math.min(most, high)] });
+  }
+
+  /** What the party knows of a creature's AC or save, as a range. */
+  estimate(unit: Combatant, stat: Defense): Range {
+    if (this.knows(unit)) return stat === 'ac' ? [unit.ac, unit.ac] : [unit[stat], unit[stat]];
+    return this.clues.get(unit.monster!.speciesName)?.[stat] ?? [-Infinity, Infinity];
+  }
+
+  /** Whether the party knows a creature's AC and saves. Knowledge covers every creature of its kind. */
+  knows(unit: Combatant): boolean { return !unit.monster || this.known.has(unit.monster.speciesName); }
+
+  /** Learn a creature's AC and saves. */
+  identify(unit: Combatant): void {
+    if (!unit.monster) return;
+    this.known.add(unit.monster.speciesName);
+    this.history.push(`Recall Knowledge · ${unit.monster.speciesName} AC ${unit.monster.ac}, Fortitude ${signed(unit.fort)}, Reflex ${signed(unit.reflex)}, Will ${signed(unit.will)}`);
   }
 
   /** Actions a spell costs with the current spellshape. */
@@ -193,6 +244,12 @@ export class Encounter {
     this.commands.push({ round: this.round, actor: this.active.id, action, at, targets: this.aims && [...this.aims] });
   }
 
+  /** Choose how a hero decides on a reaction from now on. */
+  setMode(key: string, mode: ReactionMode): void {
+    this.modes.set(key, mode);
+    this.record(`${MODE_COMMAND}${key} = ${mode}`, this.active.at);
+  }
+
   /** Advance to the next combatant able to act, handling recovery and durations. */
   endTurn(): void {
     if (this.result) return;
@@ -203,6 +260,8 @@ export class Encounter {
     wizardOnTurnEnd(this, this.active);
     investigatorEndTurnTick(this);
     afflictionTurnEnd(this, this.active);
+    if (this.result) return;
+    frozenTurnEnd(this, this.active);
     if (this.result) return;
     runHazards(this, this.active, 'end');
     if (this.result) return;
@@ -249,7 +308,6 @@ export class Encounter {
     rogueTurnStart(this, this.active);
     druidTurnStart(this, this.active);
     this.loseActions(this.active);
-    if (this.active.dazed) { this.actions = Math.max(0, this.actions - 1); this.active.dazed = false; }
     this.history.push(`Round ${this.round} · ${this.active.name}`);
     if (this.active.level('regeneration') > 0) this.active.hp = Math.min(this.active.maxHp, this.active.hp + this.active.level('regeneration'));
     runHazards(this, this.active, 'start');
@@ -273,7 +331,7 @@ export class Encounter {
     let slowed = unit.level('slowed');
     if (unit.level('sobbing') > 0) {
       this.history.push(`${unit.name} · Wave of Despair`);
-      if (settleSave(this, unit, 'will', this.check(this.roll(20), unit.save('will'), unit.level('sobbing'))) < Degree.Success) slowed = Math.max(slowed, 1);
+      if (settleSave(this, unit, 'will', this.check(this.roll(20), unit.save('will'), unit.level('sobbing'), unit, 'will', true)) < Degree.Success) slowed = Math.max(slowed, 1);
     }
     if (unit.level('quickened') > 0) this.extraAction = true;
     const lost = unit.level('paralyzed') > 0 ? 3 : Math.min(3, Math.max(stunned, slowed));
@@ -305,9 +363,10 @@ export class Encounter {
   /** Legal destinations for one Stride, or one Crawl while prone. */
   moves(): Map<Square, Travel> {
     const a = this.active;
-    if (a.level('immobilized') > 0 || a.level('grabbed') > 0) return new Map();
+    if (a.held) return new Map();
     const speed = a.prone ? 5 : this.speedOf(a);
-    const allies = new Set(this.order.filter(u => u.hostile === a.hostile && (!u.hostile || u.hp > 0)).map(u => u.at));
+    // Anyone can pass a downed hero, but nobody stops on one, who may get back up.
+    const allies = new Set(this.order.filter(u => (u.hostile === a.hostile && u.hp > 0) || (!u.hostile && u.hp <= 0)).map(u => u.at));
     const foes = new Set(this.order.filter(u => u.hostile !== a.hostile && u.hp > 0).map(u => u.at));
     return guardianMoves(this, a, speed, this.odd, allies, foes, ignoresRough(a, this));
   }
@@ -354,7 +413,7 @@ export class Encounter {
       yield { name: 'Step', cost: 1, targets: [...moves].filter(([cell, travel]) => travel.feet === 5 && !this.board.rough.has(cell)).map(([cell]) => cell) };
     const held = a.effects.filter(x => x.dc > 0 && (x.kind === 'grabbed' || x.kind === 'immobilized'));
     if (held.length > 0) yield { name: 'Escape', cost: 1, targets: [a.at] };
-    if (a.prone && !guardianIsImmobilized(this, a) && a.level('grabbed') === 0) yield { name: 'Stand', cost: 1, targets: [a.at] };
+    if (a.prone && !guardianIsImmobilized(this, a) && !a.held) yield { name: 'Stand', cost: 1, targets: [a.at] };
     if (a.form) {
       for (const s of a.form.strikes) yield { name: `${s.name} Strike`, cost: 1, targets: foes.filter(u => a.at.inReach(u.at, s.reach)).map(u => u.at) };
       yield* druidOptions(this);
@@ -376,6 +435,8 @@ export class Encounter {
     if (a.shield < 2 && a.shieldHp > Math.trunc(a.shieldMax / 2)) yield { name: 'Raise Shield', cost: 1, targets: [a.at] };
     yield { name: 'Demoralize', cost: 1, targets: foes.filter(u => !u.demoralizedBy.has(a.id) && a.at.feet(u.at) <= 30).map(u => u.at) };
     yield* maneuverOptions(this);
+    const strangers = recallTargets(this, a);
+    if (strangers.length > 0) yield { name: 'Recall Knowledge', cost: 1, targets: strangers };
     yield* fruitOptions(this);
     switch (a.name) {
       case 'Fighter': yield* fighterOptions(this); break;
@@ -384,9 +445,6 @@ export class Encounter {
       case 'Guardian':
         for (const option of guardianOptions(this)) if (option.cost <= this.actions) yield option;
         yield { name: 'Taunt', cost: 1, targets: inRange(a.build!.tauntRangeFeet) };
-        break;
-      case 'Investigator':
-        if (this.forecast === 0) yield { name: 'Devise a Stratagem', cost: 1, targets: inRange(100) };
         break;
       case 'Magus':
         for (const option of magusOptions(this)) if (option.cost <= this.actions) yield option;
@@ -521,6 +579,7 @@ export class Encounter {
 
   private resolveBasic(a: Combatant, t: Combatant, name: string): boolean {
     switch (name) {
+      case 'Recall Knowledge': recall(this, a, t); return true;
       case 'Take Cover': a.coverSquare = a.at; return true;
       case 'Leave Cover': a.coverSquare = null; return true;
       case 'Stand': a.prone = false; guardianOnAfterMove(this, a, a.at); return true;
@@ -531,15 +590,10 @@ export class Encounter {
         t.demoralizedBy.add(a.id);
         const die = this.roll(20);
         const mod = a.cha + this.level + 2 - a.shaken + investigatorAllySkillMod(this, a, t);
-        const degree = this.check(die, mod, 10 + t.save('will'));
+        const degree = this.check(die, mod, 10 + t.save('will'), t, 'will');
         frighten(this, t, degree - 1);
         return true;
       }
-      case 'Devise a Stratagem':
-        this.devised = t;
-        this.forecast = this.roll(20);
-        this.history.push(`Predicted d20 · ${this.forecast}`);
-        return true;
       case 'Recharge': a.charged = true; return true;
       case 'Arcane Cascade': magusEnterCascade(this, a); return true;
       case 'Heal': case 'Heal touch': this.resolveHeal(a, t, name === 'Heal'); return true;
@@ -566,7 +620,7 @@ export class Encounter {
     const targets = spellTargetsForArc(this, t, arc);
     const amount = this.roll(4, this.rank + 1);
     for (const victim of targets) {
-      const save = this.check(this.roll(20), victim.save(arc ? 'reflex' : 'fort'), a.spellDc);
+      const save = this.check(this.roll(20), victim.save(arc ? 'reflex' : 'fort'), a.spellDc, victim, arc ? 'reflex' : 'fort', true);
       damage(this, victim, adjust(this, victim, spellKind(name), basicSave(amount, save)), false, save === Degree.CriticalFailure);
     }
   }
@@ -607,7 +661,7 @@ export class Encounter {
     const tauntOrder = (u: Combatant) => (a.taunted && u.name === 'Guardian' ? 0 : 1);
     const heroes = this.order.filter(u => !u.hostile && u.hp > 0 && !petrified(this, u))
       .sort((x, y) => tauntOrder(x) - tauntOrder(y) || a.at.feet(x.at) - a.at.feet(y.at) || x.hp - y.hp);
-    const held = a.level('grabbed') > 0 || a.level('immobilized') > 0;
+    const { held } = a;
     if (a.prone && !held && !guardianIsImmobilized(this, a)) { this.act('Stand', a.at); return; }
     if (!a.taunted && tryFocusGaze(this, heroes)) return;
     if (monsterSpecial(this, heroes)) return;
@@ -616,8 +670,8 @@ export class Encounter {
       if (!strike) continue;
       this.actions -= strike.actionCost;
       if (strike.rangeIncrement > 0 && (magusBeforeEnemyRanged(this, a) || fighterBeforeEnemy(this, a, 'ranged'))) return;
-      this.history.push(`${a.name} · ${strike.name} → ${hero.name}`);
-      attack(this, hero, 'Strike', strike);
+      this.history.push(`${a.name} · ${strikeLabel(a, strike.name)} → ${hero.name}`);
+      afterMonsterStrike(this, a, hero, strike, attack(this, hero, 'Strike', strike));
       return;
     }
     const goal = heroes[0];
@@ -643,7 +697,7 @@ export class Encounter {
     if (a.level('fleeing') === 0) return false;
     const threats = this.order.filter(u => u.hostile !== a.hostile && u.hp > 0);
     const safety = (at: Square) => Math.min(...threats.map(u => u.at.feet(at)));
-    if (a.prone && !guardianIsImmobilized(this, a) && a.level('grabbed') === 0) { this.act('Stand', a.at); return true; }
+    if (a.prone && !guardianIsImmobilized(this, a) && !a.held) { this.act('Stand', a.at); return true; }
     const move = [...this.moves()].sort(([p, m], [q, n]) => safety(q) - safety(p) || m.feet - n.feet)[0];
     if (!move || safety(move[0]) <= safety(a.at)) this.endTurn();
     else this.act('Stride', move[0]);
@@ -654,7 +708,7 @@ export class Encounter {
     const accuracy = (s: EnemyAttack) => s.attackBonus + attackPenalty(this.attacks, s.isAgile);
     const power = (s: EnemyAttack) => s.dice * (s.sides + 1) + 2 * s.bonus;
     return a.monster!.attacks
-      .filter(s => s.actionCost <= this.actions && this.board.lineOfEffect(a.at, hero.at) &&
+      .filter(s => s.actionCost <= this.actions && !(a.gripLost && s === a.monster!.attacks[0]) && this.board.lineOfEffect(a.at, hero.at) &&
         (s.rangeIncrement > 0 ? a.at.feet(hero.at) <= s.rangeIncrement * 6 : a.at.inReach(hero.at, s.reach)))
       .sort((s, t) => Number(t.rangeIncrement === 0) - Number(s.rangeIncrement === 0) || accuracy(t) - accuracy(s) || power(t) - power(s))[0];
   }

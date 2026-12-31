@@ -82,8 +82,8 @@ export class Combatant {
   heroic = false;
   raisedSymbol = false;
   quickenedUsed = false;
-  dazed = false;
-  castDaze = false;
+  /** Let go of its two-handed weapon with one hand, so it can't Strike with it. */
+  gripLost = false;
   blinded = false;
   /** Rounds of dazzled left. */
   dazzled = 0;
@@ -158,6 +158,9 @@ export class Combatant {
   /** Off-guard to everyone, apart from being prone. */
   get exposed(): boolean { return this.open || this.effects.some(x => x.kind === 'offGuard' || x.kind === 'grabbed' || x.kind === 'paralyzed' || x.kind === 'blinded'); }
   set exposed(value: boolean) { this.open = value; }
+
+  /** Grabbed or immobilized, so unable to use move actions. */
+  get held(): boolean { return this.effects.some(x => x.kind === 'grabbed' || x.kind === 'immobilized'); }
 
   /** Status penalty that applies to every check and DC. */
   get shaken(): number { return Math.max(this.frightened, this.level('sickened')); }

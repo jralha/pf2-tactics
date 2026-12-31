@@ -2,7 +2,7 @@
 
 A turn-based tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small pixel-art diorama. For personal use.
 
-Pick five heroes from eight classes (Guardian, Investigator, Cleric, Magus, Wizard, Fighter, Rogue, Druid) and fight ten battles, one for each level from 1 to 10.
+Pick five heroes from eight classes (Guardian, Investigator, Cleric, Magus, Wizard, Fighter, Rogue, Druid) and fight at any level from 1 to 10. Each level has three difficulties (Moderate, Severe and Extreme) with three battles each, picked at random.
 
 ## Play
 
@@ -22,7 +22,19 @@ Double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22 or newer.
 | F, O | Full screen, options |
 | Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
 
-**Battles** picks the level and battlefield. **Party** chooses who fights, sets subclasses, class feats, prepared spells and cantrips, and shows each class up to level 20. **Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
+The game starts by asking who fights, then for the level, difficulty and battlefield. **Battles** and **Party** open those windows again. The party's feats window sets subclasses, class feats, prepared spells and cantrips, and shows each class up to level 20. **Reactions** says what each hero does when a reaction comes up, and can be set for each reaction:
+
+| Mode | Does |
+| --- | --- |
+| Always React | Uses it every time |
+| Smart React | Uses it when it would change something |
+| Smart Ask | Asks when it would change something (the default) |
+| Manual | Asks every time |
+| Don't React | Never uses it |
+
+A foe's AC and saves are hidden until a hero succeeds at Recall Knowledge about its kind. Until then the game narrows them down from the rolls you see: a miss that totals 24 shows the AC as over 24. Bonuses and penalties that applied to that roll are taken off first, so the range is about the foe's normal AC.
+
+**Log** lists every roll and exports a replay. **Options** has graphics presets and settings, menu size, sound and the controls; changes show on the board at once.
 
 ## Rules
 
@@ -32,7 +44,7 @@ Rules follow Archives of Nethys: three actions, multiple attack penalty, degrees
 
 A free, unofficial fan game. PF2 Tactics uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo's Community Use Policy (paizo.com/licenses/communityuse). It is not published, endorsed, or specifically approved by Paizo. It must stay free to play.
 
-Most rules are used under the ORC License. The monsters and a few feats, spells and druid orders come from older books and are used under the Open Game License instead. **Legal and credits**, on the title screen and in Options, has both notices in full. Its text is in `src/view/legal.ts` and `src/data/legal.json`. When adding rules from a new book, add that book there; `tests/legal.test.ts` fails if a feat's book is missing.
+Most rules are used under the ORC License. Three monsters (Owlbear, Hill Giant and Salamander) and a few feats, spells and druid orders have no newer version, so they come from older books under the Open Game License. **Legal and credits**, on the title screen and in Options, has both notices in full. Its text is in `src/view/legal.ts` and `src/data/legal.json`. When adding rules from a new book, add that book there; `tests/legal.test.ts` fails if a feat's book is missing.
 
 ## Develop
 
@@ -43,9 +55,9 @@ npm test           # rules, class numbers, random battles, replays
 npm run build
 ```
 
-- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` lists the spells, and each class has its own file.
+- `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` lists the spells, and each class has its own file. `reactions.ts` decides or asks about reactions, and `knowledge.ts` handles what the party knows about a foe.
 - `src/view/`: the board, units, effects, sound and windows.
-- `src/data/`: feats, encounters, maps, and lists of models and sounds.
+- `src/data/`: feats, monsters (`bestiary.json`), encounters (`encounters.json`), maps, and lists of models and sounds.
 - `public/assets/`: art and sound, all CC0. Sources are in [CREDITS.md](CREDITS.md).
 
 `?seed=5` fixes the dice and `?skip` skips the title screen.

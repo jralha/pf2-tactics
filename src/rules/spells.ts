@@ -26,11 +26,11 @@ const CANTRIPS_PREPARED = 5;
 /** Spells each class prepares unless the player chooses others, by rank. Slots are filled by cycling through the list. */
 const PREPARATIONS: Record<string, string[][]> = {
   Wizard: [[], ['Force Barrage', 'Breathe Fire', 'Thunderstrike'], ['Noise Blast', 'Blazing Bolt', 'Vomit Swarm'],
-    ['Fireball', 'Lightning Bolt', 'Force Barrage'], ['Vision of Death', 'Fireball', 'Chromatic Ray'], ['Cone of Cold', 'Force Barrage', 'Impaling Spike']],
+    ['Fireball', 'Lightning Bolt', 'Force Barrage'], ['Vision of Death', 'Fireball', 'Chromatic Ray'], ['Howling Blizzard', 'Force Barrage', 'Impaling Spike']],
   Cleric: [[], ['Concordant Choir', 'Fear', 'Harm'], ['Noise Blast', 'Inner Radiance Torrent', 'Sudden Blight'],
     ['Holy Light', 'Crisis of Faith', 'Agonizing Despair'], ['Divine Wrath', 'Painful Vibrations', 'Holy Light'], ['Divine Immolation', 'Shadow Blast', 'Rip the Spirit']],
   Magus: [[], ['Force Barrage', 'Hydraulic Push'], ['Blazing Bolt', 'Breathe Fire'],
-    ['Lightning Bolt', 'Force Barrage'], ['Weapon Storm', 'Fireball'], ['Cone of Cold', 'Force Barrage']],
+    ['Lightning Bolt', 'Force Barrage'], ['Weapon Storm', 'Fireball'], ['Howling Blizzard', 'Force Barrage']],
   Druid: [[], ['Heal', 'Pummeling Rubble', 'Thunderstrike'], ['Acid Grip', 'Heal', 'Entangling Flora'],
     ['Fireball', 'Slow', 'Heal'], ['Hydraulic Torrent', 'Heal', 'Ice Storm'], ['Howling Blizzard', 'Lightning Storm', 'Heal']],
 };
@@ -362,14 +362,14 @@ function areaSquares(e: Encounter, caster: Combatant, spec: SpellSpec, at: Squar
   }
 }
 
-function inCone(origin: Square, aim: Square, candidate: Square, feet: number): boolean {
+export function inCone(origin: Square, aim: Square, candidate: Square, feet: number): boolean {
   if (candidate === origin || origin.feet(candidate) > feet) return false;
   const dx = aim.x - origin.x, dy = aim.y - origin.y, cx = candidate.x - origin.x, cy = candidate.y - origin.y;
   const dot = dx * cx + dy * cy;
   return dot > 0 && dot >= Math.abs(dx * cy - dy * cx);
 }
 
-function inLine(origin: Square, aim: Square, candidate: Square, feet: number): boolean {
+export function inLine(origin: Square, aim: Square, candidate: Square, feet: number): boolean {
   if (candidate === origin || origin.feet(candidate) > feet) return false;
   const dx = aim.x - origin.x, dy = aim.y - origin.y, cx = candidate.x - origin.x, cy = candidate.y - origin.y;
   const cross = dx * cy - dy * cx;
@@ -420,7 +420,7 @@ function resolveSpellAttacks(c: Cast): void {
     cure(caster, 'guided');
     const cover = Math.max(0, coverBonus(e, caster.at, victim, true) - victim.shield);
     const open = !victim.prone && !victim.exposed && isOffGuard(e, caster, victim, false) ? 2 : 0;
-    const degree = e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover - open);
+    const degree = e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover - open, victim);
     if (degree >= Degree.Success) {
       const crit = degree === Degree.CriticalSuccess;
       const scale = (n: number) => n * (crit ? 2 : 1);
@@ -464,8 +464,9 @@ function resolveSaveSpell(c: Cast): void {
     if (victim.hp <= 0) continue;
     const which = saveFor(spec, victim);
     let mod = victim.save(which);
+    if (caster.name === 'Druid') mod += Math.max(0, (victim.ability('Primal Saves')?.bonus ?? 0) - victim.level('saveStatus'));
     if (spec.defense === 'Reflex' && area) mod += coverBonus(e, spec.area === 'Burst' ? at : caster.at, victim, true, true);
-    let save = settleSave(e, victim, which, e.check(e.roll(20), mod + wizardTargetSaveMod(e, caster, victim), dc), spec.frightenedFailure > 0);
+    let save = settleSave(e, victim, which, e.check(e.roll(20), mod + wizardTargetSaveMod(e, caster, victim), dc, victim, which, true), spec.frightenedFailure > 0);
     if (spec.incapacitation && save < Degree.CriticalSuccess && (victim.monster?.level ?? e.level) > 2 * rank) {
       save++;
       e.history.push(`${victim.name} · Too powerful for ${spec.name} · ${Degree[save]}`);
@@ -587,7 +588,7 @@ function popBlister(e: Encounter, a: Combatant, at: Square): boolean {
   const cone = e.board.cells().filter(c => c.feet(at) === 5).map(caught).sort((p, q) => worth(q) - worth(p))[0] ?? [];
   const amount = e.roll(6, 7);
   for (const u of [target, ...cone]) {
-    const save = settleSave(e, u, 'fort', e.check(e.roll(20), u.save('fort'), a.spellDc));
+    const save = settleSave(e, u, 'fort', e.check(e.roll(20), u.save('fort'), a.spellDc, u, 'fort', true));
     damage(e, u, adjust(e, u, 'Acid', basicSave(amount, save)), false, save === Degree.CriticalFailure);
   }
   return true;

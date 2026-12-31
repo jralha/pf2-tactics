@@ -11,6 +11,7 @@ import { settleSave } from './saves';
 import { type Cast, spell, type SpellSpec } from './spec';
 import { type FreeSpell, performSpell, pushAway } from './spells';
 import type { EnemyAttack, Option } from './types';
+import { reacts } from './reactions';
 
 const MAX_FOCUS = 3;
 /** The Druid's focus pool, shape and once-a-day abilities. */
@@ -55,7 +56,7 @@ export const ORDER_SPELLS: SpellSpec[] = [
     effect: ({ e, caster, at, up }) => layZone(e, { name: 'Wildfire', squares: ground(e, at, 10), owner: caster.id, turns: 10, rank: 1 + up, dc: caster.spellDc, center: at, radius: 10,
       hazard: (battle, unit, zone) => {
         battle.history.push(`Wildfire · ${unit.name}`);
-        if (settleSave(battle, unit, 'reflex', battle.check(battle.roll(20), unit.save('reflex'), zone.dc)) >= Success || unit.fireDice > 0) return;
+        if (settleSave(battle, unit, 'reflex', battle.check(battle.roll(20), unit.save('reflex'), zone.dc, unit, 'reflex', true)) >= Success || unit.fireDice > 0) return;
         ignite(battle, unit, { kind: 'Fire', dice: zone.rank, sides: 1, flat: 0 });
       } }),
     sustain: ({ e, caster }) => {
@@ -233,9 +234,16 @@ export function druidTurnStart(e: Encounter, unit: Combatant): void {
   if (d.shift && --d.shiftTurns <= 0) d.shift = null;
 }
 
-/** Whether a hero ignores difficult terrain, everywhere or only in some squares. */
+const ICY = new Set(['Howling Blizzard', 'Ice Storm', 'Snowdrift']);
+
+/** Whether a creature ignores difficult terrain, everywhere or only in some squares. */
 export function ignoresRough(unit: Combatant, e: Encounter): boolean | ((at: Square) => boolean) {
   if (unit.form?.flying || unit.level('flying') > 0 || unit.has('Light Step')) return true;
+  // Ice Stride: a frost giant walks over ice and snow freely.
+  if (unit.ability('Ice Stride')) {
+    const others = new Set(e.zones.filter(z => z.rough > 0 && !ICY.has(z.name)).flatMap(z => z.squares));
+    return at => !e.board.rough.has(at) && !others.has(at);
+  }
   if (unit.cascade && unit.has('Convergent Tides')) return at => e.board.water.has(at);
   if (unit.name !== 'Druid') return false;
   const shore = inOrder(unit, 'Wave'), forest = unit.has('Forest Passage');
@@ -381,7 +389,8 @@ export function druidThunderclap(e: Encounter, caster: Combatant, spec: SpellSpe
 export function druidOnStruck(e: Encounter, a: Combatant, t: Combatant, melee: boolean, degree: Degree): void {
   if (t.name !== 'Druid' || !melee || !a.hostile || a !== e.active || t.hp <= 0 || !t.reaction || a.hp <= 0 || a.at.feet(t.at) > 5) return;
   const surge = orderSpells(t).includes('Tempest Surge');
-  if (degree === CriticalSuccess && t.has('Storm Retribution') && surge && !t.form && e.druid.focus > 0) {
+  if (degree === CriticalSuccess && t.has('Storm Retribution') && surge && !t.form && e.druid.focus > 0 &&
+    reacts(e, t, 'Storm Retribution', `${a.name} critically hit you. Casts Tempest Surge on it for a Focus Point.`)) {
     t.reaction = false;
     e.druid.focus--;
     e.history.push(`${t.name} · Storm Retribution → ${a.name}`);
@@ -389,7 +398,8 @@ export function druidOnStruck(e: Encounter, a: Combatant, t: Combatant, melee: b
       TEMPEST_SURGE.rider!(c, victim, save);
       if (save <= Failure) pushAway(e, t.at, victim, save === CriticalFailure ? 2 : 1);
     } }, e.rank, 2, a.at);
-  } else if (t.has('Fiery Retort') && (e.druid.retortRound === 0 || e.round - e.druid.retortRound >= 10)) {
+  } else if (t.has('Fiery Retort') && (e.druid.retortRound === 0 || e.round - e.druid.retortRound >= 10) &&
+    reacts(e, t, 'Fiery Retort', `${a.name} attacked you in melee. Deals ${e.level} fire damage to it.`)) {
     t.reaction = false;
     e.druid.retortRound = e.round;
     e.history.push(`${t.name} · Fiery Retort → ${a.name}`);

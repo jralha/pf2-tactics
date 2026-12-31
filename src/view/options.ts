@@ -104,7 +104,7 @@ export function openOptions(settings: Settings, onChange: () => void): void {
         choice('Shadow detail', 'shadowSize', [['Low', 1024], ['Medium', 2048], ['High', 4096]]),
         share('Glow', 'glow'), share('Dark corners', 'vignette')),
       group('Scene',
-        toggle('Scenery around the board', 'scenery'), toggle('Weather and drifting motes', 'air'), toggle('Moving sky, water and lava', 'motion'),
+        toggle('Scenery around the board', 'scenery'), toggle('Weather and drifting motes', 'air'), toggle('Moving sky and water', 'motion'),
         choice('Spell particles', 'particles', [['Few', 0.4], ['Normal', 1], ['Many', 1.7]]),
         share('Screen shake', 'shake'), slider('Camera angle', 'pitch', 22, 55, 1, value => `${value}°`)),
       group('Performance',

@@ -6,18 +6,17 @@ import { loadGltf, pixelTexture, propSpec, terrainVariants, toon } from './asset
 const STEP = 0.5;
 const FLOOR = -1.1;
 const FALLBACK: Record<string, string> = {
-  grass: '#6f9a4a', moss: '#58784a', 'tall-grass': '#89a552', thorns: '#5b6b3c', dirt: '#8a6545', 'packed-dirt': '#a17e58', sand: '#d3b983',
-  stone: '#8d8a86', flagstone: '#a39a88', marble: '#d6cfc2', shrine: '#b7a676', basalt: '#4b4a55', ash: '#77706c', lava: '#e0672b',
-  crystal: '#8c7fc4', snow: '#e6ebef', 'frozen-stone': '#a5b4c2', ice: '#a9d3e2', 'shallow-water': '#5a9fb0', miasma: '#7c5c86',
-  'updraft-vent': '#9fc0bb', ceramic: '#c9b7a4', brass: '#b58b45', 'charged-plating': '#6aa0a8',
+  grass: '#6f9a4a', moss: '#58784a', thorns: '#5b6b3c', dirt: '#8a6545', 'packed-dirt': '#a17e58', sand: '#d3b983',
+  stone: '#8d8a86', flagstone: '#a39a88', marble: '#d6cfc2', basalt: '#4b4a55', ash: '#77706c',
+  snow: '#e6ebef', 'frozen-stone': '#a5b4c2', 'shallow-water': '#5a9fb0',
+  ceramic: '#c9b7a4', brass: '#b58b45',
 };
 /** What shows below the first step of a cliff. */
 const UNDERLAY: Record<string, string> = {
-  grass: 'dirt', moss: 'stone', 'tall-grass': 'dirt', thorns: 'dirt', 'packed-dirt': 'dirt', snow: 'frozen-stone',
-  sand: 'packed-dirt', 'shallow-water': 'stone', lava: 'basalt', shrine: 'stone', miasma: 'stone', 'updraft-vent': 'stone', ice: 'frozen-stone',
+  grass: 'dirt', moss: 'stone', thorns: 'dirt', 'packed-dirt': 'dirt', snow: 'frozen-stone',
+  sand: 'packed-dirt', 'shallow-water': 'stone',
 };
-const LIQUIDS = new Set(['shallow-water', 'lava', 'miasma']);
-const GLOW: Record<string, number> = { lava: 0.75, crystal: 0.18, miasma: 0.2, 'charged-plating': 0.2 };
+const WATER = 'shallow-water';
 
 /** Heights at a tile's corners: north-west, north-east, south-east, south-west. */
 type Corners = [number, number, number, number];
@@ -55,7 +54,7 @@ export class Terrain {
     ];
   }
 
-  /** Move water, lava and mist in slow steps. */
+  /** Move water in slow steps. */
   update(time: number): void {
     const step = Math.floor(time * 6) / 64;
     for (const texture of this.liquids) texture.offset.set(step * 0.5, step);
@@ -117,9 +116,8 @@ export class Terrain {
     const options: THREE.MeshToonMaterialParameters = {};
     if (variants.length > 0) {
       let map = pixelTexture(variants[Number(hash) % variants.length]);
-      if (part === 'top' && LIQUIDS.has(material)) { map = map.clone(); this.liquids.push(map); }
+      if (part === 'top' && material === WATER) { map = map.clone(); this.liquids.push(map); }
       options.map = map;
-      if (GLOW[material] && part === 'top') Object.assign(options, { emissive: '#ffffff', emissiveMap: map, emissiveIntensity: GLOW[material] });
     } else options.color = FALLBACK[material] ?? '#888888';
     const mesh = new THREE.Mesh(geometry, toon(options));
     mesh.receiveShadow = true;
@@ -149,7 +147,7 @@ export class Terrain {
 function cornersOf(cell: MapCell): Corners {
   const high = (cell.height - 1) * STEP;
   if (!cell.slope) {
-    const top = cell.material === 'shallow-water' || cell.material === 'lava' ? high - 0.09 : high;
+    const top = cell.material === WATER ? high - 0.09 : high;
     return [top, top, top, top];
   }
   const low = high - cell.slope.rise * STEP;

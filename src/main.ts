@@ -1,11 +1,13 @@
 import { afflictionStatus } from './rules/afflictions';
-import { rosterFor } from './rules/bestiary';
+import { DIFFICULTIES, type Difficulty, MAX_LEVEL, rostersFor } from './rules/bestiary';
 import { Degree } from './rules/checks';
 import type { Combatant } from './rules/combatant';
 import { coverBonus } from './rules/combat';
 import { type Builds, Encounter } from './rules/encounter';
-import { type Forecast, forecast } from './rules/forecast';
+import { cloneBattle, type Forecast, forecast } from './rules/forecast';
 import { type BattleMap, type Square } from './rules/grid';
+import { describeRange } from './rules/knowledge';
+import { DEFAULT_MODE, Question, type ReactionMode } from './rules/reactions';
 import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
 import { type ClassName, type Option } from './rules/types';
@@ -16,7 +18,7 @@ import { h } from './view/dom';
 import { Effects } from './view/effects';
 import { ActionMenu } from './view/menu';
 import { DEFAULTS, openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
-import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openSetup, openSlots, openUnit, partyBuilds, partyOf } from './view/sheets';
+import { closeDialog, dialogOpen, lineClass, lineText, openLog, openParty, openPick, openReactions, openSetup, openSlots, openUnit, partyBuilds, partyOf } from './view/sheets';
 import { Stage } from './view/stage';
 import { portrait, speciesOf, UnitView } from './view/units';
 
@@ -25,22 +27,36 @@ const HOME_MAPS = ['thassilonian-ruins', 'thassilonian-ruins', 'verduran-forest'
 const SAVE_KEY = 'pf2-tactics';
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-interface Save { level: number; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; party: string[]; settings: Settings }
+interface Save {
+  level: number; difficulty: Difficulty; map: string; builds: Builds; /** Classes with hand-picked feats; the rest follow the suggestions. */ custom: string[]; party: string[]; settings: Settings;
+  /** How each hero uses each reaction, by modeKey. */
+  reactions: Record<string, ReactionMode>;
+}
 
 function loadSave(): Save {
-  const fresh: Save = { level: 1, map: HOME_MAPS[0], builds: {}, custom: [], party: partyOf(), settings: readSettings() };
+  const fresh: Save = { level: 1, difficulty: 'Moderate', map: HOME_MAPS[0], builds: {}, custom: [], party: partyOf(), settings: readSettings(), reactions: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY) ?? '{}') as Partial<Save>;
+    // Howling Blizzard replaced Cone of Cold.
+    for (const build of Object.values(saved.builds ?? {}))
+      for (const [rank, names] of Object.entries(build?.spells ?? {})) build!.spells![rank] = names.map(name => (name === 'Cone of Cold' ? 'Howling Blizzard' : name));
     const save = { ...fresh, ...saved, party: partyOf(saved.party), settings: readSettings(saved.settings as unknown as Record<string, unknown>) };
+    if (!DIFFICULTIES.includes(save.difficulty)) save.difficulty = fresh.difficulty;
     if (!MAPS.some(map => map.name === save.map)) save.map = HOME_MAPS[save.level - 1];
     return save;
   } catch { return fresh; }
 }
 
-/** A map fits when no starting square is a wall. */
-function mapsFor(level: number): string[] {
-  const starts = new Set(new Encounter(level, 1).order.map(u => u.at));
+/** A map fits when no starting square of any of the encounters is a wall. */
+function mapsFor(level: number, difficulty: Difficulty): string[] {
+  const starts = new Set(rostersFor(level, difficulty).flatMap((_, i) => new Encounter(level, 1, {}, undefined, difficulty, i).order.map(u => u.at)));
   return MAPS.filter(map => !map.cells.some(c => c.obstacle && [...starts].some(s => s.x === c.x && s.y === c.y))).map(map => map.name);
+}
+
+/** The level's own battlefield, or the first that fits. */
+function defaultMap(level: number, difficulty: Difficulty): string {
+  const fits = mapsFor(level, difficulty), home = HOME_MAPS[level - 1];
+  return fits.includes(home) ? home : fits[0];
 }
 
 class Game {
@@ -61,6 +77,9 @@ class Game {
   private pending: Square[] = [];
   private hovered: Square | null = null;
   private busy = false;
+  /** The battle as it was before the command that is waiting for an answer about a reaction. */
+  private before: Encounter | null = null;
+  private answer: ((react: boolean) => void) | null = null;
   /** Bumped by each new battle, so playback of an abandoned one stops. */
   private run = 0;
 
@@ -82,9 +101,9 @@ class Game {
       this.effects.update(delta, this.director.speed);
       this.stage.update(delta, now / 1000);
     };
-    this.start(this.save.level, this.save.map);
+    this.start(this.save.level, this.save.difficulty, this.save.map);
     requestAnimationFrame(frame);
-    if (!new URLSearchParams(location.search).has('skip')) this.showSetup(true);
+    if (!new URLSearchParams(location.search).has('skip')) this.showPick(true);
   }
 
   private store(): void { try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.save)); } catch { /* Private windows may refuse storage. */ } }
@@ -107,18 +126,21 @@ class Game {
   /** Keep the board clear of the action bar. */
   private fit(): void { this.stage.setCovered(window.innerHeight - $('command').getBoundingClientRect().top); }
 
-  /** Begin a battle with the saved builds. */
-  start(level: number, mapName: string): void {
+  /** Begin a battle with the saved builds. Without a variant, one of the encounters is picked at random. */
+  start(level: number, difficulty: Difficulty, mapName: string, variant = Math.floor(Math.random() * rostersFor(level, difficulty).length)): void {
     const query = new URLSearchParams(location.search).get('seed');
     const seed = query ? BigInt(query) : BigInt(Math.floor(Math.random() * Number.MAX_SAFE_INTEGER));
-    Object.assign(this.save, { level, map: mapName });
+    Object.assign(this.save, { level, difficulty, map: mapName });
     this.store();
     this.run++;
+    this.before = this.answer = null;
+    $('prompt').hidden = true;
     const builds = partyBuilds(level, this.save.builds, this.save.custom), open = openSlots(level, builds, this.save.party);
     const button = $('tools').children[1] as HTMLElement;
     button.textContent = open > 0 ? `Party +${open}` : 'Party';
     button.title = open > 0 ? `${open} ${open === 1 ? 'feat' : 'feats'} left to choose` : '';
-    this.battle = new Encounter(level, seed, builds, this.save.party);
+    this.battle = new Encounter(level, seed, builds, this.save.party, difficulty, variant);
+    this.battle.asking = true;
     const map = MAPS.find(m => m.name === mapName)!;
     this.battle.board.loadTerrain(map);
     this.stage.load(map);
@@ -141,19 +163,69 @@ class Game {
 
   // --- Turns -------------------------------------------------------------
 
-  private async perform(change: () => boolean | void, aim: Square | null = null): Promise<void> {
+  /**
+   * Run a command and play it out. When it stops to ask about a reaction, it starts over from a copy of the
+   * battle with the answer. The dice repeat, so only what follows the answer is new.
+   */
+  private async perform(command: (battle: Encounter) => boolean | void, aim: Square | null = null): Promise<void> {
     if (this.busy) return;
-    const { run, battle } = this;
-    const from = battle.history.length;
-    if (change() === false) return;
-    this.busy = true;
-    this.clearTargets();
-    this.drawCommand();
-    await this.director.play(battle, from, aim, line => { if (run === this.run) this.addFeed(line); });
-    if (run !== this.run) return;
+    this.applyModes();
+    const { run } = this, before = cloneBattle(this.battle), answers: boolean[] = [];
+    let shown = this.battle.history.length;
+    for (;;) {
+      const resumed = answers.length > 0;
+      let question: Question | null = null;
+      this.battle.answers = [...answers];
+      try {
+        if (command(this.battle) === false) return;
+      } catch (error) {
+        if (!(error instanceof Question)) throw error;
+        question = error;
+      }
+      this.busy = true;
+      if (!resumed) this.clearTargets();
+      this.drawCommand();
+      await this.director.play(this.battle, shown, aim, line => { if (run === this.run) this.addFeed(line); }, resumed);
+      if (run !== this.run) return;
+      if (!question) break;
+      shown = this.battle.history.length;
+      this.before = before;
+      answers.push(await this.ask(question));
+      if (run !== this.run) return;
+      this.before = null;
+      this.battle = cloneBattle(before);
+      for (const unit of this.battle.order) this.views.get(unit.id)!.unit = unit;
+    }
     this.busy = false;
     this.refresh();
     await this.enemyTurns();
+  }
+
+  /** Bring the battle in line with the chosen reaction modes. */
+  private applyModes(): void {
+    for (const [key, mode] of Object.entries(this.save.reactions))
+      if ((this.battle.modes.get(key) ?? DEFAULT_MODE) !== mode) this.battle.setMode(key, mode);
+  }
+
+  /** Ask whether a hero reacts. */
+  private ask({ unit, reaction, text }: Question): Promise<boolean> {
+    const prompt = $('prompt');
+    this.audio.play('ui-click', 0.6);
+    this.stage.highlight('pick', [unit.at]);
+    this.setHint(' ');
+    return new Promise(resolve => {
+      this.answer = react => {
+        this.answer = null;
+        prompt.hidden = true;
+        this.stage.highlight('pick', []);
+        resolve(react);
+      };
+      const button = (label: string, key: string, react: boolean) => h('button', { className: react ? 'primary' : '', onClick: () => this.answer?.(react) }, label, h('kbd', {}, key));
+      prompt.replaceChildren(this.picture(speciesOf(unit)),
+        h('div', { className: 'prompt-text' }, h('strong', {}, `${unit.name}: ${reaction}?`), h('p', {}, text)),
+        h('div', { className: 'prompt-actions' }, button('React', 'Enter', true), button('Skip', 'Esc', false)));
+      prompt.hidden = false;
+    });
   }
 
   private async enemyTurns(): Promise<void> {
@@ -161,12 +233,12 @@ class Game {
     if (battle.result || !battle.active.hostile) return;
     await this.director.wait(0.4);
     while (dialogOpen()) await new Promise(resolve => setTimeout(resolve, 150));
-    if (run === this.run && !this.busy && battle.active.hostile && !battle.result) await this.perform(() => battle.enemyStep());
+    if (run === this.run && !this.busy && battle.active.hostile && !battle.result) await this.perform(b => b.enemyStep());
   }
 
   private endTurn(): void {
     if (this.busy || this.battle.active.hostile || this.battle.result) return;
-    void this.perform(() => this.battle.endTurn());
+    void this.perform(b => b.endTurn());
   }
 
   // --- Choosing and aiming ------------------------------------------------
@@ -175,7 +247,7 @@ class Game {
     if (this.busy) return;
     const { active } = this.battle;
     this.audio.play('ui-click', 0.6);
-    if (option.targets.length === 1 && option.targets[0] === active.at) { void this.perform(() => this.battle.act(option.name, active.at)); return; }
+    if (option.targets.length === 1 && option.targets[0] === active.at) { void this.perform(b => b.act(option.name, active.at)); return; }
     this.chosen = option;
     this.pending = [];
     this.showTargets();
@@ -241,7 +313,7 @@ class Game {
       if (quick.name === 'Strike') { this.showTargets(); this.drawCommand(); this.hover(cell); return; }
     }
     const limit = this.limit(), { name } = chosen;
-    if (limit <= 1) { void this.perform(() => battle.act(name, cell), cell); return; }
+    if (limit <= 1) { void this.perform(b => b.act(name, cell), cell); return; }
     const barrage = name.startsWith('Force Barrage'), repeated = this.pending.includes(cell);
     if (barrage || !repeated) this.pending.push(cell);
     const more = barrage ? shift : !repeated && chosen.targets.length > 1 && !shift;
@@ -252,7 +324,7 @@ class Game {
     }
     if (barrage) while (this.pending.length < limit) this.pending.push(cell);
     const aims = [...this.pending];
-    void this.perform(() => battle.castAt(name, ...aims), cell);
+    void this.perform(b => b.castAt(name, ...aims), cell);
   }
 
   private hover(cell: Square | null): void {
@@ -268,7 +340,7 @@ class Game {
       const feet = battle.active.at.feet(cell);
       const cover = unit.hostile !== battle.active.hostile ? coverBonus(battle, battle.active.at, unit, true) : 0;
       lines.push(h('div', { className: 'tip-head' }, h('strong', {}, unit.name), h('span', {}, `${unit.hp}/${unit.maxHp} HP`)),
-        h('p', {}, [`AC ${unit.ac}`, unit === battle.active ? '' : `${feet} feet away`, cover ? `+${cover} cover` : ''].filter(Boolean).join(', ')));
+        h('p', {}, [`AC ${describeRange(battle.estimate(unit, 'ac'))}`, unit === battle.active ? '' : `${feet} feet away`, cover ? `+${cover} cover` : ''].filter(Boolean).join(', ')));
       const conditions = conditionsOf(unit, afflictionStatus(battle, unit));
       if (conditions.length > 0) lines.push(h('p', { className: 'conditions' }, conditions.join(', ')));
     }
@@ -289,7 +361,8 @@ class Game {
     const travel = option.name === 'Stride' ? battle.moves().get(cell) : undefined;
     if (travel) lines.push(h('p', {}, `${travel.feet} feet`));
     const odds = forecast(battle, option.name, cell);
-    if (odds) lines.push(...oddsLines(odds));
+    const recalling = option.name === 'Recall Knowledge' || option.name === "Magus's Analysis";
+    if (odds) lines.push(...oddsLines(odds, recalling, !recalling && odds.dc > 0 && !!unit?.hostile && !battle.knows(unit)));
     return lines;
   }
 
@@ -338,7 +411,7 @@ class Game {
 
   private drawBanner(): void {
     const map = MAPS.find(m => m.name === this.save.map)!;
-    $('banner').replaceChildren(h('strong', {}, rosterFor(this.battle.level).title), h('span', {}, `Level ${this.battle.level}, ${map.title}`), h('span', { className: 'region' }, map.region[0].toUpperCase() + map.region.slice(1)));
+    $('banner').replaceChildren(h('strong', {}, this.battle.roster.title), h('span', {}, `Level ${this.battle.level}, ${this.battle.difficulty}, ${map.title}`), h('span', { className: 'region' }, map.region[0].toUpperCase() + map.region.slice(1)));
   }
 
   private drawCommand(): void { this.menu.draw(this.battle, this.options, this.chosen, this.busy); }
@@ -353,17 +426,37 @@ class Game {
 
   private showSetup(first = false): void {
     openSetup({
-      level: this.save.level, mapName: this.save.map, maps: MAPS, mapsFor, defaultMap: level => HOME_MAPS[level - 1], first,
-      party: this.save.party, onParty: () => this.showParty(),
-      onStart: (level, map) => this.start(level, map), portrait: name => this.picture(name),
+      level: this.save.level, difficulty: this.save.difficulty, mapName: this.save.map, maps: MAPS, mapsFor, defaultMap, first,
+      party: this.save.party, onParty: () => this.showPick(first),
+      onStart: (level, difficulty, map) => this.start(level, difficulty, map), portrait: name => this.picture(name),
     });
+  }
+
+  /** Choose the heroes, then the battle. */
+  private showPick(first = false): void {
+    const keep = (party: string[]) => { this.save.party = party; this.store(); };
+    openPick({
+      party: this.save.party, first, portrait: name => this.picture(name),
+      onFeats: party => {
+        keep(party);
+        openParty({
+          level: this.save.level, builds: this.save.builds, custom: this.save.custom, party, hero: party[0] as ClassName, portrait: name => this.picture(name),
+          onApply: (builds, custom, members) => { Object.assign(this.save, { builds, custom }); keep(members); this.showPick(first); }, onBack: () => this.showPick(first),
+        });
+      },
+      onDone: party => { keep(party); this.showSetup(first); },
+    });
+  }
+
+  private showReactions(): void {
+    openReactions(this.battle, this.save.reactions, name => this.picture(name), () => this.store());
   }
 
   private showParty(): void {
     const { active } = this.battle;
     openParty({
       level: this.battle.level, builds: this.save.builds, custom: this.save.custom, party: this.save.party, hero: (active.hostile ? this.save.party[0] : active.name) as ClassName,
-      onApply: (builds, custom, party) => { Object.assign(this.save, { builds, custom, party }); this.start(this.save.level, this.save.map); }, portrait: name => this.picture(name),
+      onApply: (builds, custom, party) => { Object.assign(this.save, { builds, custom, party }); this.start(this.save.level, this.save.difficulty, this.save.map, this.battle.variant); }, portrait: name => this.picture(name),
     });
   }
 
@@ -376,8 +469,8 @@ class Game {
     dialog.replaceChildren(h('h2', {}, won ? 'Victory' : 'Defeat'),
       h('p', {}, won ? `The battle took ${battle.round} ${battle.round === 1 ? 'round' : 'rounds'}, with ${standing} of ${this.save.party.length} heroes standing.` : `The party fell in round ${battle.round}.`),
       h('div', { className: 'result-actions' },
-        won && battle.level < 10 && h('button', { className: 'primary', onClick: () => { closeDialog(); this.start(battle.level + 1, HOME_MAPS[battle.level]); } }, `Go to level ${battle.level + 1}`),
-        h('button', { className: won ? '' : 'primary', onClick: () => { closeDialog(); this.start(battle.level, this.save.map); } }, 'Fight again'),
+        won && battle.level < MAX_LEVEL && h('button', { className: 'primary', onClick: () => { closeDialog(); this.start(battle.level + 1, battle.difficulty, defaultMap(battle.level + 1, battle.difficulty)); } }, `Go to level ${battle.level + 1}`),
+        h('button', { className: won ? '' : 'primary', onClick: () => { closeDialog(); this.start(battle.level, battle.difficulty, this.save.map, battle.variant); } }, 'Fight again'),
         h('button', { onClick: () => { closeDialog(); this.showSetup(); } }, 'Choose a battle'),
         h('button', { onClick: () => this.showLog() }, 'Battle log')));
     if (!dialog.open) dialog.showModal();
@@ -385,7 +478,7 @@ class Game {
 
   private showLog(): void {
     openLog(this.battle, () => {
-      const blob = new Blob([JSON.stringify({ battle: exportReplay(this.battle), events: this.battle.history }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ battle: exportReplay(this.before ?? this.battle), events: this.battle.history }, null, 2)], { type: 'application/json' });
       const link = h('a', { href: URL.createObjectURL(blob), download: `pf2-battle-level-${this.battle.level}.json` });
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -400,7 +493,9 @@ class Game {
     const canvas = $('board');
     $('tools').append(
       h('button', { onClick: () => this.showSetup() }, 'Battles'), h('button', { onClick: () => this.showParty() }, 'Party'),
-      h('button', { onClick: () => this.showLog() }, 'Log'), h('button', { onClick: () => this.showOptions() }, 'Options'));
+      h('button', { onClick: () => this.showReactions() }, 'Reactions'), h('button', { onClick: () => this.showLog() }, 'Log'), h('button', { onClick: () => this.showOptions() }, 'Options'));
+    // The opening screens are not skipped by accident.
+    $('dialog').addEventListener('cancel', event => { if ($('dialog').classList.contains('first')) event.preventDefault(); });
     let drag: { x: number; y: number; moved: boolean } | null = null;
     canvas.addEventListener('pointerdown', event => {
       if (event.button === 0) return;
@@ -434,6 +529,7 @@ class Game {
 
   private key(event: KeyboardEvent): void {
     if (dialogOpen() || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (this.answer && (event.key === 'Enter' || event.key === 'Escape')) { event.preventDefault(); if (!event.repeat) this.answer(event.key === 'Enter'); return; }
     const digit = Number(event.key);
     if (digit >= 1 && digit <= 9) { this.menu.digit(digit); return; }
     switch (event.key.toLowerCase()) {
@@ -450,13 +546,15 @@ class Game {
   }
 }
 
-function oddsLines(f: Forecast): HTMLElement[] {
+/** The chances of success. They stay hidden while they would give away an unknown creature's AC or saves. */
+function oddsLines(f: Forecast, recalling: boolean, unknown: boolean): HTMLElement[] {
   const lines = f.provokes.map(name => h('p', { className: 'warning' }, `Provokes a Reactive Strike from ${name}`));
   if (f.dc === 0) return lines;
+  if (unknown) return [...lines, h('p', { className: 'note' }, 'Recall Knowledge reveals the odds.')];
   const percent = (value: number) => `${Math.round(value * 100)}%`;
   const row = (label: string, value: number, kind: string) => h('div', { className: `odds ${kind}` }, h('span', {}, label), h('b', {}, percent(value)));
   if (f.kind === 'attack') {
-    lines.push(h('div', { className: 'forecast' }, row('Hit', f.odds[Degree.Success] + f.odds[Degree.CriticalSuccess], 'good'), row('Critical', f.odds[Degree.CriticalSuccess], 'great')));
+    lines.push(h('div', { className: 'forecast' }, row(recalling ? 'Success' : 'Hit', f.odds[Degree.Success] + f.odds[Degree.CriticalSuccess], 'good'), row('Critical', f.odds[Degree.CriticalSuccess], 'great')));
   } else {
     lines.push(h('div', { className: 'forecast' }, row('Fails save', f.odds[Degree.Failure] + f.odds[Degree.CriticalFailure], 'good'), row('Critical', f.odds[Degree.CriticalFailure], 'great')));
   }

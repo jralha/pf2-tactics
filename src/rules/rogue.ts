@@ -8,7 +8,8 @@ import { specialize } from './fighter';
 import type { Square } from './grid';
 import { approach, athletics, demoralize, offhandProfile, perceptionDc, skillMod, travel, tripped } from './maneuvers';
 import type { EnemyAttack, Option } from './types';
-import { creatureKnowledgeDc } from './wizard';
+import { creatureKnowledgeDc, identified } from './knowledge';
+import { reacts } from './reactions';
 
 /** Debilitations that every Rogue knows at level 9, then those a racket feat adds. */
 const DEBILITATIONS: Record<string, string> = {
@@ -21,10 +22,6 @@ const DEBILITATIONS: Record<string, string> = {
 
 /** What the Rogue has learned and set up. */
 export class RogueState {
-  readonly studies = new Map<number, number>();
-  /** Creatures the Rogue can learn nothing more about, and those identified. */
-  readonly puzzledIds = new Set<number>();
-  readonly knownIds = new Set<number>();
   /** The next sneak attack on this creature deals extra damage this turn. */
   analyzedId = -1;
   /** The debilitation the next sneak attack applies. */
@@ -66,7 +63,7 @@ export function* rogueOptions(e: Encounter): Generator<Option> {
   if (a.has('Head Stomp')) yield { name: 'Head Stomp', cost: 1, targets: at(foes.filter(u => u.prone && a.at.inReach(u.at, 5))) };
   if (a.has('Poison Weapon') && !r.poisoned && r.poisonsUsed < e.level) yield { name: 'Poison Weapon', cost: 1, targets: [a.at] };
   if (a.has('Predictable!') && !r.read) yield { name: 'Predictable!', cost: 1, targets: at(foes) };
-  if (a.has('Analyze Weakness') && r.analyzedId < 0) yield { name: 'Analyze Weakness', cost: 1, targets: at(foes.filter(u => r.knownIds.has(u.id))) };
+  if (a.has('Analyze Weakness') && r.analyzedId < 0) yield { name: 'Analyze Weakness', cost: 1, targets: at(foes.filter(u => identified(e, a, u))) };
   if (a.has('Shove Down') && last?.shoved) yield { name: 'Shove Down', cost: 0, targets: at(foes.filter(u => u.id === last.id && !u.prone)) };
   if (a.has('Skirmish Strike') && !e.flourished) yield { name: 'Skirmish Strike', cost: 1, targets: at(foes.filter(u => canStrike(e, a, u, 6))) };
   if (a.has('Twist The Knife') && last?.sneak && last.melee) yield { name: 'Twist The Knife', cost: 1, targets: at(foes.filter(u => u.id === last.id)) };
@@ -111,7 +108,7 @@ export function rogueAct(e: Encounter, name: string, at: Square): boolean {
       if (t.hp <= 0) break;
       const second = strike(e, t, 'Strike', { profile: offhandProfile(a), offGuard: true });
       if (!a.has('Twin Distraction') || t.hp <= 0 || first.dealt <= 0 || second.dealt <= 0) break;
-      const save = e.check(e.roll(20), t.save('will'), a.classDc - a.shaken);
+      const save = e.check(e.roll(20), t.save('will'), a.classDc - a.shaken, t, 'will', true);
       if (save < Degree.Success) afflict(e, t, 'stupefied', 1, 'end', { name });
       break;
     }
@@ -170,6 +167,7 @@ export function rogueDefend(e: Encounter, a: Combatant, t: Combatant): number {
   if (t.name !== 'Rogue' || !a.hostile) return 0;
   const known = e.rogue.read?.id === a.id ? e.rogue.read.bonus : 0;
   if (known >= 2 || !t.reaction || !t.has('Nimble Dodge')) return known;
+  if (!reacts(e, t, 'Nimble Dodge', `${a.name} attacks you. Gives +2 AC.`)) return known;
   t.reaction = false;
   e.rogue.dodging = true;
   e.history.push(`${t.name} · Nimble Dodge`);
@@ -181,7 +179,7 @@ export function rogueSaveBonus(e: Encounter, target: Combatant, circumstance: nu
   if (target.name !== 'Rogue') return 0;
   let bonus = 0;
   if (e.rogue.read?.id === e.active.id && e.rogue.read.save) { bonus = e.rogue.read.bonus; e.rogue.read.save = false; }
-  if (bonus < 2 && target.reaction && target.has('Nimble Roll')) {
+  if (bonus < 2 && target.reaction && target.has('Nimble Roll') && reacts(e, target, 'Nimble Roll', `You are about to make a Reflex save. Gives +2.`, circumstance < 2)) {
     target.reaction = false;
     bonus = 2;
     e.history.push(`${target.name} · Nimble Roll`);
@@ -207,6 +205,7 @@ export function rogueOnAttack(e: Encounter, a: Combatant, t: Combatant, melee: b
   else if (!a.hostile && melee && degree >= Degree.Success && t.hostile && t.hp > 0) {
     const r = findRogue(e);
     if (!r || !r.reaction || !r.has('Opportune Backstab') || r.rangeIncrement > 0 || !r.at.inReach(t.at, r.reach)) return;
+    if (!reacts(e, r, 'Opportune Backstab', `${a.name} hit ${t.name}. Strike it too.`)) return;
     r.reaction = false;
     e.history.push(`${r.name} · Opportune Backstab → ${t.name}`);
     strike(e, t, 'Strike', { by: r });
@@ -227,10 +226,10 @@ function evade(e: Encounter, a: Combatant, t: Combatant, degree: Degree, profile
   }
   if (degree >= Degree.Success || !profile || !t.reaction || !t.has('Sidestep')) return;
   const other = e.order.find(u => u.hostile && u !== a && u.hp > 0 && u.at.feet(t.at) <= 5 && (profile.rangeIncrement > 0 || a.at.inReach(u.at, profile.reach)));
-  if (!other) return;
+  if (!other || !reacts(e, t, 'Sidestep', `${a.name} missed you. Turns the attack onto ${other.name}.`)) return;
   t.reaction = false;
   e.history.push(`${t.name} · Sidestep → ${other.name}`);
-  const again = e.check(e.roll(20), profile.attackBonus - a.shaken, other.ac);
+  const again = e.check(e.roll(20), profile.attackBonus - a.shaken, other.ac, other);
   if (again >= Degree.Success) damage(e, other, (e.roll(profile.sides, profile.dice) + profile.bonus) * (again === Degree.CriticalSuccess ? 2 : 1), true, false);
 }
 
@@ -276,7 +275,7 @@ function debilitate(e: Encounter, a: Combatant, t: Combatant): void {
 function menace(e: Encounter, a: Combatant): void {
   if (!a.reaction || !a.has("You're Next")) return;
   const next = e.order.filter(u => u.hostile && u.hp > 0 && !u.demoralizedBy.has(a.id) && u.at.feet(a.at) <= 60).sort((x, y) => x.at.feet(a.at) - y.at.feet(a.at))[0];
-  if (!next) return;
+  if (!next || !reacts(e, a, "You're Next", `You felled a foe. Demoralize ${next.name} with +2.`)) return;
   a.reaction = false;
   e.history.push(`${a.name} · You're Next → ${next.name}`);
   demoralize(e, a, next, 2);

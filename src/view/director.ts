@@ -9,10 +9,10 @@ import type { Stage } from './stage';
 import type { UnitView } from './units';
 
 const ELEMENTS: [RegExp, Element][] = [
-  [/fire|ignition|blazing|burn|immolation|bomb|flame|lava/i, 'fire'], [/cold|frost|ice/i, 'cold'], [/electric|lightning|thunder/i, 'electricity'],
+  [/fire|ignition|blazing|burn|immolation|bomb|flam|lava|pyre/i, 'fire'], [/cold|frost|ice|icicle|chill|winter/i, 'cold'], [/electric|lightning|thunder/i, 'electricity'],
   [/heal|lance|holy|divine|radiance|faith|sanctify|smite|font|blessing|martyr|restorative|rebuke|choir/i, 'holy'],
   [/harm|void|death|shadow|spirit|blight|despair|petrif|venom/i, 'void'], [/force|telekinetic|spike|storm|shield|array|ablation/i, 'force'],
-  [/swarm|hydraulic|rock/i, 'nature'], [/daze|fear|demoralize|taunt|gaze|screech|vision|vibration|noise|cry/i, 'mind'],
+  [/swarm|hydraulic|rock|boulder/i, 'nature'], [/daze|fear|demoralize|taunt|gaze|screech|vision|vibration|noise|cry/i, 'mind'],
   [/spell|arcane|cascade|chromatic|magic|tome|bond|recharge/i, 'arcane'],
 ];
 const ELEMENT_SOUND: Record<Element, string> = {
@@ -23,8 +23,8 @@ const KINDS: Partial<Record<DamageKind, Element>> = {
   Fire: 'fire', Cold: 'cold', Electricity: 'electricity', Acid: 'nature', Poison: 'nature', Sonic: 'mind', Mental: 'mind', Void: 'void', Spirit: 'holy', Force: 'force', Physical: 'nature',
 };
 /** Conditions worth floating above a unit. */
-const STATUS = /^(Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted)/;
-const RANGED = /R\d$|Lance|Ignition|Arc$|Frostbite|Rock|Bow|Projectile|Daze|Bolt|Ray|Bomb|Spine|Gaze|Void Warp|Fang/;
+const STATUS = /^(Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted|Swat Projectile|Boiling Blood$|Frozen in place)/;
+const RANGED = /R\d$|Lance|Ignition|Arc$|Frostbite|Rock|Boulder|Icicle|^Flame$|Bow|Projectile|Daze|Bolt|Ray|Bomb|Spine|Gaze|Void Warp|Fang/;
 const OUTCOMES: Record<string, [string, string]> = {
   CriticalSuccess: ['Critical!', 'crit'], Failure: ['Miss', 'miss'], CriticalFailure: ['Miss', 'miss'],
 };
@@ -40,13 +40,18 @@ export function elementOf(action: string): Element {
 /** Whether an action is resolved with a saving throw rather than an attack roll. */
 const usesSave = (action: string): boolean => {
   const spec = spellOf(action);
-  return spec ? spec.defense !== 'SpellAttack' : /R\d$|Arc|Frostbite|breath|Screech|Gaze|Heal|Harm/.test(action);
+  return spec ? spec.defense !== 'SpellAttack' : /R\d$|Arc|Frostbite|Breath$|Roaring wind|Screech|Gaze|Heal|Harm/.test(action);
 };
+
+/** Who is doing what as the log plays. */
+interface Scene { actor: UnitView | undefined; action: string; target: UnitView | undefined; outcome: string; launched: boolean; saving: boolean }
+const OPENING: Scene = { actor: undefined, action: '', target: undefined, outcome: '', launched: false, saving: false };
 
 /** Turns the battle log into movement, animation, sound and floating numbers. */
 export class Director {
   /** Playback speed. */
   speed = 1;
+  private scene: Scene = OPENING;
 
   constructor(private readonly stage: Stage, private readonly effects: Effects, private readonly audio: Audio, private readonly views: Map<number, UnitView>) {}
 
@@ -59,9 +64,12 @@ export class Director {
     return unit && this.views.get(unit.id);
   }
 
-  /** Play the log lines added since `from`, then settle every unit into its real state. */
-  async play(battle: Encounter, from: number, aim: Square | null, onLine: (line: string) => void): Promise<void> {
-    let actor: UnitView | undefined, action = '', target: UnitView | undefined, outcome = '', launched = false;
+  /**
+   * Play the log lines added since `from`, then settle every unit into its real state. `resume` carries on with
+   * the action that a question about a reaction interrupted.
+   */
+  async play(battle: Encounter, from: number, aim: Square | null, onLine: (line: string) => void, resume = false): Promise<void> {
+    let { actor, action, target, outcome, launched, saving }: Scene = resume ? this.scene : { ...OPENING };
     for (const line of battle.history.slice(from)) {
       onLine(line);
       let match: RegExpMatchArray | null;
@@ -72,6 +80,11 @@ export class Director {
       } else if ((match = line.match(/^(.+) · (Stride|Crawl|Step) \d+ ft$/))) {
         const view = this.find(battle, match[1]);
         if (view) await this.walk(battle, view, view.unit.at);
+      } else if (/ save \(DC \d+\)$/.test(line)) {
+        // The next roll is the target's own save, not another attack.
+        saving = true;
+      } else if (saving && line.startsWith('d20 ')) {
+        saving = false;
       } else if ((match = line.match(/^d20 .* · (\w+)$/))) {
         outcome = match[1];
         if (actor && target && !launched) { await this.launch(actor, target, action); launched = true; }
@@ -115,11 +128,12 @@ export class Director {
         if (view.unit === battle.active || view.unit.hostile || /Reactive|Spellstrike| R\d/.test(words)) {
           [actor, action, target, launched, outcome] = [view, words, undefined, false, ''];
           if (categoryOf(words) === 'Spells' && spellOf(words) && aim && aim !== view.unit.at) { await this.launchAt(view, aim, words); launched = true; }
-          else if (/breath|Screech|Battle Cry|Gaze/.test(words)) { this.audio.play('roar'); this.stage.impact(0.5); await this.gesture(view, words); launched = true; }
+          else if (/Breath$|Roaring wind|Stoke the Flames|Screech|Battle Cry|Gaze/.test(words)) { this.audio.play('roar'); this.stage.impact(0.5); await this.gesture(view, words); launched = true; }
           else if (spellOf(words) || !/\d/.test(words)) await this.gesture(view, words);
         }
       }
     }
+    this.scene = { actor, action, target, outcome, launched, saving };
     await this.settle(battle);
   }
 

@@ -5,23 +5,27 @@ const IMMUNE = 'immune';
 /** Immunity, weakness (positive) or resistance (negative) from each creature's stat block. */
 const DEFENSES: Record<string, Partial<Record<DamageKind, number | typeof IMMUNE>>> = {
   'Frost Giant': { Cold: IMMUNE, Fire: 10 },
-  'Winter Wolf': { Cold: IMMUNE, Fire: 5 },
-  'Young Red Dragon': { Fire: IMMUNE, Cold: 10 },
+  Witchwarg: { Cold: IMMUNE, Fire: 5 },
+  'Young Cinder Dragon': { Fire: IMMUNE, Cold: 10 },
   'Fire Giant': { Fire: IMMUNE, Cold: 10 },
   Salamander: { Fire: IMMUNE, Cold: 10, Poison: IMMUNE, Bleed: IMMUNE },
   Gargoyle: { Bleed: IMMUNE, Physical: -5 },
 };
 
 /** Creatures that cannot be paralyzed. */
-const NEVER_PARALYZED = new Set(['Young Red Dragon', 'Wyvern', 'Salamander']);
+const NEVER_PARALYZED = new Set(['Young Cinder Dragon', 'Wyvern', 'Salamander']);
 export const canParalyze = (species: string): boolean => !NEVER_PARALYZED.has(species);
 
 const HUGE = new Set(['Cloud Giant']);
-const LARGE = new Set(['Owlbear', 'Minotaur', 'Ogre Warrior', 'Hill Giant', 'Frost Giant', 'Fire Giant', 'Stone Giant', 'Dire Wolf', 'Winter Wolf', 'Young Red Dragon', 'Wyvern']);
+const LARGE = new Set(['Owlbear', 'Minotaur Hunter', 'Ogre Warrior', 'Hill Giant', 'Frost Giant', 'Fire Giant', 'Stone Giant', 'Dire Wolf', 'Witchwarg', 'Young Cinder Dragon', 'Wyvern']);
 /** Size in steps above Medium. */
 export const sizeOf = (species: string): number => (HUGE.has(species) ? 2 : LARGE.has(species) ? 1 : 0);
 const ANIMALS = new Set(['Owlbear', 'Wolf', 'Dire Wolf']);
 export const isAnimal = (species: string): boolean => ANIMALS.has(species);
+
+/** Creatures identified with Nature. Dragons and elementals call for Arcana, and people for Society. */
+const NATURAL = new Set(['Owlbear', 'Wolf', 'Dire Wolf', 'Witchwarg', 'Minotaur Hunter', 'Medusa', 'Wyvern']);
+export const isNatural = (species: string): boolean => NATURAL.has(species);
 
 /** Apply a creature's defenses to one damage component, after save and critical multipliers. */
 export function resolveDefense(species: string, kind: DamageKind, damage: number): number {
@@ -35,7 +39,7 @@ export function resolveDefense(species: string, kind: DamageKind, damage: number
 export function spellKind(spell: string): DamageKind {
   switch (spell) {
     case 'Blazing Bolt': case 'Fireball': case 'Breathe Fire': case 'Ignition': return 'Fire';
-    case 'Cone of Cold': case 'Frostbite': return 'Cold';
+    case 'Frostbite': return 'Cold';
     case 'Hydraulic Push': case 'Impaling Spike': case 'Weapon Storm': return 'Physical';
     default: return 'Other';
   }

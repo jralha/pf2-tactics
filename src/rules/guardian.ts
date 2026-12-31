@@ -9,6 +9,8 @@ import type { Encounter } from './encounter';
 import { fighterAfterBlock } from './fighter';
 import { sq, type Square, type Travel } from './grid';
 import { ActionLost, type EnemyAttack, type Option } from './types';
+import { boilingBlood } from './monsters';
+import { reacts } from './reactions';
 
 const LEAP_FEET = 10;
 const FIST_DIE_SIDES = 4;
@@ -353,7 +355,7 @@ export function guardianMoves(
   for (const cell of addedRough) board.rough.add(cell);
   let moves: Map<Square, Travel>;
   try {
-    moves = board.moves(unit.at, speed, odd, allies, foes);
+    moves = board.moves(unit.at, speed, odd, allies, foes, light);
   } finally {
     for (const cell of addedRough) board.rough.delete(cell);
   }
@@ -366,7 +368,7 @@ export function guardianOnAfterMove(e: Encounter, mover: Combatant, from: Square
   if (!mover.hostile || mover.hp <= 0) return;
   const guard = livingGuardian(e);
   if (!guard || !guard.reaction || !guard.has('Reactive Strike')) return;
-  if (!guard.at.inReach(from, guard.reach)) return;
+  if (!guard.at.inReach(from, guard.reach) || !reacts(e, guard, 'Reactive Strike', `${mover.name} moved within reach.`)) return;
   reactiveStrike(e, guard, mover);
 }
 
@@ -382,7 +384,7 @@ export function guardianOnPreAttack(
 
   // Ranged attacks made within the Guardian's reach provoke a Reactive Strike.
   if (attacker.hostile && ranged && guard && guard.hp > 0 && guard.reaction &&
-    guard.has('Reactive Strike') && guard.at.inReach(attacker.at, guard.reach)) {
+    guard.has('Reactive Strike') && guard.at.inReach(attacker.at, guard.reach) && reacts(e, guard, 'Reactive Strike', `${attacker.name} is about to shoot within reach.`)) {
     reactiveStrike(e, guard, attacker);
     if (attacker.hp <= 0) return false;
   }
@@ -407,7 +409,8 @@ export function guardianOnPreAttack(
     if (g.stance === COVERING_STANCE && g.coveringAllyId === target.id && guard.at.feet(target.at) <= 5)
       bestCircumstance = Math.max(bestCircumstance, 1);
     if (attacker.hostile && weapon && ranged && guard.has('Shield From Arrows') &&
-      guard.reaction && guard.shield > 0 && !guard.exposed && !guard.prone && guard.at.feet(target.at) <= 5) {
+      guard.reaction && guard.shield > 0 && !guard.exposed && !guard.prone && guard.at.feet(target.at) <= 5 &&
+      reacts(e, guard, 'Shield From Arrows', `${attacker.name} shoots at ${target.name}. Gives them +4 AC.`, bestCircumstance < 4)) {
       guard.reaction = false;
       bestCircumstance = Math.max(bestCircumstance, 4);
       e.history.push(`Guardian · Shield From Arrows → ${target.name} (+4 AC)`);
@@ -426,7 +429,7 @@ export function guardianOnAttackRolled(
   die: number, mod: number, targetAc: number, degree: Degree,
 ): Degree {
   if (attacker.hostile && weapon && !ranged && target.name === 'Guardian' && degree >= Degree.Success &&
-    target.has('Reactive Shield') && target.reaction && target.shield === 0 && hasUnbrokenShield(target)) {
+    target.has('Reactive Shield') && target.reaction && target.shield === 0 && hasUnbrokenShield(target) && shieldHelps(e, attacker, target, resolveCheck(die, mod, targetAc + 2), degree)) {
     target.reaction = false;
     target.shield = 2;
     degree = resolveCheck(die, mod, targetAc + 2);
@@ -434,6 +437,12 @@ export function guardianOnAttackRolled(
   }
   if (attacker.name === 'Guardian' && weapon && !ranged) spendShoulderCheck(e, target);
   return degree;
+}
+
+/** Whether the Guardian raises a shield against a hit. */
+function shieldHelps(e: Encounter, attacker: Combatant, target: Combatant, after: Degree, before: Degree): boolean {
+  const change = after === before ? 'would not change that' : after === Degree.Success ? 'makes it a normal hit' : 'makes it a miss';
+  return reacts(e, target, 'Reactive Shield', `${attacker.name} ${before === Degree.CriticalSuccess ? 'critically hits' : 'hits'} you. +2 AC ${change}.`, after < before);
 }
 
 /** Weapon damage die for an attack. Shield Warfare steps up the Guardian's die. */
@@ -454,7 +463,7 @@ export function guardianMitigateDamage(e: Encounter, hit: Hit, physical: boolean
   const g = e.guardian;
   if (physical) {
     hit.amount = Math.max(0, hit.amount - 1 - Math.trunc(e.level / 2));
-    if (hit.amount > 0 && guard.reaction && guard.shield > 0) shieldBlock(e, guard, hit);
+    if (hit.amount > 0 && guard.reaction && guard.shield > 0 && reacts(e, guard, 'Shield Block', `${hit.amount} damage to you. Blocks up to ${guard.hardness}.`)) shieldBlock(e, guard, hit);
   }
   if (hit.amount > 0 && g.tempHp > 0) {
     const absorbed = Math.min(g.tempHp, hit.amount);
@@ -471,10 +480,15 @@ function interceptAttack(e: Encounter, guard: Combatant, hit: Hit, physical: boo
   const ally = hit.target;
   const canIntercept = physical || (threat.hostile && guard.build?.interceptsEnergyDamage === true);
   if (!canIntercept || threat === guard || guard === ally || guard.hp <= 0 || !guard.reaction || guard.at.feet(ally.at) > 10) return;
+  let step: Square | undefined;
   if (guard.at.feet(ally.at) > 5) {
+    if (guard.held) return;
     const occupied = new Set(e.order.filter(u => !u.hostile || u.hp > 0).map(u => u.at));
-    const step = [...e.board.moves(guard.at, 5, false, new Set(), occupied).keys()].find(p => p.feet(ally.at) <= 5);
+    step = [...e.board.moves(guard.at, 5, false, new Set(), occupied).keys()].find(p => p.feet(ally.at) <= 5);
     if (!step) return;
+  }
+  if (!reacts(e, guard, 'Intercept Attack', `${hit.amount} damage to ${ally.name}, who has ${ally.hp} HP. Take it yourself, less your armor.`)) return;
+  if (step) {
     guard.at = step;
     releaseHolds(g);
   }
@@ -546,7 +560,7 @@ function punishingShove(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Shove → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  const degree = e.check(e.roll(20), mod, 10 + t.save('fort'));
+  const degree = e.check(e.roll(20), mod, 10 + t.save('fort'), t, 'fort');
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
     pushTarget(e, a, t, crit ? 10 : 5, false);
@@ -610,7 +624,7 @@ function flyingTackle(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Flying Tackle → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  let degree = e.check(e.roll(20), mod, 10 + t.save('reflex'));
+  let degree = e.check(e.roll(20), mod, 10 + t.save('reflex'), t, 'reflex');
   if (degree === Degree.Success) {
     degree = Degree.CriticalSuccess;
     e.history.push('Flying Tackle upgrades Success to CriticalSuccess');
@@ -678,7 +692,7 @@ function ringTheirBell(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Ring Their Bell → ${t.name}`);
   const { degree, dealt } = meleeStrike(e, a, t, FIST_DIE_SIDES, { agile: true });
   if (degree < Degree.Success || dealt <= 0 || t.hp <= 0) return;
-  let save = e.check(e.roll(20), t.save('fort'), chassis(e).classDc - a.shaken);
+  let save = e.check(e.roll(20), t.save('fort'), chassis(e).classDc - a.shaken, t, 'fort', true);
   // Incapacitation: a foe of higher level than the Guardian improves its save by one step.
   if (t.monster && t.monster.level > e.level && save < Degree.CriticalSuccess) {
     save++;
@@ -697,7 +711,7 @@ function stompGround(e: Encounter, a: Combatant): void {
   const victims = e.order.filter(u => u !== a && u.hp > 0 && a.at.feet(u.at) <= 5).sort((t, u) => t.id - u.id);
   for (const victim of victims) {
     const mod = victim.save('reflex') + guardianAllyAreaReflexBonus(e, victim);
-    const save = e.check(e.roll(20), mod, dc);
+    const save = e.check(e.roll(20), mod, dc, victim, 'reflex', true);
     if (save === Degree.CriticalSuccess) continue;
     if (save === Degree.Success) {
       e.guardian.stompOffGuardIds.add(victim.id);
@@ -856,7 +870,7 @@ function meleeStrike(
   const targetAc = target.ac - (offGuard ? 2 : 0) - guardianEffectiveClumsyAcPenalty(e, target) +
     investigatorTargetAcMod(e, attacker, target, offGuard || target.prone || target.exposed);
 
-  const degree = e.check(attackDie(e, attacker), mod, targetAc);
+  const degree = e.check(attackDie(e, attacker), mod, targetAc, target);
   spendAim(attacker);
   if (attacker.name === 'Guardian') spendShoulderCheck(e, target);
   if (degree < Degree.Success) return { degree, dealt: 0 };
@@ -865,6 +879,7 @@ function meleeStrike(
   const hit = e.roll(sides, attacker.dice + extraDice) + attacker.bonus + (attacker.heroic ? 1 : 0) + attacker.level('damageStatus') + clericExtraWeaponDamage(e, attacker, target, false);
   const dealt = Math.max(1, hit) * (crit ? 2 : 1);
   damage(e, target, dealt, true, crit);
+  if (crit) boilingBlood(e, attacker, target);
   return { degree, dealt };
 }
 
@@ -880,7 +895,7 @@ function freeDisarm(e: Encounter, guard: Combatant, attacker: Combatant): void {
   const mod = athleticsMod(e, guard) + armorPotencyBonus(e);
   const dc = 10 + attacker.save('reflex');
   e.history.push(`Guardian · Disarming Intercept → ${attacker.name}`);
-  switch (e.check(e.roll(20), mod, dc)) {
+  switch (e.check(e.roll(20), mod, dc, attacker, 'reflex')) {
     case Degree.CriticalSuccess:
       g.disarmedPenalty.set(attacker.id, 2);
       g.disarmedDroppedIds.add(attacker.id);
@@ -902,7 +917,7 @@ function freeReposition(e: Encounter, guard: Combatant, attacker: Combatant): vo
   const mod = athleticsMod(e, guard) + shieldItemBonus(e);
   const dc = 10 + attacker.save('fort');
   e.history.push(`Guardian · Repositioning Block → ${attacker.name}`);
-  const degree = e.check(e.roll(20), mod, dc);
+  const degree = e.check(e.roll(20), mod, dc, attacker, 'fort');
   if (degree < Degree.Success) return;
 
   const maxFeet = degree === Degree.CriticalSuccess ? 10 : 5;
@@ -921,6 +936,7 @@ function freeReposition(e: Encounter, guard: Combatant, attacker: Combatant): vo
 function moveAllyAway(
   e: Encounter, ally: Combatant, guard: Combatant, threat: Combatant, maxFeet: number, label: string, avoidRough = false,
 ): boolean {
+  if (ally.held) return false;
   const best = openCells(e, ally)
     .filter(cell => !(avoidRough && e.board.rough.has(cell)) && ally.at.feet(cell) <= maxFeet &&
       cell.feet(threat.at) > ally.at.feet(threat.at))
@@ -992,7 +1008,7 @@ function openCells(e: Encounter, mover: Combatant): Square[] {
 }
 
 function halfSpeedMoves(e: Encounter, a: Combatant): Map<Square, Travel> {
-  if (a.prone) return new Map();
+  if (a.prone || a.held) return new Map();
   const halfSpeed = Math.max(5, Math.trunc(Math.trunc(a.speed / 2) / 5) * 5);
   const allies = new Set(e.order.filter(u => !u.hostile).map(u => u.at));
   const foes = new Set(e.order.filter(u => u.hostile && u.hp > 0).map(u => u.at));
@@ -1004,6 +1020,7 @@ function shieldedAttritionTargets(e: Encounter, a: Combatant): Square[] {
 }
 
 function stepTwiceTargets(e: Encounter, a: Combatant): Square[] {
+  if (a.held) return [a.at];
   const occupied = occupiedSquares(e, a);
   const steps = (from: Square) => neighbours(from)
     .filter(next => isOpen(e, next, occupied) && !e.board.rough.has(next) && !cutsCorner(e, from, next));
@@ -1016,7 +1033,7 @@ function bestFlyingTackleSquare(e: Encounter, a: Combatant, foe: Combatant): Squ
   const occupied = occupiedSquares(e, a);
   const takeoffs = [a.at, ...e.moves().keys()];
   return neighbours(foe.at)
-    .filter(land => (land === a.at || isOpen(e, land, occupied)) && takeoffs.some(from => from.feet(land) <= LEAP_FEET))
+    .filter(land => (land === a.at || (!a.held && isOpen(e, land, occupied))) && takeoffs.some(from => from.feet(land) <= LEAP_FEET))
     .sort((p, q) => a.at.feet(p) - a.at.feet(q) || byPosition(p, q))[0] ?? null;
 }
 
@@ -1032,6 +1049,7 @@ function bestApproach(e: Encounter, a: Combatant, foe: Combatant): { cell: Squar
 function findDragDestination(
   e: Encounter, guard: Combatant, target: Combatant, dirX: number, dirY: number,
 ): { guard: Square; target: Square } | null {
+  if (guard.held) return null;
   const allies = new Set(e.order.filter(u => !u.hostile && u !== guard).map(u => u.at));
   const otherFoes = new Set(e.order.filter(u => u.hostile && u !== target && u.hp > 0).map(u => u.at));
   const blocked = new Set(e.order.filter(u => u !== guard && u !== target && (u.hp > 0 || !u.hostile)).map(u => u.at));

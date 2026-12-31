@@ -1,3 +1,4 @@
+import { DIFFICULTIES } from '../../src/rules/bestiary';
 import { type Build, type Builds, Encounter } from '../../src/rules/encounter';
 import { featsFor, validateSelection } from '../../src/rules/feats';
 import type { BattleMap } from '../../src/rules/grid';
@@ -47,6 +48,17 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
       for (const feat of pool) if (!feats.includes(feat) && validateSelection(name, level, [...feats, feat], subclass).valid) feats.push(feat);
     return [name, { subclass, feats, ...randomSpells(name, level, subclass, pick) }];
   }));
+}
+
+/** One of the level's battles, with a random party on a random map. */
+export function battle(level: number, seed: number): { e: Encounter; pick: (count: number) => number } {
+  const pick = chooser(seed);
+  const builds = randomBuilds(level, pick), party = randomParty(pick);
+  const e = new Encounter(level, BigInt(seed), builds, party, DIFFICULTIES[pick(3)], pick(3));
+  // The game only offers maps whose walls miss every starting square.
+  const maps = MAPS.filter(map => !map.cells.some(c => c.obstacle && e.order.some(u => u.at.x === c.x && u.at.y === c.y)));
+  e.board.loadTerrain(maps[pick(maps.length)]);
+  return { e, pick };
 }
 
 /** Let a random player take legal actions until the battle ends or the limit is reached. Returns every action used. */

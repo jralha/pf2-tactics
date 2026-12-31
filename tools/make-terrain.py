@@ -33,7 +33,6 @@ WORK = 128  # resolution of the brush filter, scaled to SIZE afterwards
 RAMPS = {
     "grass": [("41582f", 10), ("536d33", 25), ("688139", 35), ("819643", 22), ("a0ab55", 8)],
     "moss": [("26402f", 16), ("345339", 28), ("476841", 30), ("61804a", 18), ("86995a", 8)],
-    "tall-grass": [("37481f", 20), ("566428", 26), ("7a8233", 26), ("a2a045", 19), ("cbbf68", 9)],
     "thorns": [("2f2728", 22), ("40332f", 34), ("524038", 30), ("665041", 14)],
     "dirt": [("553a2a", 12), ("6d4b31", 27), ("845e3b", 34), ("9c7549", 20), ("b48f5e", 7)],
     "packed-dirt": [("957248", 14), ("a68354", 34), ("b59362", 36), ("c6a674", 16)],
@@ -43,18 +42,11 @@ RAMPS = {
     "marble": [("a79c98", 7), ("cbc0b6", 15), ("ddd4c8", 28), ("ebe4d8", 34), ("f8f3e8", 16)],
     "basalt": [("1f1d25", 16), ("302d37", 25), ("413d47", 32), ("544f58", 20), ("6d6669", 7)],
     "ash": [("5f5856", 12), ("736b67", 28), ("877e78", 34), ("9c938a", 20), ("b4aa9e", 6)],
-    "lava": [("4a1c20", 24), ("7c2820", 22), ("b83f20", 19), ("e26d26", 17), ("f7a83c", 12), ("ffe08a", 6)],
-    "crystal": [("43356b", 15), ("604e92", 22), ("8470b4", 25), ("aa98d2", 21), ("d1c3ea", 12), ("f7efff", 5)],
     "snow": [("b9c6d6", 8), ("cfd9e3", 20), ("e2e8ec", 34), ("f1f2ef", 28), ("fffcf4", 10)],
     "frozen-stone": [("44536a", 11), ("5e7086", 22), ("7c8fa1", 30), ("a3b5c0", 22), ("dbe6e9", 15)],
-    "ice": [("5a9ab8", 14), ("7bb4ca", 26), ("9ccbd9", 28), ("c0e1e7", 21), ("effaf7", 11)],
     "shallow-water": [("2c6a80", 16), ("397f92", 32), ("4c96a2", 30), ("74b3b3", 15), ("bfe0cf", 7)],
-    "miasma": [("2a2135", 18), ("3e2e4b", 26), ("554059", 24), ("6c6a58", 17), ("8b9a5c", 11), ("b7c878", 4)],
-    "vent": [("77716c", 12), ("8b8379", 28), ("a0978a", 38), ("b8ae9c", 22)],
     "brass": [("7b5029", 7), ("9a6c32", 20), ("b1823c", 38), ("c79a4b", 27), ("e2bf70", 8)],
-    "plating": [("232c3c", 12), ("34425a", 24), ("465873", 34), ("5c708b", 22), ("8295a8", 8)],
     "ceramic": [("cfc8b8", 8), ("dfd7c6", 24), ("ebe4d4", 40), ("f7f1e2", 28)],
-    "shrine": [("b58d58", 8), ("c7a269", 22), ("d6b57d", 36), ("e3c994", 25), ("f0dfb4", 9)],
     "earth-side": [("4a3228", 14), ("61422e", 26), ("795538", 32), ("926b45", 20), ("aa8457", 8)],
 }
 
@@ -181,7 +173,7 @@ def paint(level_map, ramp, passes=2):
 # tops: one entry per variant; each entry is a list of (weight, patch options).
 # structured: strength of the broad wear that sets variants with one layout apart.
 
-TINY1, TINY2, TINY3 = "sbs_tiny1/256x256/", "sbs_tiny2/256x256/", "sbs_tiny3/256x256/"
+TINY2, TINY3 = "sbs_tiny2/256x256/", "sbs_tiny3/256x256/"
 
 
 def p(name, weight=1.0, **options):
@@ -197,10 +189,6 @@ RECIPES = {
         [p("acg_Moss002/Moss002_1K-JPG_Color.jpg", x=.0, y=.0, span=.5, brush=7)],
         [p("acg_Moss002/Moss002_1K-JPG_Color.jpg", x=.5, y=.2, span=.5, brush=7)],
         [p("acg_Moss002/Moss002_1K-JPG_Color.jpg", x=.2, y=.5, span=.5, brush=7)]]),
-    "tall-grass": dict(ramp="tall-grass", tops=[
-        [p(TINY1 + "Grass/Grass 1 - 256x256.png", x=.0, y=.0, span=.4, brush=0, streak=9)],
-        [p(TINY1 + "Grass/Grass 1 - 256x256.png", x=.5, y=.3, span=.4, brush=0, streak=9)],
-        [p(TINY1 + "Grass/Grass 1 - 256x256.png", x=.2, y=.5, span=.4, brush=0, streak=9)]]),
     "thorns": dict(ramp="thorns", tops=[
         [p("acg_Ground048/Ground048_1K-JPG_Color.jpg", x=.0, span=.4, brush=7)],
         [p("acg_Ground048/Ground048_1K-JPG_Color.jpg", x=.5, span=.4, brush=7)]]),
@@ -224,22 +212,12 @@ RECIPES = {
     "marble": dict(ramp="marble", structured=.35, tops=[
         [p("acg_Marble012/Marble012_1K-JPG_Color.jpg", x=.1, y=.1, span=.5, brush=4)],
         [p("acg_Marble012/Marble012_1K-JPG_Color.jpg", x=.5, y=.5, span=.5, brush=4)]]),
-    "shrine": dict(ramp="shrine", structured=.12, tops=[
-        [p("brushed2/brushed2.png", x=.1, y=.1, span=.4, brush=7)],
-        [p("brushed2/brushed2.png", x=.5, y=.4, span=.4, brush=7)]]),
     "basalt": dict(ramp="basalt", structured=.15, tops=[
         [p(TINY2 + "Tile/Tile_01-256x256.png", brush=2, level=.4)]] * 3),
     "ash": dict(ramp="ash", tops=[
         [p("brushed3/brushed3.png", x=.0, y=.0, span=.5, brush=8)],
         [p("brushed3/brushed3.png", x=.5, y=.3, span=.5, brush=8)],
         [p("brushed3/brushed3.png", x=.2, y=.5, span=.5, brush=8)]]),
-    "lava": dict(ramp="lava", tops=[
-        [p("lum_lava4/lum_lava4.png", x=.0, y=.0, span=.7, brush=3, level=.2)],
-        [p("lum_lava4/lum_lava4.png", x=.45, y=.4, span=.7, brush=3, level=.2)],
-        [p("lum_lava3/lum_lava3.png", x=.2, y=.2, span=.7, brush=3, level=.2)]]),
-    "crystal": dict(ramp="crystal", tops=[
-        [p(TINY3 + "Gem/Gem_21-256x256.png", x=.0, y=.0, span=.6, brush=3)],
-        [p(TINY3 + "Gem/Gem_21-256x256.png", x=.4, y=.4, span=.6, brush=3)]]),
     "snow": dict(ramp="snow", tops=[
         [p("acg_Snow010A/Snow010A_1K-JPG_Displacement.jpg", x=.0, y=.0, span=.5, brush=7)],
         [p("acg_Snow010A/Snow010A_1K-JPG_Displacement.jpg", x=.5, y=.3, span=.5, brush=7)],
@@ -247,28 +225,16 @@ RECIPES = {
     "frozen-stone": dict(ramp="frozen-stone", tops=[
         [p("rd_hptex/rock_03/rock_03.png", x=.0, y=.0, span=.3, brush=5, level=.3)],
         [p("rd_hptex/rock_03/rock_03.png", x=.5, y=.4, span=.3, brush=5, level=.3)]]),
-    "ice": dict(ramp="ice", tops=[
-        [p("acg_Ice004/Ice004_1K-JPG_Color.jpg", x=.0, y=.0, span=.6, brush=2, level=.8)],
-        [p("acg_Ice004/Ice004_1K-JPG_Color.jpg", x=.45, y=.45, span=.6, brush=2, level=.8)]]),
     "shallow-water": dict(ramp="shallow-water", tops=[
         [p("sbs_liquid/256x256/Liquid_Blue_08-512x512.png", x=.0, y=.0, span=.5, brush=7)],
         [p("sbs_liquid/256x256/Liquid_Blue_08-512x512.png", x=.5, y=.3, span=.5, brush=7)],
         [p("sbs_liquid/256x256/Liquid_Blue_08-512x512.png", x=.2, y=.5, span=.5, brush=7)]]),
-    "miasma": dict(ramp="miasma", tops=[
-        [p(TINY3 + "Elements/Elements_17-256x256.png", x=.0, y=.0, span=.7, brush=7, level=.4)],
-        [p(TINY3 + "Elements/Elements_17-256x256.png", x=.4, y=.4, span=.7, brush=7, level=.4)]]),
-    "updraft-vent": dict(ramp="vent", structured=.12, tops=[
-        [p("rd_hptex/rock_02/rock_02.png", x=.2, y=.2, span=.4, brush=6)],
-        [p("rd_hptex/rock_02/rock_02.png", x=.6, y=.5, span=.4, brush=6)]]),
     "ceramic": dict(ramp="ceramic", structured=.12, tops=[
         [p("acg_Marble012/Marble012_1K-JPG_Color.jpg", x=.3, y=.0, span=.4, brush=8)],
         [p("acg_Marble012/Marble012_1K-JPG_Color.jpg", x=.7, y=.4, span=.4, brush=8)]]),
     "brass": dict(ramp="brass", structured=.35, tops=[
         [p(TINY3 + "Metal/Metal_09-256x256.png", span=.6, brush=5)],
         [p(TINY3 + "Metal/Metal_09-256x256.png", x=.5, y=.4, span=.6, brush=5)]]),
-    "charged-plating": dict(ramp="plating", structured=.35, tops=[
-        [p(TINY3 + "Metal/Metal_19-256x256.png", span=.6, brush=5)],
-        [p(TINY3 + "Metal/Metal_19-256x256.png", x=.5, y=.4, span=.6, brush=5)]]),
 }
 
 
@@ -281,7 +247,6 @@ COLUMNS = p("rd_hptex/rock_04/rock_04.png", y=.3, span=.5, turn=1, brush=5)
 SIDES = {
     "grass": (EARTH, "earth-side", "grass"),
     "moss": (EARTH, "earth-side", "moss"),
-    "tall-grass": (EARTH, "earth-side", "tall-grass"),
     "thorns": (EARTH, "earth-side", "thorns"),
     "dirt": (EARTH, "earth-side", None),
     "packed-dirt": (EARTH, "earth-side", "packed-dirt"),
@@ -289,26 +254,19 @@ SIDES = {
     "stone": (BOULDERS, "stone", None),
     "flagstone": (MASONRY, "flagstone", None),
     "marble": (MASONRY, "marble", None),
-    "shrine": (MASONRY, "shrine", None),
     "basalt": (COLUMNS, "basalt", None),
     "ash": (COLUMNS, "basalt", "ash"),
-    "lava": (COLUMNS, "basalt", "lava"),
-    "crystal": (p(TINY3 + "Gem/Gem_11-256x256.png", span=.6, turn=1, brush=4), "crystal", None),
     "snow": (BOULDERS, "stone", "snow"),
     "frozen-stone": (BOULDERS, "frozen-stone", None),
-    "ice": (COLUMNS, "ice", None),
     "shallow-water": (BOULDERS, "stone", "shallow-water"),
-    "miasma": (EARTH, "earth-side", "miasma"),
-    "updraft-vent": (BOULDERS, "stone", None),
     "ceramic": (MASONRY, "ceramic", None),
 }
 # Masonry sides: colour of the joints and of the lit edge of each block.
-JOINTS = {"flagstone": ("55463c", "d3c2a2"), "marble": ("a79c98", "fffaf0"),
-          "shrine": ("5d4038", "f3e2b4"), "ceramic": ("7d93a8", "fffaf0")}
+JOINTS = {"flagstone": ("55463c", "d3c2a2"), "marble": ("a79c98", "fffaf0"), "ceramic": ("7d93a8", "fffaf0")}
 # How far the top hangs down: (shortest, longest, tuft width) in pixels.
-LIPS = {"grass": (6, 13, 4), "tall-grass": (9, 20, 3), "moss": (6, 15, 7), "thorns": (4, 9, 5),
-        "packed-dirt": (3, 6, 8), "ash": (4, 9, 8), "lava": (5, 24, 8), "snow": (7, 15, 9),
-        "shallow-water": (5, 9, 9), "miasma": (6, 17, 9)}
+LIPS = {"grass": (6, 13, 4), "moss": (6, 15, 7), "thorns": (4, 9, 5),
+        "packed-dirt": (3, 6, 8), "ash": (4, 9, 8), "snow": (7, 15, 9),
+        "shallow-water": (5, 9, 9)}
 
 
 # ---------------------------------------------------------------- drawn details
@@ -339,26 +297,6 @@ def rivets(tile, cell, dark, light, inset=5):
 
 def brass_plates(tile, variant):
     return rivets(slab_seams(tile, 32, "4a2e1e", "f3d78c"), 32, "5b3a22", "f6dc96")
-
-
-def charged_seams(tile, variant):
-    """Plates whose joints glow, with a short branch of current per plate."""
-    glow, core = rgb("35829a"), rgb("a4e3dc")
-    out = rivets(tile, 32, "1b2230", "9fb2bf", inset=7)
-    line = np.zeros((SIZE, SIZE))
-    line[0] = line[32] = line[:, 0] = line[:, 32] = 1
-    rng = np.random.default_rng(40 + variant)
-    for y0 in (0, 32):
-        for x0 in (0, 32):
-            x, y = x0 + int(rng.integers(12, 21)), y0
-            for _ in range(int(rng.integers(8, 13))):
-                y += 1
-                x += int(rng.integers(-1, 2))
-                line[y % SIZE, x % SIZE] = 1
-    near = (sum(np.roll(line, s, a) for a in (0, 1) for s in (-1, 1)) > 0) & (line == 0)
-    out[near] = 0.45 * out[near] + 0.55 * glow
-    out[line == 1] = core
-    return out
 
 
 def brambles(tile, variant):
@@ -392,25 +330,6 @@ def marble_slabs(tile, variant):
     return slab_seams(tile, 32, "a99d96", "fffaf0", shift=16)
 
 
-def radius_and_angle():
-    y, x = np.mgrid[:SIZE, :SIZE] - (SIZE - 1) / 2
-    return np.hypot(x, y), np.arctan2(y, x), x, y
-
-
-def shrine_inlay(tile, variant):
-    """Warm slabs with a ring and a diamond of violet and gold set into them."""
-    out = slab_seams(tile, 32, "8d6946", "f8ebc6")
-    radius, _, x, y = radius_and_angle()
-    diamond = np.abs(x) + np.abs(y)
-    violet, gold = rgb("6b4a68"), rgb("f0c766")
-    for shape, middle in ((radius, 24), (diamond, 14)):
-        out[np.abs(shape - middle) < 2.6] = rgb("7d5638")
-        out[np.abs(shape - middle) < 1.5] = gold if shape is radius else violet
-    core = diamond < 6
-    out[core] = gold if variant == 0 else violet
-    return out
-
-
 def glazed_tiles(tile, variant):
     """A checker of cream and blue glaze, with a small stud where the corners meet."""
     out = tile.copy()
@@ -423,27 +342,7 @@ def glazed_tiles(tile, variant):
     return out
 
 
-def wind_vent(tile, variant):
-    """A round stone vent with bars, and pale air spiralling up out of it."""
-    out = slab_seams(tile, 64, "5d5854", "cbc1ad")
-    radius, angle, x, y = radius_and_angle()
-    out[radius < 27] = rgb("5d5854")
-    rim = (radius >= 21) & (radius < 26)
-    out[rim] = np.where((np.floor((angle / np.pi + 1) * 6) % 2 == 0)[rim][:, None], rgb("c4baa6"), rgb("aaa091"))
-    hole = radius < 20
-    out[hole] = rgb("263c46")
-    swirl = np.sin(3 * angle + radius * .42 + variant * 1.6)
-    out[hole & (swirl > -.1)] = rgb("3f7780")
-    out[hole & (swirl > .45)] = rgb("7fbfba")
-    out[hole & (swirl > .85)] = rgb("d6f3e6")
-    bars = hole & (np.abs((x + 32) % 10 - 5) < 1.1)
-    out[bars] = rgb("4d4a4c")
-    return out
-
-
-DETAILS = {"shrine": shrine_inlay, "ceramic": glazed_tiles, "updraft-vent": wind_vent,
-           "brass": brass_plates, "charged-plating": charged_seams,
-           "thorns": brambles, "marble": marble_slabs}
+DETAILS = {"ceramic": glazed_tiles, "brass": brass_plates, "thorns": brambles, "marble": marble_slabs}
 
 
 # ---------------------------------------------------------------- tiles
@@ -480,13 +379,13 @@ def hang(body, top, name):
     for col, h in enumerate(lip):
         out[h:h + 3, col] = out[h:h + 3, col] * np.array([.50, .62, .80])[:, None]
         out[:h, col] = top[:h, col]
-        out[h - 1, col] = darkest if name not in ("snow", "lava") else out[h - 1, col] * .82
+        out[h - 1, col] = darkest if name != "snow" else out[h - 1, col] * .82
         out[0, col] = 0.5 * out[0, col] + 0.5 * lightest
     return out
 
 
 def make_side(src, name, top):
-    if name in ("brass", "charged-plating"):
+    if name == "brass":
         return None  # the plates of the top also serve as the side
     (_, source, options), ramp, lip = SIDES[name]
     body = paint(src.patch(source, **options), ramp)

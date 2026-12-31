@@ -27,7 +27,6 @@ export const SPELLS = {
   VisionOfDeath: spell({ name: 'Vision of Death', traditions: AD, kind: 'Mental', baseRank: 4, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Will', dice: 8, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 4 }),
   ChromaticRay: spell({ name: 'Chromatic Ray', traditions: A, baseRank: 4, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 0, sides: 0, chromaticRay: true }),
   WeaponStorm: spell({ name: 'Weapon Storm', traditions: AP, kind: 'Physical', baseRank: 4, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 4, sides: 8, heightenDice: 1, useWeaponDie: true }),
-  ConeOfCold: spell({ name: 'Cone of Cold', traditions: AP, kind: 'Cold', baseRank: 5, rangeFeet: 60, area: 'Cone', areaFeet: 60, defense: 'Reflex', dice: 12, sides: 6, heightenDice: 2 }),
   ImpalingSpike: spell({ name: 'Impaling Spike', traditions: AP, kind: 'Physical', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Reflex', dice: 8, sides: 6, heightenDice: 2, exposeOnCritFail: true }),
   ConcordantChoir: spell({ name: 'Concordant Choir', traditions: D, kind: 'Sonic', baseRank: 1, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2 }),
   Fear: spell({ name: 'Fear', traditions: ADP, baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 0, sides: 0, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
@@ -80,7 +79,7 @@ export function drain(e: Encounter, victim: Combatant, value: number, caster: Co
 }
 /** A saving throw against an area that is already on the board. */
 function resist(e: Encounter, unit: Combatant, which: 'fort' | 'reflex' | 'will', dc: number): Degree {
-  return settleSave(e, unit, which, e.check(e.roll(20), unit.save(which), dc));
+  return settleSave(e, unit, which, e.check(e.roll(20), unit.save(which), dc, unit, which, true));
 }
 /** Name the creature a lasting area is about to affect. */
 const inside = (e: Encounter, unit: Combatant, name: string) => e.history.push(`${name} · ${unit.name}`);
@@ -481,7 +480,7 @@ function snakebite(e: Encounter, unit: Combatant, save: Degree, owner: number, d
 function repeatAttack(c: Cast): void {
   const { e, caster, spec, up, targets } = c;
   for (const t of targets) {
-    const degree = e.check(e.roll(20), caster.spellDc - 10 + caster.level('attackStatus') - 5 * Math.min(2, e.attacks), t.ac);
+    const degree = e.check(e.roll(20), caster.spellDc - 10 + caster.level('attackStatus') - 5 * Math.min(2, e.attacks), t.ac, t);
     e.attacks++;
     if (degree < Success) continue;
     const crit = degree === CriticalSuccess;

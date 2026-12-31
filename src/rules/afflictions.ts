@@ -12,14 +12,14 @@ import { magusOnSave, magusSaveBonus } from './magus';
 import type { EnemyAttack, Option } from './types';
 import { wizardEnemyDcPenalty, wizardSaveBonus } from './wizard';
 
-// Legacy Bestiary stats from Archives of Nethys:
-// - Medusa (Bestiary pg. 234, https://2e.aonprd.com/Monsters.aspx?ID=297):
+// Monster Core stats from Archives of Nethys:
+// - Medusa (Monster Core pg. 230, https://2e.aonprd.com/Monsters.aspx?ID=3096):
 //   Petrifying Gaze (30 ft visual arcane aura, DC 25 Fort, slowed 1 for 1 minute),
 //   Focus Gaze (1 action, 30 ft visual arcane incapacitation, DC 25 Fort; petrified permanently if already slowed),
 //   Serpent Venom (DC 25 Fort, max 6 rounds; Stage 1: 1d6 poison + enfeebled 1; Stage 2: 2d6 poison + enfeebled 2).
-// - Wyvern (Bestiary pg. 134, https://2e.aonprd.com/Monsters.aspx?ID=162):
+// - Wyvern (Monster Core pg. 131, https://2e.aonprd.com/Monsters.aspx?ID=2961):
 //   Wyvern Venom (DC 22 Fort, max 6 rounds; Stage 1: 2d6 poison; Stage 2: 3d6 poison; Stage 3: 4d6 poison).
-// - Avert Gaze (Core Rulebook / Player Core):
+// - Avert Gaze (Player Core):
 //   1 action, +2 circumstance bonus to saves vs visual abilities until start of next turn.
 const GAZE_DEFAULT_DC = 25;
 const GAZE_RANGE_FEET = 30;

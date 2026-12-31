@@ -1,10 +1,12 @@
 import { CLASS_TEXT } from '../data/actions';
-import { rosterFor } from '../rules/bestiary';
+import { BUDGETS, DIFFICULTIES, type Difficulty, MAX_LEVEL, rostersFor } from '../rules/bestiary';
 import { chassisFor } from '../rules/chassis';
 import { signed } from '../rules/checks';
 import type { Combatant } from '../rules/combatant';
 import { DAMAGE_KINDS, resolveDefense } from '../rules/defenses';
 import type { Build, Builds, Encounter } from '../rules/encounter';
+import { type Defense, describeRange } from '../rules/knowledge';
+import { DEFAULT_MODE, MODE_TEXT, modeKey, REACTION_MODES, type ReactionMode, reactionsOf } from '../rules/reactions';
 import { featsFor, featSlots, MAX_FEAT_LEVEL, suggestedFeats, validateSelection } from '../rules/feats';
 import { builtInCantrips, cantripChoices, cantripList, cantripsFor, describePreparation, isCaster, slotList, slotsFor, spellNamed, spellsFor } from '../rules/spells';
 import { defaultSubclass, SUBCLASSES } from '../rules/subclasses';
@@ -20,6 +22,8 @@ const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
 export function openDialog(className: string, ...content: (Node | string)[]): void {
   const box = dialog();
   box.className = className;
+  // Browsers let a page refuse Esc only once, so the opening windows switch it off.
+  box.setAttribute('closedby', className.split(' ').includes('first') ? 'none' : 'closerequest');
   box.replaceChildren(...content);
   if (!box.open) box.showModal();
 }
@@ -41,12 +45,13 @@ const NO_EFFECT: Record<string, string> = {
   'Nonlethal Spell': 'Little effect here: foes are defeated either way.',
   'Overwhelming Energy': 'No effect here: no enemy has energy resistance.',
   'Irresistible Magic': 'No effect here: no enemy has a bonus against magic.',
-  Counterspell: 'No effect here: the only enemy spell is one the Wizard has not prepared.',
+  Counterspell: 'No effect here: no enemy casts spells.',
   'Divine Castigation': 'No effect here: no enemy is undead, holy or unholy.',
   'Castigating Weapon': 'No effect here: no enemy is undead, holy or unholy.',
   'Sanctify Armament': 'No effect here: no enemy is undead, holy or unholy.',
   'Blind-Fight': 'Little effect here: it only helps you see through your own party’s mist.',
-  'Shield your Eyes': 'Only the medusa at level 6 uses visual effects.',
+  'Shield your Eyes': 'Only a medusa uses visual effects.',
+  'Person of Interest': 'Little effect here: it only names a lead, because Devise a Stratagem is always free.',
 };
 
 const COSTS: Record<FeatActionCost, string | number> = { Passive: 'Passive', Free: 0, Reaction: 'Reaction', OneAction: 1, TwoActions: 2, ThreeActions: 3 };
@@ -90,10 +95,10 @@ export function partyBuilds(level: number, builds: Builds, custom: string[]): Bu
 export const openSlots = (level: number, builds: Builds, party: readonly string[]): number =>
   party.reduce((sum, name) => sum + featSlots(name, level).length - builds[name].feats.length, 0);
 
-interface PartyOptions { level: number; builds: Builds; custom: string[]; party: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[], party: string[]) => void; portrait: (name: string) => HTMLElement }
+interface PartyOptions { level: number; builds: Builds; custom: string[]; party: string[]; hero: ClassName; onApply: (builds: Builds, custom: string[], party: string[]) => void; portrait: (name: string) => HTMLElement; /** Set while preparing a battle, to return there instead of restarting one. */ onBack?: () => void }
 
 /** The party sheets: statistics to level 20 and feat choices to level 10. */
-export function openParty({ level, builds, custom, party, hero, onApply, portrait }: PartyOptions): void {
+export function openParty({ level, builds, custom, party, hero, onApply, portrait, onBack }: PartyOptions): void {
   const draft = partyBuilds(level, builds, custom), picked = new Set(custom), members = [...party];
   let current = hero, preview = level, tab: 'feats' | 'spells' | 'progress' = 'feats';
   let changed = false;
@@ -103,7 +108,7 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
     const c = chassisFor(current, preview, draft[current].subclass);
     const slots = Object.values(c.spellSlots);
     if (tab === 'spells' && !isCaster(current)) tab = 'feats';
-    openDialog('sheet party',
+    openDialog(`sheet party${onBack ? ' first' : ''}`,
       heading('Party', h('div', { className: 'tabs', role: 'tablist' }, CLASS_NAMES.map(name =>
         h('button', { className: `${name === current ? 'on' : ''}${members.includes(name) ? '' : ' away'}`, title: members.includes(name) ? '' : 'Not in the party', role: 'tab', ariaSelected: String(name === current), onClick: () => { current = name; draw(); } }, name)))),
       h('div', { className: 'sheet-body' },
@@ -127,9 +132,11 @@ export function openParty({ level, builds, custom, party, hero, onApply, portrai
             h('button', { className: tab === 'progress' ? 'on' : '', onClick: () => { tab = 'progress'; draw(); } }, 'Class features')),
           tab === 'feats' ? feats() : tab === 'spells' ? spells() : h('ul', { className: 'feat-list features' }, c.features.map(f => h('li', {}, f))))),
       h('footer', { className: 'sheet-foot' },
+        onBack && h('button', { onClick: onBack }, 'Back'),
         h('button', { onClick: () => { picked.clear(); Object.assign(draft, partyBuilds(level, draft, [])); changed = true; draw(); } }, 'Use suggested feats for everyone'),
         h('span', { className: 'spacer' }),
-        h('button', { className: 'primary', disabled: !changed, onClick: () => { closeDialog(); onApply(draft, [...picked], members); } }, 'Save and restart battle')));
+        h('button', { className: 'primary', disabled: !changed, onClick: () => { if (!onBack) closeDialog(); onApply(draft, [...picked], members); } }, onBack ? 'Save' : 'Save and restart battle')));
+    if (onBack) dialog().querySelector('.close')!.remove();
     const list = dialog().querySelector('.feat-list');
     if (list) list.scrollTop = scroll;
   };
@@ -214,14 +221,15 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
     const change = resolveDefense(monster.speciesName, kind, 100) - 100;
     return change === -100 ? `Immune to ${kind.toLowerCase()}` : change > 0 ? `Weak to ${kind.toLowerCase()} ${change}` : change < 0 ? `Resists ${kind.toLowerCase()} ${-change}` : '';
   }).filter(Boolean) : [];
-  const spells = describePreparation(battle, unit);
+  const spells = describePreparation(battle, unit), known = (stat: Defense) => describeRange(battle.estimate(unit, stat), stat === 'ac' ? String : signed);
   openDialog('sheet unit', heading(unit.name),
     h('div', { className: 'unit-body' },
       h('div', { className: 'identity' }, picture, h('div', {},
         h('p', {}, monster ? `Level ${monster.level} creature` : `Level ${battle.level}${unit.subclass ? `, ${unit.subclass}` : ''}`),
         h('p', { className: 'conditions' }, conditions.length > 0 ? conditions.join(', ') : 'No conditions'))),
-      h('dl', { className: 'stats' }, stat('HP', `${unit.hp}/${unit.maxHp}`), stat('AC', unit.ac), stat('Attack', signed(unit.toHit)), stat('Speed', unit.speed),
-        stat('Fortitude', signed(unit.fort)), stat('Reflex', signed(unit.reflex)), stat('Will', signed(unit.will)), stat('Initiative', unit.initiative)),
+      h('dl', { className: 'stats' }, stat('HP', `${unit.hp}/${unit.maxHp}`), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', unit.speed),
+        stat('Fortitude', known('fort')), stat('Reflex', known('reflex')), stat('Will', known('will')), stat('Initiative', unit.initiative)),
+      !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them.'),
       defenses.length > 0 && h('p', { className: 'note' }, defenses.join(', ')),
       monster && h('section', {}, h('h3', {}, 'Strikes'), h('ul', { className: 'plain' }, monster.attacks.map(a =>
         h('li', {}, h('strong', {}, `${a.name} ${signed(a.attackBonus)}`), ` ${a.dice}d${a.sides}${a.bonus ? signed(a.bonus) : ''} ${a.damageType}, ${a.reach ? `reach ${a.reach} feet` : `range ${a.rangeIncrement} feet`}${a.effect ? `. ${a.effect}` : ''}`)))),
@@ -244,29 +252,105 @@ export const lineText = (line: string) => line.replace(/\bCritical(Success|Failu
 
 export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : line.startsWith('d20 ') ? 'roll' : line.includes(' −') ? 'harm' : line.startsWith('Restored') ? 'mend' : '';
 
-interface SetupOptions { level: number; mapName: string; maps: { name: string; title: string; region: string }[]; mapsFor: (level: number) => string[]; defaultMap: (level: number) => string; first: boolean; party: string[]; onParty: () => void; onStart: (level: number, map: string) => void; portrait: (name: string) => HTMLElement }
+interface PickOptions { party: string[]; first: boolean; portrait: (name: string) => HTMLElement; onFeats: (party: string[]) => void; onDone: (party: string[]) => void }
 
-/** Choose a battle: ten encounters, any battlefield that fits. */
-export function openSetup({ level, mapName, maps, mapsFor, defaultMap, first, party, onParty, onStart, portrait }: SetupOptions): void {
-  let chosen = level, map = mapName;
+/** Who stands in front when the party lines up, first to last. */
+const VANGUARD = ['Guardian', 'Fighter', 'Magus', 'Rogue', 'Investigator', 'Druid', 'Cleric', 'Wizard'];
+/** The starting places, front to back. */
+const SEATS = [0, 3, 1, 2, 4];
+
+/** Put the sturdiest heroes in the front starting places. */
+export function lineUp(party: readonly string[]): string[] {
+  const placed: string[] = [];
+  [...party].sort((a, b) => VANGUARD.indexOf(a) - VANGUARD.indexOf(b)).forEach((name, i) => { placed[SEATS[i]] = name; });
+  return placed;
+}
+
+/** Choose the five heroes. */
+export function openPick({ party, first, portrait, onFeats, onDone }: PickOptions): void {
+  let chosen = [...party];
   const draw = () => {
-    const allowed = mapsFor(chosen);
-    if (!allowed.includes(map)) map = defaultMap(chosen);
-    const roster = rosterFor(chosen);
-    const species = [...new Map(roster.enemies.map(e => [e.speciesName, roster.enemies.filter(o => o.speciesName === e.speciesName).length]))];
+    const full = chosen.length === PARTY_SIZE;
     openDialog(`sheet setup${first ? ' first' : ''}`,
-      first ? h('header', { className: 'title' }, h('h1', {}, 'PF2 Tactics'), h('p', {}, 'Five heroes, ten battles, Pathfinder Second Edition rules.')) : heading('Choose a battle'),
+      first ? h('header', { className: 'title' }, h('h1', {}, 'PF2 Tactics'), h('p', {}, 'Choose your five heroes.')) : heading('Choose your party'),
+      h('div', { className: 'heroes' }, CLASS_NAMES.map(name => {
+        const on = chosen.includes(name);
+        return h('button', { className: `hero${on ? ' on' : ''}`, ariaPressed: String(on), disabled: full && !on, onClick: () => { chosen = on ? chosen.filter(n => n !== name) : [...chosen, name]; draw(); } },
+          portrait(name), h('span', {}, h('b', {}, name), h('small', {}, CLASS_TEXT[name])));
+      })),
+      h('footer', { className: 'sheet-foot' },
+        h('span', { className: 'spacer' }, full ? 'To swap someone, take a hero out first.' : `${chosen.length} of ${PARTY_SIZE} chosen.`),
+        h('button', { disabled: !full, onClick: () => onFeats(lineUp(chosen)) }, 'Feats and spells'),
+        h('button', { className: 'primary', disabled: !full, onClick: () => onDone(lineUp(chosen)) }, 'Choose a battle')), finePrint(draw));
+  };
+  draw();
+}
+
+const finePrint = (onBack: () => void) => h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.'), h('button', { onClick: () => openLegal(onBack) }, 'Legal and credits'));
+
+const THREATS: Record<Difficulty, string> = {
+  Moderate: 'A real fight that the party should win.', Severe: 'The hardest fight most parties can expect to win.', Extreme: 'An even match. The party may well lose.',
+};
+
+interface SetupOptions {
+  level: number; difficulty: Difficulty; mapName: string; maps: { name: string; title: string; region: string }[];
+  mapsFor: (level: number, difficulty: Difficulty) => string[]; defaultMap: (level: number, difficulty: Difficulty) => string;
+  first: boolean; party: string[]; onParty: () => void; onStart: (level: number, difficulty: Difficulty, map: string) => void; portrait: (name: string) => HTMLElement;
+}
+
+/** Choose a battle: a level, a difficulty and any battlefield that fits. */
+export function openSetup({ level, difficulty, mapName, maps, mapsFor, defaultMap, first, party, onParty, onStart, portrait }: SetupOptions): void {
+  let map = mapName;
+  const draw = () => {
+    const allowed = mapsFor(level, difficulty), rosters = rostersFor(level, difficulty);
+    if (!allowed.includes(map)) map = defaultMap(level, difficulty);
+    openDialog(`sheet setup${first ? ' first' : ''}`,
+      first ? h('header', { className: 'title' }, h('h1', {}, 'PF2 Tactics'), h('p', {}, 'Choose a battle.')) : heading('Choose a battle'),
       h('div', { className: 'setup-body' },
-        h('ol', { className: 'encounters' }, Array.from({ length: 10 }, (_, i) => i + 1).map(n => h('li', {},
-          h('button', { className: n === chosen ? 'on' : '', onClick: () => { chosen = n; map = defaultMap(n); draw(); } }, h('b', {}, n), h('span', {}, rosterFor(n).title))))),
-        h('section', { className: 'brief' }, h('h3', {}, roster.title),
-          h('p', {}, `${roster.difficulty} threat for level ${chosen}, ${roster.totalXp} XP`),
-          h('ul', { className: 'foes' }, species.map(([name, count]) => h('li', {}, portrait(name), h('span', {}, count > 1 ? `${count} × ${name}` : name)))),
-          h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party.join(', ')), h('button', { onClick: onParty }, 'Change'))),
+        h('section', { className: 'terms' },
+          h('h3', {}, 'Party level'),
+          h('div', { className: 'segments levels', role: 'group', ariaLabel: 'Party level' }, Array.from({ length: MAX_LEVEL }, (_, i) => i + 1).map(n =>
+            h('button', { className: n === level ? 'on' : '', ariaPressed: String(n === level), onClick: () => { level = n; map = defaultMap(n, difficulty); draw(); } }, n))),
+          h('h3', {}, 'Difficulty'),
+          h('div', { className: 'segments', role: 'group', ariaLabel: 'Difficulty' }, DIFFICULTIES.map(d =>
+            h('button', { className: d === difficulty ? 'on' : '', ariaPressed: String(d === difficulty), onClick: () => { difficulty = d; draw(); } }, d))),
+          h('p', { className: 'note' }, `${THREATS[difficulty]} About ${BUDGETS[difficulty]} XP.`),
           h('label', { className: 'field' }, 'Battlefield', h('select', { onChange: (event: Event) => { map = (event.target as HTMLSelectElement).value; } },
             maps.filter(m => allowed.includes(m.name)).map(m => h('option', { value: m.name, selected: m.name === map }, `${m.title}, ${m.region}`)))),
-          h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(chosen, map); } }, 'Start battle'))),
-      h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.'), h('button', { onClick: () => openLegal(draw) }, 'Legal and credits')));
+          h('div', { className: 'field' }, h('span', {}, 'Party'), h('div', { className: 'roster' }, h('span', {}, party.join(', ')), h('button', { onClick: onParty }, 'Change')))),
+        h('section', { className: 'brief' }, h('h3', {}, 'One of these, at random'),
+          h('ul', { className: 'foes' }, rosters.map(r => {
+            const counts = new Map<string, number>();
+            for (const { speciesName } of r.enemies) counts.set(speciesName, (counts.get(speciesName) ?? 0) + 1);
+            return h('li', {}, h('span', { className: 'faces' }, [...counts.keys()].map(portrait)),
+              h('span', {}, h('b', {}, r.title), h('small', {}, [...counts].map(([name, count]) => (count > 1 ? `${count} × ${name}` : name)).join(', '))));
+          })),
+          h('button', { className: 'primary', onClick: () => { closeDialog(); onStart(level, difficulty, map); } }, 'Start battle'))),
+      finePrint(draw));
+  };
+  draw();
+}
+
+/** Choose how each hero uses each reaction. Changes apply at once. */
+export function openReactions(battle: Encounter, modes: Record<string, ReactionMode>, portrait: (name: string) => HTMLElement, onChange: () => void): void {
+  const heroes = battle.order.filter(u => !u.hostile).map(unit => ({ unit, reactions: reactionsOf(unit) })).filter(x => x.reactions.length > 0);
+  const every = heroes.flatMap(({ unit, reactions }) => reactions.map(r => modeKey(unit.name, r.name)));
+  const draw = () => {
+    const scroll = dialog().querySelector('.reactions-body')?.scrollTop ?? 0;
+    const row = (label: string, text: string, keys: string[]) => {
+      const current = new Set(keys.map(key => modes[key] ?? DEFAULT_MODE));
+      return h('div', { className: 'reaction' }, h('span', {}, h('b', {}, label), h('small', {}, text)),
+        h('div', { className: 'segments', role: 'group', ariaLabel: label }, REACTION_MODES.map(mode => {
+          const on = current.size === 1 && current.has(mode);
+          return h('button', { className: on ? 'on' : '', ariaPressed: String(on), title: MODE_TEXT[mode], onClick: () => { for (const key of keys) modes[key] = mode; onChange(); draw(); } }, mode);
+        })));
+    };
+    openDialog('sheet reactions', heading('Reactions'),
+      h('div', { className: 'reactions-body' },
+        h('dl', { className: 'keys' }, REACTION_MODES.map(mode => h('div', {}, h('dt', {}, mode), h('dd', {}, MODE_TEXT[mode])))),
+        row('All reactions', 'Sets every one below.', every),
+        heroes.map(({ unit, reactions }) => h('section', {}, h('h3', {}, portrait(unit.name), unit.name), reactions.map(r => row(r.name, r.text, [modeKey(unit.name, r.name)]))))));
+    dialog().querySelector('.reactions-body')!.scrollTop = scroll;
   };
   draw();
 }

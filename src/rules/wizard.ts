@@ -9,6 +9,7 @@ import { magusFocusPoints } from './magus';
 import { atCost, costsOf } from './spec';
 import { getPrepared, isAreaSpell, optionName, performSpell, type PreparedEntry, spellAims, SPELLS, type SpellSpec } from './spells';
 import type { Option } from './types';
+import { reacts } from './reactions';
 
 const MAX_FOCUS_POOL = 3;
 const BASE_FOCUS_POOL = 1;
@@ -27,7 +28,6 @@ const ENERGY_ABSORPTION_HEIGHTEN_BONUS = 5;
 const ENERGY_ABSORPTION_BASE_RANK = 4;
 const BOND_CONSERVATION_MIN_RANK = 3;
 const BOND_CONSERVATION_RANK_STEP = 2;
-const RECALL_KNOWLEDGE_RANGE_FEET = 100;
 const KNOWLEDGE_PENALTY = 1;
 const CONVINCING_ILLUSION_RANGE_FEET = 30;
 const CONVINCING_ILLUSION_EXPERT_PROFICIENCY = 4;
@@ -36,11 +36,7 @@ const EXPLOSIVE_ARRIVAL_DIE_SIDES = 4;
 const SCROLL_ADEPT_MIN_LEVEL = 10;
 const SCROLL_ADEPT_HIGH_RANK = 3;
 const SCROLL_ADEPT_LOW_RANK = 2;
-const EXPERT_SKILL_LEVEL = 3;
-const MASTER_SKILL_LEVEL = 7;
 
-/** Recall Knowledge DCs for creature levels 0 to 11. */
-const CREATURE_KNOWLEDGE_DCS = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28];
 
 const BATTLE_MAGIC_CURRICULUM = new Set(['Breathe Fire', 'Force Barrage', 'Fireball', 'Impaling Spike', 'Weapon Storm']);
 /** Spells whose damage energy resistance reduces, and Overwhelming Energy can pierce. */
@@ -88,7 +84,6 @@ export class WizardState {
   scrollLowUsed = false;
   /** Slotted spells already cast, which Drain Bonded Item can repeat. */
   readonly castHistory: { spell: SpellSpec; rank: number }[] = [];
-  readonly recalledIds = new Set<number>();
   readonly knowledgeDefPenaltyIds = new Set<number>();
   readonly knowledgeAtkPenaltyIds = new Set<number>();
   readonly nonlethalKnockoutIds = new Set<number>();
@@ -294,10 +289,6 @@ export function* wizardOptions(e: Encounter): Generator<Option> {
     }
   }
 
-  if (a.has('Knowledge Is Power') && e.actions >= 1) {
-    const targets = foes.filter(u => !w.recalledIds.has(u.id) && u.at.feet(a.at) <= RECALL_KNOWLEDGE_RANGE_FEET && e.board.lineOfEffect(a.at, u.at)).map(u => u.at);
-    if (targets.length > 0) yield { name: 'Recall Knowledge', cost: 1, targets };
-  }
 
   // Scroll Adept: two temporary scrolls of different ranks.
   if (a.has('Scroll Adept') && e.level >= SCROLL_ADEPT_MIN_LEVEL) {
@@ -430,12 +421,6 @@ export function wizardAct(e: Encounter, name: string, at: Square): boolean {
       e.history.push(`${a.name} · Bond Conservation (extra Drain ≤ R${w.conservedMaxRank})`);
       return true;
 
-    case 'Recall Knowledge': {
-      const t = targetAt(e, at);
-      e.history.push(`${a.name} · Recall Knowledge → ${t.name}`);
-      resolveRecallKnowledge(e, a, t);
-      return true;
-    }
   }
 
   if (name.startsWith('Bonded: ')) return castBonded(e, a, name, at);
@@ -458,7 +443,7 @@ function castTelekineticProjectile(e: Encounter, a: Combatant, t: Combatant): vo
   if (!seesTarget(e, a, t)) return;
   const cover = Math.max(0, coverBonus(e, a.at, t, true) - t.shield), open = !t.prone && !t.exposed && isOffGuard(e, a, t, false) ? 2 : 0;
   const targetAc = t.ac + wizardSpellAttackAcMod(e, a, t) + cover - open;
-  const degree = e.check(attackDie(e, a), mod, targetAc);
+  const degree = e.check(attackDie(e, a), mod, targetAc, t);
   spendAim(a);
   if (degree < Degree.Success) return;
   const crit = degree === Degree.CriticalSuccess;
@@ -474,7 +459,7 @@ function castSaveCantrip(e: Encounter, a: Combatant, t: Combatant, name: string)
   const amount = e.roll(4, e.rank + 1);
   for (const victim of targets) {
     const saveMod = victim.save(arc ? 'reflex' : 'fort') + wizardTargetSaveMod(e, a, victim);
-    const save = e.check(e.roll(20), saveMod, a.spellDc);
+    const save = e.check(e.roll(20), saveMod, a.spellDc, victim, arc ? 'reflex' : 'fort', true);
     const dealt = applyEnergyResistance(e, a, victim, basicSave(amount, save), true);
     damage(e, victim, adjust(e, victim, spellKind(name), dealt), false, save === Degree.CriticalFailure);
     wizardAfterSpellDamage(e, a, victim);
@@ -659,7 +644,7 @@ export function wizardMitigateDamage(e: Encounter, target: Combatant, amount: nu
     // Energy Absorption answers an enemy's effect, not persistent damage on the Wizard's own turn.
     if (e.active.hostile && target.has('Advanced School Spell') && target.reaction && w.focus > 0) {
       const candidate = ENERGY_ABSORPTION_BASE_RESISTANCE + ENERGY_ABSORPTION_HEIGHTEN_BONUS * Math.max(0, e.rank - ENERGY_ABSORPTION_BASE_RANK);
-      if (candidate > ablation && amount > ablation) {
+      if (candidate > ablation && amount > ablation && reacts(e, target, 'Energy Absorption', `${amount} energy damage to you. Resists up to ${candidate} for a Focus Point.`)) {
         target.reaction = false;
         w.focus--;
         absorption = candidate;
@@ -676,7 +661,8 @@ export function wizardMitigateDamage(e: Encounter, target: Combatant, amount: nu
     }
   }
 
-  if (amount > 0 && e.active.hostile && w.shieldActive && !w.shieldBroken && target.reaction) {
+  if (amount > 0 && e.active.hostile && w.shieldActive && !w.shieldBroken && target.reaction &&
+    reacts(e, target, 'Shield Block', `${amount} damage to you. Blocks up to ${wizardShieldHardness(e)}, and breaks the shield.`)) {
     target.reaction = false;
     const hardness = wizardShieldHardness(e);
     const blocked = Math.min(amount, hardness);
@@ -842,24 +828,4 @@ function applyEnergyResistance(e: Encounter, caster: Combatant, target: Combatan
   const prevented = Math.min(amount, resistance);
   e.history.push(`${target.name} · resisted ${prevented}`);
   return amount - prevented;
-}
-
-const arcanaProficiency = (level: number): number => (level >= MASTER_SKILL_LEVEL ? 6 : level >= EXPERT_SKILL_LEVEL ? 4 : 2);
-
-export const creatureKnowledgeDc = (level: number): number => (level < 0 ? 13 : CREATURE_KNOWLEDGE_DCS[level] ?? 30);
-
-function resolveRecallKnowledge(e: Encounter, a: Combatant, t: Combatant): void {
-  const w = e.wizard;
-  w.recalledIds.add(t.id);
-  const mod = a.int + e.level + arcanaProficiency(e.level) + (a.has('Familiar') ? 1 : 0) - a.shaken;
-  const degree = e.check(e.roll(20), mod, creatureKnowledgeDc(t.monster?.level ?? e.level));
-  if (degree >= Degree.Success) {
-    const lowestSave = t.fort <= t.reflex && t.fort <= t.will ? 'Fort' : t.reflex <= t.will ? 'Reflex' : 'Will';
-    e.history.push(`Recall Knowledge · ${t.name} AC ${t.ac}, lowest save ${lowestSave}`);
-  }
-  if (degree === Degree.CriticalSuccess && a.has('Knowledge Is Power')) {
-    w.knowledgeDefPenaltyIds.add(t.id);
-    w.knowledgeAtkPenaltyIds.add(t.id);
-    e.history.push(`${a.name} · Knowledge Is Power → ${t.name} (−1)`);
-  }
 }

@@ -8,15 +8,14 @@ import type { Square } from './grid';
 import { investigatorAllySkillMod } from './investigator';
 import { pushAway } from './spells';
 import type { EnemyAttack, Option } from './types';
-import { creatureKnowledgeDc } from './wizard';
 
-type Skill = 'Acrobatics' | 'Athletics' | 'Deception' | 'Intimidation' | 'Recall Knowledge' | 'Stealth';
+type Skill = 'Acrobatics' | 'Athletics' | 'Deception' | 'Intimidation' | 'Stealth';
 const ATTRIBUTE: Record<Skill, 'str' | 'dex' | 'int' | 'cha'> = {
-  Acrobatics: 'dex', Athletics: 'str', Deception: 'cha', Intimidation: 'cha', 'Recall Knowledge': 'int', Stealth: 'dex',
+  Acrobatics: 'dex', Athletics: 'str', Deception: 'cha', Intimidation: 'cha', Stealth: 'dex',
 };
 /** Skills each build raises first. The rest stay trained. */
 const SPECIALTIES: Record<string, Skill[]> = {
-  Fighter: ['Athletics'], Thief: ['Acrobatics', 'Stealth'], Scoundrel: ['Deception', 'Acrobatics'], Ruffian: ['Athletics', 'Intimidation'], Mastermind: ['Recall Knowledge', 'Stealth'], Druid: [],
+  Fighter: ['Athletics'], Thief: ['Acrobatics', 'Stealth'], Scoundrel: ['Deception', 'Acrobatics'], Ruffian: ['Athletics', 'Intimidation'], Mastermind: ['Stealth'], Druid: [],
 };
 
 export const isSpecialty = (a: Combatant, skill: Skill): boolean => (SPECIALTIES[a.name] ?? SPECIALTIES[a.subclass] ?? []).includes(skill);
@@ -53,8 +52,6 @@ export function* maneuverOptions(e: Encounter): Generator<Option> {
   if (a.name !== 'Rogue') return;
   yield { name: 'Feint', cost: 1, targets: a.rangeIncrement > 0 ? [] : reachable.map(u => u.at) };
   yield { name: 'Tumble Through', cost: 1, targets: a.prone ? [] : foes.filter(u => farSide(e, a, u)).map(u => u.at) };
-  if (a.subclass === 'Mastermind' || a.has('Analyze Weakness'))
-    yield { name: 'Recall Knowledge', cost: 1, targets: foes.filter(u => !e.rogue.puzzledIds.has(u.id)).map(u => u.at) };
 }
 
 /** Resolve a basic skill action. Returns false for anything else. */
@@ -74,18 +71,13 @@ export function maneuver(e: Encounter, name: string, at: Square): boolean {
     }
     case 'Feint': feint(e, a, targetAt(e, at)); return true;
     case 'Tumble Through': tumble(e, a, targetAt(e, at)); return true;
-    case 'Recall Knowledge':
-      if (a.name !== 'Rogue') return false;
-      e.history.push(`${a.name} · Recall Knowledge → ${targetAt(e, at).name}`);
-      recall(e, a, targetAt(e, at));
-      return true;
     default: return false;
   }
 }
 
 /** An Athletics check to Trip or Shove. It takes and adds to the multiple attack penalty. */
 export function athletics(e: Encounter, a: Combatant, t: Combatant, kind: 'Trip' | 'Shove', attacks = e.attacks): Degree {
-  const degree = e.check(e.roll(20), skillMod(e, a, 'Athletics') + attackPenalty(attacks) + investigatorAllySkillMod(e, a, t), 10 + t.save(kind === 'Trip' ? 'reflex' : 'fort'));
+  const degree = e.check(e.roll(20), skillMod(e, a, 'Athletics') + attackPenalty(attacks) + investigatorAllySkillMod(e, a, t), 10 + t.save(kind === 'Trip' ? 'reflex' : 'fort'), t, kind === 'Trip' ? 'reflex' : 'fort');
   e.attacks++;
   return degree;
 }
@@ -154,7 +146,7 @@ function feint(e: Encounter, a: Combatant, t: Combatant): void {
 
 /** The open square directly behind a foe. */
 function farSide(e: Encounter, a: Combatant, t: Combatant): Square | undefined {
-  if (a.at.feet(t.at) > 5 || e.speedOf(a) < 15) return undefined;
+  if (a.held || a.at.feet(t.at) > 5 || e.speedOf(a) < 15) return undefined;
   const taken = new Set(e.order.filter(u => !u.hostile || u.hp > 0).map(u => u.at));
   return e.board.cells().find(c => c.x === 2 * t.at.x - a.at.x && c.y === 2 * t.at.y - a.at.y && !taken.has(c) && e.board.lineOfEffect(t.at, c));
 }
@@ -162,32 +154,17 @@ function farSide(e: Encounter, a: Combatant, t: Combatant): Square | undefined {
 function tumble(e: Encounter, a: Combatant, t: Combatant): void {
   const goal = farSide(e, a, t)!;
   e.history.push(`${a.name} · Tumble Through → ${t.name}`);
-  const degree = e.check(e.roll(20), skillMod(e, a, 'Acrobatics'), 10 + t.save('reflex'));
+  const degree = e.check(e.roll(20), skillMod(e, a, 'Acrobatics'), 10 + t.save('reflex'), t, 'reflex');
   if (provoke(e, a, false) || degree < Degree.Success) return;
   a.at = goal;
   e.history.push(`${a.name} · Stride 15 ft`);
   if (a.has('Tumble Behind (Rogue)')) afflict(e, t, 'offGuardTo', 1, 'turn', { name: 'next attack' });
 }
 
-/** Learn about a creature. Later attempts on the same one are harder, and a failure ends them. */
-export function recall(e: Encounter, a: Combatant, t: Combatant, bonus = 0): Degree {
-  const { studies, puzzledIds, knownIds } = e.rogue;
-  const tries = studies.get(t.id) ?? 0;
-  studies.set(t.id, tries + 1);
-  const degree = e.check(e.roll(20), skillMod(e, a, 'Recall Knowledge') + bonus, creatureKnowledgeDc(t.monster?.level ?? 0) + [0, 2, 5, 10][Math.min(3, tries)]);
-  if (degree < Degree.Success) { puzzledIds.add(t.id); return degree; }
-  if (tries >= 3) puzzledIds.add(t.id);
-  knownIds.add(t.id);
-  const lowest = t.fort <= t.reflex && t.fort <= t.will ? 'Fortitude' : t.reflex <= t.will ? 'Reflex' : 'Will';
-  e.history.push(`Recall Knowledge · ${t.name} AC ${t.ac}, lowest save ${lowest}`);
-  if (a.subclass === 'Mastermind') afflict(e, t, 'offGuardTo', 1, degree === Degree.CriticalSuccess ? 'minute' : 'start', { name: 'Mastermind' });
-  return degree;
-}
-
 /** An Intimidation check to Demoralize, with a bonus or on several foes at once. */
 export function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus = 0, die = e.roll(20)): void {
   t.demoralizedBy.add(a.id);
-  frighten(e, t, e.check(die, skillMod(e, a, 'Intimidation') + bonus + investigatorAllySkillMod(e, a, t), 10 + t.save('will')) - 1);
+  frighten(e, t, e.check(die, skillMod(e, a, 'Intimidation') + bonus + investigatorAllySkillMod(e, a, t), 10 + t.save('will'), t, 'will') - 1);
 }
 
 /** Squares a hero can Step to. */
@@ -199,7 +176,7 @@ export function stepSquares(e: Encounter, a: Combatant): Square[] {
 /** The nearest square within a distance from which a hero reaches a foe. Undefined when there is none. */
 export function approach(e: Encounter, a: Combatant, t: Combatant, feet: number, reach = a.reach): Square | undefined {
   if (a.at.inReach(t.at, reach)) return a.at;
-  if (a.prone || a.level('immobilized') > 0 || a.level('grabbed') > 0) return undefined;
+  if (a.prone || a.held) return undefined;
   const allies = new Set(e.order.filter(u => !u.hostile && u !== a).map(u => u.at)), foes = new Set(e.order.filter(u => u.hostile && u.hp > 0).map(u => u.at));
   return [...e.board.moves(a.at, feet, e.odd, allies, foes)].filter(([cell]) => cell.inReach(t.at, reach)).sort(([, m], [, n]) => m.feet - n.feet)[0]?.[0];
 }

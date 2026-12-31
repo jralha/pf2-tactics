@@ -5,9 +5,11 @@ import { sizeOf } from './defenses';
 import { afflict, frighten, ignite } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
-import { approach, athletics, dropHolds, offhandProfile, push, recall, reposition, skillMod, stepSquares, travel, tripped } from './maneuvers';
+import { approach, athletics, dropHolds, offhandProfile, push, reposition, skillMod, stepSquares, travel, tripped } from './maneuvers';
+import { recall } from './knowledge';
 import type { EnemyAttack, Option } from './types';
 import type { Weapon } from './subclasses';
+import { reacts } from './reactions';
 
 /** The Fighter's stance, extra reactions and once-a-battle abilities. */
 export class FighterState {
@@ -209,7 +211,7 @@ export function fighterAct(e: Encounter, name: string, at: Square): boolean {
     }
     case 'Dazing Blow': {
       if (!landed(hit()) || t.hp <= 0) break;
-      let save = e.check(e.roll(20), t.save('fort'), a.classDc - a.shaken);
+      let save = e.check(e.roll(20), t.save('fort'), a.classDc - a.shaken, t, 'fort', true);
       if ((t.monster?.level ?? 0) > e.level) save = Math.min(Degree.CriticalSuccess, save + 1);
       afflict(e, t, 'stunned', 3 - save, 'minute', { name });
       break;
@@ -250,6 +252,7 @@ export function fighterDamage(e: Encounter, a: Combatant, t: Combatant, ranged: 
 /** Cut from the Air: +4 AC against a ranged Strike. */
 export function fighterDefend(e: Encounter, a: Combatant, t: Combatant, ranged: boolean, offGuard: boolean): number {
   if (t.name !== 'Fighter' || !ranged || offGuard || !a.hostile || !t.reaction || !t.has('Cut from the Air') || (t.rangeIncrement > 0)) return 0;
+  if (!reacts(e, t, 'Cut from the Air', `${a.name} shoots at you. Gives +4 AC.`)) return 0;
   t.reaction = false;
   e.history.push(`${t.name} · Cut from the Air`);
   return 4;
@@ -265,12 +268,12 @@ export function fighterShields(e: Encounter, a: Combatant, t: Combatant, melee: 
   const gain = Math.max(0, 2 - roll.circumstance);
   const total = roll.die + roll.mod;
   const better = gain > 0 && (degree === Degree.CriticalSuccess ? total < roll.ac + gain + 10 && roll.die !== 20 : total < roll.ac + gain && roll.die !== 20);
-  if (!better) return degree;
-  if (t === f && melee && f.has('Reactive Shield') && f.shieldMax > 0 && f.shield === 0 && f.shieldHp > Math.trunc(f.shieldMax / 2)) {
+  const text = `${a.name} ${degree === Degree.CriticalSuccess ? 'critically hits' : 'hits'} ${t === f ? 'you' : t.name}. +2 AC ${!better ? 'would not change that' : degree === Degree.CriticalSuccess ? 'makes it a normal hit' : 'makes it a miss'}.`;
+  if (t === f && melee && f.has('Reactive Shield') && f.shieldMax > 0 && f.shield === 0 && f.shieldHp > Math.trunc(f.shieldMax / 2) && reacts(e, f, 'Reactive Shield', text, better)) {
     f.reaction = false;
     f.shield = 2;
     e.history.push(`${f.name} · Reactive Shield`);
-  } else if (t !== f && !t.hostile && f.has("Guardian's Deflection (Fighter)") && f.freeHand && f.at.inReach(t.at, f.reach)) {
+  } else if (t !== f && !t.hostile && f.has("Guardian's Deflection (Fighter)") && f.freeHand && f.at.inReach(t.at, f.reach) && reacts(e, f, 'Guardian’s Deflection', text, better)) {
     f.reaction = false;
     e.history.push(`${f.name} · Guardian's Deflection → ${t.name}`);
   } else return degree;
@@ -283,6 +286,7 @@ export function fighterOnAttack(e: Encounter, a: Combatant, t: Combatant, melee:
   if (t.name !== 'Fighter' || !melee || degree !== Degree.CriticalFailure || !a.hostile || !t.reaction || t.hp <= 0 || !t.at.inReach(a.at, t.reach)) return;
   const { parry } = e.fighter;
   if ((parry === 'Dueling Parry' && t.has('Dueling Riposte')) || (parry === 'Twin Parry' && t.has('Twin Riposte'))) {
+    if (!reacts(e, t, parry === 'Twin Parry' ? 'Twin Riposte' : 'Dueling Riposte', `${a.name} critically missed you. Strike it.`)) return;
     t.reaction = false;
     e.history.push(`${t.name} · ${parry === 'Twin Parry' ? 'Twin' : 'Dueling'} Riposte → ${a.name}`);
     strike(e, a, 'Strike', { by: t });
@@ -315,6 +319,7 @@ export function fighterBeforeEnemy(e: Encounter, foe: Combatant, cause: 'move' |
   const archer = f.rangeIncrement > 0;
   if (archer && e.fighter.stance !== 'Mobile Shot Stance') return false;
   if (!f.at.inReach(foe.at, archer ? 5 : f.reach)) return false;
+  if (!reacts(e, f, 'Reactive Strike', `${foe.name} ${cause === 'move' ? 'is about to move' : cause === 'ranged' ? 'is about to shoot' : 'is casting'} within reach.`)) return false;
   react(e, f, 'strike');
   e.history.push(`${f.name} · Reactive Strike → ${foe.name}`);
   const { degree } = strike(e, foe, 'Strike', { by: f });
@@ -331,6 +336,7 @@ export function fighterMitigateDamage(e: Encounter, target: Combatant, amount: n
   if (amount <= 0 || !physical || target.hostile || target.name === 'Fighter' || !e.active.hostile) return amount;
   const f = findFighter(e);
   if (!f || !f.has('Shield Warden') || f.shield < 2 || !canReact(e, f, 'block') || f.at.feet(target.at) > 5) return amount;
+  if (!reacts(e, f, 'Shield Warden', `${amount} damage to ${target.name}. Blocks up to ${f.hardness}.`)) return amount;
   react(e, f, 'block');
   const through = Math.max(0, amount - f.hardness);
   f.shieldHp = Math.max(0, f.shieldHp - through);

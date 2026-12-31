@@ -140,6 +140,7 @@ describe('hybrid studies', () => {
   test('Split Spellstrike and Spell Swipe hit two foes', () => {
     for (const [study, feats, action] of [['Twofold Tine', ['Split Spellstrike'], 'Split Spellstrike'], ['Inexorable Iron', ['Spell Swipe'], 'Spell Swipe']] as const) {
       const { e, foes } = scene(10, magus(study, ...feats), 'Magus', { Magus: [4, 4], foe0: [5, 4], foe1: [5, 5] });
+      foes[0].reaction = false;
       fixDice(e, 15);
       expect(e.act(action, sq(5, 4))).toBe(true);
       expect(foes.slice(0, 2).every(f => f.hp < f.maxHp)).toBe(true);
@@ -147,6 +148,7 @@ describe('hybrid studies', () => {
   });
   test('Cascading Ray carries a Spellstrike to a new target', () => {
     const { e, foes } = scene(10, magus('Laughing Shadow', 'Cascading Ray'), 'Magus', { Magus: [4, 4], foe0: [5, 4], foe1: [8, 4] });
+    foes[0].reaction = false;
     fixDice(e, 18);
     e.act('Spellstrike', sq(5, 4));
     expect(e.act('Cascading Ray', sq(8, 4))).toBe(true);

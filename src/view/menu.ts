@@ -2,6 +2,7 @@ import type { Combatant } from '../rules/combatant';
 import type { Option } from '../rules/types';
 import { attackPenalty } from '../rules/checks';
 import type { Encounter } from '../rules/encounter';
+import { describeRange } from '../rules/knowledge';
 import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
 import { icon } from './icons';
@@ -134,7 +135,7 @@ export class ActionMenu {
       h('button', { className: 'actor', ariaLabel: `Inspect ${a.name}`, onClick: () => this.on.inspect(a) }, this.on.picture(a), h('span', { className: 'actor-text' },
         h('span', { className: 'actor-name' }, a.name, pips(battle.actions, Math.max(0, 3 - battle.actions))),
         h('span', { className: 'hp' }, h('i', { className: share <= 0.25 ? 'critical' : share <= 0.5 ? 'hurt' : '', style: `width:${share * 100}%` })),
-        h('span', { className: 'vitals' }, `${a.hp}/${a.maxHp} HP, AC ${a.ac}`), h('span', { className: 'facts' }, facts.join(', ')))),
+        h('span', { className: 'vitals' }, `${a.hp}/${a.maxHp} HP, AC ${describeRange(battle.estimate(a, 'ac'))}`), h('span', { className: 'facts' }, facts.join(', ')))),
       h('div', { className: 'menus' }, CATEGORIES.map((category, i) => {
         const list = a.hostile ? [] : this.inCategory(category), ready = entriesOf(list).filter(e => e.variants.some(usable)).length;
         return h('button', {

@@ -1,4 +1,3 @@
-import encounters from '../data/encounters.json';
 import feats from '../data/feats.json';
 import legal from '../data/legal.json';
 import { h } from './dom';
@@ -11,7 +10,7 @@ const sorted = (names: string[]) => [...new Set(names)].sort().join(', ');
 function openGameContent(): [string, string][] {
   const old = feats.filter(f => legal.oglBooks.some(book => f.sourceBook.startsWith(book)));
   return [
-    ['Monsters', `${sorted(encounters.flatMap(e => e.enemies.map(m => m.speciesName)))}, with their statistics and abilities`],
+    ['Monsters', `${sorted(legal.oglMonsters)}, with their statistics and abilities`],
     ['Spells', sorted(legal.oglSpells)],
     ['Druid orders', `${sorted(legal.oglOrders)}, with their order spells and first feats`],
     ['Feats', sorted(old.map(f => `${f.name} (${f.className})`))],

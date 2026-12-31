@@ -40,7 +40,7 @@ export function cloneBattle(battle: Encounter): Encounter {
     const result: Record<string, unknown> | unknown[] = Array.isArray(value) ? [] : Object.create(Object.getPrototypeOf(value));
     seen.set(value, result);
     for (const [key, v] of Object.entries(value))
-      (result as Record<string, unknown>)[key] = key === 'monster' || key === 'build' || key === 'commands' || key === 'history' ? shallow(v) : copy(v);
+      (result as Record<string, unknown>)[key] = key === 'monster' || key === 'build' || key === 'roster' || key === 'commands' || key === 'history' ? shallow(v) : copy(v);
     return result;
   };
   const shallow = (value: unknown) => (Array.isArray(value) ? [...value] : value);
@@ -57,6 +57,7 @@ function rollerOf(battle: Encounter, actor: Combatant, name: string): Forecast['
 export function forecast(battle: Encounter, name: string, at: Square): Forecast | null {
   const trial = cloneBattle(battle);
   const provokes: string[] = [];
+  trial.asking = false;
   let found: { modifier: number; dc: number } | null = null;
   // Every die shows 10, so the trial says nothing about the real rolls to come.
   trial.roll = (sides, count = 1) => Math.min(10, Math.ceil(sides / 2)) * count;

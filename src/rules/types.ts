@@ -43,6 +43,8 @@ export interface Enemy {
   dice: number; sides: number; bonus: number; reach: number;
   attackName: string; damageType: string; sourceUrl: string;
   attacks: EnemyAttack[]; abilities: EnemyAbility[];
+  /** Athletics modifier, for creatures that Trip. */
+  athletics?: number;
 }
 
 /** The enemies for one party level. */

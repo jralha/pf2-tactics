@@ -5,21 +5,21 @@ import type { Combatant } from './combatant';
 import { resolveDefense } from './defenses';
 import type { Encounter } from './encounter';
 import { sq, type Square } from './grid';
+import { canRecall, type Defense, recall } from './knowledge';
 import type { EnemyAttack, Option } from './types';
+import { reacts } from './reactions';
 
 const NOBODY = -1;
 const STRATAGEM_RANGE_FEET = 100;
-const RECALL_SUCCESS_LIMIT = 3;
 
 /** Circumstance bonus for one ally against one foe. It lasts for one roll unless `allTurn` is set. */
 interface ConnectBuff { bonus: number; allTurn: boolean }
 
-interface Save { name: 'Fort' | 'Reflex' | 'Will'; value: number }
+interface Save { name: 'Fort' | 'Reflex' | 'Will'; stat: Defense; value: number }
 
 /** Investigator feat state. Sets and maps are keyed by combatant id, usually the foe's. */
 export class InvestigatorState {
   readonly leads = new Set<number>();
-  readonly freeStratagemTargets = new Set<number>();
   personOfInterestUsed = false;
   suspectUsed = false;
   lastStratagemTargetId = NOBODY;
@@ -29,9 +29,6 @@ export class InvestigatorState {
   readonly bleedDice = new Map<number, number>();
   readonly persistentFire = new Map<number, number>();
   readonly assessedTargets = new Set<number>();
-  readonly knownLowestSave = new Map<number, string>();
-  readonly recallLocked = new Set<number>();
-  readonly recallSuccessCount = new Map<number, number>();
   readonly falseIntelPenalty = new Map<number, number>();
   /** Foe to the allies who still have the Known Weaknesses bonus. */
   readonly knownWeaknessAttackBonus = new Map<number, Set<number>>();
@@ -55,11 +52,6 @@ export class InvestigatorState {
 }
 
 const connectKey = (ally: Combatant, foe: Combatant) => `${ally.id}:${foe.id}`;
-
-/** Lowest save discovered by Strategic Assessment or Recall Knowledge, or null if not yet known. */
-export function investigatorKnownLowestSave(e: Encounter, target: Combatant): string | null {
-  return e.investigator.knownLowestSave.get(target.id) ?? null;
-}
 
 /** Persistent bleed d6s on a target from Scalpel's Point. */
 export function investigatorBleedDice(e: Encounter, target: Combatant): number {
@@ -89,11 +81,6 @@ export function investigatorAttemptFlatCheck(e: Encounter, attacker: Combatant, 
   return pass;
 }
 
-/** Whether Devise a Stratagem is a free action against a target. */
-export function investigatorIsFreeStratagemTarget(e: Encounter, target: Combatant): boolean {
-  return e.investigator.freeStratagemTargets.has(target.id);
-}
-
 /** Whether Defensive Stratagem is held against an attacker. */
 export function investigatorHasDefensiveStratagem(e: Encounter, attacker: Combatant): boolean {
   return e.investigator.defensiveStratagemTargetId === attacker.id;
@@ -116,19 +103,16 @@ export function* investigatorOptions(e: Encounter): Generator<Option> {
   const inMelee = (allowed: (u: Combatant) => boolean = () => true) =>
     foes.filter(u => allowed(u) && a.at.inReach(u.at, a.reach)).map(u => u.at);
 
-  if (e.forecast === 0 && inv.freeStratagemTargets.size > 0) {
-    const targets = within(STRATAGEM_RANGE_FEET, u => inv.freeStratagemTargets.has(u.id));
-    if (targets.length > 0) yield { name: 'Devise a Stratagem (Free)', cost: 0, targets };
+  // Devise a Stratagem is always a free action here. It needs an action left to use it on.
+  if (e.forecast === 0 && (e.actions > 0 || e.extraAction)) {
+    const targets = within(STRATAGEM_RANGE_FEET);
+    if (targets.length > 0) yield { name: 'Devise a Stratagem', cost: 0, targets };
   }
   if (a.has('Defensive Stratagem') && e.devised && e.devised.hp > 0)
     yield { name: 'Defensive Stratagem', cost: 0, targets: [e.devised.at] };
 
   if (e.actions < 1) return;
 
-  if (a.has('Eliminate Red Herrings') || a.has('Thorough Research') || a.has('Known Weaknesses')) {
-    const targets = within(100, u => !inv.recallLocked.has(u.id) && (inv.recallSuccessCount.get(u.id) ?? 0) < RECALL_SUCCESS_LIMIT);
-    if (targets.length > 0) yield { name: 'Recall Knowledge', cost: 1, targets };
-  }
   // Takedown Expert: an agile, nonlethal club Strike that can use the stratagem.
   if (a.has('Takedown Expert')) {
     const targets = inMelee(u => !investigatorBlocksStrike(e, a, u));
@@ -179,10 +163,9 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
   };
 
   switch (name) {
-    case 'Devise a Stratagem':
-    case 'Devise a Stratagem (Free)': {
+    case 'Devise a Stratagem': {
       const t = announceTarget();
-      if (a.has('Known Weaknesses')) recallKnowledge(e, a, t, true);
+      if (a.has('Known Weaknesses') && canRecall(e, a, t)) recall(e, a, t, 0, true);
       e.devised = t;
       inv.lastStratagemTargetId = t.id;
       e.forecast = e.roll(20);
@@ -206,9 +189,6 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
       e.history.push(`Investigator · Defensive Stratagem · +1 AC & saves vs ${t.name}`);
       return true;
     }
-    case 'Recall Knowledge':
-      recallKnowledge(e, a, announceTarget(), false);
-      return true;
     case 'Takedown Strike': {
       const t = announceTarget();
       const club: EnemyAttack = {
@@ -231,8 +211,7 @@ export function investigatorAct(e: Encounter, name: string, at: Square): boolean
       const t = announceTarget();
       inv.personOfInterestUsed = true;
       inv.leads.add(t.id);
-      inv.freeStratagemTargets.add(t.id);
-      e.history.push(`Investigator · Person of Interest · free Devise a Stratagem vs ${t.name}`);
+      e.history.push(`Investigator · Person of Interest · ${t.name} is a lead`);
       return true;
     }
     case 'Connect the Dots': {
@@ -351,7 +330,7 @@ export function investigatorAfterAttack(
   if (weapon && attacker.has('Strategic Assessment') && !inv.assessedTargets.has(target.id)) {
     inv.assessedTargets.add(target.id);
     const save = lowestSave(target);
-    inv.knownLowestSave.set(target.id, save.name);
+    e.learn(target, save.stat, [save.value, save.value]);
     e.history.push(`Investigator · Strategic Assessment → ${target.name} lowest save ${save.name} (${signed(save.value)})`);
   }
   // Scalpel's Point needs a piercing or slashing weapon.
@@ -393,7 +372,7 @@ function clueInSaveBonus(e: Encounter, saver: Combatant, source: Combatant): num
   if (!investigator || investigator.hp <= 0 || !investigator.has("Detective's Readiness") || !isLead(e, source)) return 0;
   const bonus = investigationBonus(e);
   if (inv.clueAllSaveActive && inv.clueAllSaveSourceId === source.id) return bonus;
-  if (!investigator.reaction) return 0;
+  if (!investigator.reaction || !reacts(e, investigator, 'Clue In', `${saver.name} is about to make a save against ${source.name}. Gives +${bonus}.`)) return 0;
   investigator.reaction = false;
   if (investigator.has('Clue Them All In')) {
     inv.clueAllSaveActive = true;
@@ -416,7 +395,7 @@ export function investigatorAllySkillMod(e: Encounter, actor: Combatant, target:
   if (!investigator || investigator.hp <= 0 || !investigator.has('Clue Them All In') || !isLead(e, target)) return connect;
   const bonus = investigationBonus(e);
   if (inv.clueAllSkillActive && inv.clueAllSkillTargetId === target.id) return Math.max(connect, bonus);
-  if (!investigator.reaction) return connect;
+  if (!investigator.reaction || bonus <= connect || !reacts(e, investigator, 'Clue Them All In', `${actor.name} is about to make a skill check against ${target.name}. Gives +${bonus}.`)) return connect;
   investigator.reaction = false;
   inv.clueAllSkillActive = true;
   inv.clueAllSkillTargetId = target.id;
@@ -485,7 +464,7 @@ function useConnectBuff(e: Encounter, actor: Combatant, target: Combatant): numb
 /** Roll to Demoralize and apply frightened. */
 function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus: number): Degree {
   const mod = a.cha + e.level + 2 - a.shaken - stupefiedPenalty(e) + bonus;
-  const degree = e.check(e.roll(20), mod, 10 + t.save('will'));
+  const degree = e.check(e.roll(20), mod, 10 + t.save('will'), t, 'will');
   t.frightened = Math.max(t.frightened, degree - 1);
   return degree;
 }
@@ -509,22 +488,9 @@ function isLead(e: Encounter, foe: Combatant): boolean {
   return foe.hostile && (e.investigator.leads.has(foe.id) || foe.id === primaryLeadId(e));
 }
 
-/** Level-based DCs from level 0 to 12. */
-const LEVEL_DCS = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30];
-
-function levelDc(level: number): number {
-  if (level < 0) return 13;
-  return LEVEL_DCS[level] ?? 14 + level + Math.trunc(level / 3);
-}
-
 function lowestSave({ fort, reflex, will }: Combatant): Save {
-  if (fort <= reflex && fort <= will) return { name: 'Fort', value: fort };
-  return reflex <= will ? { name: 'Reflex', value: reflex } : { name: 'Will', value: will };
-}
-
-function highestSave({ fort, reflex, will }: Combatant): Save {
-  if (fort >= reflex && fort >= will) return { name: 'Fort', value: fort };
-  return reflex >= will ? { name: 'Reflex', value: reflex } : { name: 'Will', value: will };
+  if (fort <= reflex && fort <= will) return { name: 'Fort', stat: 'fort', value: fort };
+  return reflex <= will ? { name: 'Reflex', stat: 'reflex', value: reflex } : { name: 'Will', stat: 'will', value: will };
 }
 
 /** The next living ally in initiative order, choosing the Wizard only when nobody else is available. */
@@ -544,16 +510,17 @@ function pickBestAlly(e: Encounter, investigator: Combatant, excludeConnected: b
 function trySuspectOfOpportunity(e: Encounter, investigator: Combatant, attacker: Combatant): void {
   const inv = e.investigator;
   if (investigator.hp <= 0 || !investigator.reaction || inv.suspectUsed) return;
-  if (!investigator.has('Suspect of Opportunity') || inv.freeStratagemTargets.has(attacker.id)) return;
+  if (!investigator.has('Suspect of Opportunity') || inv.leads.has(attacker.id)) return;
+  if (!reacts(e, investigator, 'Suspect of Opportunity', `${attacker.name} targets you. Makes it a lead.`)) return;
   investigator.reaction = false;
   inv.suspectUsed = true;
   inv.leads.add(attacker.id);
-  inv.freeStratagemTargets.add(attacker.id);
-  e.history.push(`Investigator · Suspect of Opportunity → ${attacker.name} (free Devise a Stratagem)`);
+  e.history.push(`Investigator · Suspect of Opportunity → ${attacker.name}`);
 }
 
 /** Exploit Blunder: Step to the square farthest from the attacker, with the lowest x and then y breaking ties. */
 function exploitBlunderStep(e: Encounter, investigator: Combatant, attacker: Combatant): void {
+  if (investigator.held) return;
   let best: Square | null = null;
   let bestFeet = -1;
   for (const cell of e.board.moves(investigator.at, 5, false, new Set(), occupiedExcept(e, investigator)).keys()) {
@@ -563,7 +530,7 @@ function exploitBlunderStep(e: Encounter, investigator: Combatant, attacker: Com
       bestFeet = feet;
     }
   }
-  if (!best) return;
+  if (!best || !reacts(e, investigator, 'Exploit Blunder', `${attacker.name} missed you. Step away from it.`, bestFeet > investigator.at.feet(attacker.at))) return;
   investigator.at = best;
   investigator.reaction = false;
   e.history.push(`Investigator · Exploit Blunder · Step (${best.x},${best.y})`);
@@ -577,45 +544,23 @@ function livingHeroIds(e: Encounter): Set<number> {
   return new Set(e.order.filter(u => !u.hostile && u.hp > 0).map(u => u.id));
 }
 
-function recallKnowledge(e: Encounter, a: Combatant, target: Combatant, fromKnownWeaknesses: boolean): void {
-  const inv = e.investigator;
-  if (inv.recallLocked.has(target.id)) return;
-  const successes = inv.recallSuccessCount.get(target.id) ?? 0;
-  if (successes >= RECALL_SUCCESS_LIMIT) return;
+/** Circumstance bonus to Recall Knowledge about a lead. */
+export const investigatorRecallBonus = (e: Encounter, target: Combatant): number => (isLead(e, target) ? investigationBonus(e) : 0);
 
-  const dc = levelDc(target.monster?.level ?? e.level) + [0, 2, 5][successes];
-  const proficiency = e.level >= 7 ? 6 : e.level >= 3 ? 4 : 2;
-  const leadBonus = isLead(e, target) ? investigationBonus(e) : 0;
-  const mod = a.int + e.level + proficiency + leadBonus - a.shaken - stupefiedPenalty(e);
-  let degree = e.check(e.roll(20), mod, dc);
-  if (degree === Degree.CriticalFailure && a.has('Eliminate Red Herrings')) {
-    degree = Degree.Failure;
-    e.history.push('Investigator · Eliminate Red Herrings · CriticalFailure → Failure');
+/** What follows the Investigator's Recall Knowledge: false information, Thorough Research and Known Weaknesses. */
+export function investigatorOnRecall(e: Encounter, a: Combatant, target: Combatant, degree: Degree, whileDevising: boolean): void {
+  const inv = e.investigator, critical = degree === Degree.CriticalSuccess;
+  if (degree === Degree.CriticalFailure) {
+    inv.falseIntelPenalty.set(target.id, -1);
+    e.history.push(`Recall Knowledge · false intel (-1 next attack vs ${target.name})`);
   }
-  if (degree < Degree.Success) {
-    inv.recallLocked.add(target.id);
-    if (degree === Degree.CriticalFailure) {
-      inv.falseIntelPenalty.set(target.id, -1);
-      e.history.push(`Recall Knowledge · false intel (-1 next attack vs ${target.name})`);
-    }
-    return;
-  }
-
-  inv.recallSuccessCount.set(target.id, successes + 1);
-  const low = lowestSave(target);
-  inv.knownLowestSave.set(target.id, low.name);
-  e.history.push(`Recall Knowledge · ${target.name} AC ${target.ac}, lowest save ${low.name} (${signed(low.value)})`);
-
-  const critical = degree === Degree.CriticalSuccess;
+  if (degree < Degree.Success) return;
   if (a.has('Thorough Research')) {
-    const high = highestSave(target);
-    const abilities = target.monster?.abilities.length ?? 0;
-    e.history.push(`Investigator · Thorough Research · highest save ${high.name} (${signed(high.value)}), ${abilities} abilities`);
     if (critical) inv.thoroughResearchAllies.set(target.id, livingHeroIds(e));
     else inv.thoroughResearchSelf.add(target.id);
     e.history.push(`Investigator · Thorough Research · ${critical ? 'allies ' : ''}+1 next save vs ${target.name}`);
   }
-  if (fromKnownWeaknesses && critical) {
+  if (whileDevising && critical) {
     inv.knownWeaknessAttackBonus.set(target.id, livingHeroIds(e));
     e.history.push(`Investigator · Known Weaknesses · allies +1 next attack vs ${target.name}`);
   }
@@ -627,7 +572,7 @@ function athleticManeuver(e: Encounter, a: Combatant, target: Combatant, isTrip:
   const mod = e.level + 2 + attribute - a.shaken + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
   e.attacks++;
   const dc = 10 + (isTrip ? target.reflex : target.fort) - target.shaken;
-  const degree = e.check(strategic ? e.forecast : e.roll(20), mod, dc);
+  const degree = e.check(strategic ? e.forecast : e.roll(20), mod, dc, target, isTrip ? 'reflex' : 'fort');
   if (strategic) e.devised = null;
 
   if (degree === Degree.CriticalFailure) {
@@ -669,7 +614,7 @@ function connectTheDots(e: Encounter, a: Combatant, ally: Combatant, target: Com
   inv.connectedAllies.add(ally.id);
   inv.connectedFoes.add(target.id);
   const perception = chassisFor('Investigator', e.level).perception - a.shaken - stupefiedPenalty(e);
-  const degree = e.check(e.roll(20), perception, 10 + target.save('will'));
+  const degree = e.check(e.roll(20), perception, 10 + target.save('will'), target, 'will');
   if (degree >= Degree.Success) {
     const bonus = investigationBonus(e);
     const allTurn = degree === Degree.CriticalSuccess;
@@ -692,7 +637,7 @@ function alchemistsFire(e: Encounter, a: Combatant, target: Combatant): void {
     investigatorAttackMod(e, a, target, true, strategic) + attackPenalty(e.attacks);
   e.attacks++;
   const acChange = investigatorTargetAcMod(e, a, target, target.prone || target.exposed);
-  const degree = e.check(strategic ? e.forecast : e.roll(20), mod, target.ac + acChange);
+  const degree = e.check(strategic ? e.forecast : e.roll(20), mod, target.ac + acChange, target);
   if (strategic) e.devised = null;
 
   if (degree >= Degree.Success) {

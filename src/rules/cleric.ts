@@ -6,6 +6,8 @@ import type { Square, Travel } from './grid';
 import { drain } from './grimoire';
 import { getPrepared, type PreparedEntry } from './spells';
 import type { EnemyAttack, Option } from './types';
+import { boilingBlood } from './monsters';
+import { reacts } from './reactions';
 
 const BASE_FOCUS_POOL = 1;
 const MAX_FOCUS_POOL = 3;
@@ -424,7 +426,8 @@ export function clericMitigateDamage(e: Encounter, target: Combatant, amount: nu
 
   const canBlock = physical || target.has('Emblazon Energy');
   if (canBlock && target.has('Emblazon Armament') && s.emblazonedShield &&
-    target.shield >= RAISE_SHIELD_AC_BONUS && target.reaction && shieldUsable(e)) {
+    target.shield >= RAISE_SHIELD_AC_BONUS && target.reaction && shieldUsable(e) &&
+    reacts(e, target, 'Shield Block', `${amount} damage to you. Blocks up to ${s.shieldHardness}.`)) {
     target.reaction = false;
     amount = Math.max(0, amount - s.shieldHardness);
     s.shieldHp = Math.max(0, s.shieldHp - amount);
@@ -443,6 +446,7 @@ export function clericMitigateDamage(e: Encounter, target: Combatant, amount: nu
 
 /** Everywhere a hero could Stride with this much Speed. */
 function strideMoves(e: Encounter, unit: Combatant, feet: number, odd: boolean): Map<Square, Travel> {
+  if (unit.held) return new Map();
   const allies = new Set(e.order.filter(u => !u.hostile && u !== unit).map(u => u.at));
   const foes = new Set(e.order.filter(u => u.hostile && u.hp > 0).map(u => u.at));
   return e.board.moves(unit.at, feet, odd, allies, foes);
@@ -479,7 +483,7 @@ export function clericOnAllyDown(e: Encounter, downedAlly: Combatant): void {
     }
   }
 
-  if (best === null) return;
+  if (best === null || !reacts(e, cleric, 'Rapid Response', `${downedAlly.name} is down. Stride ${bestTravel} feet towards them.`)) return;
   cleric.reaction = false;
   cleric.at = best;
   e.history.push(`${cleric.name} · Rapid Response → ${downedAlly.name} (${bestTravel} ft)`);
@@ -504,6 +508,7 @@ export function clericDivineRebuttal(e: Encounter, source: Combatant, targets: r
   if (!source.hostile || source.hp <= 0 || !cleric.at.inReach(source.at, cleric.reach)) return 0;
   if (!targets.some(u => !u.hostile && u !== cleric && u.hp > 0)) return 0;
 
+  if (!reacts(e, cleric, 'Divine Rebuttal', `${source.name} targets your allies with magic. Strike it to help their saves.`)) return 0;
   cleric.reaction = false;
   e.history.push(`${cleric.name} · Divine Rebuttal → ${source.name}`);
   const degree = favoredWeaponStrike(e, cleric, source);
@@ -634,7 +639,7 @@ function communalHealing(e: Encounter, a: Combatant, t: Combatant, communal: num
 
 /** A basic Fortitude save against the Cleric's DC. */
 const fortitudeSave = (e: Encounter, a: Combatant, t: Combatant) =>
-  e.check(e.roll(20), t.save('fort'), a.spellDc);
+  e.check(e.roll(20), t.save('fort'), a.spellDc, t, 'fort', true);
 
 function healCastigation(e: Encounter, a: Combatant, name: string, at: Square): void {
   a.font--;
@@ -682,7 +687,7 @@ function daze(e: Encounter, a: Combatant, at: Square): void {
   const t = targetAt(e, at);
   e.history.push(`${a.name} · Daze → ${t.name}`);
   const rolled = e.roll(6, Math.trunc((e.rank + 1) / 2));
-  const save = e.check(e.roll(20), t.save('will'), a.spellDc);
+  const save = e.check(e.roll(20), t.save('will'), a.spellDc, t, 'will', true);
   damage(e, t, basicSave(rolled, save), false, save === Degree.CriticalFailure);
   if (save === Degree.CriticalFailure && t.hp > 0) {
     e.cleric.stunnedIds.add(t.id);
@@ -901,7 +906,7 @@ function tryZealousRush(e: Encounter, a: Combatant, spellActions: number): void 
     }
   }
 
-  if (best === null) return;
+  if (best === null || !reacts(e, a, 'Zealous Rush', `Stride ${bestTravel.feet} feet towards ${nearestFoe.name}.`)) return;
   a.reaction = false;
   a.at = best;
   e.odd = bestTravel.odd;
@@ -911,7 +916,7 @@ function tryZealousRush(e: Encounter, a: Combatant, spellActions: number): void 
 /** One melee Strike with the deity's favored weapon on another creature's turn. */
 function favoredWeaponStrike(e: Encounter, a: Combatant, t: Combatant): Degree {
   if (!seesTarget(e, a, t)) return Degree.Failure;
-  const degree = e.check(attackDie(e, a), a.toHit, t.ac - (!t.prone && !t.exposed && isOffGuard(e, a, t, true) ? 2 : 0));
+  const degree = e.check(attackDie(e, a), a.toHit, t.ac - (!t.prone && !t.exposed && isOffGuard(e, a, t, true) ? 2 : 0), t);
   spendAim(a);
   if (degree < Degree.Success) return degree;
 
@@ -922,5 +927,6 @@ function favoredWeaponStrike(e: Encounter, a: Combatant, t: Combatant): Degree {
   hit += a.level('damageStatus') + clericExtraWeaponDamage(e, a, t, false);
   damage(e, t, Math.max(1, hit) * (crit ? 2 : 1), true, crit);
   clericOnAttackResolved(e, a, t, true, degree);
+  if (crit) boilingBlood(e, a, t);
   return degree;
 }

@@ -1,18 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { Encounter } from '../src/rules/encounter';
 import { exportReplay, playReplay } from '../src/rules/replay';
-import { chooser, faults, MAPS, playRandom, randomBuilds, randomParty } from './support/play';
-
-/** One battle with a random party on a random map. */
-function battle(level: number, seed: number): { e: Encounter; pick: (count: number) => number } {
-  const pick = chooser(seed);
-  const e = new Encounter(level, BigInt(seed), randomBuilds(level, pick), randomParty(pick));
-  // The game only offers maps whose walls miss every starting square.
-  const maps = MAPS.filter(map => !map.cells.some(c => c.obstacle && e.order.some(u => u.at.x === c.x && u.at.y === c.y)));
-  const map = maps[pick(maps.length)];
-  e.board.loadTerrain(map);
-  return { e, pick };
-}
+import { battle, faults, playRandom } from './support/play';
 
 describe('random play', () => {
   const levels = Array.from({ length: 10 }, (_, i) => i + 1);

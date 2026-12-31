@@ -1,18 +1,18 @@
 import { basicSave, Degree } from './checks';
 import { clericDivineRebuttal } from './cleric';
-import { adjust, attack, damage } from './combat';
+import { adjust, attack, damage, strike } from './combat';
 import { DAMAGE_KINDS } from './defenses';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
+import { sq, type Square } from './grid';
 import { guardianAllyAreaReflexBonus, guardianStupefied, guardianTauntSavePenalty } from './guardian';
 import { investigatorSaveMod } from './investigator';
-import { magusEmergencyTargeSave, magusOnSave, magusSaveBonus, magusSpellResistance } from './magus';
+import { magusSaveBonus } from './magus';
 import { settleSave } from './saves';
 import { rogueSaveBonus } from './rogue';
-import { fighterBeforeEnemy } from './fighter';
-import { frighten } from './effects';
-import type { EnemyAbility } from './types';
-import { wizardEnemyDcPenalty, wizardSaveBonus, wizardTryCounterspell } from './wizard';
+import { afflict, frighten, ignite, layZone } from './effects';
+import { inCone, inLine } from './spells';
+import type { EnemyAbility, EnemyAttack } from './types';
 
 /** Try the active creature's special abilities in order of priority. Returns true if one was used. */
 export function monsterSpecial(e: Encounter, heroes: Combatant[]): boolean {
@@ -27,15 +27,9 @@ export function monsterSpecial(e: Encounter, heroes: Combatant[]): boolean {
   }
   const scream = a.ability('Bloodcurdling Screech');
   if (!a.screeched && scream) { screech(e, a, scream, heroes); return true; }
-  if (sweep(e, heroes)) return true;
-  const breath = a.ability('Breath Weapon');
-  if (e.actions < 2 || !breath) return false;
-  if (a.nextBreath > e.round) return dragonCantrip(e, a, heroes) || frenzy(e, heroes);
-  const targets = bestCone(e, a, breath.areaFeet, heroes);
-  if (targets.length === 0) return dragonCantrip(e, a, heroes);
-  breathe(e, a, breath, targets);
-  return true;
+  return BREATHS.some(name => breathe(e, a, a.ability(name), heroes)) || sweep(e, heroes) || flamingStroke(e, heroes) || windStrike(e, heroes) || stoke(e, a, heroes) || frenzy(e, heroes);
 }
+const BREATHS = ['Winter Breath', 'Pyre Breath', 'Chill Breath'];
 
 /** Resilient Mind helps against mental effects. */
 const resilient = (hero: Combatant): number => (hero.has('Resilient Mind') ? 1 : 0);
@@ -52,61 +46,158 @@ function screech(e: Encounter, a: Combatant, scream: EnemyAbility, heroes: Comba
   }
 }
 
-/** The 90-degree cone, along one of the eight grid directions, that catches the most heroes. */
-function bestCone(e: Encounter, a: Combatant, feet: number, heroes: Combatant[]): Combatant[] {
-  let best: Combatant[] = [];
+/** The best of the eight grid directions for an area: the one that catches the most heroes and none of the creature's allies. */
+function bestArea(e: Encounter, a: Combatant, feet: number, heroes: Combatant[], inside: typeof inCone): { toward: Square; targets: Combatant[] } | null {
+  let best: { toward: Square; targets: Combatant[] } | null = null;
   for (let dx = -1; dx <= 1; dx++)
     for (let dy = -1; dy <= 1; dy++) {
       if (dx === 0 && dy === 0) continue;
-      const cone = heroes.filter(h => {
-        const x = h.at.x - a.at.x, y = h.at.y - a.at.y;
-        return e.board.lineOfEffect(a.at, h.at) && a.at.feet(h.at) <= feet && x * dx + y * dy >= Math.abs(x * dy - y * dx);
-      });
-      if (cone.length > best.length) best = cone;
+      const toward = sq(a.at.x + dx, a.at.y + dy);
+      const caught = (u: Combatant) => inside(a.at, toward, u.at, feet) && e.board.lineOfEffect(a.at, u.at);
+      if (e.order.some(u => u.hostile && u !== a && u.hp > 0 && caught(u))) continue;
+      const targets = heroes.filter(caught);
+      if (targets.length > (best?.targets.length ?? 0)) best = { toward, targets };
     }
   return best;
 }
 
-function breathe(e: Encounter, a: Combatant, breath: EnemyAbility, targets: Combatant[]): void {
-  e.actions -= 2;
-  a.nextBreath = e.round + e.roll(4);
-  const amount = e.roll(breath.sides, breath.dice) + breath.bonus;
-  e.history.push(`${a.name} · ${breath.damageType} breath`);
+/** The DC of a creature's area ability. It falls when the creature is shaken or ignores a taunt. */
+function areaDc(e: Encounter, a: Combatant, dc: number, targets: Combatant[]): number {
   const penalty = a.taunted && targets.every(u => u.name !== 'Guardian');
   if (penalty) a.exposed = true;
-  const rebuttal = clericDivineRebuttal(e, a, targets);
-  const dc = breath.saveDc - a.shaken - guardianStupefied(e, a) - (penalty ? guardianTauntSavePenalty(e, a, targets) : 0);
-  const kind = DAMAGE_KINDS.find(k => k === breath.damageType || k.toLowerCase() === breath.damageType?.toLowerCase()) ?? 'Other';
-  for (const target of targets) {
-    const die = e.roll(20);
-    const circumstance = Math.max(target.name === 'Cleric' ? 0 : rebuttal, target.raisedSymbol ? 2 : 0, guardianAllyAreaReflexBonus(e, target));
-    const mod = target.save('reflex') + circumstance + magusSaveBonus(e, target) + investigatorSaveMod(e, target, a);
-    const degree = settleSave(e, target, 'reflex', e.check(die, mod + rogueSaveBonus(e, target, circumstance), dc));
-    damage(e, target, adjust(e, target, kind, basicSave(amount, degree)), false, degree === Degree.CriticalFailure);
-  }
+  return dc - a.shaken - guardianStupefied(e, a) - (penalty ? guardianTauntSavePenalty(e, a, targets) : 0);
 }
 
-/** The young red dragon spellcaster's Daze. AoN Spells 1482. */
-function dragonCantrip(e: Encounter, dragon: Combatant, heroes: Combatant[]): boolean {
-  const target = heroes[0];
-  if (dragon.name !== 'Young Red Dragon' || dragon.at.feet(target.at) > 60 || !e.board.lineOfEffect(dragon.at, target.at) ||
-    (dragon.castDaze && dragon.at.feet(target.at) <= 5)) return false;
+/** One hero's save against a creature's ability. `bonus` is a circumstance bonus from a reaction. */
+function heroSave(e: Encounter, a: Combatant, hero: Combatant, which: 'fort' | 'reflex', dc: number, { area = false, bonus = 0 } = {}): Degree {
+  const reflex = which === 'reflex', die = e.roll(20);
+  const circumstance = Math.max(bonus, hero.raisedSymbol ? 2 : 0, area && reflex ? guardianAllyAreaReflexBonus(e, hero) : 0);
+  const mod = hero.save(which) + circumstance + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a);
+  return settleSave(e, hero, which, e.check(die, mod + (reflex ? rogueSaveBonus(e, hero, circumstance) : 0), dc));
+}
+
+/** Breathe on every hero in a cone, if the breath is ready. */
+function breathe(e: Encounter, a: Combatant, breath: EnemyAbility | undefined, heroes: Combatant[]): boolean {
+  const cost = breath?.kind === 'OneAction' ? 1 : 2;
+  if (!breath || e.actions < cost || a.nextBreath > e.round) return false;
+  const area = bestArea(e, a, breath.areaFeet, heroes, inCone);
+  if (!area) return false;
+  const { targets, toward } = area;
+  e.actions -= cost;
+  a.nextBreath = e.round + e.roll(4);
+  const amount = e.roll(breath.sides, breath.dice);
+  e.history.push(`${a.name} · ${breath.name}`);
+  const dc = areaDc(e, a, breath.saveDc, targets), rebuttal = clericDivineRebuttal(e, a, targets);
+  const kind = DAMAGE_KINDS.find(k => k.toLowerCase() === breath.damageType) ?? 'Other';
+  for (const target of targets) {
+    const degree = heroSave(e, a, target, 'reflex', dc, { area: true, bonus: target.name === 'Cleric' ? 0 : rebuttal });
+    damage(e, target, adjust(e, target, kind, basicSave(amount, degree)), false, degree === Degree.CriticalFailure);
+    if (target.hp <= 0) continue;
+    if (breath.name === 'Pyre Breath' && degree === Degree.CriticalFailure) ignite(e, target, { kind: 'Fire', dice: 2, sides: 6, flat: 0 });
+    if (breath.name === 'Chill Breath' && degree <= Degree.Failure) afflict(e, target, 'immobilized', 1, 'battle', { source: a, name: 'Chill Breath', dc: breath.saveDc });
+  }
+  if (breath.name === 'Pyre Breath')
+    layZone(e, { name: 'Smoke', owner: a.id, turns: 10, hides: true, squares: e.board.cells().filter(c => inCone(a.at, toward, c, breath.areaFeet) && e.board.lineOfEffect(a.at, c)) });
+  return true;
+}
+
+/** The ice from Chill Breath hurts whoever is still stuck in it at the end of their turn. */
+export function frozenTurnEnd(e: Encounter, unit: Combatant): void {
+  if (unit.hp <= 0 || !unit.effects.some(x => x.name === 'Chill Breath')) return;
+  e.history.push(`${unit.name} · Frozen in place`);
+  damage(e, unit, adjust(e, unit, 'Cold', e.roll(6, 2)), false, false);
+}
+
+/** Stoke the Flames: hurt every burning hero. The dragon spends its last action on it. */
+function stoke(e: Encounter, a: Combatant, heroes: Combatant[]): boolean {
+  const flames = a.ability('Stoke the Flames');
+  const burning = flames && e.actions === 1 ? heroes.filter(h => h.fireDice > 0 && h.at.feet(a.at) <= flames.areaFeet) : [];
+  if (!flames || burning.length === 0) return false;
+  e.actions--;
+  e.history.push(`${a.name} · Stoke the Flames`);
+  const amount = e.roll(flames.sides, flames.dice);
+  for (const hero of burning) damage(e, hero, adjust(e, hero, 'Fire', amount), false, false);
+  return true;
+}
+
+/** Boiling Blood: a dragon critically hit in melee burns its attacker. */
+export function boilingBlood(e: Encounter, attacker: Combatant, dragon: Combatant): void {
+  const blood = dragon.ability('Boiling Blood');
+  if (!blood || !dragon.reaction || dragon.hp <= 0 || attacker.hp <= 0) return;
+  dragon.reaction = false;
+  const dc = blood.saveDc - dragon.shaken - guardianStupefied(e, dragon);
+  e.history.push(`${dragon.name} · Boiling Blood`, `${attacker.name} · Boiling Blood save (DC ${dc})`);
+  const degree = heroSave(e, dragon, attacker, 'reflex', dc);
+  damage(e, attacker, adjust(e, attacker, 'Fire', basicSave(e.roll(blood.sides, blood.dice), degree)), false, degree === Degree.CriticalFailure);
+}
+
+/** Swat Projectile: a stone giant's reaction to a physical ranged attack. Returns its bonus to AC. */
+export function swatProjectile(e: Encounter, giant: Combatant): number {
+  if (!giant.reaction || !giant.ability('Swat Projectile')) return 0;
+  giant.reaction = false;
+  giant.gripLost = true;
+  e.history.push(`${giant.name} · Swat Projectile`);
+  return 4;
+}
+
+/** What a creature calls the action behind a Strike. Stone giants make the rocks they throw. */
+export const strikeLabel = (a: Combatant, attackName: string): string => (attackName === 'Rock' && a.ability('Create Boulder') ? 'Create Boulder' : attackName);
+
+/** Create Boulder can knock down whoever it hits. */
+export function afterMonsterStrike(e: Encounter, a: Combatant, hero: Combatant, profile: EnemyAttack, degree: Degree): void {
+  const boulder = a.ability('Create Boulder');
+  if (profile.name !== 'Rock' || !boulder || degree < Degree.Success || hero.hp <= 0 || hero.prone) return;
+  const dc = boulder.saveDc - a.shaken - guardianStupefied(e, a);
+  e.history.push(`${hero.name} · Create Boulder save (DC ${dc})`);
+  if (heroSave(e, a, hero, 'reflex', dc) >= Degree.Success) return;
+  hero.prone = true;
+  e.history.push(`${hero.name} · Prone`);
+}
+
+/** Whether a creature's senses ignore the concealment of a zone. */
+export const seesThrough = (a: Combatant, zone: string): boolean =>
+  (zone === 'Smoke' && a.ability('Smoke Vision') !== undefined) || (zone === 'Mist' && a.ability('Cloudsight') !== undefined);
+
+/** Flaming Stroke: one greatsword roll against every hero in a 15-foot line. Used only on two or more. */
+function flamingStroke(e: Encounter, heroes: Combatant[]): boolean {
+  const giant = e.active;
+  if (!giant.ability('Flaming Stroke') || e.actions < 2) return false;
+  const targets = bestArea(e, giant, 15, heroes, inLine)?.targets ?? [];
+  if (targets.length < 2) return false;
+  const sword = { ...giant.monster!.attacks[0], effect: 'plus 1d6 fire' }, previous = e.attacks;
   e.actions -= 2;
-  dragon.castDaze = true;
-  if (fighterBeforeEnemy(e, dragon, 'cast')) return true;
-  if (wizardTryCounterspell(e, dragon, 'Daze', 4, 29)) return true;
-  e.history.push(`Young Red Dragon · Daze R4 → ${target.name}`);
-  const penalty = dragon.taunted && target.name !== 'Guardian';
-  if (penalty) dragon.exposed = true;
-  const dc = 29 - dragon.shaken - guardianStupefied(e, dragon) - (penalty ? guardianTauntSavePenalty(e, dragon, [target]) : 0);
-  const bonus = target.save('will') + investigatorSaveMod(e, target, dragon, true) + magusSaveBonus(e, target) +
-    Math.max(target.raisedSymbol ? 2 : 0, resilient(target), clericDivineRebuttal(e, dragon, [target]));
+  e.history.push(`${giant.name} · Flaming Stroke`);
   const die = e.roll(20);
-  const mod = bonus + wizardSaveBonus(e, target, true), finalDc = dc - wizardEnemyDcPenalty(e, dragon, target);
-  const save = settleSave(e, target, 'will', magusEmergencyTargeSave(e, target, die, mod, finalDc, e.check(die, mod, finalDc)));
-  magusOnSave(e, target, save);
-  if (save === Degree.CriticalFailure) target.dazed = true;
-  damage(e, target, Math.max(0, basicSave(e.roll(6, 2), save) - magusSpellResistance(e, target)), false, save === Degree.CriticalFailure);
+  for (const hero of targets) {
+    if (giant.hp <= 0) break;
+    e.attacks = previous;
+    attack(e, hero, 'Strike', sword, die, -2);
+  }
+  e.attacks = previous + 1;
+  return true;
+}
+
+/** Wind Strike: a heavier ranseur Strike, then a roar of wind around the giant. It spares other giants by holding back when they are close. */
+function windStrike(e: Encounter, heroes: Combatant[]): boolean {
+  const giant = e.active, wind = giant.ability('Wind Strike'), ranseur = giant.monster!.attacks[0];
+  if (!wind || e.actions < 2 || e.attacks > 0) return false;
+  const near = (u: Combatant) => u.at.feet(giant.at) <= wind.areaFeet && e.board.lineOfEffect(giant.at, u.at);
+  const target = heroes.find(h => giant.at.inReach(h.at, ranseur.reach) && e.board.lineOfEffect(giant.at, h.at));
+  if (!target || e.order.some(u => u.hostile && u !== giant && u.hp > 0 && near(u))) return false;
+  e.actions -= 2;
+  e.history.push(`${giant.name} · Wind Strike → ${target.name}`);
+  strike(e, target, 'Strike', { profile: ranseur, extraDamage: e.roll(8, 4) });
+  const caught = heroes.filter(h => h.hp > 0 && near(h));
+  if (giant.hp <= 0 || caught.length === 0) return true;
+  e.history.push(`${giant.name} · Roaring wind`);
+  const dc = areaDc(e, giant, wind.saveDc, caught), light = e.roll(8, 2), heavy = e.roll(8, 4);
+  for (const hero of caught) {
+    const degree = heroSave(e, giant, hero, 'fort', dc, { area: true });
+    damage(e, hero, adjust(e, hero, 'Sonic', [heavy * 2, heavy, light, 0][degree]), false, degree === Degree.CriticalFailure);
+    if (degree !== Degree.CriticalFailure || hero.hp <= 0 || hero.prone) continue;
+    hero.prone = true;
+    e.history.push(`${hero.name} · Prone`);
+  }
   return true;
 }
 
@@ -139,13 +230,13 @@ function sweep(e: Encounter, heroes: Combatant[]): boolean {
 /** Draconic Frenzy: two claws and a wing. */
 function frenzy(e: Encounter, heroes: Combatant[]): boolean {
   const dragon = e.active;
-  if (!dragon.ability('Draconic Frenzy') || !heroes.some(h => h.at.feet(dragon.at) <= 5)) return false;
+  if (e.actions < 2 || !dragon.ability('Draconic Frenzy') || !heroes.some(h => h.at.feet(dragon.at) <= 5)) return false;
   e.actions -= 2;
-  e.history.push('Draconic Frenzy');
+  e.history.push(`${dragon.name} · Draconic Frenzy`);
   for (const part of ['Claw', 'Claw', 'Wing']) {
-    const strike = dragon.monster!.attacks.find(s => s.name === part)!;
-    const target = heroes.find(h => h.hp > 0 && dragon.at.inReach(h.at, strike.reach));
-    if (target && dragon.hp > 0) attack(e, target, 'Strike', strike);
+    const limb = dragon.monster!.attacks.find(s => s.name === part)!;
+    const target = heroes.find(h => h.hp > 0 && dragon.at.inReach(h.at, limb.reach));
+    if (target && dragon.hp > 0) attack(e, target, 'Strike', limb);
   }
   return true;
 }

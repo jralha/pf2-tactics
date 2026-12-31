@@ -81,7 +81,7 @@ Each OpenGameArt (OGA) page lists the license "CC0". One of them (marked *) offe
 
 ## Terrain (`terrain/`)
 
-Built by `tools/make-terrain.py`: cropped, made seamless, brush-filtered, scaled to 64x64, recoloured to a shared palette of a few colours, stray pixels merged. The slab joints, rivets, glowing seams, brambles, shrine inlay, vent, glazed checker and the hanging lips on the sides are drawn by the script.
+Built by `tools/make-terrain.py`: cropped, made seamless, brush-filtered, scaled to 64x64, recoloured to a shared palette of a few colours, stray pixels merged. The slab joints, rivets, brambles, glazed checker and the hanging lips on the sides are drawn by the script.
 
 | Files | Original asset | Author | Source | License evidence |
 | --- | --- | --- | --- | --- |
@@ -91,15 +91,12 @@ Built by `tools/make-terrain.py`: cropped, made seamless, brush-filtered, scaled
 | `sand_top_*` | Ground093C | ambientCG | <https://ambientcg.com/view?id=Ground093C> | same page |
 | `snow_top_*`, lip of `snow_side_0` | Snow010A | ambientCG | <https://ambientcg.com/view?id=Snow010A> | same page |
 | `marble_top_*`, `ceramic_top_*` | Marble012 | ambientCG | <https://ambientcg.com/view?id=Marble012> | same page |
-| `ice_top_*` | Ice004 | ambientCG | <https://ambientcg.com/view?id=Ice004> | same page |
-| `tall-grass_top_*`, lip of `tall-grass_side_0` | Tiny Texture Pack 1 (Grass 1) | Screaming Brain Studios | <https://opengameart.org/content/tiny-texture-pack-1> | OGA page and `License.txt` in the pack: CC0 |
 | `dirt_top_*`, `flagstone_top_*`, `basalt_top_*` | Tiny Texture Pack 2 (Dirt_05, Tile_13, Tile_01) | Screaming Brain Studios | <https://opengameart.org/content/tiny-texture-pack-2> | OGA page and `License.txt`: CC0 |
-| `crystal_*`, `miasma_top_*`, `brass_top_*`, `charged-plating_top_*`, lip of `miasma_side_0` | Tiny Texture Pack 3 (Gem_21, Gem_11, Elements_17, Metal_09, Metal_19) | Screaming Brain Studios | <https://opengameart.org/content/tiny-texture-pack-3> | OGA page and `License.txt`: CC0 |
+| `brass_top_*` | Tiny Texture Pack 3 (Metal_09) | Screaming Brain Studios | <https://opengameart.org/content/tiny-texture-pack-3> | OGA page and `License.txt`: CC0 |
 | `shallow-water_top_*`, lip of `shallow-water_side_0` | 140+ Liquid Textures (Liquid_Blue_08) | Screaming Brain Studios | <https://opengameart.org/content/140-liquid-textures> | OGA page and `License.txt`: CC0 |
 | `packed-dirt_top_*`, lip of `packed-dirt_side_0` | Simple Seamless tiles of dirt and sand (Dirt 4) | LuminousDragonGames | <https://opengameart.org/content/simple-seamless-tiles-of-dirt-and-sand> | OGA page: CC0 |
-| `lava_top_*`, lip of `lava_side_0` | 2 seamless lava tiles (Lava #3, #4) | LuminousDragonGames | <https://opengameart.org/content/2-seamless-lava-tiles> | OGA page: CC0 |
-| `ash_top_*`, `shrine_top_*`, lip of `ash_side_0` | Brushed rocks (`soft_grey`, `off-grey`) | Starry Skydancer | <https://opengameart.org/content/brushed-rocks> | OGA page: CC0 |
-| `stone_*`, `frozen-stone_*`, `updraft-vent_*`, and the body of every other side except crystal | handpainted rock textures (rock_01 to rock_04) | rubberduck | <https://opengameart.org/content/handpainted-rock-textures> | OGA page: CC0 |
+| `ash_top_*`, lip of `ash_side_0` | Brushed rocks (`soft_grey`) | Starry Skydancer | <https://opengameart.org/content/brushed-rocks> | OGA page: CC0 |
+| `stone_*`, `frozen-stone_*`, and the body of every other side | handpainted rock textures (rock_01 to rock_04) | rubberduck | <https://opengameart.org/content/handpainted-rock-textures> | OGA page: CC0 |
 
 ## Particles (`vfx/`)
 

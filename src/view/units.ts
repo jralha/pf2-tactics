@@ -8,7 +8,7 @@ import { shade } from './terrain';
 
 const WALK_SPEED = 4.2;
 
-/** Bestiary names such as "Orc Warrior 2" share their species' model. */
+/** Bestiary names such as "Wolf 2" share their species' model. */
 export const speciesOf = (unit: Combatant) => unit.monster?.speciesName ?? unit.name;
 /** What a unit looks like now: a Druid in battle form wears the shape's model. */
 const looksLike = (unit: Combatant) => (unit.form && modelSpec(`${unit.form.name} form`) ? `${unit.form.name} form` : speciesOf(unit));
@@ -40,7 +40,7 @@ export class UnitView {
   private readonly materials: THREE.MeshToonMaterial[] = [];
   height = 1.4;
 
-  constructor(readonly unit: Combatant, private readonly stage: Stage) {
+  constructor(public unit: Combatant, private readonly stage: Stage) {
     this.shownAt = unit.at;
     this.shownHp = unit.hp;
     this.look = looksLike(unit);

@@ -1,5 +1,5 @@
 import { chassisFor } from './chassis';
-import { attackPenalty, basicSave, Degree, resolveCheck, stack } from './checks';
+import { attackPenalty, basicSave, Degree, resolveCheck } from './checks';
 import { clericExtraWeaponDamage } from './cleric';
 import { adjust, attackDie, type AttackRoll, canStrike, coverBonus, damage, isOffGuard, provoke, seesTarget, spellTargetsForArc, spendAim, targetAt } from './combat';
 import type { Combatant } from './combatant';
@@ -8,7 +8,10 @@ import type { Encounter } from './encounter';
 import { canReact, fighterAfterBlock, react } from './fighter';
 import { sq, type Square, type Travel } from './grid';
 import { investigatorAttackMod, investigatorTargetAcMod } from './investigator';
+import { canRecall, recall } from './knowledge';
 import type { Option } from './types';
+import { boilingBlood, swatProjectile } from './monsters';
+import { reacts } from './reactions';
 
 const MAX_FOCUS_POOL = 3;
 const BASE_FOCUS_POOL = 1;
@@ -38,10 +41,6 @@ const ROUNDS_PER_MINUTE = 10;
 const DEVASTATING_SPLASH_BASE = 2;
 const DEVASTATING_SPLASH_HIGH = 3;
 const DEVASTATING_SPLASH_HIGH_LEVEL = 9;
-/** Recall Knowledge DCs for creature levels 0 to 11. */
-const RECALL_KNOWLEDGE_DCS = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28];
-const RECALL_KNOWLEDGE_DC_BELOW = 13;
-const RECALL_KNOWLEDGE_DC_ABOVE = 30;
 
 /** Magus resources and effects that last beyond one action. */
 export class MagusState {
@@ -67,7 +66,6 @@ export class MagusState {
   lastSpellstrikeSlotted = false;
   lastSpellstrikeMap = 0;
   readonly analyzedIds = new Set<number>();
-  readonly recalledIds = new Set<number>();
   readonly burnedCascadeIds = new Set<number>();
   readonly hitThisTurn = new Set<number>();
   readonly slowedIds = new Set<number>();
@@ -147,6 +145,7 @@ const livingFoes = (e: Encounter): Combatant[] => e.order.filter(u => u.hostile 
 const staffSpellRank = (e: Encounter): number => Math.max(1, e.rank - 1);
 
 function halfSpeedMoves(e: Encounter, a: Combatant): Map<Square, Travel> {
+  if (a.held) return new Map();
   return e.board.moves(
     a.at,
     Math.max(5, Math.trunc(a.speed / 2)),
@@ -203,7 +202,7 @@ export function magusCritical(e: Encounter, a: Combatant, t: Combatant): number 
 export function magusEmergencyTarge(e: Encounter, attacker: Combatant, t: Combatant, die: number, roll: AttackRoll, degree: Degree): Degree {
   if (!attacker.hostile || degree < Degree.Success || !canEmergencyTarge(t)) return degree;
   const better = resolveCheck(die, roll.mod, roll.targetAc + SHIELD_AC_BONUS);
-  if (better >= degree) return degree;
+  if (!targeHelps(e, t, attacker.name, degree, better)) return degree;
   return raiseEmergencyTarge(e, t, better);
 }
 
@@ -211,13 +210,17 @@ export function magusEmergencyTarge(e: Encounter, attacker: Combatant, t: Combat
 export function magusEmergencyTargeSave(e: Encounter, t: Combatant, die: number, mod: number, dc: number, degree: Degree): Degree {
   if (degree >= Degree.Success || !canEmergencyTarge(t)) return degree;
   const better = resolveCheck(die, mod + SHIELD_AC_BONUS, dc);
-  return better <= degree ? degree : raiseEmergencyTarge(e, t, better);
+  return reacts(e, t, 'Emergency Targe', `You ${degree === Degree.CriticalFailure ? 'critically failed' : 'failed'} a save. +2 ${better > degree ? `makes it a ${better === Degree.Failure ? 'normal failure' : 'success'}` : 'would not change that'}.`, better > degree) ? raiseEmergencyTarge(e, t, better) : degree;
 }
 
 const shieldIntact = (unit: Combatant): boolean => unit.shieldHp > Math.trunc(unit.shieldMax / 2);
 
 const canEmergencyTarge = (t: Combatant): boolean =>
   t.reaction && t.hp > 0 && t.shield < SHIELD_AC_BONUS && shieldIntact(t) && t.has('Emergency Targe');
+
+/** Whether the Magus raises a shield against a hit. */
+const targeHelps = (e: Encounter, t: Combatant, attacker: string, before: Degree, after: Degree): boolean =>
+  reacts(e, t, 'Emergency Targe', `${attacker} ${before === Degree.CriticalSuccess ? 'critically hits' : 'hits'} you. +2 AC ${after === before ? 'would not change that' : after === Degree.Success ? 'makes it a normal hit' : 'makes it a miss'}.`, after < before);
 
 function raiseEmergencyTarge(e: Encounter, t: Combatant, better: Degree): Degree {
   t.reaction = false;
@@ -232,6 +235,7 @@ export function shieldBlock(e: Encounter, unit: Combatant, amount: number, physi
   if (unit.name === 'Magus' && e.magus.tomeRaised) return amount;
   const magical = !physical;
   if (magical && !(unit.cascade && unit.subclass === 'Sparkling Targe' && e.active.hostile)) return amount;
+  if (!reacts(e, unit, 'Shield Block', `${amount} damage to you. Blocks up to ${unit.hardness}.`)) return amount;
   react(e, unit, 'block');
   const through = Math.max(0, amount - unit.hardness - (magical ? magusSpellResistance(e, unit) : 0));
   unit.shieldHp = Math.max(0, unit.shieldHp - through);
@@ -246,7 +250,7 @@ export function shieldBlock(e: Encounter, unit: Combatant, amount: number, physi
 function dazzlingBlock(e: Encounter, a: Combatant, toward: Combatant): void {
   e.history.push(`${a.name} · Dazzling Block`);
   for (const foe of livingFoes(e).filter(u => inCone(e, a, toward.at, u))) {
-    const save = e.check(e.roll(20), foe.save('fort'), a.spellDc);
+    const save = e.check(e.roll(20), foe.save('fort'), a.spellDc, foe, 'fort', true);
     if (save === Degree.CriticalSuccess) continue;
     if (save <= Degree.Failure) { foe.blinded = true; foe.exposed = true; }
     foe.dazzled = Math.max(foe.dazzled, save === Degree.Success ? 1 : save === Degree.Failure ? ROUNDS_PER_MINUTE : Infinity);
@@ -305,7 +309,7 @@ function resolveThunderousStrike(e: Encounter, a: Combatant, t: Combatant): void
   weaponStrike(e, a, t, { sides: a.sides, map: e.attacks });
   e.attacks++;
   for (const victim of e.order.filter(u => u.hp > 0 && inCone(e, a, t.at, u))) {
-    const save = e.check(e.roll(20), victim.save('fort'), a.spellDc);
+    const save = e.check(e.roll(20), victim.save('fort'), a.spellDc, victim, 'fort', true);
     damage(e, victim, basicSave(e.rank + 1, save), false, save === Degree.CriticalFailure);
     if (save === Degree.CriticalFailure && victim.hp > 0) {
       victim.prone = true;
@@ -433,7 +437,7 @@ export function* magusOptions(e: Encounter): Generator<Option> {
     yield { name: 'Familiar Focus', cost: 1, targets: [a.at] };
 
   if (a.has("Magus's Analysis")) {
-    const targets = squares(u => !s.analyzedIds.has(u.id) && u.at.feet(a.at) <= RECALL_KNOWLEDGE_RANGE_FEET);
+    const targets = squares(u => !s.analyzedIds.has(u.id) && canRecall(e, a, u) && u.at.feet(a.at) <= RECALL_KNOWLEDGE_RANGE_FEET);
     if (targets.length > 0) yield { name: "Magus's Analysis", cost: 1, targets };
   }
 
@@ -472,10 +476,6 @@ export function* magusOptions(e: Encounter): Generator<Option> {
   if (a.has("Conjurer's Countermeasure") && s.focus > 0)
     yield { name: "Conjurer's Countermeasure", cost: 1, targets: [a.at] };
 
-  if (a.has('Knowledge Is Power') && !a.has("Magus's Analysis")) {
-    const targets = squares(u => !s.recalledIds.has(u.id) && u.at.feet(a.at) <= RECALL_KNOWLEDGE_RANGE_FEET);
-    if (targets.length > 0) yield { name: 'Recall Knowledge', cost: 1, targets };
-  }
 
   if (a.has('Spell Crash') && canSpellstrike && hasSlot && inRange(SPELL_CRASH_EMANATION_FEET).length > 0)
     yield { name: 'Spell Crash', cost: 2, targets: [a.at] };
@@ -609,8 +609,7 @@ interface SpellstrikeRecord { rank: number; slotted: boolean; map: number }
 /** Actions aimed at one creature. */
 const TARGETED_ACTIONS: Partial<Record<string, (e: Encounter, a: Combatant, t: Combatant, last: SpellstrikeRecord) => void>> = {
   'Arcane Fist': resolveArcaneFist,
-  "Magus's Analysis": (e, a, t) => resolveRecallKnowledge(e, a, t, true),
-  'Recall Knowledge': (e, a, t) => resolveRecallKnowledge(e, a, t, false),
+  "Magus's Analysis": magusAnalysis,
   'Electric Arc': (e, a, t) => resolveCantrip(e, a, t, true),
   Frostbite: (e, a, t) => resolveCantrip(e, a, t, false),
   'Force Fang': resolveForceFang,
@@ -674,10 +673,10 @@ export function magusOnTurnStart(e: Encounter, unit: Combatant): void {
 }
 
 /** Reactive Strike before an enemy in reach moves. Returns true if it falls. */
-export const magusBeforeEnemyMove = (e: Encounter, mover: Combatant): boolean => tryReactiveStrike(e, mover);
+export const magusBeforeEnemyMove = (e: Encounter, mover: Combatant): boolean => tryReactiveStrike(e, mover, 'move');
 
 /** Reactive Strike before an enemy in reach makes a ranged Strike. Returns true if it falls. */
-export const magusBeforeEnemyRanged = (e: Encounter, attacker: Combatant): boolean => tryReactiveStrike(e, attacker);
+export const magusBeforeEnemyRanged = (e: Encounter, attacker: Combatant): boolean => tryReactiveStrike(e, attacker, 'shoot');
 
 /** Apply the Knowledge Is Power penalties to an attack by or against the Magus. */
 export function magusModifyAttack(e: Encounter, attacker: Combatant, target: Combatant, roll: AttackRoll): void {
@@ -714,6 +713,7 @@ function resistDamage(e: Encounter, s: MagusState, target: Combatant, amount: nu
   if (physical) {
     if (!target.has('Shielded Tome') || !s.tomeRaised || target.shield < TOME_AC_BONUS || !target.reaction || !tomeIntact(s))
       return amount;
+    if (!reacts(e, target, 'Shielded Tome', `${amount} damage to you. Blocks up to ${s.tomeHardness}.`)) return amount;
     target.reaction = false;
     // The Magus and the tome each take what gets past its Hardness.
     const remaining = Math.max(0, amount - s.tomeHardness);
@@ -752,6 +752,7 @@ export function magusOnSave(e: Encounter, unit: Combatant, degree: Degree): void
   }
 
   if (!unit.has('Capture Magic') || !unit.reaction) return;
+  if (!reacts(e, unit, 'Capture Magic', `You resisted the magic. ${unit.cascade ? 'Strengthens' : 'Enters'} Arcane Cascade.`)) return;
   unit.reaction = false;
   if (unit.cascade) {
     s.captureBoostTurns = 1;
@@ -777,8 +778,6 @@ const countermeasureResistance = (e: Encounter): number =>
 const consumeKnowledgeDefPenalty = (e: Encounter, target: Combatant): number =>
   e.magus.knowledgeDefPenaltyIds.delete(target.id) ? KNOWLEDGE_PENALTY : 0;
 
-const recallKnowledgeDc = (creatureLevel: number): number =>
-  creatureLevel < 0 ? RECALL_KNOWLEDGE_DC_BELOW : RECALL_KNOWLEDGE_DCS[creatureLevel] ?? RECALL_KNOWLEDGE_DC_ABOVE;
 
 interface StrikeSpec {
   sides: number;
@@ -808,10 +807,10 @@ function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec
   const penalized = offGuard ? !t.prone && !t.exposed : !t.prone && !t.exposed && isOffGuard(e, a, t, !ranged);
   noteStrike(e, a, t, hand);
   if (!seesTarget(e, a, t)) return Degree.Failure;
-  const targetAc = t.ac + (ranged ? coverBonus(e, a.at, t, true) : 0) - (penalized ? 2 : 0) - consumeKnowledgeDefPenalty(e, t) +
+  const targetAc = t.ac + (ranged ? Math.max(coverBonus(e, a.at, t, true), swatProjectile(e, t)) : 0) - (penalized ? 2 : 0) - consumeKnowledgeDefPenalty(e, t) +
     investigatorTargetAcMod(e, a, t, penalized || t.prone || t.exposed);
 
-  const degree = e.check(attackDie(e, a), mod, targetAc);
+  const degree = e.check(attackDie(e, a), mod, targetAc, t);
   spendAim(a);
   if (degree < Degree.Success) return degree;
 
@@ -821,6 +820,7 @@ function weaponStrike(e: Encounter, a: Combatant, t: Combatant, spec: StrikeSpec
   damage(e, t, Math.max(1, hit) * (crit ? 2 : 1) + (crit ? magusCritical(e, a, t) : 0), !force, crit);
   e.magus.hitThisTurn.add(t.id);
   applyWeaponRiders(e, a, t, crit);
+  if (crit && !ranged) boilingBlood(e, a, t);
   return degree;
 }
 
@@ -889,46 +889,33 @@ function resolveArcaneFist(e: Encounter, a: Combatant, t: Combatant): void {
   if (degree !== Degree.CriticalSuccess || e.level < BRAWLING_CRIT_SPEC_MIN_LEVEL || t.hp <= 0) return;
 
   const classDc = chassisFor('Magus', e.level).classDc - a.shaken;
-  const save = e.check(e.roll(20), t.save('fort'), classDc);
+  const save = e.check(e.roll(20), t.save('fort'), classDc, t, 'fort', true);
   if (save <= Degree.Failure) {
     e.magus.slowedIds.add(t.id);
     e.history.push(`${t.name} · brawling crit · slowed 1`);
   }
 }
 
-function resolveRecallKnowledge(e: Encounter, a: Combatant, t: Combatant, isAnalysis: boolean): void {
+/** Magus's Analysis: Recall Knowledge, with a bonus against a creature hit this turn, and recharge on a success. */
+function magusAnalysis(e: Encounter, a: Combatant, t: Combatant): void {
   const s = e.magus;
-  (isAnalysis ? s.analyzedIds : s.recalledIds).add(t.id);
-
-  const circumstance = stack(
-    isAnalysis && s.hitThisTurn.has(t.id) ? 1 : 0,
-    s.tomeRaised ? 1 : 0,
-    a.has('Familiar') ? 1 : 0);
-  const mod = a.int + e.level + 2 + circumstance - a.shaken;
-  const degree = e.check(e.roll(20), mod, recallKnowledgeDc(t.monster?.level ?? e.level));
-  if (degree >= Degree.Success && isAnalysis && !a.charged) {
-    a.charged = true;
-    e.history.push(`${a.name} · Spellstrike recharged`);
-  }
-
-  if (degree === Degree.CriticalSuccess && a.has('Knowledge Is Power')) {
-    s.knowledgeDefPenaltyIds.add(t.id);
-    s.knowledgeAtkPenaltyIds.add(t.id);
-    e.history.push(`${a.name} · Knowledge Is Power → ${t.name} (−1)`);
-  }
+  s.analyzedIds.add(t.id);
+  if (recall(e, a, t, s.hitThisTurn.has(t.id) ? 1 : 0) < Degree.Success || a.charged) return;
+  a.charged = true;
+  e.history.push(`${a.name} · Spellstrike recharged`);
 }
 
 function resolveCantrip(e: Encounter, a: Combatant, t: Combatant, arc: boolean): void {
   e.canCascade = true;
   const targets = spellTargetsForArc(e, t, arc);
   const amount = e.roll(4, e.rank + 1);
-  for (const victim of targets) resolveBasicSave(e, a, victim, amount, arc ? victim.reflex : victim.fort);
+  for (const victim of targets) resolveBasicSave(e, a, victim, amount, arc ? 'reflex' : 'fort');
 }
 
 /** A target's basic save against already rolled spell damage. */
-function resolveBasicSave(e: Encounter, a: Combatant, victim: Combatant, amount: number, saveMod: number): void {
+function resolveBasicSave(e: Encounter, a: Combatant, victim: Combatant, amount: number, which: 'fort' | 'reflex'): void {
   const penalty = consumeKnowledgeDefPenalty(e, victim);
-  const save = e.check(e.roll(20), saveMod - victim.shaken - penalty, a.spellDc);
+  const save = e.check(e.roll(20), victim[which] - victim.shaken - penalty, a.spellDc, victim, which, true);
   damage(e, victim, basicSave(amount, save), false, save === Degree.CriticalFailure);
 }
 
@@ -973,7 +960,7 @@ function resolveExpansiveSpellstrike(e: Encounter, a: Combatant, t: Combatant): 
   const rank = slotted ? expendHighestSlot(e, a) : e.rank;
   const amount = slotted ? e.roll(6, rank * 2) : e.roll(4, e.rank + 1);
 
-  for (const victim of livingFoes(e).filter(u => u === t || inCone(e, a, t.at, u))) resolveBasicSave(e, a, victim, amount, victim.reflex);
+  for (const victim of livingFoes(e).filter(u => u === t || inCone(e, a, t.at, u))) resolveBasicSave(e, a, victim, amount, 'reflex');
 
   if (degree >= Degree.Success) recordSpellstrikeHit(e, t, { rank, slotted, map });
 }
@@ -1027,7 +1014,7 @@ function resolveSpellCrash(e: Encounter, a: Combatant): void {
   const amount = e.roll(10, rank);
   e.history.push(`${a.name} · Spell Crash (rank ${rank})`);
   for (const victim of livingFoes(e).filter(u => u.at.feet(a.at) <= SPELL_CRASH_EMANATION_FEET))
-    resolveBasicSave(e, a, victim, amount, victim.reflex);
+    resolveBasicSave(e, a, victim, amount, 'reflex');
 }
 
 /** A Spellstrike with Blazing Bolt from the staff: 2d6 fire per spell rank. */
@@ -1063,17 +1050,18 @@ function resolveCascadingRay(e: Encounter, a: Combatant, t: Combatant, last: Spe
   const targetAc = t.ac - consumeKnowledgeDefPenalty(e, t);
   e.attacks++;
 
-  const degree = e.check(e.roll(20), mod, targetAc);
+  const degree = e.check(e.roll(20), mod, targetAc, t);
   if (degree < Degree.Success) return;
   const crit = degree === Degree.CriticalSuccess;
   damage(e, t, e.roll(last.slotted ? 8 : 4, last.rank) * (crit ? 2 : 1), false, crit);
 }
 
-function tryReactiveStrike(e: Encounter, trigger: Combatant): boolean {
+function tryReactiveStrike(e: Encounter, trigger: Combatant, cause: 'move' | 'shoot'): boolean {
   ensureInit(e);
   const m = magusUnit(e);
   if (!m || m.hp <= 0 || !m.reaction || !m.has('Reactive Strike') || !m.at.inReach(trigger.at, m.reach)) return false;
 
+  if (!reacts(e, m, 'Reactive Strike', `${trigger.name} is about to ${cause} within reach.`)) return false;
   m.reaction = false;
   e.history.push(`${m.name} · Reactive Strike → ${trigger.name}`);
   weaponStrike(e, m, trigger, { sides: m.sides, map: 0 });

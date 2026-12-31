@@ -198,6 +198,8 @@ describe('newer feats', () => {
     const { e, hero, foes } = scene(10, { Cleric: { feats: ['Through Spell'] } }, 'Cleric', { Cleric: [2, 4], Guardian: [4, 4], foe0: [6, 4] });
     fixDice(e, 10);
     foes[0].hp = 500;
+    foes[0].reaction = false;
+    e.identify(foes[0]);
     const dc = () => Number(e.history.filter(l => l.startsWith('d20 ')).at(-1)!.match(/vs (\d+)/)![1]);
     e.act('Divine Lance', foes[0].at);
     const covered = dc();
