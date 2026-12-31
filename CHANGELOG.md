@@ -2,6 +2,12 @@
 
 The website always runs the newest version of `master`.
 
+## 0.3.0, 2026-12-31
+
+- The Animist, from War of Immortals: four practices, eleven apparitions with their spells and vessel spells, class feats up to level 10, and a look of its own.
+- Walls raised by spells and impulses now stand on the board, instead of only tinting its tiles.
+- Fixed: Widen Spell adds 10 feet to a cone or line longer than 15 feet, instead of 5.
+
 ## 0.2.1, 2026-12-31
 
 - The program code is now under the PolyForm Noncommercial License 1.0.0. Versions 0.1.0 and 0.2.0 stay under the MIT License.

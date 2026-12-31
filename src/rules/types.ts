@@ -11,7 +11,7 @@ export interface Option {
 /** A reaction removed an action's target or path before it could resolve. */
 export class ActionLost extends Error {}
 
-export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid', 'Kineticist', 'Champion', 'Monk', 'Ranger'] as const;
+export const CLASS_NAMES = ['Guardian', 'Investigator', 'Cleric', 'Magus', 'Wizard', 'Fighter', 'Rogue', 'Druid', 'Kineticist', 'Champion', 'Monk', 'Ranger', 'Animist'] as const;
 export type ClassName = (typeof CLASS_NAMES)[number];
 
 /** Heroes in a battle, at most one of each class. */

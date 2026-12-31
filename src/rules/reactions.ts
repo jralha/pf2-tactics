@@ -1,3 +1,4 @@
+import { APPARITION_KEYS } from './apparitions';
 import { reveal } from './stealth';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
@@ -51,6 +52,7 @@ const feat = (name: string, text: string, needs = name): Reaction => ({ name, te
 const advanced = (school: string) => (unit: Combatant) => unit.subclass === school && unit.has('Advanced School Spell');
 const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'Raised shield: reduce the damage of a hit by its Hardness.', has: u => (u.blocks && u.shieldMax > 0) || u.has('Emblazon Armament') };
 const cause = (name: string, reaction: string, text: string): Reaction => ({ name: reaction, text, has: unit => unit.subclass === name });
+const attunedTo = (unit: Combatant, apparition: string): boolean => APPARITION_KEYS.some(key => unit.choice(key) === apparition);
 const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, distract the foe they act against.', has: () => true };
 const TEAMWORK: Reaction = { name: 'Tumbling Teamwork', text: 'Step to a better square after an ally tumbles through the foe beside you.', has: () => true };
 
@@ -109,6 +111,12 @@ const REACTIONS: Record<string, Reaction[]> = {
   ],
   Ranger: [
     feat('Disrupt Prey', 'Strike your prey as it moves or handles something within reach. A critical hit stops it.'), feat('Twin Riposte', 'Strike a foe that critically misses you while parrying.'),
+  ],
+  Animist: [
+    { name: 'Shield Block', text: 'With a shield raised or the Shield cantrip up, reduce the damage of a hit. The cantrip’s shield breaks.', has: u => (u.blocks && u.shieldMax > 0) || attunedTo(u, 'Witness to Ancient Battles') },
+    { name: 'Reactive Strike', text: 'During Embodiment of Battle, strike a foe that moves or shoots within reach.', has: u => attunedTo(u, 'Witness to Ancient Battles') },
+    { name: 'Interposing Earth', text: 'Raise a slab of stone against a Strike or for a Reflex save, with an apparition spell slot.', has: u => attunedTo(u, 'Steward of Stone and Fire') },
+    feat('Blazing Spirit', 'Resist a melee hit and burn the attacker. Once per battle.'),
   ],
   Druid: [feat('Storm Retribution', 'Answer a critical hit with Tempest Surge, for a Focus Point.'), feat('Fiery Retort', 'Burn a foe that attacks you in melee. Once per minute.')],
 };

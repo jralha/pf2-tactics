@@ -1,4 +1,5 @@
 import { AfflictionState, afflictionAct, afflictionOptions, afflictionTurnEnd, afflictionTurnStart, petrified, tryFocusGaze } from './afflictions';
+import { animistAfterAction, animistBeforeAction, AnimistState, formOptions, GRASPING, EXPANSION, QUICKENING, quicken, yields } from './animist';
 import { type Difficulty, rosterFor } from './bestiary';
 import { type Build, resolve } from './character';
 import { rampage } from './confusion';
@@ -31,7 +32,7 @@ import { RangerState } from './ranger';
 import { Question, type ReactionMode } from './reactions';
 import { Rng } from './rng';
 import { settleSave } from './saves';
-import { castSpell, detonate, findSpell, loseSpell, type PreparedEntry, shards, spellOptions, type Sustained, sustainEnd } from './spells';
+import { castSpell, detonate, findSpell, loseSpell, type PreparedEntry, shards, spellOptions, SUSTAIN, type Sustained, sustainEnd } from './spells';
 import { ActionLost, CLASS_NAMES, DEFAULT_PARTY, type EncounterRoster, type EnemyAttack, type Option, PARTY_SIZE } from './types';
 import { HARMFUL } from './subclasses';
 import { WizardState, wizardAct, wizardAfterAction, wizardHasActiveShape, wizardOnBaseSpellshape, wizardOnTurnEnd, wizardOnTurnStart, wizardOptions } from './wizard';
@@ -55,10 +56,10 @@ export const MODE_COMMAND = 'Mode: ';
 
 const HERO_STARTS = [sq(3, 5), sq(2, 6), sq(1, 5), sq(3, 3), sq(1, 3)];
 /** Classes that fight from behind the others. */
-const BACK_ROW = new Set(['Wizard', 'Cleric', 'Druid', 'Kineticist', 'Investigator']);
+const BACK_ROW = new Set(['Wizard', 'Cleric', 'Druid', 'Kineticist', 'Investigator', 'Animist']);
 const OPEN_DOOR = 'Open Door', CLOSE_DOOR = 'Close Door';
 const SPELLSHAPES = ['Reach Spell', 'Widen Spell', 'Heroic Recovery', 'Quickened Casting', 'Snowdrift Spell', 'Current Spell', 'Thunderclap Spell', 'Healing Transformation',
-  'Detonating Spell', 'Through Spell', 'Knockback Spell', 'Elemental Defense'];
+  'Detonating Spell', 'Through Spell', 'Knockback Spell', 'Elemental Defense', GRASPING, EXPANSION, 'Conceal Spell'];
 /** Joins an action to the weapon in the other hand, as in "Strike with Shield Bash". */
 const WITH = ' with ';
 /** Activities of a single melee Strike that either weapon can make. The long ones also move or stretch. */
@@ -117,6 +118,7 @@ export class Encounter {
   readonly champion = new ChampionState();
   readonly monk = new MonkState();
   readonly ranger = new RangerState();
+  readonly animist = new AnimistState();
   /** A flourish was used this turn. */
   flourished = false;
   /** Areas changed by spells. */
@@ -238,7 +240,7 @@ export class Encounter {
     const { sheet: c, build: chosen, errors } = resolve(name, level, choices);
     if (errors.length > 0) throw new Error(errors.join(' '));
     const subclass = chosen.subclass!, { weapon, offhand } = c.loadout, extras = new Set(c.extras);
-    const build = evaluateFeats(name, level, [...grantedFeats(name, chosen.choices), ...chosen.feats], subclass);
+    const build = evaluateFeats(name, level, [...grantedFeats(name, chosen.choices, subclass, level), ...chosen.feats], subclass);
     const harmful = subclass.endsWith(HARMFUL);
     const fontSlots = name === 'Cleric' ? Object.values(c.bonusSpellSlots).reduce((sum, n) => sum + n, 0) : 0;
     // Emblazon Armament tracks a Cleric's shield itself.
@@ -256,7 +258,7 @@ export class Encounter {
     });
     // A Rogue starts from hiding or with a trick, which sets up Surprise Attack.
     const ready = name === 'Rogue' ? Math.max(skillMod(this, hero, 'Stealth'), skillMod(this, hero, 'Deception')) : c.perception + (name === 'Fighter' && level >= 7 ? 2 : 0);
-    hero.initiative = this.roll(20) + ready + (extras.has('Incredible Initiative') ? 2 : 0);
+    hero.initiative = this.roll(20) + ready + (extras.has('Incredible Initiative') ? 2 : 0) + (hero.has("Medium's Awareness") ? 2 : 0);
     for (const [rank, count] of Object.entries(c.spellSlots)) hero.slots[Number(rank)] = count;
     if (harmful) hero.slots[this.rank] += fontSlots;
     hero.chosenSpells = chosen.spells ?? {};
@@ -324,7 +326,7 @@ export class Encounter {
 
   /** Actions a spell costs with the current spellshape. */
   castCost(cost: number, rank: number): number {
-    return this.shape === 'Quickened Casting' && rank <= this.rank - 2 ? Math.max(1, cost - 1) : cost;
+    return (this.shape === 'Quickened Casting' || this.shape === QUICKENING) && rank <= this.rank - 2 ? Math.max(1, cost - 1) : cost;
   }
 
   private record(action: string, at: Square): void {
@@ -492,7 +494,8 @@ export class Encounter {
 
   /** Every action available now. The interface and the enemies both choose from this list. */
   options(): Option[] {
-    return [...this.listOptions()];
+    const list = [...this.listOptions()];
+    return this.animist.yielded ? list.filter(o => yields(this, o.base ?? o.name)) : list;
   }
 
   private *listOptions(): Generator<Option> {
@@ -507,6 +510,7 @@ export class Encounter {
       if (a.name === 'Rogue') for (const option of rogueOptions(this)) if (option.cost === 0) yield option;
       if (a.name === 'Kineticist') for (const option of kineticistOptions(this)) if (option.cost === 0) yield option;
       if (!a.hostile && !a.form) for (const option of classOptions(this, a)) if (option.cost === 0) yield option;
+      if (a.name === 'Animist' && this.animist.dance) yield* this.danceOptions(a);
       return;
     }
     const other = otherWeapon(a);
@@ -516,6 +520,11 @@ export class Encounter {
       const swapped = other && this.otherHand(option, other);
       if (swapped) yield swapped;
     }
+  }
+
+  /** Spells that a Step Sustains for free, and new shapes for a Sustained form. */
+  private *danceOptions(a: Combatant): Generator<Option> {
+    for (const option of [...(a.form ? formOptions(this) : []), ...spellOptions(this)]) if (option.cost === 0 && (option.name.startsWith(SUSTAIN) || a.form)) yield option;
   }
 
   /** The same Strike with the weapon in the other hand, or null for an action that needs the main one. */
@@ -543,6 +552,7 @@ export class Encounter {
       for (const s of a.form.strikes) yield { name: `${s.name} Strike`, cost: 1, targets: foes.filter(u => a.at.inReach(u.at, s.reach)).map(u => u.at) };
       yield* druidOptions(this);
       if (a.name === 'Kineticist') yield* kineticistOptions(this);
+      if (a.name === 'Animist') { yield* formOptions(this); for (const option of spellOptions(this)) if (option.name.startsWith(SUSTAIN)) yield option; }
       return;
     }
     yield { name: 'Strike', cost: 1, targets: foes.filter(u => canStrike(this, a, u, 6) && !investigatorBlocksStrike(this, a, u)).map(u => u.at) };
@@ -554,7 +564,9 @@ export class Encounter {
     else if (a.prone || sheltered()) yield { name: 'Take Cover', cost: 1, targets: [a.at] };
     for (const shape of SPELLSHAPES) {
       if (!a.has(shape) || this.shape !== '' || (a.name === 'Wizard' && wizardHasActiveShape(this))) continue;
-      if (shape === 'Quickened Casting' && a.quickenedUsed) continue;
+      if ((shape === 'Quickened Casting' && a.quickenedUsed) || (shape === GRASPING && this.animist.used.has(shape))) continue;
+      // A Wizard has Conceal Spell among their own actions.
+      if (shape === 'Conceal Spell' && a.name !== 'Animist') continue;
       yield { name: shape, cost: shape === 'Quickened Casting' ? 0 : 1, targets: [a.at] };
     }
     if (a.has('Raise Symbol') && !a.raisedSymbol) yield { name: 'Raise Symbol', cost: 1, targets: [a.at] };
@@ -625,14 +637,17 @@ export class Encounter {
   private perform(name: string, at: Square, option: Option): boolean {
     const a = this.active;
     this.pay(name, option.cost);
+    animistBeforeAction(this);
     this.canCascade = name === 'Spellstrike' || name === 'Ignition';
     if (SPELLSHAPES.includes(name)) {
       if (a.name === 'Wizard') wizardOnBaseSpellshape(this);
       this.shape = name;
       if (name === 'Quickened Casting') a.quickenedUsed = true;
+      if (name === GRASPING) this.animist.used.add(name);
       this.history.push(`${a.name} · ${name}`);
       return true;
     }
+    if (quicken(this, a, name)) { this.shape = QUICKENING; return true; }
     // Strikes gain nothing from a spellshape.
     if (this.shape === 'Through Spell' && name !== 'Divine Lance' && !findSpell(this, name)) this.shape = '';
     const attacksBefore = this.attacks;
@@ -657,6 +672,7 @@ export class Encounter {
       wizardAfterAction(this);
       dropHolds(this);
       kineticistAfterAction(this, name);
+      animistAfterAction(this, name);
       if (!asked) settleHiding(this);
     }
   }

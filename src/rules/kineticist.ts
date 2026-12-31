@@ -4,7 +4,7 @@ import { adjust, attackDie, coverBonus, damage, isOffGuard, provoke, seesTarget,
 import type { Combatant } from './combatant';
 import { type DamageKind, resolveDefense } from './defenses';
 import { ignoresRough } from './druid';
-import { afflict, type Condition, cure, grantTempHp, ignite, layZone, mend, refreshGround, runHazards } from './effects';
+import { afflict, type Condition, cure, grantTempHp, ignite, layZone, mend, refreshGround, runHazards, type Zone } from './effects';
 import type { Encounter } from './encounter';
 import { channeled, ELEMENTS, joined, type Junction, type KineticElement } from './gates';
 import { sq, type Square } from './grid';
@@ -33,7 +33,7 @@ export interface Follow {
 export const rebuff = (): Follow => ({ winds: [], left: 0, gust: false, water: [], fling: null });
 
 /** One section of a conjured wall. */
-interface Section { name: string; squares: Square[]; hp: number; collapse: number }
+interface Section { name: string; squares: Square[]; hp: number; collapse: number; hardness: number; /** Dice of cold damage in what is left of a wall of ice. */ cold: number }
 
 export class KineticistState {
   /** The kinetic gate is open. */
@@ -175,17 +175,17 @@ export function inTurn<T>(unit: Combatant, at: Square, run: () => T, e?: Encount
 }
 
 /** A wall in sections. It blocks movement and sight until broken. */
-export function raiseWall(e: Encounter, a: Combatant, name: string, squares: Square[], perSection: number, hp: number, collapse: number): void {
+export function raiseWall(e: Encounter, a: Combatant, name: string, squares: Square[], perSection: number, hp: number, collapse: number, { hardness = HARDNESS, cold = 0 } = {}): void {
   const k = e.kineticist;
   dropWall(e, name);
   if (squares.length === 0) return;
   // Sections run along the wall, which is listed from its middle outwards.
   const row = [...squares].sort((p, q) => p.x - q.x || p.y - q.y);
-  for (let i = 0; i < row.length; i += perSection) k.walls.push({ name, squares: row.slice(i, i + perSection), hp, collapse });
+  for (let i = 0; i < row.length; i += perSection) k.walls.push({ name, squares: row.slice(i, i + perSection), hp, collapse, hardness, cold });
   for (const at of squares) e.board.raised.add(at);
   layZone(e, { name, squares: [...squares], owner: a.id, turns: Infinity });
 }
-function dropWall(e: Encounter, name: string): void {
+export function dropWall(e: Encounter, name: string): void {
   const k = e.kineticist;
   for (const section of k.walls) if (section.name === name) for (const at of section.squares) e.board.raised.delete(at);
   k.walls = k.walls.filter(s => s.name !== name);
@@ -195,16 +195,16 @@ function dropWall(e: Encounter, name: string): void {
 export function kineticistBesiege(e: Encounter, a: Combatant): boolean {
   const k = e.kineticist;
   if (!a.monster || k.walls.length === 0) return false;
-  const swings = a.monster.attacks.filter(s => s.rangeIncrement === 0 && s.actionCost <= e.actions && s.dice * s.sides + s.bonus > HARDNESS).sort((s, t) => t.dice * (t.sides + 1) + 2 * t.bonus - s.dice * (s.sides + 1) - 2 * s.bonus);
+  const swings = a.monster.attacks.filter(s => s.rangeIncrement === 0 && s.actionCost <= e.actions && s.dice * s.sides + s.bonus > Math.min(...k.walls.map(w => w.hardness))).sort((s, t) => t.dice * (t.sides + 1) + 2 * t.bonus - s.dice * (s.sides + 1) - 2 * s.bonus);
   for (const swing of swings) {
-    const section = k.walls.find(s => s.squares.some(at => a.at.inReach(at, swing.reach)));
+    const section = k.walls.find(s => swing.dice * swing.sides + swing.bonus > s.hardness && s.squares.some(at => a.at.inReach(at, swing.reach)));
     if (!section) continue;
     e.actions -= swing.actionCost;
     e.history.push(`${a.name} · ${swing.name} → ${section.name}`);
     const degree = e.check(e.roll(20), a.toHit + swing.attackBonus - a.attack + attackPenalty(e.attacks, swing.isAgile), 10);
     e.attacks++;
     if (degree < Degree.Success) return true;
-    const dealt = Math.max(0, e.roll(swing.sides, swing.dice) + swing.bonus - HARDNESS);
+    const dealt = Math.max(0, e.roll(swing.sides, swing.dice) + swing.bonus - section.hardness);
     section.hp -= dealt;
     e.history.push(`${section.name} takes ${dealt} damage`);
     if (section.hp <= 0) breakSection(e, section);
@@ -214,8 +214,25 @@ export function kineticistBesiege(e: Encounter, a: Combatant): boolean {
 }
 const HARDNESS = 10;
 
+/** A broken section of stone or ice leaves difficult terrain, and ice also freezes whoever crosses it. */
+function crumble(e: Encounter, section: Section, zone: Zone | undefined): void {
+  const k = e.kineticist, name = section.cold > 0 ? 'Shattered Ice' : 'Rubble of Stone';
+  e.history.push(`${section.name} breaks`);
+  k.walls = k.walls.filter(s => s !== section);
+  for (const at of section.squares) e.board.raised.delete(at);
+  if (!zone) return;
+  zone.squares = zone.squares.filter(at => !section.squares.includes(at));
+  const before = e.zones.find(z => z.name === name)?.squares ?? [];
+  layZone(e, { name, squares: [...before, ...section.squares], owner: zone.owner, turns: Infinity, rough: 5, rank: section.cold, when: 'enter', crossing: true,
+    hazard: section.cold > 0 ? (battle, unit, z) => {
+      battle.history.push(`${z.name} · ${unit.name}`);
+      damage(battle, unit, adjust(battle, unit, 'Cold', battle.roll(6, z.rank)), false, false);
+    } : null });
+}
+
 function breakSection(e: Encounter, section: Section): void {
   const k = e.kineticist, a = find(e)!, zone = e.zones.find(z => z.name === section.name);
+  if (/^Wall of/.test(section.name)) { crumble(e, section, zone); return; }
   if (section.collapse > 0) {
     const all = k.walls.filter(s => s.name === section.name).flatMap(s => s.squares);
     dropWall(e, section.name);

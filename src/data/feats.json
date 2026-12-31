@@ -12243,5 +12243,553 @@
       "combatRule": "Step and Stride with one action, or Stand and Stride when prone. Once per round.",
       "grantsAction": "Winding Flow"
     }
+  },
+  {
+    "className": "Animist",
+    "name": "Apparition Sense",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist",
+      "Divine"
+    ],
+    "description": "Sense invisible or hidden spirits, haunts and undead within 30 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7120",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Imprecise sense for spirits, haunts and undead within 30 feet."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Channeler's Stance",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Stance"
+    ],
+    "description": "Open yourself to your apparitions. Their energy spells hit harder, and vitality or void ones that heal restore more.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7434",
+    "effect": {
+      "kind": "Stance",
+      "combatRule": "1 action (Stance): Apparition and vessel spells deal extra energy damage equal to their rank. Heal and Harm restore that much more.",
+      "grantsAction": "Channeler's Stance"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Circle of Spirits",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Concentrate"
+    ],
+    "description": "Make another attuned apparition your primary one. Your focus pool is as large as the number of apparitions you attune to, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7121",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action, once per round: Swap your primary apparition, and with it your vessel spell.",
+      "grantsAction": "Circle of Spirits"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Relinquish Control",
+    "level": 1,
+    "actionCost": "Free",
+    "traits": [
+      "Animist",
+      "Apparition"
+    ],
+    "description": "Let an apparition take over as your turn begins. It shields your mind but limits what you do.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 22",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7122",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Free action as your turn begins: +4 to saves against effects that control you. Until your next turn you can only Strike, Step, Recall Knowledge, and use apparition actions, apparition spells and vessel spells.",
+      "grantsAction": "Relinquish Control"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Spirit Familiar (Animist)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "One of your apparitions takes the shape of a familiar.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7123",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The familiar restores 1 Focus Point, once per battle.",
+      "grantsAction": "Familiar Focus"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Conceal Spell",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: Grant your next spell the subtle trait, hiding its runes and manifestations from observers.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 187",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4997",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Next spell gains the subtle trait, hiding casting manifestations.",
+      "grantsAction": "Conceal Spell"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Embodiment of the Balance",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "Add Heal and Harm to the spells your apparitions teach you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7124",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Heal and Harm join your apparition spells."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Enhanced Familiar",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "Your familiar has four abilities instead of two.",
+    "prerequisiteText": "Spirit Familiar",
+    "requiredFeats": [
+      "Spirit Familiar (Animist)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 129",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4717",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "From level 7 the familiar also holds an apparition spell slot, three ranks below your highest."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Grasping Spirits Spell",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: Your apparitions carry a spell further and drag its target back to you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 23",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7125",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape), once per battle: Next spell at one foe reaches 30 feet further and, on a failed Fortitude save, pulls it up to 30 feet towards you.",
+      "grantsAction": "Grasping Spirits Spell"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Spiritual Expansion Spell",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Spellshape: Your apparitions scatter a spell over a larger area.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7126",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "1 action (Spellshape): Next burst, cone or line without a duration grows by 5 feet, or by 10 for a long cone or line.",
+      "grantsAction": "Spiritual Expansion Spell"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Apparition's Enhancement",
+    "level": 4,
+    "actionCost": "Free",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Divine",
+      "Spirit"
+    ],
+    "description": "Spiritual power flows from a spell you just cast into your weapon.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7127",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Free action, once per turn, right after a spell that is not a cantrip: your weapon deals 1d6 more spirit damage until the end of your turn.",
+      "grantsAction": "Apparition's Enhancement"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Channeled Protection",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Aura"
+    ],
+    "description": "Turn a spell's spare energy into protection for you and those beside you.",
+    "prerequisiteText": "Channeler's Stance",
+    "requiredFeats": [
+      "Channeler's Stance"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7128",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "1 action, right after a spell from a slot while in Channeler's Stance: You and adjacent allies gain +1 status to AC and Reflex saves until your next turn.",
+      "grantsAction": "Channeled Protection"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Walk the Wilds",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "Wear the forms of birds and beasts.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7129",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Animal Form joins your apparition spells."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Apparition Stabilization",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Wandering"
+    ],
+    "description": "An apparition keeps your magic whole when you are interrupted.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 24",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7130",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When a reaction would disrupt your spell, a DC 15 flat check saves it. The DC is 13 with a third apparition."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Blazing Spirit",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Divine",
+      "Fire",
+      "Wandering"
+    ],
+    "description": "An apparition of war or fire flares up against whatever hurts you.",
+    "prerequisiteText": "Battlegrounds Lore or Volcano Lore from an apparition",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Battlegrounds Lore|Volcano Lore"
+    ],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7131",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Reaction, once per battle, when melee damage hits you: Resist it by your level and deal 1d6 fire and 1 persistent fire to the attacker.",
+      "grantsAction": "Blazing Spirit"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Grudge Strike",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Divine",
+      "Wandering"
+    ],
+    "description": "Strike with the weight of an old grudge.",
+    "prerequisiteText": "Heraldry Lore or Underworld Lore from an apparition",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Heraldry Lore|Underworld Lore"
+    ],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7132",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: A melee Strike with +2 to hit and 2d6 more void damage.",
+      "grantsAction": "Grudge Strike"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Medium's Awareness",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Divine",
+      "Wandering"
+    ],
+    "description": "Your apparitions watch over you.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7133",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+2 status to initiative and to Seek."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Roaring Heart",
+    "level": 6,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Divine",
+      "Wandering"
+    ],
+    "description": "Surge forward and throw aside those in your way.",
+    "prerequisiteText": "Mountain Lore from an apparition",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Mountain Lore"
+    ],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7134",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions: Stride twice and Shove up to two foes you pass. You and allies within 30 feet gain temporary HP: half your level for one Shove, or your level for both.",
+      "grantsAction": "Roaring Heart"
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Apparition's Reflection",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Spellshape"
+    ],
+    "description": "Regain a spent apparition slot and cast from it at once, at the price of your composure.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7135",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Once per battle: Cast an apparition spell from a spent slot two or more ranks below your highest. You are then confused until the end of your next turn."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Instinctive Maneuvers",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist",
+      "Apparition"
+    ],
+    "description": "The apparition in control vents its fury with your hands.",
+    "prerequisiteText": "Relinquish Control",
+    "requiredFeats": [
+      "Relinquish Control"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7136",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "While you Relinquish Control you can also Grapple, Reposition, Shove and Trip, with +2 to those checks."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Spirit Walk",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Aura",
+      "Exploration"
+    ],
+    "description": "Lead others through places where spirits gather.",
+    "prerequisiteText": "Apparition Sense",
+    "requiredFeats": [
+      "Apparition Sense"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7137",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Protects travellers from haunts and spirits while exploring."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Wind Seeker",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "Wear the forms of things that fly.",
+    "prerequisiteText": "Walk the Wilds",
+    "requiredFeats": [
+      "Walk the Wilds"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7138",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Aerial Form joins your apparition spells."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Apparition's Quickening",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Animist",
+      "Apparition",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Let an apparition go to speed up a spell.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 25",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7139",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Free action, once per round: Disperse an apparition for the rest of the day. Your next cantrip, or spell two or more ranks below your highest, takes 1 action less."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Fly on Shadowed Wings",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Animist",
+      "Apparition"
+    ],
+    "description": "An apparition becomes dark wings on your back.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7140",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "2 actions, once per battle: Fly for a minute and resist precision damage by your level. One apparition is dispersed until then."
+    }
+  },
+  {
+    "className": "Animist",
+    "name": "Incredible Familiar (Animist)",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Animist"
+    ],
+    "description": "Your familiar has six abilities instead of four.",
+    "prerequisiteText": "Enhanced Familiar",
+    "requiredFeats": [
+      "Enhanced Familiar"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "War of Immortals pg. 26",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9420",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "More familiar abilities each day. None of them matter in a battle here."
+    }
   }
 ]

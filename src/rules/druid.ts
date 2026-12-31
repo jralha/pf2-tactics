@@ -163,21 +163,21 @@ const FAMILIES: Family[] = [
   } },
 ];
 
-/** The battle form a shape gives at this rank. */
-function formOf(e: Encounter, a: Combatant, name: string, own: boolean): BattleForm & { tempHp: number } {
+/** The battle form a shape gives at this rank. An Animist uses their own attack modifier when it is better, without the Druid's bonus. */
+function formOf(e: Encounter, a: Combatant, name: string, own: boolean, rank = e.rank): BattleForm & { tempHp: number } {
   const family = FAMILIES.find(f => name in f.shapes)!, shape = family.shapes[name];
-  const [ac, tempHp, attack, bonus, reach, double] = family.steps[Math.min(e.rank, 5)];
+  const [ac, tempHp, attack, bonus, reach, double] = family.steps[Math.min(rank, 5)];
   // The Druid's own attack modifier earns a +2 status bonus from Untamed Form.
-  const better = own && a.attack + 2 > attack;
+  const better = own ? a.attack + 2 > attack : a.name === 'Animist' && a.mainAttack > attack;
   const strikes = shape.strikes.map(([strikeName, dice, sides, damageType, more = {}]): EnemyAttack => ({
-    name: strikeName, attackBonus: better ? a.attack : attack, dice: double ? dice * 2 : dice, sides, bonus, damageType, reach: reach + (more.reach ?? 0), rangeIncrement: 0, isAgile: more.agile ?? false, actionCost: 1, effect: more.effect ?? null,
+    name: strikeName, attackBonus: better ? (own ? a.attack : a.mainAttack) : attack, dice: double ? dice * 2 : dice, sides, bonus, damageType, reach: reach + (more.reach ?? 0), rangeIncrement: 0, isAgile: more.agile ?? false, actionCost: 1, effect: more.effect ?? null,
   }));
-  return { name, ac: ac + e.level, speed: shape.speed, flying: shape.flying ?? false, strikes, status: better ? 2 : 0, tempHp };
+  return { name, ac: ac + e.level, speed: shape.speed, flying: shape.flying ?? false, strikes, status: better && own ? 2 : 0, tempHp };
 }
 
 /** What a battle form offers, for players to read. */
-export function describeForm(e: Encounter, a: Combatant, name: string): string {
-  const { ac, speed, flying, strikes, tempHp } = formOf(e, a, name, true);
+export function describeForm(e: Encounter, a: Combatant, name: string, rank = e.rank): string {
+  const { ac, speed, flying, strikes, tempHp } = formOf(e, a, name, a.name === 'Druid', rank);
   const attacks = strikes.map(s => `${s.name} ${signed(s.attackBonus)} for ${s.dice}d${s.sides}${signed(s.bonus)}${s.effect ? ` ${s.effect}` : ''}`);
   return `AC ${ac}, ${tempHp} temporary HP, ${flying ? 'fly ' : ''}Speed ${speed}. ${attacks.join('; ')}. You cannot cast spells in this shape.`;
 }
@@ -186,20 +186,19 @@ function shapesFor(e: Encounter, a: Combatant): string[] {
   return FAMILIES.filter(f => (f.feat === '' || a.has(f.feat)) && e.rank in f.steps).flatMap(f => Object.keys(f.shapes));
 }
 
-function transform(e: Encounter, a: Combatant, name: string, own: boolean): void {
-  const { tempHp, ...form } = formOf(e, a, name, own);
+export function transform(e: Encounter, a: Combatant, name: string, own: boolean, rank = e.rank): void {
+  const { tempHp, ...form } = formOf(e, a, name, own, rank);
   a.form = form;
   a.shield = 0;
   a.tempHp = Math.max(a.tempHp, tempHp);
-  e.druid.formTurns = 10;
-  e.druid.shift = null;
+  if (a.name === 'Druid') { e.druid.formTurns = 10; e.druid.shift = null; }
   if (own && a.has('Elemental Shape')) afflict(e, a, 'resistFire', 5, 'battle', { name: 'Untamed Form' });
   if (own && a.has('Plant Shape')) afflict(e, a, 'resistPoison', 5, 'battle', { name: 'Untamed Form' });
   if (e.shape === 'Healing Transformation') mend(e, a, e.roll(6, e.rank));
   e.history.push(`${a.name} · Becomes ${/^[AEIOU]/.test(name) ? 'an' : 'a'} ${name}`);
 }
 
-function revert(e: Encounter, a: Combatant): void {
+export function revert(e: Encounter, a: Combatant): void {
   if (!a.form) return;
   a.form = null;
   a.tempHp = 0;

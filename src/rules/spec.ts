@@ -129,6 +129,19 @@ export const spell = (spec: Pick<SpellSpec, RequiredSpell> & Partial<SpellSpec>)
   roams: false, lingers: false, turns: 10, byRank: null, most: 0, clear: false, pierce: 0, against: null, saveMod: null, spaces: null, aims: null, squares: null, gather: null, ...spec,
 });
 
+// Parts shared by the spell lists. They are here because this file loads before all of those.
+
+export const A: Tradition[] = ['arcane'], D: Tradition[] = ['divine'], P: Tradition[] = ['primal'];
+export const AP: Tradition[] = ['arcane', 'primal'], AD: Tradition[] = ['arcane', 'divine'], DP: Tradition[] = ['divine', 'primal'];
+export const ADP: Tradition[] = ['arcane', 'divine', 'primal'];
+
+export const single = { area: 'Single', areaFeet: 0 } as const;
+export const none = { dice: 0, sides: 0 } as const;
+/** A harmless spell on one willing creature within reach, or yourself. */
+export const boon = { ...single, ...none, defense: 'None', aim: 'ally', rangeFeet: 5 } as const;
+export const self = { ...boon, aim: 'self', rangeFeet: 0 } as const;
+export const cantrip = { cantrip: true, baseRank: 1 } as const;
+
 /** Action counts a spell can be cast with. */
 export const costsOf = (spec: SpellSpec): number[] => (spec.byCost ? Object.keys(spec.byCost).map(Number) : spec.variableActions ? [1, 2, 3] : [spec.actions]);
 

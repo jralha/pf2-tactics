@@ -166,6 +166,7 @@ const DEFAULTS: Record<string, [weapon: string, other: string]> = {
   'Monastic Weapons': ['Staff', BOTH_HANDS],
   Ranger: ['Shortsword', 'Shortsword'],
   Precision: ['Composite Shortbow', BOTH_HANDS],
+  Animist: ['Spear', STEEL_SHIELD],
 };
 
 type Body = { str: number; dex: number };

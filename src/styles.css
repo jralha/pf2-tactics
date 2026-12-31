@@ -249,6 +249,9 @@ dialog::backdrop { background: #17111ab0; }
 .strikes p { margin: 0 0 3px; }
 .tabs small { color: var(--foe); }
 .slot { grid-template-columns: 216px 1fr; }
+.taught { padding: 7px 0; border-top: 1px solid #a98a5c80; }
+.taught h5 { margin: 0 0 3px; font-size: 1em; }
+.taught p { margin: 2px 0; max-width: 78ch; }
 .feat-list .reset { margin: 14px 0; }
 .roster { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .roster span { flex: 1 1 100%; }

@@ -1,3 +1,4 @@
+import { APPARITION_KEYS, APPARITIONS } from '../../src/rules/apparitions';
 import { BIOMES, createBattlefield } from '../../src/rules/battlefields';
 import { DIFFICULTIES, rosterFor } from '../../src/rules/bestiary';
 import { resolve, startProblem } from '../../src/rules/character';
@@ -83,6 +84,11 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
     const subclass = subclasses ? subclasses[pick(subclasses.length)].name : defaultSubclass(name);
     const training = randomTraining(name, level, subclass, pick), feats: string[] = [];
     const choices = Object.fromEntries(choicesFor(name, subclass, level).map(c => [c.key, c.options[pick(c.options.length)].name]));
+    // An apparition can only be attuned once.
+    for (const [i, key] of APPARITION_KEYS.entries()) if (choices[key]) {
+      const free = APPARITIONS.filter(a => !APPARITION_KEYS.slice(0, i).some(k => choices[k] === a.name));
+      choices[key] = free[pick(free.length)].name;
+    }
     const { ranks } = resolve(name, level, { ...training, subclass, choices, feats }).sheet;
     // Sample high-level feats first so they are not crowded out.
     const pool = featsFor(name, level).map(f => ({ f, key: pick(1000) + f.level * 60 })).sort((a, b) => b.key - a.key).map(x => x.f.name);
@@ -145,7 +151,8 @@ export function faults(battle: Encounter): string[] {
     if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
     squares.set(u.at, u.name);
   }
-  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid, battle.champion, battle.monk, battle.ranger]) if (pool.focus < 0) found.push('negative Focus Points');
+  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid, battle.champion, battle.monk, battle.ranger, battle.animist]) if (pool.focus < 0) found.push('negative Focus Points');
+  if (battle.animist.slots.some(n => n < 0)) found.push('negative apparition slots');
   if (battle.actions < 0) found.push(`${battle.actions} actions`);
   if (battle.index < 0 || battle.index >= battle.order.length) found.push('no active combatant');
   if (battle.history.some(line => /undefined|NaN|null/.test(line))) found.push(`bad log line: ${battle.history.find(line => /undefined|NaN|null/.test(line))}`);

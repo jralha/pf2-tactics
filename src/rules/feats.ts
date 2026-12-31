@@ -1,4 +1,5 @@
 import catalogue from '../data/feats.json';
+import { attunedIn } from './apparitions';
 import { chassisFor } from './chassis';
 import { GATE_BUILDS, gateErrors, gateFeatures, KINETICIST_SLOTS } from './gates';
 import { RANK_NAMES, type Ranks, suggestSkills, rankSkills, trainedPicks } from './skills';
@@ -94,8 +95,13 @@ export function featSlots(className: string, level: number, extra = 0): number[]
 export type Choices = Readonly<Record<string, string>>;
 
 /** Feats a choice grants outside the usual slots. */
-export const grantedFeats = (className: string, choices: Choices = {}): string[] =>
-  (className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : []);
+export const grantedFeats = (className: string, choices: Choices = {}, subclass = '', level = 1): string[] =>
+  (className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : className === 'Animist' ? (PRACTICE_FEATS[subclass] ?? []).filter(([at]) => level >= at).map(([, name]) => name) : []);
+/** The feats an Animist's practice grants, by level. */
+const PRACTICE_FEATS: Record<string, [level: number, name: string][]> = {
+  Liturgist: [[1, 'Circle of Spirits']], Medium: [[1, 'Relinquish Control']], Seer: [[1, 'Apparition Sense']],
+  Shaman: [[1, 'Spirit Familiar (Animist)'], [2, 'Enhanced Familiar'], [9, 'Incredible Familiar (Animist)']],
+};
 
 /** Extra slots a class choice gives: ordinary ones at level 1, and ones that only hold a spellshape, by level. */
 export function bonusSlots(className: string, level: number, subclass: string, choices: Choices = {}): { extra: number; shapes: number[] } {
@@ -175,17 +181,25 @@ const SUGGESTED_FOR: Record<string, string[]> = {
   Precision: ['Hunted Shot', 'Initiate Warden (Gravity Weapon)', 'Advanced Warden (Soothing Mist)', 'Skirmish Strike', 'Deadly Aim', 'Penetrating Shot'],
   Outwit: ['Monster Hunter', 'Monster Warden', 'Disrupt Prey', 'Additional Recollection', "Warden's Boon", 'Master Monster Hunter'],
 
+  // Animist
+  Liturgist: ["Channeler's Stance", 'Channeled Protection', 'Blazing Spirit', "Apparition's Reflection", "Apparition's Quickening"],
+  Medium: ['Embodiment of the Balance', "Apparition's Enhancement", 'Grudge Strike', 'Instinctive Maneuvers', "Apparition's Quickening"],
+  Seer: ["Channeler's Stance", 'Channeled Protection', 'Apparition Stabilization', "Apparition's Reflection", "Apparition's Quickening"],
+  Shaman: ['Embodiment of the Balance', "Apparition's Enhancement", 'Blazing Spirit', "Apparition's Reflection", 'Fly on Shadowed Wings'],
+
   ...GATE_BUILDS,
 };
+/** What stands in for a suggested Animist feat when the attuned apparitions do not allow it. */
+const SPARE_ANIMIST = ["Channeler's Stance", 'Embodiment of the Balance', "Apparition's Enhancement", 'Spiritual Expansion Spell', 'Grasping Spirits Spell'];
 /** What fills the slots a Wizard's school or thesis adds. */
 const SPARE_WIZARD = ['Widen Spell', 'Reach Spell', 'Energy Ablation', 'Elemental Defense', 'Cantrip Expansion', 'Linked Focus', 'Detonating Spell'];
 
 /** A ready-made build that fills every slot at this level. */
 export const suggestedFeats = (className: string, level: number, subclass = defaultSubclass(className), choices: Choices = {}): string[] => {
   const list = SUGGESTED_FOR[subclass] ?? SUGGESTED[className] ?? [];
-  if (className !== 'Wizard') return list.slice(0, featSlots(className, level).length);
+  if (className !== 'Wizard' && className !== 'Animist') return list.slice(0, featSlots(className, level).length);
   const picks: string[] = [], room = roomFor(className, level, subclass, choices);
-  for (const name of [...list, ...SPARE_WIZARD]) if (picks.length < room && validateSelection(className, level, [...picks, name], subclass, undefined, 0, choices).valid) picks.push(name);
+  for (const name of [...list, ...(className === 'Animist' ? SPARE_ANIMIST : SPARE_WIZARD)]) if (picks.length < room && validateSelection(className, level, [...picks, name], subclass, undefined, 0, choices).valid) picks.push(name);
   return picks;
 }
 
@@ -222,6 +236,11 @@ export function defaultFeatures(className: string, level: number, subclass = def
       if (!['Redemption', 'Grandeur'].includes(subclass)) features.push('Unholy');
       break;
     case 'Ranger': features.push(`${subclass} Edge`); if (level >= 7) features.push('Master in Perception'); break;
+    case 'Animist': {
+      const attuned = attunedIn(choices, level);
+      features.push('Focus Pool', `${subclass} Practice`, ...attuned.flatMap(a => [a.name, ...a.lores.map(lore => `${lore} Lore`)]));
+      break;
+    }
     case 'Fighter':
       if (level >= 7) features.push('Master in Perception');
       break;
@@ -265,7 +284,7 @@ export function validateSelection(className: string, level: number, names: strin
     else if (feats.includes(feat)) errors.push(`${name} is already selected.`);
     else feats.push(feat);
   }
-  const bonus = bonusSlots(className, level, subclass, choices), granted = grantedFeats(className, choices);
+  const bonus = bonusSlots(className, level, subclass, choices), granted = grantedFeats(className, choices, subclass, level);
   for (const name of granted) if (names.includes(name)) errors.push(`You already have ${name}.`);
   const slots = featSlots(className, level, extra + bonus.extra);
   // Give each feat the lowest slot that can hold it.

@@ -1,3 +1,4 @@
+import { animist } from './animist';
 import type { Degree } from './checks';
 import { champion } from './champion';
 import { clericFocusPoints } from './cleric';
@@ -89,6 +90,8 @@ export interface ClassRules {
   opening?(e: Encounter, a: Combatant, t: Combatant, melee: boolean): boolean;
   /** Sides of a Strike's damage dice. */
   dieSides?(e: Encounter, a: Combatant, blow: Blow, sides: number): number;
+  /** Change the result of an attack roll before it counts. Runs once for every attack, hit or miss. */
+  rolled?(e: Encounter, a: Combatant, t: Combatant, blow: Blow, degree: Degree): Degree;
   /** Extra Strike damage, doubled on a critical hit. */
   damage?(e: Encounter, a: Combatant, t: Combatant, blow: Blow): number;
   /** Whether an attacker gets a weapon's critical specialization effect. */
@@ -114,7 +117,7 @@ export interface Pool { focus: number; maxFocus: number }
 export type Footing = boolean | ((at: Square) => boolean);
 
 /** Read when called, because these files import each other. */
-const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology];
+const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology, animist];
 
 export const onSetup = (e: Encounter): void => { for (const r of rules()) r.setup?.(e); };
 export function* classOptions(e: Encounter, a: Combatant): Generator<Option> { for (const r of rules()) if (r.options) yield* r.options(e, a); }
@@ -142,6 +145,7 @@ export const defended = (e: Encounter, a: Combatant, t: Combatant, blow: Blow): 
 export const guarded = (e: Encounter, a: Combatant, t: Combatant, blow: Blow): number => Math.max(0, ...rules().map(r => r.guard?.(e, a, t, blow) ?? 0));
 export const hasClassOpening = (e: Encounter, a: Combatant, t: Combatant, melee: boolean): boolean => rules().some(r => r.opening?.(e, a, t, melee));
 export const classSides = (e: Encounter, a: Combatant, blow: Blow, sides: number): number => rules().reduce((n, r) => r.dieSides?.(e, a, blow, n) ?? n, sides);
+export const settledAttack = (e: Encounter, a: Combatant, t: Combatant, blow: Blow, degree: Degree): Degree => rules().reduce((d, r) => r.rolled?.(e, a, t, blow, d) ?? d, degree);
 export const classDamage = (e: Encounter, a: Combatant, t: Combatant, blow: Blow): number => rules().reduce((sum, r) => sum + (r.damage?.(e, a, t, blow) ?? 0), 0);
 export const classSpecializes = (e: Encounter, a: Combatant, t: Combatant, w: Weapon): boolean => rules().some(r => r.specializes?.(e, a, t, w));
 export const onAttacked = (e: Encounter, a: Combatant, t: Combatant, blow: Blow, degree: Degree, dealt: number): void => { for (const r of rules()) r.attacked?.(e, a, t, blow, degree, dealt); };

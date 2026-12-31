@@ -7,7 +7,7 @@ type Save = 'fort' | 'reflex' | 'will';
 
 /** Levels at which a class turns a success on a save into a critical success. */
 const RESOLVE: Record<string, Partial<Record<Save, number>>> = {
-  Guardian: { fort: 9 }, Cleric: { will: 9 }, Magus: { will: 9 }, Fighter: { fort: 9 }, Rogue: { reflex: 7, fort: 9 }, Kineticist: { fort: 7, reflex: 11 }, Champion: { fort: 9, will: 11 }, Ranger: { reflex: 7, fort: 11 },
+  Guardian: { fort: 9 }, Cleric: { will: 9 }, Magus: { will: 9 }, Fighter: { fort: 9 }, Rogue: { reflex: 7, fort: 9 }, Kineticist: { fort: 7, reflex: 11 }, Champion: { fort: 9, will: 11 }, Ranger: { reflex: 7, fort: 11 }, Animist: { will: 13 },
 };
 
 /** The save a Monk perfects at level 7. */

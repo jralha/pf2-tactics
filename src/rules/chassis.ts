@@ -69,12 +69,12 @@ interface ClassSpec {
   armorType: ArmorType;
   proficiencies: Record<Statistic, Track>;
   /** Slots per rank, fewer at a rank gained this level. */
-  casting: { attribute: Attribute; slotsPerRank: number; tenthRank: boolean } | null;
+  casting: { attribute: Attribute; slotsPerRank: number; tenthRank: boolean; /** Cantrips, when a class does not prepare the usual five. */ cantrips?: (level: number) => number } | null;
   /** The attribute behind focus spells, for a class that casts nothing else. */
   focusAttribute?: Attribute;
   /** The attributes that can be the key one, when a class has a choice. */
   keys?: Attribute[];
-  focusPoints: number;
+  focusPoints: number | ((level: number) => number);
   bonusSlots?: (level: number) => Record<number, number>;
   features: FeatureRow[];
 }
@@ -95,12 +95,17 @@ const divineFontSlots = (level: number) => reached(level, [[15, 6], [5, 5], [1, 
 const strategicStrikeDice = (level: number) => 1 + Math.trunc((level - 1) / 4);
 export const sneakAttackDice = (level: number) => reached(level, [[17, 4], [11, 3], [5, 2], [1, 1]]);
 const highestRank = (level: number) => Math.trunc((level + 1) / 2);
+/** An Animist's slots for apparition spells: one of each rank, and from level 10 two of each but the highest two. War of Immortals pg. 14. */
+function apparitionSlots(level: number): Record<number, number> {
+  const top = Math.min(MAX_NORMAL_SPELL_RANK, highestRank(level)), slots = slotsByRank(level, rank => (level >= 19 ? (rank < 9 ? 2 : 1) : level >= 10 && rank <= top - 2 ? 2 : 1));
+  return level >= TENTH_RANK_LEVEL ? { ...slots, 10: 1 } : slots;
+}
 
 /**
  * Class progressions from Archives of Nethys: Guardian (Battlecry! pg. 37), Investigator (Player Core 2 pg. 100),
  * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9), Wizard (Player Core pg. 192),
  * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164), Druid (Player Core pg. 122), Champion (Player Core 2 pg. 86),
- * Monk (Player Core 2 pg. 114) and Ranger (Player Core pg. 152).
+ * Monk (Player Core 2 pg. 114), Ranger (Player Core pg. 152) and Animist (War of Immortals pg. 10).
  */
 const CLASSES: Record<string, ClassSpec> = {
   Guardian: {
@@ -407,6 +412,37 @@ const CLASSES: Record<string, ClassSpec> = {
       [19, 'Perfected Form'],
     ],
   },
+  Animist: {
+    hpPerLevel: 8,
+    attributes: ['wis', 'dex', 'con', 'str'],
+    weaponAttribute: 'str',
+    armorType: 'medium',
+    proficiencies: {
+      perception: { trained: 1, expert: 9 },
+      fort: { trained: 1, expert: 3 },
+      reflex: { trained: 1, expert: 11 },
+      will: { expert: 1, master: 13 },
+      weapon: { trained: 1, expert: 11 },
+      armor: { trained: 1, expert: 11 },
+      classDc: { trained: 1 },
+      spell: { trained: 1, expert: 7, master: 15, legendary: 19 },
+    },
+    // Two prepared cantrips, and one from each apparition.
+    casting: { attribute: 'wis', slotsPerRank: 2, tenthRank: false, cantrips: level => 2 + reached(level, [[15, 4], [7, 3], [1, 2]]) },
+    focusPoints: level => (level >= 15 ? 3 : level >= 7 ? 2 : 1),
+    bonusSlots: apparitionSlots,
+    features: [
+      [1, 'Apparition Attunement', 'Animist and Apparition Spellcasting', 'Animistic Practice'],
+      [3, 'Fortitude Expertise'],
+      [7, 'Expert Spellcaster', 'Third Apparition'],
+      [9, 'Perception Expertise', 'Second Invocation'],
+      [11, 'Expert Protections', 'Simple Weapon Expertise'],
+      [13, 'Master of Mind and Spirit', 'Weapon Specialization'],
+      [15, 'Fourth Apparition', 'Master Spellcaster'],
+      [17, 'Third Invocation'],
+      [19, 'Legendary Spellcaster', 'Supreme Incarnation'],
+    ],
+  },
   Ranger: {
     hpPerLevel: 10,
     attributes: ['dex', 'str', 'con', 'wis'],
@@ -564,8 +600,8 @@ function build(className: string, spec: ClassSpec, level: number, custom?: Custo
     perception: proficiency('perception') + wis + perceptionPotency(level),
     speed: BASE_SPEED_FEET - (custom?.armor.speed ?? (spec.armorType === 'heavy' ? HEAVY_ARMOR_SPEED_PENALTY_FEET : 0)),
     ...attributes,
-    cantrips: spec.casting ? CASTER_CANTRIPS : 0,
-    focusPoints: spec.focusPoints,
+    cantrips: spec.casting ? spec.casting.cantrips?.(level) ?? CASTER_CANTRIPS : 0,
+    focusPoints: typeof spec.focusPoints === 'number' ? spec.focusPoints : spec.focusPoints(level),
     features: spec.features.flatMap(([gained, ...features]) =>
       level < gained ? [] : features.map(f => (typeof f === 'string' ? f : f(level)))),
     spellSlots: spellSlots(spec, level),

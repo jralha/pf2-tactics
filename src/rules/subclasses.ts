@@ -1,3 +1,4 @@
+import { APPARITIONS, apparitionText } from './apparitions';
 import { GATES } from './gates';
 
 /** A choice made at level 1 that changes a class's gear, features and available feats. */
@@ -7,7 +8,7 @@ export const HARMFUL = '(harmful font)';
 
 /**
  * Subclasses from Player Core pg. 112, 124 and 166, and Impossible Magic pg. 14. The first is the default.
- * Investigator, Champion and Monk: Player Core 2 pg. 91, 103 and 114. Ranger and Wizard: Player Core pg. 154 and 198, and Impossible Magic pg. 108.
+ * Investigator, Champion and Monk: Player Core 2 pg. 91, 103 and 114. Ranger and Wizard: Player Core pg. 154 and 198, and Impossible Magic pg. 108. Animist: War of Immortals pg. 14.
  * A Fighter has no subclass, so the list offers weapon styles instead.
  */
 export const SUBCLASSES: Record<string, Subclass[]> = {
@@ -93,6 +94,12 @@ export const SUBCLASSES: Record<string, Subclass[]> = {
     { name: 'Wave', text: 'Rising Surf carries you 35 feet over rough ground. Starts with Shore Step.' },
   ],
   Kineticist: GATES,
+  Animist: [
+    { name: 'Liturgist', text: 'Calls on each apparition in turn. Starts with Circle of Spirits, which swaps your primary apparition. From level 9, a Step or Tumble Through also Sustains a vessel or apparition spell.' },
+    { name: 'Medium', text: 'Lets an apparition take over. Starts with Relinquish Control. From level 9 you have two primary apparitions, and both their vessel spells.' },
+    { name: 'Seer', text: 'Sees what others cannot. Starts with Apparition Sense. Its bonuses against spirits, haunts and incorporeal undead do little here, because no such foe appears.' },
+    { name: 'Shaman', text: 'Walks with a spirit familiar, which restores a Focus Point once per battle. From level 7 the familiar also holds one more apparition spell slot, three ranks below your highest.' },
+  ],
 };
 
 /** Another choice a class makes, such as a Wizard's thesis. The first option is the default. */
@@ -105,8 +112,16 @@ export interface Choice {
   when?: (subclass: string) => boolean;
 }
 
-/** Choices beside the subclass, by class. Player Core pg. 195, and Player Core 2 pg. 88 and 118. */
+const APPARITION_OPTIONS: Subclass[] = APPARITIONS.map(a => ({ name: a.name, text: apparitionText(a) }));
+
+/** Choices beside the subclass, by class. Player Core pg. 195, Player Core 2 pg. 88 and 118, and War of Immortals pg. 16. */
 export const CHOICES: Record<string, Choice[]> = {
+  // Each apparition can be attuned once; `resolve` sees to that.
+  Animist: [
+    { key: 'apparition1', label: 'Primary apparition', level: 1, options: APPARITION_OPTIONS },
+    { key: 'apparition2', label: 'Second apparition', level: 1, options: APPARITION_OPTIONS },
+    { key: 'apparition3', label: 'Third apparition', level: 7, options: APPARITION_OPTIONS },
+  ],
   Wizard: [{ key: 'thesis', label: 'Arcane thesis', level: 1, options: [
     { name: 'Spell Blending', text: 'Trade two slots of one rank for one more slot up to two ranks higher.' },
     { name: 'Experimental Spellshaping', text: 'One more feat, for a 1st-level spellshape.' },

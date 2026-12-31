@@ -68,7 +68,7 @@ interface Look {
   height?: number;
   cast: string;
 }
-type Extra = 'brim' | 'halo' | 'wings' | 'headband' | 'book' | 'quiver' | 'crest' | 'sash' | 'orb';
+type Extra = 'brim' | 'halo' | 'wings' | 'headband' | 'book' | 'quiver' | 'crest' | 'sash' | 'orb' | 'spirits' | 'feathers';
 
 const PALE = '#f3c3a0', TAN = '#d99a6c', BROWN = '#9a5f3d', DEEP = '#6b4029';
 export const LOOKS: Record<string, Look> = {
@@ -84,6 +84,7 @@ export const LOOKS: Record<string, Look> = {
   Magus: { clothes: 'Mage', head: 'Mage_Head', cape: 'Mage_Cape', colors: { skin: PALE, hair: '#cfd8e6', cloth: '#1f6f7d', cape: '#153f56', trim: '#7fd6e0', leather: '#3f4b63', pants: '#22384a', boots: '#2f3c50' }, extras: ['book'], cast: 'Spellcast_Shoot' },
   Wizard: { clothes: 'Mage', head: 'Barbarian_Head', hat: ['Mage_Hat'], cape: 'Mage_Cape', colors: { skin: PALE, hair: '#e6e6ea', cloth: '#4b45a0', cape: '#8a2f86', trim: '#d9c46a', leather: '#c07a2c' }, height: 1.85, cast: 'Spellcast_Shoot' },
   Kineticist: { clothes: 'Ranger', head: 'OldRogue_Head', colors: { skin: DEEP, hair: '#ff8a2a', cloth: '#e9dcc0', cape: '#e2562a', trim: '#ffb45a', leather: '#5a4638' }, extras: ['orb'], cast: 'Spellcast_Shoot' },
+  Animist: { clothes: 'Mage', head: 'OldRogue_Head_Hooded', cape: 'Rogue_Cape', colors: { skin: BROWN, hair: '#d9d3cc', cloth: '#b25f6e', cape: '#40355a', trim: '#7fe8d2', leather: '#5a3f4a', pants: '#3a3148', boots: '#33283a' }, extras: ['spirits', 'feathers', 'sash'], height: 1.55, cast: 'Spellcast_Raise' },
 };
 
 /** Colours that follow the subclass, by class. A name matches the start of the subclass. */
@@ -92,6 +93,7 @@ const ACCENTS: Record<string, Record<string, Colors>> = {
     Air: { cape: '#cfe8f2', hair: '#eaf6fb' }, Earth: { cape: '#a5743c', hair: '#8a5a32' }, Fire: { cape: '#e2562a', hair: '#ff8a2a' },
     Metal: { cape: '#8f9dab', hair: '#c3ccd6' }, Water: { cape: '#2f7fd0', hair: '#58b4ea' }, Wood: { cape: '#4f9a3c', hair: '#86c24f' },
   },
+  Animist: { Medium: { cloth: '#6b5a8c', cape: '#2c2844', trim: '#c9a6ff' }, Seer: { cloth: '#d8cdb8', cape: '#5a6a8c', trim: '#ffe9a0' }, Shaman: { cloth: '#8c6a3f', cape: '#3f5a48', trim: '#9df07a' } },
   Cleric: { 'Cloistered Cleric (harmful font)': { cloth: '#4a3b4e', cape: '#8c2438', trim: '#b8a6bd', pants: '#352b39' }, 'Warpriest (harmful font)': { cloth: '#4a3b4e', cape: '#8c2438', trim: '#b8a6bd', pants: '#352b39' } },
   Champion: {
     Liberation: { cape: '#3f8fc9' }, Redemption: { cape: '#5fae6a' }, Grandeur: { cape: '#f0c23c' }, Obedience: { cape: '#6a3f9a', cloth: '#d8d0e4' },
@@ -247,6 +249,16 @@ function kindle(thing: THREE.Object3D, color: string): void {
   }
 }
 
+/** A small ghost: a bright drop with two dark eyes and a glow around it. */
+function wisp(size: number, color: string): THREE.Group {
+  const light = (geometry: THREE.BufferGeometry, more: THREE.MeshBasicMaterialParameters = {}) => new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.35), ...more }));
+  const body = light(new THREE.SphereGeometry(size, 10, 8)), tail = light(new THREE.ConeGeometry(size * 0.85, size * 2, 8)), glow = light(new THREE.SphereGeometry(size * 1.6, 10, 8), { color, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+  tail.position.set(0, size * 1.05, -size * 0.25);
+  tail.rotation.x = -0.3;
+  const eyes = [-1, 1].map(side => { const eye = light(new THREE.SphereGeometry(size * 0.2, 6, 5), { color: '#241a38' }); eye.position.set(side * size * 0.36, size * 0.1, size * 0.88); eye.scale.y = 1.5; return eye; });
+  return new THREE.Group().add(body, tail, glow, ...eyes);
+}
+
 /** Small things made in code. The chest and head bones stand upright, with +Z in front. */
 function adorn(extra: Extra | 'studs' | 'pauldrons' | 'tabard', bones: Map<string, THREE.Object3D>, own: Colors, worn: Suit, helmed: boolean, caped: boolean, items: Map<string, THREE.Mesh>): void {
   const put = (bone: string, ...parts: THREE.Object3D[]) => bones.get(bone)?.add(...parts);
@@ -265,6 +277,9 @@ function adorn(extra: Extra | 'studs' | 'pauldrons' | 'tabard', bones: Map<strin
     case 'crest': if (helmed) put('head', ...[0, 1, 2, 3].map(i => box(0.12, 0.3, 0.24, cloth, { y: 1.13 - i * i * 0.025, z: 0.2 - i * 0.19, rx: -0.3 * i }))); break;
     case 'sash': put('chest', part(new THREE.TorusGeometry(0.36, 0.055, 5, 14), own.cape!, { y: -0.04, rx: Math.PI / 2, ry: 0.55 })); break;
     case 'orb': put('chest', ball(0.17, own.cape!, { x: 0.78, y: 0.72, z: -0.1 }), ball(0.11, own.hair!, { x: -0.76, y: 0.95, z: -0.05 }), ball(0.08, own.trim!, { x: 0.62, y: 1.1, z: -0.3 })); break;
+    // Three small ghosts around the shoulders.
+    case 'spirits': put('chest', ...([[0.8, 0.62, -0.12, 0.17], [-0.8, 0.86, -0.06, 0.14], [0.5, 1.22, -0.34, 0.11]] as const).map(([x, y, z, size]) => wisp(size, trim).translateX(x).translateY(y).translateZ(z))); break;
+    case 'feathers': put('head', ...[0, 1, 2].map(i => box(0.07, 0.36 - i * 0.05, 0.03, i === 1 ? cloth : trim, { x: 0.42 + i * 0.04, y: 0.98 - i * 0.1, z: 0.12 - i * 0.14, rx: -0.35 - i * 0.2, rz: -0.35 - i * 0.12 }))); break;
     case 'book': {
       const book = items.get('spellbook_closed')?.clone();
       if (book) { book.position.set(-0.42, 0.02, 0.05); book.rotation.set(0, Math.PI / 2, 0.15); book.scale.setScalar(0.8); put('hips', book); }

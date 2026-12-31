@@ -129,6 +129,22 @@ export const ACTION_TEXT: Record<string, string> = {
   'Jaws Strike': 'Strike with your jaws: 1d8 piercing for each of your weapon’s damage dice.',
   'Haft Strike': 'Strike with the haft of your weapon: 1d4 bludgeoning for each of its damage dice, agile and finesse.',
   "Hunter's Luck": 'Warden spell, free. Your next Recall Knowledge rolls twice and keeps the better result.',
+
+  // Animist
+  'Circle of Spirits': 'Make another attuned apparition your primary one, which changes the vessel spell you can cast. Once per round. A vessel spell you are Sustaining keeps going.',
+  'Relinquish Control': 'Free, before you do anything else on your turn. An apparition takes over until your next turn: you can only Step, Strike, Recall Knowledge, cast apparition and vessel spells, Sustain vessel spells and use apparition actions.',
+  "Channeler's Stance": 'For the rest of the battle, your apparition and vessel spells that deal energy damage deal more, equal to their rank, and Heal restores that much more. Damage that comes later, such as burning, does not change.',
+  "Apparition's Enhancement": 'Free, right after a spell that is not a cantrip. Your Strikes deal 1d6 more spirit damage this turn. Once per turn.',
+  'Channeled Protection': 'Right after a spell from a slot, in Channeler’s Stance. You and allies beside you gain +1 status to AC and Reflex saves until your next turn.',
+  'Grudge Strike': 'One melee Strike at +2 that deals 2d6 more void damage.',
+  'Roaring Heart': 'Stride twice and Shove up to two foes you pass, if you have a hand free or a weapon that can Shove. Allies within 30 feet gain temporary HP until your next turn: half your level for one foe, your level for both.',
+  'Tentacle Strike': 'Strike with a tentacle: 1d8 bludgeoning for each of your weapon’s damage dice, reach 10 feet.',
+  'Frenzied Fangs Strike': 'Moon Frenzy: 2d8 piercing with your teeth. A critical hit also makes the foe bleed for 1d4.',
+  'Frenzied Claws Strike': 'Moon Frenzy: 2d6 slashing with agile claws. A critical hit also makes the foe bleed for 1d4.',
+  Quickening: 'Disperse this apparition for the rest of the battle. Your next cantrip, or spell at least 2 ranks below your highest, takes one action less. You lose the apparition’s spells. Once per round.',
+  'Shadowed Wings': 'Disperse this apparition for the rest of the battle and fly at your Speed, over difficult terrain. You lose its spells. No foe here deals precision damage, so that resistance is left out.',
+  'Grasping Spirits Spell': 'Your next spell at one foe reaches 30 feet further, and pulls it up to 30 feet towards you unless it succeeds at a Fortitude save. Once per battle.',
+  'Spiritual Expansion Spell': 'Your next spell with a burst, cone or line and no duration covers more: 5 feet for a burst of 10 feet or more, and 5 or 10 feet for a cone or line. Widening an aura is left out.',
 };
 
 /** One line on each class, for the party sheet. */
@@ -145,4 +161,5 @@ export const CLASS_TEXT: Record<ClassName, string> = {
   Champion: 'A holy warrior in heavy armor whose reactions punish those who hurt the party.',
   Monk: 'A swift, unarmored fighter who lands two blows for one action and flows between stances.',
   Ranger: 'A hunter who marks one prey and brings it down with blades, bow and wild magic.',
+  Animist: 'A divine caster who shares body and magic with restless apparitions, and calls on a different one each turn.',
 };

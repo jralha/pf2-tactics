@@ -6,14 +6,10 @@ import { afflict, type Condition, ignite, type Span } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { settleSave } from './saves';
-import type { Cast, SpellSpec, Tradition } from './spec';
+import type { Cast, SpellSpec } from './spec';
 import { pushAway } from './spells';
 
 // Building blocks shared by the spell lists.
-
-export const A: Tradition[] = ['arcane'], D: Tradition[] = ['divine'], P: Tradition[] = ['primal'];
-export const AP: Tradition[] = ['arcane', 'primal'], AD: Tradition[] = ['arcane', 'divine'], DP: Tradition[] = ['divine', 'primal'];
-export const ADP: Tradition[] = ['arcane', 'divine', 'primal'];
 
 export const { CriticalSuccess, Success, Failure, CriticalFailure } = Degree;
 /** Give the victim a condition by save result: [critical failure, failure, success] as value and span. */
@@ -53,13 +49,6 @@ export function resist(e: Encounter, unit: Combatant, which: 'fort' | 'reflex' |
 }
 /** Name the creature a lasting area is about to affect. */
 export const inside = (e: Encounter, unit: Combatant, name: string) => e.history.push(`${name} · ${unit.name}`);
-
-export const single = { area: 'Single', areaFeet: 0 } as const;
-export const none = { dice: 0, sides: 0 } as const;
-/** A harmless spell on one willing creature within reach, or yourself. */
-export const boon = { ...single, ...none, defense: 'None', aim: 'ally', rangeFeet: 5 } as const;
-export const self = { ...boon, aim: 'self', rangeFeet: 0 } as const;
-export const cantrip = { cantrip: true, baseRank: 1 } as const;
 
 /** A sustained spell attacks one foe again. */
 export function repeatAttack(c: Cast, then?: SpellSpec['rider']): void {

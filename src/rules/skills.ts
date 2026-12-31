@@ -29,6 +29,8 @@ const TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Fighter: [[], 4], Rogue: [['Stealth'], 7], Druid: [['Nature'], 2], Kineticist: [['Nature'], 3],
   // A Champion's third pick stands for the skill of their deity.
   Champion: [['Religion'], 3], Monk: [[], 4], Ranger: [['Nature', 'Survival'], 4],
+  // One of the Animist's picks stands for Nature or Occultism.
+  Animist: [['Religion'], 3],
 };
 const SUBCLASS_TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Thief: [['Thievery'], 0], Scoundrel: [['Deception', 'Diplomacy'], 0], Ruffian: [['Intimidation'], 0], Mastermind: [['Society'], 1],
@@ -56,6 +58,7 @@ const PLANS: Record<string, Skill[]> = {
   Dragon: ['Intimidation', 'Athletics', 'Medicine', 'Acrobatics', 'Stealth', 'Nature'],
   Ranger: ['Nature', 'Stealth', 'Athletics', 'Medicine', 'Acrobatics', 'Intimidation', 'Survival'],
   Kineticist: ['Nature', 'Athletics', 'Medicine', 'Intimidation', 'Acrobatics'],
+  Animist: ['Nature', 'Religion', 'Medicine', 'Athletics', 'Occultism', 'Diplomacy', 'Intimidation'],
 };
 
 /** The skill choices of a build. */

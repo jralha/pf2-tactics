@@ -1,3 +1,4 @@
+import { APPARITION_KEYS, apparitionNamed, attunedIn } from './apparitions';
 import { attributesAt, type Chassis, chassisFor, classShape } from './chassis';
 import { roomFor, suggestedFeats, validateSelection } from './feats';
 import {
@@ -149,6 +150,11 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
     if (wanted && !options.some(o => o.name === wanted)) errors.push(`${label}: '${wanted}' is not an option.`);
     choices[key] = options.find(o => o.name === wanted)?.name ?? options[0].name;
   }
+  if (className === 'Animist') attunedIn(chosen.choices ?? {}, level).forEach(({ name }, i) => {
+    const key = APPARITION_KEYS[i], wanted = chosen.choices?.[key];
+    if (wanted && wanted !== name && apparitionNamed(wanted)) errors.push(`You are already attuned to ${wanted}.`);
+    choices[key] = name;
+  });
   if (Object.keys(choices).length > 0) build.choices = choices;
 
   // Heritage, ancestry and general feats. Each kind can add slots to the other.

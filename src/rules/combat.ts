@@ -3,6 +3,7 @@ import { criticalDice, forcefulDamage, runeEffects, specialize, specializes, tra
 import { attackPenalty, Degree, stack } from './checks';
 import { clericAcBonus, clericExtraWeaponDamage, clericMitigateDamage, clericModifyAttack, clericOnAllyDown, clericOnAttackResolved, clericResistsDisruption, clericWeaponSides } from './cleric';
 import { aid } from './aid';
+import { animistResistsDisruption, misfortune, treeShelter } from './animist';
 import type { Combatant } from './combatant';
 import { type DamageKind, resolveDefense } from './defenses';
 import { druidOnStruck } from './druid';
@@ -12,7 +13,7 @@ import { fighterAttackMod, fighterDamage, fighterDefend, fighterMitigateDamage, 
 import { aimOf, RESISTED, type Weapon } from './gear';
 import type { Square } from './grid';
 import { guardianIsAttritionLockedOut, guardianMitigateDamage, guardianOnAttackRolled, guardianOnPreAttack, guardianWeaponSides } from './guardian';
-import { attackBonus, type Blow, braced, classDamage, classMitigate, classPenalty, classSides, classSpecializes, defended, guarded, hasClassOpening, onAttacked, onHarmed, onSettled, seesClearly, steadied } from './hooks';
+import { attackBonus, type Blow, braced, classDamage, classMitigate, classPenalty, classSides, classSpecializes, defended, guarded, hasClassOpening, onAttacked, onHarmed, onSettled, seesClearly, settledAttack, steadied } from './hooks';
 import { impulseDefense, kineticistAttackMod, kineticistFlanks, kineticistGuard, kineticistHides, kineticistMitigateDamage, kineticistOnStruck, kineticistShelter, kineticistWeaponDamage } from './kineticist';
 import { investigatorAfterAttack, investigatorAttackMod, investigatorExtraWeaponDamage, investigatorTargetAcMod } from './investigator';
 import { magusCascadeDamage, magusCritical, magusEmergencyTarge, magusIgnoresCover, magusIsMarked, magusMitigateDamage, magusModifyAttack, magusOnAttackResolved, shieldBlock } from './magus';
@@ -120,6 +121,7 @@ const hasOpening = (e: Encounter, a: Combatant, t: Combatant, melee: boolean): b
 
 /** An attack roll's die. Sure Strike rolls twice and keeps the better result. */
 export function attackDie(e: Encounter, a: Combatant, first = e.roll(20)): number {
+  first = misfortune(e, a, first);
   if (a.level('sureStrike') === 0) return first;
   const die = Math.max(first, e.roll(20));
   cure(a, 'sureStrike');
@@ -247,6 +249,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   degree = magusEmergencyTarge(e, a, t, die, roll, degree);
   if (weapon) degree = fighterShields(e, a, t, melee, { die, mod: roll.mod, ac: roll.targetAc, circumstance }, degree);
   degree = guardianOnAttackRolled(e, a, t, weapon, ranged, die, roll.mod, roll.targetAc, degree);
+  degree = settledAttack(e, a, t, blow, degree);
   if (strategic) e.devised = null;
   result.total = die + roll.mod;
   const offGuard = result.offGuard = flank || t.prone || t.exposed || acDelta < 0;
@@ -386,7 +389,7 @@ export function damage(e: Encounter, unit: Combatant, amount: number, physical: 
 function deal(e: Encounter, unit: Combatant, amount: number, physical: boolean, crit: boolean): Hit | undefined {
   if (amount <= 0 || petrified(e, unit)) return;
   if (physical) amount = adjust(e, unit, 'Physical', amount);
-  amount = kineticistShelter(e, unit, amount);
+  amount = treeShelter(e, unit, kineticistShelter(e, unit, amount));
   if (amount <= 0) return;
   const hit: Hit = { target: unit, amount };
   guardianMitigateDamage(e, hit, physical);
@@ -449,7 +452,8 @@ export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sne
     const blow: Blow = { weapon: true, ranged: false, profile: weapon, own: false, moving }, before = actor.hp + actor.tempHp;
     const mod = foe.toHit + weapon.attackBonus - foe.attack + foe.battleCry - (defies ? 1 : 0) - (foe.from('cowed', actor) ? Math.max(0, 1 - foe.shaken) : 0);
     const wary = Math.max(0, defended(e, foe, actor, blow) - Math.max(actor.shield, actor.level('acCircumstance')));
-    const degree = e.check(e.roll(20), mod, actor.ac + clericAcBonus(e, actor) + wary + Math.max(0, guarded(e, foe, actor, blow) - statusAc(e, actor)));
+    const die = misfortune(e, foe, e.roll(20));
+    const degree = settledAttack(e, foe, actor, blow, e.check(die, mod, actor.ac + clericAcBonus(e, actor) + wary + Math.max(0, guarded(e, foe, actor, blow) - statusAc(e, actor))));
     const critical = blow.crit = degree === Degree.CriticalSuccess;
     if (degree < Degree.Success) { onAttacked(e, foe, actor, blow, degree, 0); continue; }
     e.kineticist.blow = { by: foe.id, profile: weapon };
@@ -460,7 +464,7 @@ export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sne
     onAttacked(e, foe, actor, blow, degree, Math.max(0, before - actor.hp - actor.tempHp));
     if (actor.hp === 0) return true;
     if (critical && manipulate) {
-      if (clericResistsDisruption(e, actor) || ((actor.name === 'Wizard' || actor.name === 'Druid') && wizardResistsDisruption(e, actor, true))) continue;
+      if (clericResistsDisruption(e, actor) || ((actor.name === 'Wizard' || actor.name === 'Druid') && wizardResistsDisruption(e, actor, true)) || animistResistsDisruption(e, actor)) continue;
       e.history.push('Manipulate action disrupted');
       return true;
     }

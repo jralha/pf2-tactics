@@ -1,3 +1,5 @@
+import { animistAfterCast, animistSpellEnded, apparitionMatch, channeled, EXPANSION as SPREADING, grasp, GRASPING, isSpiritual, spendApparition, VESSEL_SPELLS } from './animist';
+import { APPARITION_SPELLS } from './apparitionSpells';
 import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree } from './checks';
 import { clericOnSaveSpellDamage } from './cleric';
@@ -12,7 +14,7 @@ import { GRIMOIRE, patch, SPELLS } from './grimoire';
 import { IMPULSES } from './impulses';
 import { impulseAttackBonus, impulseSavePenalty, kineticistSpell } from './kineticist';
 import { CHAMPION_SPELLS } from './champion';
-import { attackBonus, classPenalty, classSpells, focusPool, saveBonus } from './hooks';
+import { attackBonus, classPenalty, classSpells, focusPool, saveBonus, settledAttack } from './hooks';
 import { MONK_SPELLS } from './monk';
 import { RANGER_SPELLS } from './ranger';
 import { settleSave } from './saves';
@@ -26,11 +28,13 @@ import { wizardAdjustSpellDamage, wizardAfterSpellDamage, wizardOnCantrip, wizar
 export { SPELLS } from './grimoire';
 export type { SpellSpec } from './spec';
 
-const TRADITION: Record<string, Tradition> = { Wizard: 'arcane', Magus: 'arcane', Cleric: 'divine', Druid: 'primal' };
+const TRADITION: Record<string, Tradition> = { Wizard: 'arcane', Magus: 'arcane', Cleric: 'divine', Druid: 'primal', Animist: 'divine' };
 /** Cantrips a class always has through its own actions. */
 const BUILT_IN: Record<string, string[]> = { Wizard: ['Electric Arc', 'Frostbite'], Cleric: ['Divine Lance'], Magus: ['Ignition'] };
 const EXPANSION: Record<string, string[]> = { Wizard: ['Telekinetic Projectile'], Cleric: ['Daze', 'Void Warp'] };
 const CANTRIPS_PREPARED = 5;
+/** Fewer for an Animist, who has more from apparitions. */
+const FEWER_CANTRIPS: Record<string, number> = { Animist: 2 };
 
 /** Spells each class prepares unless the player chooses others, by rank. Slots are filled by cycling through the list. */
 const PREPARATIONS: Record<string, string[][]> = {
@@ -42,18 +46,20 @@ const PREPARATIONS: Record<string, string[][]> = {
     ['Lightning Bolt', 'Force Barrage'], ['Weapon Storm', 'Fireball'], ['Howling Blizzard', 'Force Barrage']],
   Druid: [[], ['Heal', 'Pummeling Rubble', 'Thunderstrike'], ['Acid Grip', 'Heal', 'Entangling Flora'],
     ['Fireball', 'Slow', 'Heal'], ['Hydraulic Torrent', 'Heal', 'Ice Storm'], ['Howling Blizzard', 'Lightning Storm', 'Heal']],
+  Animist: [[], ['Heal', 'Bless'], ['Spiritual Armament', 'Heal'], ['Heroism', 'Heal'], ['Divine Wrath', 'Heal'], ['Divine Immolation', 'Heal']],
 };
 const SUGGESTED_CANTRIPS: Record<string, string[]> = {
   Wizard: ['Caustic Blast', 'Live Wire', 'Gale Blast'],
   Cleric: ['Haunting Hymn', 'Guidance', 'Forbidding Ward', 'Needle Darts'],
   Magus: ['Gouging Claw', 'Caustic Blast', 'Live Wire', 'Slashing Gust'],
   Druid: ['Electric Arc', 'Ignition', 'Caustic Blast', 'Frostbite', 'Guidance'],
+  Animist: ['Haunting Hymn', 'Guidance'],
 };
 
 let index: Map<string, SpellSpec> | null = null;
 /** A spell by name, including focus spells and a Kineticist's impulses. */
 export function spellNamed(name: string): SpellSpec | undefined {
-  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...SCHOOL_SPELLS].map(s => [s.name, s]));
+  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...SCHOOL_SPELLS, ...VESSEL_SPELLS, ...APPARITION_SPELLS].map(s => [s.name, s]));
   return index.get(name);
 }
 
@@ -75,7 +81,7 @@ export const adaptable = (className: string): SpellSpec[] =>
   GRIMOIRE.filter(s => s.cantrip && s.traditions.length > 0 && !s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name)).sort(byName);
 
 /** How many cantrips a class chooses. */
-export const cantripChoices = (className: string, plan: Preparation = {}): number => (isCaster(className) ? CANTRIPS_PREPARED - (BUILT_IN[className]?.length ?? 0) + extraCantrips(className, plan) : 0);
+export const cantripChoices = (className: string, plan: Preparation = {}): number => (isCaster(className) ? (FEWER_CANTRIPS[className] ?? CANTRIPS_PREPARED) - (BUILT_IN[className]?.length ?? 0) + extraCantrips(className, plan) : 0);
 
 /** Cantrips a class always has on top of the ones it chooses. */
 export const builtInCantrips = (className: string): string[] => BUILT_IN[className] ?? [];
@@ -199,6 +205,8 @@ function ownCantrips(e: Encounter, unit: Combatant): string[] {
 export function loseSpell(e: Encounter, name: string): void {
   const a = e.active, match = tryMatchPrepared(getPrepared(e, a), a, name);
   if (match) { spendSlot(a, match.entry); return; }
+  const spirit = apparitionMatch(e, a, name);
+  if (spirit) { spendApparition(e, spirit); return; }
   if (freeSpells(e, a).some(f => f.focus && f.spec.name === name)) focusPool(e, a)!.focus--;
 }
 
@@ -218,6 +226,8 @@ export function findSpell(e: Encounter, name: string): { spell: SpellSpec; rank:
   if (a.name === 'Kineticist') return kineticistSpell(e, name);
   const match = tryMatchPrepared(getPrepared(e, a), a, name);
   if (match) return { spell: atCost(match.entry.spell, match.cost, match.entry.rank), rank: match.entry.rank, cost: match.cost };
+  const spirit = apparitionMatch(e, a, name);
+  if (spirit) return { spell: atCost(spirit.spec, spirit.cost, spirit.rank), rank: spirit.rank, cost: spirit.cost };
   const free = freeSpells(e, a).find(f => f.spec.name === name);
   if (free) return { spell: free.spec, rank: free.rank, cost: free.spec.actions };
   return a.name === 'Wizard' ? wizardSpellFor(e, name) : null;
@@ -260,21 +270,21 @@ export function* spellOptions(e: Encounter): Generator<Option> {
     const cost = focus ? spec.actions : e.castCost(spec.actions, 0);
     if (cost <= e.actions && !(focus && (focusPool(e, a)?.focus ?? 0) <= 0)) yield { name: spec.name, cost, targets: spellAims(e, a, spec) };
   }
-  for (const kept of e.sustained) if (kept.caster === a.id && !kept.fresh && lasts(e, a, spellNamed(kept.name)!)) yield { name: SUSTAIN + kept.name, cost: 1, targets: sustainAims(e, a, kept) };
+  for (const kept of e.sustained) if (kept.caster === a.id && !kept.fresh && lasts(e, a, spellNamed(kept.name)!)) yield { name: SUSTAIN + kept.name, cost: e.animist.dance && isSpiritual(e, a, kept.name) ? 0 : 1, targets: sustainAims(e, a, kept) };
   const blistered = e.order.filter(u => u.hp > 0 && u.from('blistered', a));
   if (blistered.length > 0) yield { name: POP, cost: 1, targets: blistered.map(u => u.at) };
 }
 
-/** Apply the pending Reach Spell or Widen Spell to a spell. */
+/** Apply the pending spellshape that changes how far or wide a spell reaches. */
 export function shapeSpell(e: Encounter, spec: SpellSpec): SpellSpec {
   if (e.shape === 'Reach Spell' && (spec.area === 'Single' || spec.area === 'TwoTargets' || spec.area === 'Burst' || spec.area === 'Patch') && spec.rangeFeet > 0)
     return { ...spec, rangeFeet: spec.rangeFeet <= 5 ? 30 : spec.rangeFeet + 30 };
+  if (e.shape === GRASPING && spec.area === 'Single' && spec.aim === 'foe' && spec.rangeFeet > 0) return { ...spec, rangeFeet: spec.rangeFeet <= 5 ? 30 : spec.rangeFeet + 30 };
   // Only spells without a duration can be widened.
-  if (e.shape !== 'Widen Spell' || spec.effect || spec.after || spec.sustain) return spec;
+  if ((e.shape !== 'Widen Spell' && e.shape !== SPREADING) || spec.effect || spec.after || spec.sustain) return spec;
   let increase = 0;
   if (spec.area === 'Burst') increase = spec.areaFeet >= 10 ? 5 : 0;
-  else if (spec.area === 'Line') increase = spec.areaFeet >= 30 ? 10 : 5;
-  else if (spec.area === 'Cone') increase = 5;
+  else if (spec.area === 'Line' || spec.area === 'Cone') increase = spec.areaFeet > 15 ? 10 : 5;
   return { ...spec, areaFeet: spec.areaFeet + increase, rangeFeet: spec.rangeFeet + (spec.area === 'Burst' ? 0 : increase) };
 }
 
@@ -297,18 +307,22 @@ export function castSpell(e: Encounter, name: string, at: Square): boolean {
   if (name.startsWith(SUSTAIN)) return sustain(e, a, name.slice(SUSTAIN.length), at);
   if (name === POP) return popBlister(e, a, at);
   const match = tryMatchPrepared(getPrepared(e, a), a, name);
-  const free = match ? undefined : freeSpells(e, a).find(f => f.spec.name === name);
-  if (!match && !free) return false;
-  const spec = match ? match.entry.spell : free!.spec, rank = match ? match.entry.rank : free!.rank, cost = match ? match.cost : free!.spec.actions;
+  const spirit = apparitionMatch(e, a, name), free = match || spirit ? undefined : freeSpells(e, a).find(f => f.spec.name === name);
+  const { spec: plain, rank, cost } = spirit ?? (match ? { spec: match.entry.spell, rank: match.entry.rank, cost: match.cost } : { spec: free?.spec, rank: free?.rank ?? 0, cost: free?.spec.actions ?? 0 });
+  if (!plain) return false;
+  const spec = channeled(e, a, plain, rank, spirit !== null || (!match && isSpiritual(e, a, plain.name)));
   const shaped = shapeSpell(e, atCost(spec, cost, rank));
   if (at.feet(a.at) > shaped.rangeFeet || (needsTarget(shaped) && resolveSpellTargets(e, a, shaped, at).length === 0)) return false;
-  if (match) { spendSlot(a, match.entry); wizardOnPreparedCast(e, a, spec, rank); }
+  if (spirit) spendApparition(e, spirit);
+  else if (match) { spendSlot(a, match.entry); wizardOnPreparedCast(e, a, spec, rank); }
   else if (free!.focus) focusPool(e, a)!.focus--;
   else wizardOnCantrip(e, a, spec, rank);
   if (a.name === 'Magus') e.canCascade = true;
-  if (match) overhear(e, a, spec, rank);
+  if (match || spirit) overhear(e, a, spec, rank);
   const helped = match && a.name === 'Wizard' && spec.aim !== 'foe' && spec.aim !== 'space' ? resolveSpellTargets(e, a, shaped, at) : [];
+  const foes = a.name === 'Animist' && spec.aim === 'foe' ? resolveSpellTargets(e, a, shaped, at) : [];
   const done = performSpell(e, a, spec, rank, cost, at);
+  if (a.name === 'Animist') animistAfterCast(e, a, spec, foes, { slot: Boolean(match || spirit), again: spirit?.again ?? false });
   restoreCommunity(e, a, helped, rank);
   return done;
 }
@@ -328,6 +342,7 @@ export function performSpell(e: Encounter, a: Combatant, base: SpellSpec, rank: 
   else if (spec.defense === 'None') spec.effect?.(cast);
   else resolveSaveSpell(cast);
   spec.after?.(cast);
+  if (e.shape === GRASPING && spec.area === 'Single') grasp(e, a, targets);
   druidShapeSpell(cast);
   if (e.shape === 'Elemental Defense' && spec.kind === 'Fire') afflict(e, a, 'resistFire', rank * 2, 'start', { name: 'Elemental Defense' });
   if (spec.aim === 'foe') cure(a, 'invisible', undefined, 'Invisibility');
@@ -481,8 +496,8 @@ function resolveSpellAttacks(c: Cast): void {
     const covered = Math.max(0, coverBonus(e, caster.at, victim, true) - victim.shield);
     const cover = covered - Math.min(spec.pierce, covered + Math.max(victim.shield, victim.level('acCircumstance')));
     const open = !victim.prone && !victim.exposed && isOffGuard(e, caster, victim, false) ? 2 : 0;
-    const degree = spec.against ? e.check(die, mod, 10 + victim.save(spec.against), victim, spec.against)
-      : e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover - open, victim);
+    const degree = settledAttack(e, caster, victim, { weapon: false, ranged: true, profile: null, own: true }, spec.against ? e.check(die, mod, 10 + victim.save(spec.against), victim, spec.against)
+      : e.check(die, mod, victim.ac + wizardSpellAttackAcMod(e, caster, victim) + cover - open, victim));
     if (degree >= Degree.Success) {
       const crit = degree === Degree.CriticalSuccess;
       const scale = (n: number) => n * (crit ? 2 : 1);
@@ -589,7 +604,8 @@ export function pushAway(e: Encounter, origin: Square, target: Combatant, steps:
 
 // --- Sustaining ---------------------------------------------------------------------------------
 
-const SUSTAIN = 'Sustain: ', POP = 'Pop Blister';
+export const SUSTAIN = 'Sustain: ';
+const POP = 'Pop Blister';
 
 /** A spell its caster is keeping up. */
 export interface Sustained {
@@ -612,8 +628,9 @@ function sustainAims(e: Encounter, a: Combatant, kept: Sustained): Square[] {
 }
 
 function sustain(e: Encounter, a: Combatant, name: string, at: Square): boolean {
-  const kept = e.sustained.find(s => s.caster === a.id && s.name === name), spec = spellNamed(name);
-  if (!kept || !spec) return false;
+  const kept = e.sustained.find(s => s.caster === a.id && s.name === name), known = spellNamed(name);
+  if (!kept || !known) return false;
+  const spec = channeled(e, a, known, kept.rank, isSpiritual(e, a, name));
   kept.fresh = true;
   const point = spec.sustainAims ? at : kept.at;
   if (spec.roams || (spec.sustainAims && isAreaSpell(spec))) kept.at = at;
@@ -629,12 +646,18 @@ export function sustainEnd(e: Encounter, unit: Combatant): void {
     return caster.hp <= 0 || (caster === unit && ((!s.fresh && !spellNamed(s.name)!.lingers) || --s.turns <= 0));
   });
   for (const s of e.sustained) if (s.caster === unit.id) s.fresh = false;
+  endSustained(e, ended);
+}
+
+/** End Sustained spells and everything they left on creatures and the ground. */
+export function endSustained(e: Encounter, ended: readonly Sustained[]): void {
   if (ended.length === 0) return;
   e.sustained = e.sustained.filter(s => !ended.includes(s));
   for (const s of ended) {
     e.zones = e.zones.filter(z => z.name !== s.name || z.owner !== s.caster);
     for (const u of e.order) u.effects = u.effects.filter(x => x.name !== s.name || (x.source !== s.caster && x.kind !== 'warded'));
     e.history.push(`${s.name} ends`);
+    animistSpellEnded(e, s.name);
   }
   refreshGround(e);
 }

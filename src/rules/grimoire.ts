@@ -6,8 +6,8 @@ import { afflict, frighten, grantTempHp, layZone, mend, type Span } from './effe
 import type { Encounter } from './encounter';
 import { sq } from './grid';
 import { MORE_SPELLS } from './grimoire2';
-import { A, AD, ADP, allies, AP, boon, burn, burst, byDegree, cantrip, CriticalFailure, CriticalSuccess, D, DP, drag, drain, Failure, grant, inside, lacks, none, P, patch, repeatAttack, resist, self, shove, single, strikeArea, Success, topple } from './riders';
-import { spell, type SpellSpec } from './spec';
+import { allies, burn, burst, byDegree, CriticalFailure, CriticalSuccess, drag, drain, Failure, grant, inside, lacks, patch, repeatAttack, resist, shove, strikeArea, Success, topple } from './riders';
+import { A, AD, ADP, AP, boon, cantrip, D, DP, none, P, self, single, spell, type SpellSpec } from './spec';
 import { pushAway } from './spells';
 
 export { drain, patch } from './riders';
@@ -119,8 +119,8 @@ const RANK_1: SpellSpec[] = [
     byCost: { 1: { rangeFeet: 5 }, 2: { rangeFeet: 30 }, 3: { rangeFeet: 0, area: 'Emanation', areaFeet: 30 } },
     fits: (_e, _a, t) => t.hp < t.maxHp && !t.dead,
     text: 'Restore 1d8 HP per rank. One action touches, two reach 30 feet and add 8 per rank, and three heal every ally within 30 feet.',
-    effect: ({ e, caster, rank, cost, targets }) => {
-      const amount = e.roll(caster.has('Healing Hands') ? 10 : 8, rank) + (cost === 2 ? 8 * rank : 0);
+    effect: ({ e, caster, spec, rank, cost, targets }) => {
+      const amount = e.roll(caster.has('Healing Hands') ? 10 : 8, rank) + (cost === 2 ? 8 * rank : 0) + spec.flat;
       for (const t of targets) if (t.hp < t.maxHp) mend(e, t, amount);
     } }),
   spell({ name: 'Bane', traditions: D, baseRank: 1, rangeFeet: 0, area: 'Emanation', areaFeet: 10, ...none, defense: 'Will', selective: true,

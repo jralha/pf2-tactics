@@ -27,23 +27,26 @@ const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple
 
   // Ranger
   'Twin Takedown', 'Hunted Shot', "Hunter's Aim", 'Deadly Aim', 'Penetrating Shot', 'Haft Beatdown',
+
+  // Animist
+  'Roaring Heart',
 ]);
 
 /** A spell option's name without its source, actions and rank. */
-export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Echo|Staff|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
+export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
 /** The spell an action casts, if any. */
 export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test(name) ? undefined : spellNamed(spellName(name)));
 
 export function categoryOf(name: string): Category {
   if (MOVES.test(name) && !/ R\d$/.test(name)) return 'Move';
   if (SKILLS.test(name)) return 'Skills';
-  if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Echo|Staff|Sustain|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
+  if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Darkened Forest Form|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
   if (/Strike\b|^Throw |Spellstrike|Swipe|Smite|Fist$|Fang$|Blast( \(|$)|^(Lightning Rod|Fire Ballista)$/.test(name) || ATTACKS.has(name)) return 'Attack';
   return 'Class';
 }
 
 /** Spell names as players read them. */
-export const prettyName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift): /, '');
+export const prettyName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift|Darkened Forest Form|Apparition|Reflection): /, '').replace(/^Darkened Forest Form \((.+)\)$/, '$1');
 
 const DEFENSES = { AutoHit: 'no roll', SpellAttack: 'spell attack', Reflex: 'Reflex save', Fortitude: 'Fortitude save', Will: 'Will save', ReflexOrWill: 'Reflex or Will save', None: 'no roll' };
 
@@ -83,8 +86,8 @@ const THROW_TEXT = 'Throw the weapon. Without the Returning rune it takes two ac
 
 /** What an action does, in a sentence or two. */
 export function describeAction(battle: Encounter, unit: Combatant, name: string): string {
-  const shape = name.match(/^(?:Untamed|Plant) Form: (.+)$/)?.[1];
-  if (shape) return describeForm(battle, unit, shape);
+  const shape = name.match(/^(?:Untamed|Plant|Darkened Forest) Form: (.+)$/)?.[1] ?? spellName(name).match(/^(?:Darkened Forest|Devouring Dark|Animal|Aerial) Form \((.+)\)$/)?.[1];
+  if (shape && !name.startsWith('Sustain: ')) return describeForm(battle, unit, shape, Number(name.match(/ R(\d)$/)?.[1] ?? battle.rank));
   const spec = spellOf(name);
   if (name.startsWith('Sustain: ')) return `Keep ${spellName(name)} going. ${spec?.text ?? ''}`;
   if (ACTION_TEXT[name]) return ACTION_TEXT[name];

@@ -8,8 +8,8 @@ import { afflict, frighten, grantTempHp, layZone, mend, runHazards, type Span, s
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { approach, tripped } from './maneuvers';
-import { A, AD, ADP, AP, allies, boon, burn, burst, byDegree, cantrip, CriticalFailure, CriticalSuccess, D, DP, drag, drain, Failure, grant, inside, lacks, none, P, repeatAttack, resist, self, single, Success, topple } from './riders';
-import { type Cast, spell, type SpellSpec } from './spec';
+import { allies, burn, burst, byDegree, CriticalFailure, CriticalSuccess, drag, drain, Failure, grant, inside, lacks, repeatAttack, resist, Success, topple } from './riders';
+import { A, AD, ADP, AP, boon, cantrip, type Cast, D, DP, none, P, self, single, spell, type SpellSpec } from './spec';
 import { areaSquares, pushAway } from './spells';
 
 type Save = 'fort' | 'reflex' | 'will';

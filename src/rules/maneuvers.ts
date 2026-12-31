@@ -66,8 +66,9 @@ export const manoeuvrable = (a: Combatant, t: Combatant): boolean => sizeOf(t.mo
 /** Foes a hero can use a maneuver on. */
 export function maneuverTargets(e: Encounter, a: Combatant, kind: Maneuver): Combatant[] {
   const weapon = gripFor(e, a, kind);
-  if ((!a.handFree && !weapon) || (MANEUVERS[kind].trained && !trained(a, 'Athletics'))) return [];
-  const reach = Math.max(weapon ? (weapon === a.weapon ? a.reach : weapon.reach) : 0, a.handFree ? 5 + a.level('longReach') : 0);
+  const tentacles = kind === 'Grapple' && tentacled(a);
+  if ((!a.handFree && !weapon && !tentacles) || (MANEUVERS[kind].trained && !trained(a, 'Athletics'))) return [];
+  const reach = Math.max(tentacles ? 10 : 0, weapon ? (weapon === a.weapon ? a.reach : weapon.reach) : 0, a.handFree ? 5 + a.level('longReach') : 0);
   return e.order.filter(u => u.hostile && u.hp > 0 && a.at.inReach(u.at, reach) && manoeuvrable(a, u) &&
     (kind !== 'Trip' || !u.prone) && (kind !== 'Disarm' || (heldWeapon(u) !== undefined && !u.gripLost)) && (kind !== 'Grapple' || !u.from('restrained', a)));
 }
@@ -487,12 +488,15 @@ export function reposition(e: Encounter, a: Combatant, t: Combatant, steps: numb
   t.at = best;
 }
 
+/** An Animist in Devouring Dark Form grapples with tentacles, 10 feet away. */
+const tentacled = (a: Combatant): boolean => a.effects.some(x => x.name === 'Devouring Dark Form');
+
 const HERO_HOLDS = new Set(['Combat Grab', 'Snagging Strike', 'Grapple']);
 
 /** End the hold a hero has on a foe that has left their reach, or a Grapple once the hero moves. */
 export function dropHolds(e: Encounter): void {
   for (const u of e.order) for (const x of u.effects.filter(y => HERO_HOLDS.has(y.name))) {
     const holder = e.order.find(o => o.id === x.source);
-    if (!holder || holder.hp <= 0 || !holder.at.inReach(u.at, x.name === 'Grapple' && holder.weapon?.grapple ? holder.reach : 5) || (x.name === 'Grapple' && e.grips.get(holder.id) !== holder.at)) u.effects = u.effects.filter(y => y !== x);
+    if (!holder || holder.hp <= 0 || !holder.at.inReach(u.at, x.name !== 'Grapple' ? 5 : tentacled(holder) ? 10 : holder.weapon?.grapple ? holder.reach : 5) || (x.name === 'Grapple' && e.grips.get(holder.id) !== holder.at)) u.effects = u.effects.filter(y => y !== x);
   }
 }

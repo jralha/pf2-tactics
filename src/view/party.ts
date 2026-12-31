@@ -1,5 +1,6 @@
 import { type Outfit, outfitOf } from './heroes';
-import { CLASS_TEXT } from '../data/actions';
+import { ACTION_TEXT, CLASS_TEXT } from '../data/actions';
+import { attunedIn, QUIET_SPELLS } from '../rules/apparitions';
 import { adaptedCantrips, armorTraining, attributeOrder, attributesOf, keyAttributes, openChoices, resolve, type Resolved, skillBonus, skillPicks, startProblem } from '../rules/character';
 import { attributesAt, automaticBonuses, chassisFor } from '../rules/chassis';
 import { blessedSpeed } from '../rules/champion';
@@ -65,8 +66,15 @@ const NO_EFFECT: Record<string, string> = {
   "Warden's Step": 'No effect here: it helps while exploring.',
   'Far Shot': 'Little effect here: only thrown weapons and shortbows ever shoot past their range on this board.',
   "Peerless Warden (Hunter's Vision)": 'Little effect here: it only helps you see through your own party’s mist.',
+
+  // Animist
+  'Apparition Sense': 'No effect here: there are no spirits, haunts or undead to sense.',
+  'Spirit Walk': 'No effect here: it helps while exploring.',
+  'Incredible Familiar (Animist)': 'No effect here: the familiar’s other abilities have no use in a fight.',
+  'Apparition Stabilization': 'Only matters against foes that can disrupt spells.',
 };
 
+const FOREST = 'Darkened Forest Form';
 const COSTS: Record<FeatActionCost, string | number> = { Passive: 'Passive', Free: 0, Reaction: 'Reaction', OneAction: 1, TwoActions: 2, ThreeActions: 3 };
 const costMark = (cost: FeatActionCost) => (typeof COSTS[cost] === 'number' ? pips(COSTS[cost] as number) : h('span', { className: 'cost' }, COSTS[cost]));
 
@@ -80,7 +88,7 @@ type Tab = keyof typeof TABS;
 const RESETS: Partial<Record<Tab, (keyof Build)[]>> = {
   attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats'],
 };
-const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge' };
+const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
   str: ['Strength', 'Melee attacks and damage, Athletics, and wearing heavier armor without penalties.'], dex: ['Dexterity', 'AC, Reflex saves, ranged and finesse attacks, Acrobatics, Stealth and Thievery.'],
   con: ['Constitution', 'Hit Points and Fortitude saves.'], int: ['Intelligence', 'More trained skills, Arcana, Occultism and Society.'],
@@ -148,7 +156,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
             stat('Fortitude', signed(c.fort)), stat('Reflex', signed(c.reflex)), stat('Will', signed(c.will)), stat('Perception', signed(c.perception))),
           h('dl', { className: 'stats abilities' }, ATTRIBUTES.map(a => stat(a[0].toUpperCase() + a.slice(1), signed(c[a])))),
           h('div', { className: 'strikes' }, strike(weapon, c.attack, c.damage), offhand && strike(offhand, c.offhandAttack, c.offhandDamage), h('p', {}, `Wears ${c.armor.name.toLowerCase()}.`)),
-          c.spellDc > 0 && slots.length > 0 && h('p', { className: 'slots' }, `Spell DC ${c.spellDc}, spell attack ${signed(c.spellAttack)}. Slots by rank: ${slots.join(', ')}.`)),
+          c.spellDc > 0 && slots.length > 0 && h('p', { className: 'slots' }, `Spell DC ${c.spellDc}, spell attack ${signed(c.spellAttack)}. Slots by rank: ${slots.join(', ')}.${current === 'Animist' ? ` Apparition slots: ${Object.values(c.bonusSpellSlots).join(', ')}.` : ''}`)),
         h('section', { className: 'choices' },
           h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => beyond ? t === 'progress' : t !== 'spells' || isCaster(current)).map(t =>
             h('button', { className: page === t ? 'on' : '', onClick: () => { tab = t; draw(); } }, TABS[t], (waiting[t] ?? 0) > 0 && h('small', { title: `${waiting[t]} left to choose` }, ` +${waiting[t]}`)))),
@@ -190,7 +198,11 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
     picker(label, value, plain(options.map(o => o.name)), onPick), h('small', {}, options.find(o => o.name === value)!.text));
   /** The subclass, and the class choices beside it. */
   const subclassPicker = () => h('div', { className: 'subclasses' }, choicePicker(LABELS[current], build.subclass!, SUBCLASSES[current], subclass => choose({ subclass })),
-    choicesFor(current, build.subclass!, level).map(({ key, label, options }) => choicePicker(label, build.choices![key], options, value => choose({ choices: { ...build.choices, [key]: value } }))));
+    choicesFor(current, build.subclass!, level).map(({ key, label, options }, _, all) => choicePicker(label, build.choices![key], options, value => {
+      // Choices from the same list are all different, so taking one that another holds swaps the two.
+      const other = all.find(c => c.key !== key && c.options === options && build.choices![c.key] === value);
+      choose({ choices: { ...build.choices, ...(other && { [other.key]: build.choices![key] }), [key]: value } });
+    })));
 
   /** One drop-down with an explanation beside it. */
   const row = (label: string, control: HTMLElement, ...text: (string | false | undefined)[]) => h('div', { className: 'choice' }, h('span', {}, label), control, h('p', { className: 'feat-text' }, text.filter(Boolean).join(' ')));
@@ -354,8 +366,16 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
           h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))), taught.includes(Number(rank)) && lesson(Number(rank)));
       }),
       h('section', {}, h('h4', {}, 'Cantrips'), h('p', { className: 'note' }, `${known.length} of ${limit} chosen.${fixed.length > 0 ? ` Always has ${fixed.join(' and ')}.` : ''}`), taught.includes(0) && lesson(0), cantripsFor(current).map(s => cantrip(s))),
-      spare > 0 && h('section', {}, h('h4', {}, 'Adapted cantrips'), h('p', { className: 'note' }, `${borrowed.length} of ${spare} chosen, from another tradition. They count towards your cantrips.`), foreign.map(s => cantrip(s, true)))];
+      spare > 0 && h('section', {}, h('h4', {}, 'Adapted cantrips'), h('p', { className: 'note' }, `${borrowed.length} of ${spare} chosen, from another tradition. They count towards your cantrips.`), foreign.map(s => cantrip(s, true))),
+      current === 'Animist' && apparitions()];
   };
+
+  /** What the apparitions teach. The Animist casts these from slots of their own, in any order. */
+  const apparitions = () => h('section', {}, h('h4', {}, 'Apparition spells'), h('p', { className: 'note' }, 'You always know these. Cast any of them with an apparition slot of its rank or higher. A primary apparition also gives you its vessel spell.'),
+    attunedIn(build.choices!, level).map((a, i) => { const primary = i < (build.subclass === 'Medium' && level >= 9 ? 2 : 1); return h('div', { className: 'taught' }, h('h5', {}, a.name), [...(primary ? [a.vessel] : []), ...a.spells.slice(0, top() + 1)].map((name, at) => {
+      const spec = spellNamed(name) ?? spellNamed(`${name} (Bear)`), quiet = QUIET_SPELLS[name], vessel = primary && at === 0, rank = at - (primary ? 1 : 0);
+      return h('p', { className: 'feat-text' }, h('b', {}, `${name}, ${vessel ? 'vessel spell' : rank === 0 ? 'cantrip' : `rank ${rank}`}. `), quiet ? `No use in a battle here: ${quiet}.` : name === FOREST ? 'Turn into a beast from level 3, or an elemental from level 9.' : name === 'Shield' ? ACTION_TEXT.Shield.replace('Cantrip. ', '') : spec ? spellText(spec) : '');
+    })); }));
 
   /** What the Wizard's thesis does to the slots. */
   const thesis = () => {

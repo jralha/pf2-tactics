@@ -25,8 +25,8 @@ interface Handlers {
 }
 
 /** The name without its action count, for spells offered at one, two and three actions. */
-const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^(Heal|Howling Blizzard) \d R/, '$1 R').replace(/ \([23] actions\)$/, '');
-const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Echo: 'Overheard', Staff: 'Staff', Sustain: 'Sustain', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells', Channel: 'Stances', 'Crawling Fire': 'Crawling fire' };
+const baseName = (name: string) => name.replace(/Force Barrage \d/, 'Force Barrage').replace(/^Heal( touch| \(3-Action\))$/, 'Heal').replace(/^((?:Apparition: |Reflection: )?(?:Heal|Howling Blizzard)) \d R/, '$1 R').replace(/ \([23] actions\)$/, '');
+const SPECIAL: Record<string, string> = { Bonded: 'Bonded item', Split: 'Split slot', Scroll: 'Scrolls', Echo: 'Overheard', Staff: 'Staff', Reflection: 'Reflection', Sustain: 'Sustain', 'Darkened Forest Form': 'Shapes', 'Untamed Form': 'Shapes', 'Plant Form': 'Shapes', 'Untamed Shift': 'Order spells', Channel: 'Stances', 'Crawling Fire': 'Crawling fire' };
 const FONT = /^(Heal|Heal touch|Heal \(3-Action\)|Directed Channel Heal)$/;
 
 /** The heading a spell is listed under. */
@@ -34,12 +34,12 @@ function headingOf(name: string): string {
   const special = name.match(/^([^:]+): /)?.[1];
   if (special && SPECIAL[special]) return SPECIAL[special];
   const rank = name.match(/ R(\d)$/)?.[1];
-  if (rank) return `Rank ${rank}`;
+  if (rank) return `${special === 'Apparition' ? 'Apparition rank' : 'Rank'} ${rank}`;
   if (FONT.test(name)) return 'Divine font';
   const impulse = spellOf(name);
   if (impulse?.traits.includes('impulse')) return impulse.traits.includes('stance') ? 'Stances' : impulse.traits.includes('composite') ? 'Composite' : ELEMENTS.find(x => impulse.traits.includes(x.toLowerCase())) ?? 'Composite';
   if (name === 'Pop Blister') return 'Sustain';
-  if (name === 'Dismiss Form') return 'Shapes';
+  if (name === 'Dismiss Form' || /^Darkened Forest Form \(/.test(name)) return 'Shapes';
   return name === 'Force Bolt' || spellOf(name)?.focus ? 'Order spells' : 'Cantrips';
 }
 /** The headings of the Skills menu, in order. */
@@ -60,7 +60,7 @@ function entriesOf(options: Option[]): Entry[] {
 }
 
 /** Spells are grouped by rank and skills by use. Other menus have a single unnamed group. */
-function groupsOf(category: Category, options: Option[], unit: Combatant, focus: number): Group[] {
+function groupsOf(category: Category, options: Option[], unit: Combatant, focus: number, spirits: readonly number[]): Group[] {
   if (category === 'Skills') return SKILL_GROUPS.map(([title, pattern], i) => ({
     title, note: '', entries: entriesOf(options.filter(o => pattern.test(o.name) && !SKILL_GROUPS.slice(0, i).some(([, earlier]) => earlier.test(o.name)))),
   })).filter(g => g.entries.length > 0);
@@ -70,10 +70,10 @@ function groupsOf(category: Category, options: Option[], unit: Combatant, focus:
     const title = headingOf(option.name);
     groups.set(title, [...(groups.get(title) ?? []), option]);
   }
-  const rankOf = (title: string) => Number(title.match(/^Rank (\d)$/)?.[1] ?? 0);
-  const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : title === 'Order spells' ? 2 : title === 'Shapes' ? 3 : rankOf(title) ? 3 + rankOf(title) : 20;
+  const rankOf = (title: string) => Number(title.match(/^Rank (\d)$/)?.[1] ?? 0), spirit = (title: string) => Number(title.match(/^Apparition rank (\d)$/)?.[1] ?? 0);
+  const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : title === 'Order spells' ? 2 : title === 'Shapes' ? 3 : rankOf(title) ? 3 + rankOf(title) : spirit(title) ? 13 + spirit(title) : 20;
   return [...groups].sort(([a], [b]) => order(a) - order(b)).map(([title, list]) => {
-    const left = title === 'Divine font' ? unit.font : title === 'Order spells' || title === 'Shapes' ? focus : unit.slots[rankOf(title)] ?? 0;
+    const left = title === 'Divine font' ? unit.font : title === 'Order spells' || title === 'Shapes' ? focus : spirit(title) ? spirits[spirit(title)] : unit.slots[rankOf(title)] ?? 0;
     return { title: title === 'Order spells' && unit.name !== 'Druid' ? 'Focus spells' : title, note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
   });
 }
@@ -127,7 +127,7 @@ export class ActionMenu {
     this.on.click();
     if (this.open === category) { this.close(); return; }
     this.open = category;
-    const groups = groupsOf(category, this.inCategory(category), this.battle.active, this.focus);
+    const groups = groupsOf(category, this.inCategory(category), this.battle.active, this.focus, this.battle.animist.slots);
     // Start on the group holding the chosen action, or else the first with something to do.
     const has = (test: (o: Option) => boolean) => groups.find(g => g.entries.some(e => e.variants.some(test)))?.title;
     this.group = has(o => o === this.chosen) ?? has(usable) ?? groups[0].title;
@@ -142,6 +142,7 @@ export class ActionMenu {
       a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
       a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
       a.name === 'Kineticist' && battle.kineticist.overflowed && 'Overflow spent',
+      a.name === 'Animist' && battle.animist.primary.join(' and '), a.name === 'Animist' && battle.animist.mirrors > 0 && `Mirrors ${battle.animist.mirrors}`,
       !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}${hunted > penalty ? ` (−${-hunted} against your prey)` : ''}`,
     ].filter((x): x is string => !!x);
     bar.classList.toggle('waiting', idle);
@@ -166,7 +167,7 @@ export class ActionMenu {
     this.tooltip.hidden = true;
     flyout.hidden = !open;
     if (!open) return;
-    const groups = groupsOf(open, this.inCategory(open), a, this.focus), group = groups.find(g => g.title === this.group) ?? groups[0];
+    const groups = groupsOf(open, this.inCategory(open), a, this.focus, this.battle.animist.slots), group = groups.find(g => g.title === this.group) ?? groups[0];
     // The panel is as tall as its longest list, so headings stay put under the pointer.
     flyout.style.setProperty('--rows', String(Math.max(...groups.map(g => g.entries.length))));
     let key = 0;

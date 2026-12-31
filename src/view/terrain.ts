@@ -39,6 +39,8 @@ export class Terrain {
   /** Door leaves by square, with the angle each is turning to. */
   private readonly doors = new Map<Square, { leaf: THREE.Object3D; goal: number }>();
   private readonly wind = { value: 0 };
+  /** Walls and trees that magic has put on the board, by square. */
+  private readonly conjured = new Map<Square, { name: string; model: THREE.Object3D }>();
 
   constructor(readonly map: BattleMap, grass = '#7da24a') {
     for (const cell of map.cells) { this.cells.set(sq(cell.x, cell.y), cell); this.corners.set(sq(cell.x, cell.y), cornersOf(cell)); }
@@ -178,6 +180,18 @@ export class Terrain {
     this.doors.set(sq(cell.x, cell.y), { leaf, goal: leaf.rotation.y });
   }
 
+  /** Show the walls and trees that spells and impulses have raised, and take away the ones that are gone. */
+  setConjured(things: ReadonlyMap<Square, string>): void {
+    for (const [at, { name, model }] of this.conjured) if (things.get(at) !== name) { model.removeFromParent(); model.traverse(node => { if (node instanceof THREE.Mesh) node.geometry.dispose(); }); this.conjured.delete(at); }
+    for (const [at, name] of things) {
+      if (this.conjured.has(at)) continue;
+      const model = name === TREE ? sapling() : slab(name, at);
+      model.position.copy(this.position(at));
+      this.group.add(model);
+      this.conjured.set(at, { name, model });
+    }
+  }
+
   /** Tall grass: blades that reach a hero's waist and sway in the wind. */
   private addGrass(cells: MapCell[], tint: string): void {
     if (cells.length === 0) return;
@@ -231,6 +245,30 @@ export class Terrain {
 function cornersOf(cell: MapCell): Corners {
   const top = (cell.height - 1) * STEP + wallHeight(cell) - (cell.material === WATER ? 0.09 : 0);
   return [top, top, top, top];
+}
+
+const TREE = 'Protector Tree';
+const solid = (geometry: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): THREE.Mesh => {
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+};
+/** One square of a conjured wall: rough blocks of ice, wood, metal or stone. */
+function slab(name: string, { x, y }: Square): THREE.Group {
+  const ice = /ice/i.test(name), material = toon({ color: ice ? '#a9dcf2' : /wood|tree|thorn/i.test(name) ? '#7d6a3c' : /scrap/i.test(name) ? '#8f9aa6' : '#8f8578', ...(ice && { transparent: true, opacity: 0.8 }) });
+  const wall = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const high = 0.62 + ((x * 7 + y * 5 + i * 3) % 4) * 0.09, block = solid(ice ? new THREE.ConeGeometry(0.36, high * 1.5, 5) : new THREE.BoxGeometry(0.49, high, 0.49), material, i % 2 ? 0.25 : -0.25, ice ? high * 0.75 : high / 2, i < 2 ? 0.25 : -0.25);
+    if (ice) block.rotation.y = i + x;
+    wall.add(block);
+  }
+  return wall;
+}
+/** Protector Tree: a young tree, low enough to see who stands behind it. */
+function sapling(): THREE.Group {
+  const bark = toon({ color: '#6b4a2e' }), leaves = toon({ color: '#6fae4a' });
+  return new THREE.Group().add(solid(new THREE.CylinderGeometry(0.07, 0.11, 0.7, 6), bark, 0, 0.35, 0), solid(new THREE.IcosahedronGeometry(0.34, 0), leaves, 0, 0.92, 0), solid(new THREE.IcosahedronGeometry(0.22, 0), leaves, 0.2, 0.7, 0.12));
 }
 
 /** The look of a plank door, drawn once. */

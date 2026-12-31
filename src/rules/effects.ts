@@ -20,6 +20,9 @@ export type Condition =
   // Ranger
   | 'hunted' | 'hunting' | 'studied' | 'guarded' | 'gravity' | 'claws' | 'jaws' | 'toxic' | 'mimicry' | 'revealed'
 
+  // Animist
+  | 'misfortune' | 'weaponStatus' | 'spellPenalty' | 'frenzied' | 'warped'
+
   | 'armor' | 'rusted' | 'reflexStatus' | 'metalSkin' | 'spikeSkin' | 'rodded' | 'muddy' | 'kindled' | 'produce';
 
 /** One timed effect on a combatant. It ends after `turns` more starts or ends of its owner's turn. */

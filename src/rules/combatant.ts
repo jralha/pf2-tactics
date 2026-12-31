@@ -269,11 +269,11 @@ export class Combatant {
   /** Attack modifier before the multiple attack penalty. */
   get toHit(): number {
     const weak = this.rangeIncrement > 0 ? this.level('clumsy') : this.level('enfeebled');
-    return this.attack - Math.max(this.shaken, weak, this.level('attackPenalty')) - (this.prone ? 2 : 0) + Math.max(this.heroic ? 1 : 0, this.level('attackStatus'), this.level('guided'), this.form?.status ?? 0);
+    return this.attack - Math.max(this.shaken, weak, this.level('attackPenalty')) - (this.prone ? 2 : 0) + Math.max(this.heroic ? 1 : 0, this.level('attackStatus'), this.level('weaponStatus'), this.level('guided'), this.form?.status ?? 0);
   }
 
   /** Spell DC with penalties. A Kineticist uses their class DC, which rests on Constitution. */
-  get spellDc(): number { return this.dc - Math.max(this.shaken, this.level(this.name === 'Kineticist' ? 'drained' : 'stupefied')); }
+  get spellDc(): number { return this.dc - Math.max(this.shaken, this.level(this.name === 'Kineticist' ? 'drained' : 'stupefied'), this.level('spellPenalty')); }
 
   get takingCover(): boolean { return this.coverSquare === this.at; }
 
