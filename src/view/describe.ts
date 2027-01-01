@@ -14,7 +14,7 @@ export const CATEGORIES: Category[] = ['Attack', 'Move', 'Class', 'Spells', 'Ski
 const MOVES = /^(Open Door|Close Door|Stride|Step|Sneak|Mobile Step|Advance|Kip Up|Free Step|Crawl|Stand|Take Cover|Leave Cover|Tumble Through|Rising Surf|Fly|Junction Stride|Junction Step|Steam Leap|Four Winds: .+)$/;
 const SKILLS = /^(Demoralize|Recall Knowledge|Automatic Knowledge|Expeditious Inspection|Pointed Question|Quick Tincture: .+|Grapple|Disarm|Reposition|Bon Mot|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Evangelize|Disturbing Knowledge|Battle Medicine|First Aid: |Aid$|Parry$|Avert Gaze|Shove|Strategic Shove|Strategic Trip|Trip|Feint|Escape|Raise |Twin Parry|Dueling Parry|Spell Parry|Predictable!|Analyze Weakness|Magus's Analysis|Dazzling Display|Deimatic Display|Eat Fruit|Eat Produce|Reload Ballista)/;
 /** Cantrips and shapes that are not in the spell list. */
-const OWN_SPELLS = /^(Divine Lance|Daze|Void Warp|Shield|Telekinetic Projectile|Heal touch|Heal \(3-Action\)|Directed Channel Heal|Pop Blister|Force Bolt|Dismiss Form)$/;
+const OWN_SPELLS = /^(Divine Lance|Daze|Void Warp|Shield|Telekinetic Projectile|Heal touch|Heal \(3-Action\)|Directed Channel Heal|Pop Blister|Force Bolt|Dismiss Form|Release Luminance|Still the Dust|Stir the Dust)$/;
 /** Attacks that do not say so in their name. */
 const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple Shot', 'Twin Feint', 'Slam Down', 'Crashing Slam', 'Combat Grab', 'Dual-Handed Assault', 'Lunge', 'Proud Nail',
   'Twist The Knife', 'Underhanded Assault', 'Head Stomp', 'Sudden Charge', 'Juggernaut Charge', 'Combat Assessment', 'Assisting Shot', 'Debilitating Shot', 'Incredible Aim', 'Dazing Blow',
@@ -131,7 +131,7 @@ export function conditionsOf(unit: Combatant, affliction: string): string[] {
   if (unit.cascade) list.push('Arcane Cascade');
   if (unit.heroic) list.push('Heroic Recovery');
   // Conditions by name; plain bonuses by the spell or feat that gave them.
-  for (const x of unit.effects) list.push(conditionLabel(x.kind, x.value) || (/^[A-Z]/.test(x.name) && x.name !== 'Untamed Form' ? x.name : ''));
+  for (const x of unit.effects) if (!unit.relieved(x.kind)) list.push(conditionLabel(x.kind, x.value) || (/^[A-Z]/.test(x.name) && x.name !== 'Untamed Form' ? x.name : ''));
   if (affliction) list.push(...affliction.split(/ · |, /));
   return [...new Set(list.filter(Boolean))];
 }

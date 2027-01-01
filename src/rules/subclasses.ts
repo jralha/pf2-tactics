@@ -1,4 +1,5 @@
 import { APPARITIONS, apparitionText } from './apparitions';
+import { DOMAINS } from './domains';
 import { GATES } from './gates';
 
 /** A choice made at level 1 that changes a class's gear, features and available feats. */
@@ -129,6 +130,8 @@ export const CHOICES: Record<string, Choice[]> = {
     { name: 'Spell Substitution', text: 'Swap prepared spells in ten quiet minutes. Does nothing during a battle.' },
     { name: 'Staff Nexus', text: 'A staff with a cantrip and a 1st-rank spell. Slots you give up charge it, and each charge casts that spell. Hold a staff to use it.' },
   ] }],
+  // A Warpriest has to take Domain Initiate for a domain.
+  Cleric: [{ key: 'domain', label: 'Domain', level: 1, when: subclass => baseSubclass(subclass) === 'Cloistered Cleric', options: DOMAINS.map(({ name, text }) => ({ name, text })) }],
   Champion: [
     { key: 'devotion', label: 'Devotion spell', level: 1, options: [
       { name: 'Lay on Hands', text: 'Restore 6 HP per rank by touch with one action, and give anyone but yourself +2 AC for a round.' },

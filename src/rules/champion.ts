@@ -2,6 +2,8 @@ import { petrified } from './afflictions';
 import { basicSave, Degree } from './checks';
 import { adjust, canStrike, damage, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
+import { DOMAINS } from './domains';
+import { resistanceLoss } from './domainSpells';
 import { clearHead, type Condition, cure, afflict, ignite, mend, rouse, runHazards, type Span } from './effects';
 import type { Encounter } from './encounter';
 import { canReact, react } from './fighter';
@@ -144,7 +146,7 @@ function shelter(e: Encounter, target: Combatant, amount: number, physical: bool
   }
   // Resistances do not add up. Oath of the Defender only softens the first and usually largest part of a blow.
   const oath = hurt.parts++ === 0 && target !== c && c.has('Oath of the Defender') && isDragon(from) && inAura(e, c, target) ? (e.level >= 7 ? 3 : 2) : 0;
-  const grudge = target === c ? c.effects.find(x => x.kind === 'selfish' && x.source === from.id)?.value ?? 0 : 0, resisted = Math.min(amount, Math.max(hurt.resist, oath, grudge));
+  const grudge = target === c ? c.effects.find(x => x.kind === 'selfish' && x.source === from.id)?.value ?? 0 : 0, resisted = Math.min(amount, Math.max(0, Math.max(hurt.resist, oath, grudge) - resistanceLoss(e, target)));
   if (resisted > 0) e.history.push(`${target.name} · Resists ${resisted}`);
   amount -= resisted;
   if (amount <= 0 || !block) return amount;
@@ -575,7 +577,9 @@ const DEVOTIONS = ['Lay on Hands', 'Shields of the Spirit', 'Touch of the Void']
 const devotionOf = (a: Combatant): string => DEVOTIONS.find(name => name === a.choice('devotion')) ?? DEVOTIONS[0];
 /** Focus spells from feats. Each adds a point to the pool. */
 const GIFTS: Record<string, string[]> = {
-  "Deity's Domain": ["Healer's Blessing"], "Advanced Deity's Domain": REBUKES, 'Litany Against Wrath': ['Litany Against Wrath'], 'Litany Against Sloth': ['Litany Against Sloth'],
+  // The spells of other domains are in domainSpells.ts.
+  ...Object.fromEntries(DOMAINS.flatMap(({ name }) => [[`Deity's Domain (${name})`, []], [`Advanced Deity's Domain (${name})`, []]])),
+  "Deity's Domain (Healing)": ["Healer's Blessing"], "Advanced Deity's Domain (Healing)": REBUKES, 'Litany Against Wrath': ['Litany Against Wrath'], 'Litany Against Sloth': ['Litany Against Sloth'],
   'Spectral Advance': ['Spectral Advance', 'Spectral Advance (2 actions)'],
 };
 

@@ -1,5 +1,8 @@
 import { completeBuild } from './character';
+import { nameDomain } from './domains';
 import type { Build, Builds } from './encounter';
+import { grantedFeats } from './feats';
+import { defaultSubclass } from './subclasses';
 import { CLASS_NAMES } from './types';
 
 /** What a player chose for one hero at one level. Anything left out is suggested, and so are the feats when they are. */
@@ -54,12 +57,24 @@ export function spread(plans: Plans, name: string, level: number): void {
 
 /** Older saves had one build per class, made at the level last played, and a list of the classes with hand-picked feats. */
 export function plansFrom(saved: { level?: number; plans?: Plans; builds?: Record<string, Plan>; custom?: string[] }): Plans {
-  if (saved.plans) return saved.plans;
+  if (saved.plans) return renamed(saved.plans);
   const heroes = Object.entries(saved.builds ?? {}).map(([name, build]): [string, Plan] => {
     const { feats, ...rest } = build;
     // Howling Blizzard replaced Cone of Cold.
     if (rest.spells) rest.spells = Object.fromEntries(Object.entries(rest.spells).map(([rank, names]) => [rank, names.map(n => (n === 'Cone of Cold' ? 'Howling Blizzard' : n))]));
     return [name, saved.custom?.includes(name) ? { ...rest, feats: feats ?? [] } : rest];
   }).filter(([, plan]) => Object.values(plan).some(value => value !== undefined));
-  return heroes.length > 0 ? { [saved.level ?? 1]: Object.fromEntries(heroes) } : {};
+  return heroes.length > 0 ? renamed({ [saved.level ?? 1]: Object.fromEntries(heroes) }) : {};
+}
+
+/** Saves from before there were other domains name the healing domain's feats without it, and a Cloistered Cleric used to need a feat for the first one. */
+function renamed(plans: Plans): Plans {
+  const old = (plan: Plan): boolean => !!plan.feats?.some(feat => nameDomain(feat) !== feat);
+  if (!Object.values(plans).some(heroes => Object.values(heroes).some(old))) return plans;
+  const change = (name: string, plan: Plan): Plan => {
+    if (!old(plan)) return plan;
+    const granted = grantedFeats(name, plan.choices, plan.subclass ?? defaultSubclass(name));
+    return { ...plan, feats: plan.feats!.filter(feat => nameDomain(feat) === feat || !granted.includes(nameDomain(feat))).map(nameDomain) };
+  };
+  return Object.fromEntries(Object.entries(plans).map(([level, heroes]) => [level, Object.fromEntries(Object.entries(heroes).map(([name, plan]) => [name, change(name, plan)]))]));
 }

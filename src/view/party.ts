@@ -45,7 +45,12 @@ const NO_EFFECT: Record<string, string> = {
   'Shield your Eyes': 'Only a medusa uses visual effects.',
   'Person of Interest': 'Little effect here: it only names a lead, because Devise a Stratagem is always free.',
 
+  'Advanced Domain (Destruction)': 'Little effect here: among the foes, only gargoyles have resistances.',
+  'Advanced Domain (Fire)': 'Only matters against foes that use fire.',
+
   // Champion
+  "Advanced Deity's Domain (Destruction)": 'Little effect here: among the foes, only gargoyles have resistances.',
+  "Advanced Deity's Domain (Fire)": 'Only matters against foes that use fire.',
   'Divine Grace': 'Little effect here: only your own party’s spells could catch you.',
   'Oath of the Defender': 'Only helps against Young Cinder Dragons and wyverns.',
   'Oath of the Slayer': 'Only helps against Young Cinder Dragons and wyverns.',

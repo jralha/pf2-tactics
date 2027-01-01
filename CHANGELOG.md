@@ -2,6 +2,13 @@
 
 The website always runs the newest version of `master`.
 
+## 0.5.0, 2027-01-01
+
+- Six more domains for the Cleric and the Champion: Cold, Destruction, Fire, Sun, Time and Toil, each with its first and advanced domain spell. A Cleric can learn several domains, a Champion one.
+- A Cloistered Cleric now picks a domain and knows its first spell without spending a feat, as the rules say. A Warpriest still needs Domain Initiate.
+- Fixed: Clerics had one Focus Point too many. They now have one for each domain spell, up to 3.
+- Saved builds keep their healing domain under its new name. A Cloistered Cleric who had spent a feat on it gets that feat back.
+
 ## 0.4.1, 2027-01-01
 
 - Fixed: changing a hero in the party window scrolled it back to the top. It now stays where you were, and the choice you changed stays under the pointer or finger.

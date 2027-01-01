@@ -3,6 +3,7 @@ import { champion, championAura } from '../src/rules/champion';
 import { completeBuild, openChoices, resolve } from '../src/rules/character';
 import { attack, damage, provoke, seesTarget, strike } from '../src/rules/combat';
 import type { Combatant } from '../src/rules/combatant';
+import { domains } from '../src/rules/domainSpells';
 import { afflict, frighten } from '../src/rules/effects';
 import { type Build, Encounter } from '../src/rules/encounter';
 import { featsFor, validateSelection } from '../src/rules/feats';
@@ -341,7 +342,7 @@ describe('devotion spells', () => {
     expect(level(foe, 'acPenalty')).toBe(2);
   });
   test('the healing domain: Healer’s Blessing and Rebuke Death', () => {
-    const { e, hero, ally } = field(8, { feats: ["Deity's Domain", "Advanced Deity's Domain"] });
+    const { e, hero, ally } = field(8, { feats: ["Deity's Domain (Healing)", "Advanced Deity's Domain (Healing)"] });
     expect(e.champion.maxFocus).toBe(3);
     e.act("Healer's Blessing", ally.at);
     ally.hp = 0;
@@ -582,7 +583,9 @@ describe('feats', () => {
     for (const feat of featsFor('Champion', 10).filter(f => f.effect.kind === 'FocusSpell' && f.requiredFeats.length === 0)) {
       const { e, hero } = field(10, { feats: [feat.name] });
       expect(e.champion.maxFocus, feat.name).toBe(2);
-      expect(champion.spells!(e, hero).length, feat.name).toBe(2);
+      // Some domains teach a reaction, which is offered when it applies.
+      const reaction = ['Delay Consequence', 'Practice Makes Perfect'].filter(name => reactionsOf(hero).some(r => r.name === name));
+      expect(champion.spells!(e, hero).length + domains.spells!(e, hero).length + reaction.length, feat.name).toBe(2);
     }
   });
 });

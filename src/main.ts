@@ -12,6 +12,7 @@ import { cloneBattle, type Forecast, forecast } from './rules/forecast';
 import type { Square } from './rules/grid';
 import { animistAura } from './rules/animist';
 import { auraSquares } from './rules/kineticist';
+import { domainAuras } from './rules/domainSpells';
 import { describeRange } from './rules/knowledge';
 import { buildsAt, type Plans, plansFrom } from './rules/plans';
 import { DEFAULT_MODE, Question, type ReactionMode } from './rules/reactions';
@@ -550,7 +551,7 @@ class Game {
     this.turn = battle.active.id;
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result && !battle.deploying);
     // Spells that linger on the ground stay marked, and so do auras.
-    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle), ...animistAura(battle)]));
+    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle), ...animistAura(battle), ...domainAuras(battle)]));
     this.stage.terrain.setConjured(new Map([...battle.kineticist.walls.flatMap(w => w.squares.map((at): [Square, string] => [at, w.name])), ...battle.zones.filter(z => z.name === 'Protector Tree').map((z): [Square, string] => [z.squares[0], z.name])]));
     this.drawInitiative();
     this.drawBanner();

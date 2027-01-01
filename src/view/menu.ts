@@ -39,7 +39,7 @@ function headingOf(name: string): string {
   if (FONT.test(name)) return 'Divine font';
   const impulse = spellOf(name);
   if (impulse?.traits.includes('impulse')) return impulse.traits.includes('stance') ? 'Stances' : impulse.traits.includes('composite') ? 'Composite' : ELEMENTS.find(x => impulse.traits.includes(x.toLowerCase())) ?? 'Composite';
-  if (name === 'Pop Blister') return 'Sustain';
+  if (/^(Pop Blister|Release Luminance|Still the Dust|Stir the Dust)$/.test(name)) return 'Sustain';
   if (name === 'Dismiss Form' || /^Darkened Forest Form \(/.test(name)) return 'Shapes';
   return name === 'Force Bolt' || spellOf(name)?.focus ? 'Order spells' : 'Cantrips';
 }

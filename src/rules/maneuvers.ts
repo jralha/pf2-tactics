@@ -1,9 +1,10 @@
 import { aid } from './aid';
 import { heldWeapon, thrownProfile, weaponPotency } from './arms';
-import { attackPenalty, Degree, stack } from './checks';
+import { attackPenalty, Degree, resolveCheck, stack } from './checks';
 import { attack, damage, isFlanked, NEXT_ATTACK, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { sizeOf, speaksCommon } from './defenses';
+import { practice } from './domainSpells';
 import { afflict, cure, frighten, mend } from './effects';
 import { confuse } from './confusion';
 import type { Encounter } from './encounter';
@@ -42,7 +43,20 @@ export const perceptionDc = (t: Combatant): number => 10 + t.perception - Math.m
 export function skillCheck(e: Encounter, a: Combatant, skill: Skill, dc: number, { t, stat, mod = skillMod(e, a, skill), bonus = 0 }: { t?: Combatant; stat?: 'fort' | 'reflex' | 'will'; mod?: number; bonus?: number }): Degree {
   const help = t ? [investigatorAllySkillMod(e, a, t), aid(e, a, t), skillBonus(e, a, t, skill)] : [];
   if (!a.ranks[skill] && a.has('Incredible Improvisation') && !e.improvised.has(a.id)) { e.improvised.add(a.id); help.push(4); }
-  return e.check(e.roll(20), mod + stack(bonus, ...help), dc, stat ? t : undefined, stat);
+  return practiced(e, a, skill, e.roll(20), mod + stack(bonus, ...help), dc, stat ? t : undefined, stat);
+}
+
+/** Make one skill check, and make it again with the bonus if Practice Makes Perfect helps. */
+export function practiced(e: Encounter, a: Combatant, skill: Skill, die: number, mod: number, dc: number, t?: Combatant, stat?: 'fort' | 'reflex' | 'will'): Degree {
+  const degree = e.check(die, mod, dc, t, stat), more = practice(e, a, skill, bonus => [resolveCheck(die, mod + bonus, dc)]);
+  return more > 0 ? e.check(die, mod + more, dc, t, stat) : degree;
+}
+
+/** One skill check against several foes, each with its own modifier and DC. */
+export function practicedAll(e: Encounter, a: Combatant, skill: Skill, die: number, foes: readonly { mod: number; dc: number }[]): Degree[] {
+  const roll = (bonus: number) => foes.map(({ mod, dc }) => e.check(die, mod + bonus, dc));
+  const degrees = roll(0), more = practice(e, a, skill, bonus => foes.map(({ mod, dc }) => resolveCheck(die, mod + bonus, dc)));
+  return more > 0 ? roll(more) : degrees;
 }
 
 // --- Athletics ----------------------------------------------------------------------------------
@@ -152,13 +166,14 @@ function fall(e: Encounter, a: Combatant): void {
 export function escape(e: Encounter, a: Combatant): void {
   const hold = a.holds[0];
   e.history.push(`${a.name} · Escape`);
-  let best = a.attack - a.shaken + attackPenalty(e.attacks, a.agile && !a.hostile);
+  let best = a.attack - a.shaken + attackPenalty(e.attacks, a.agile && !a.hostile), used: Skill | null = null;
   if (a.hostile) best = Math.max(best, (a.monster?.athletics ?? -99) - a.shaken + attackPenalty(e.attacks));
   else for (const skill of ['Athletics', 'Acrobatics'] as const) {
     const rank = a.ranks[skill] ?? 0, step = a.has('Slippery Prey') && rank >= TRAINED ? (rank >= MASTER ? 3 : 4) : 5;
-    best = Math.max(best, skillMod(e, a, skill, true) - step * Math.min(2, e.attacks));
+    const mod = skillMod(e, a, skill, true) - step * Math.min(2, e.attacks);
+    if (mod > best) { best = mod; used = skill; }
   }
-  const degree = e.check(e.roll(20), best, hold.dc);
+  const degree = used ? practiced(e, a, used, e.roll(20), best, hold.dc) : e.check(e.roll(20), best, hold.dc);
   e.attacks++;
   if (degree < Degree.Success) return;
   // Breaking free also ends the slowing part of the same effect.
@@ -195,10 +210,14 @@ export const DIVERSION = 'Diversion';
 /** One check against the Perception of every foe in sight. Each is harder to fool a second time. */
 function divert(e: Encounter, a: Combatant, skill: Skill, hidden: Combatant, bonus = 0): void {
   const total = skillMod(e, a, skill), die = e.roll(20);
-  for (const foe of e.order.filter(u => u.hostile && u.hp > 0 && e.board.lineOfEffect(a.at, u.at))) {
+  const foes = e.order.filter(u => u.hostile && u.hp > 0 && e.board.lineOfEffect(a.at, u.at)).map(foe => {
     const key = `${a.id}:${foe.id}`, dc = perceptionDc(foe) + (e.wary.has(key) ? 4 : 0);
     e.wary.add(key);
-    if (e.check(die, total + Math.max(bonus, skillBonus(e, a, foe, skill)), dc) < Degree.Success) continue;
+    return { foe, dc, mod: total + Math.max(bonus, skillBonus(e, a, foe, skill)) };
+  });
+  const degrees = practicedAll(e, a, skill, die, foes);
+  for (const [i, { foe }] of foes.entries()) {
+    if (degrees[i] < Degree.Success) continue;
     afflict(e, foe, 'offGuardTo', 1, 'end', { source: hidden, name: DIVERSION });
     e.history.push(`${foe.name} · Off-guard to ${hidden.name}`);
   }

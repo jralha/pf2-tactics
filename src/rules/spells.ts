@@ -2,10 +2,11 @@ import { animistAfterCast, animistSpellEnded, apparitionMatch, channeled, EXPANS
 import { APPARITION_SPELLS } from './apparitionSpells';
 import { chassisFor } from './chassis';
 import { attackPenalty, basicSave, Degree } from './checks';
-import { clericOnSaveSpellDamage } from './cleric';
+import { clericOnSaveSpellDamage, clericShieldOfFaith } from './cleric';
 import { adjust, attackDie, coverBonus, damage, isOffGuard, seesTarget } from './combat';
 import type { Combatant } from './combatant';
 import { type DamageKind, spellKind } from './defenses';
+import { DOMAIN_SPELLS } from './domainSpells';
 import { druidShapeSpell, druidSpells, druidThunderclap, ORDER_SPELLS } from './druid';
 import { afflict, cure, refreshGround } from './effects';
 import type { Encounter } from './encounter';
@@ -59,7 +60,7 @@ const SUGGESTED_CANTRIPS: Record<string, string[]> = {
 let index: Map<string, SpellSpec> | null = null;
 /** A spell by name, including focus spells and a Kineticist's impulses. */
 export function spellNamed(name: string): SpellSpec | undefined {
-  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...SCHOOL_SPELLS, ...VESSEL_SPELLS, ...APPARITION_SPELLS].map(s => [s.name, s]));
+  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...SCHOOL_SPELLS, ...VESSEL_SPELLS, ...APPARITION_SPELLS, ...DOMAIN_SPELLS].map(s => [s.name, s]));
   return index.get(name);
 }
 
@@ -201,13 +202,19 @@ function ownCantrips(e: Encounter, unit: Combatant): string[] {
   return staff ? [...taught, staff.cantrip] : taught;
 }
 
+/** Whether the acting hero pays for a spell with a Focus Point. */
+export function spendsFocus(e: Encounter, name: string): boolean {
+  const a = e.active;
+  return !tryMatchPrepared(getPrepared(e, a), a, name) && !apparitionMatch(e, a, name) && freeSpells(e, a).some(f => f.focus && f.spec.name === name);
+}
+
 /** Lose a spell and what it cost when casting it is disrupted. */
 export function loseSpell(e: Encounter, name: string): void {
   const a = e.active, match = tryMatchPrepared(getPrepared(e, a), a, name);
   if (match) { spendSlot(a, match.entry); return; }
   const spirit = apparitionMatch(e, a, name);
   if (spirit) { spendApparition(e, spirit); return; }
-  if (freeSpells(e, a).some(f => f.focus && f.spec.name === name)) focusPool(e, a)!.focus--;
+  if (spendsFocus(e, name)) focusPool(e, a)!.focus--;
 }
 
 function spendSlot(a: Combatant, entry: PreparedEntry): void {
@@ -315,7 +322,7 @@ export function castSpell(e: Encounter, name: string, at: Square): boolean {
   if (at.feet(a.at) > shaped.rangeFeet || (needsTarget(shaped) && resolveSpellTargets(e, a, shaped, at).length === 0)) return false;
   if (spirit) spendApparition(e, spirit);
   else if (match) { spendSlot(a, match.entry); wizardOnPreparedCast(e, a, spec, rank); }
-  else if (free!.focus) focusPool(e, a)!.focus--;
+  else if (free!.focus) { focusPool(e, a)!.focus--; clericShieldOfFaith(e, a); }
   else wizardOnCantrip(e, a, spec, rank);
   if (a.name === 'Magus') e.canCascade = true;
   if (match || spirit) overhear(e, a, spec, rank);
@@ -382,8 +389,11 @@ function fireShards(e: Encounter, a: Combatant, spec: SpellSpec, rank: number, c
   }
 }
 
-/** The creatures a spell affects when aimed at a square. */
-export function resolveSpellTargets(e: Encounter, caster: Combatant, spec: SpellSpec, at: Square): Combatant[] {
+/** The creatures a spell affects when aimed at a square. It misses those that are out of time. */
+export const resolveSpellTargets = (e: Encounter, caster: Combatant, spec: SpellSpec, at: Square): Combatant[] =>
+  caughtBy(e, caster, spec, at).filter(u => u.level('stasis') === 0);
+
+function caughtBy(e: Encounter, caster: Combatant, spec: SpellSpec, at: Square): Combatant[] {
   if (spec.gather) return spec.gather(e, caster, spec, at);
   const { board } = e;
   const foes = e.order.filter(u => u.hostile !== caster.hostile && u.hp > 0 && board.lineOfEffect(caster.at, u.at));
@@ -586,6 +596,7 @@ function applySpellRiders(e: Encounter, spec: SpellSpec, victim: Combatant, save
 
 /** Push a creature directly away from a square, one step at a time, stopping at obstacles. */
 export function pushAway(e: Encounter, origin: Square, target: Combatant, steps: number): void {
+  if (target.level('stasis') > 0) return;
   const begin = target.at, start = begin.feet(origin);
   for (let s = 0; s < steps; s++) {
     const from = target.at;

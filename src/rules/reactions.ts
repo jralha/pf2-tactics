@@ -1,6 +1,7 @@
 import { APPARITION_KEYS } from './apparitions';
 import { reveal } from './stealth';
 import type { Combatant } from './combatant';
+import { advancedFeats, initialFeats } from './domains';
 import type { Encounter } from './encounter';
 
 /** How a hero decides whether to use a reaction. */
@@ -56,6 +57,13 @@ const attunedTo = (unit: Combatant, apparition: string): boolean => APPARITION_K
 const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, distract the foe they act against.', has: () => true };
 const TEAMWORK: Reaction = { name: 'Tumbling Teamwork', text: 'Step to a better square after an ally tumbles through the foe beside you.', has: () => true };
 
+/** Reactions from domain spells. */
+const DOMAIN: Reaction[] = [
+  { name: 'Practice Makes Perfect', text: 'Add 2 to a failed skill check of yours or an ally within 30 feet, or 3 for a master, for a Focus Point.', has: u => initialFeats('Toil').some(f => u.has(f)) },
+  { name: 'Delay Consequence', text: 'Put off a hit on you or an ally within 30 feet until your next turn, for a Focus Point.', has: u => initialFeats('Time').some(f => u.has(f)) },
+  { name: 'Flame Barrier', text: 'Resist 15 fire damage to you or an ally within 60 feet, for a Focus Point.', has: u => advancedFeats('Fire').some(f => u.has(f)) },
+];
+
 /** Every reaction each class can have. */
 const REACTIONS: Record<string, Reaction[]> = {
   Guardian: [
@@ -68,7 +76,7 @@ const REACTIONS: Record<string, Reaction[]> = {
   ],
   Cleric: [
     SHIELD_BLOCK, feat('Rapid Response', 'Stride to an ally who was just knocked out.'), feat('Divine Rebuttal', 'Strike a foe in reach whose magic targets allies, for a bonus to their saves.'),
-    feat('Zealous Rush', 'Stride towards the nearest foe after a spell on yourself.'),
+    feat('Zealous Rush', 'Stride towards the nearest foe after a spell on yourself.'), ...DOMAIN,
   ],
   Magus: [
     SHIELD_BLOCK, feat('Emergency Targe', 'Raise a shield against a hit or a failed save.'), feat('Shielded Tome', 'Block a hit with a raised tome.'),
@@ -102,7 +110,7 @@ const REACTIONS: Record<string, Reaction[]> = {
     cause('Obedience', 'Iron Command', 'A foe in your aura that hurts you must drop prone or take mental damage.'), cause('Desecration', 'Selfish Shield', 'Resist damage from a foe in your aura and hit it harder.'),
     cause('Iniquity', 'Destructive Vengeance', 'Take more damage from a foe in your aura to burn it, and hit it harder.'), SHIELD_BLOCK,
     feat('Shield of Reckoning', 'Block a blow at an ally and use your champion’s reaction, both with one reaction.'), feat('Shield Warden', 'Use Shield Block for an adjacent ally.'), feat('Reactive Strike', 'Strike a foe that moves or shoots within reach.'),
-    feat('Divine Grace', '+2 to a save against a spell.'),
+    feat('Divine Grace', '+2 to a save against a spell.'), ...DOMAIN,
   ],
   Monk: [
     feat('Deflect Projectile', '+4 AC against a physical ranged attack.'), feat('Stand Still', 'Strike a foe that is about to move within reach. A critical hit stops it.'), feat('Crane Flutter', '+3 AC in Crane Stance, and Strike back when the attack misses.'),

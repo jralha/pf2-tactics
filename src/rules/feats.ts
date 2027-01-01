@@ -1,6 +1,7 @@
 import catalogue from '../data/feats.json';
 import { attunedIn } from './apparitions';
 import { chassisFor } from './chassis';
+import { DOMAINS } from './domains';
 import { GATE_BUILDS, gateErrors, gateFeatures, KINETICIST_SLOTS } from './gates';
 import { RANK_NAMES, type Ranks, suggestSkills, rankSkills, trainedPicks } from './skills';
 import { baseSubclass, choicesFor, defaultSubclass, HARMFUL, SUBCLASSES } from './subclasses';
@@ -96,7 +97,9 @@ export type Choices = Readonly<Record<string, string>>;
 
 /** Feats a choice grants outside the usual slots. */
 export const grantedFeats = (className: string, choices: Choices = {}, subclass = '', level = 1): string[] =>
-  (className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : className === 'Animist' ? (PRACTICE_FEATS[subclass] ?? []).filter(([at]) => level >= at).map(([, name]) => name) : []);
+  (className === 'Cleric' && baseSubclass(subclass) === 'Cloistered Cleric' ? [`Domain Initiate (${domainOf(choices)})`] : className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : className === 'Animist' ? (PRACTICE_FEATS[subclass] ?? []).filter(([at]) => level >= at).map(([, name]) => name) : []);
+/** The domain a Cloistered Cleric starts with. */
+const domainOf = (choices: Choices): string => choices.domain ?? DOMAINS[0].name;
 /** The feats an Animist's practice grants, by level. */
 const PRACTICE_FEATS: Record<string, [level: number, name: string][]> = {
   Liturgist: [[1, 'Circle of Spirits']], Medium: [[1, 'Relinquish Control']], Seer: [[1, 'Apparition Sense']],
@@ -120,13 +123,13 @@ export function roomFor(className: string, level: number, subclass: string, choi
 const SUGGESTED: Record<string, string[]> = {
   Guardian: ['Reactive Shield', 'Taunting Strike', 'Shielded Attrition', 'Reactive Strike', 'Group Taunt', 'Tough Cookie'],
   Investigator: ['Known Weaknesses', 'Shared Stratagem', 'Strategic Assessment', 'Thorough Research', 'Defensive Stratagem', 'Ongoing Strategy'],
-  Cleric: ['Healing Hands', 'Domain Initiate', 'Selective Energy', 'Advanced Domain', 'Shield of Faith'],
+  Cleric: ['Healing Hands', 'Divine Infusion', 'Selective Energy', 'Advanced Domain', 'Shield of Faith'],
   Wizard: ['Reach Spell', 'Bespell Strikes', 'Split Slot', 'Knowledge Is Power', 'Quickened Casting'],
 };
 
 const SUGGESTED_FOR: Record<string, string[]> = {
   Warpriest: ["Warpriest's Armor", 'Channel Smite', 'Divine Weapon', 'Zealous Rush', 'Replenishment of War'],
-  [`Cloistered Cleric ${HARMFUL}`]: ['Harming Hands', 'Sap Life', 'Cast Down', 'Domain Initiate', 'Advanced Domain'],
+  [`Cloistered Cleric ${HARMFUL}`]: ['Harming Hands', 'Sap Life', 'Cast Down', 'Advanced Domain', 'Shield of Faith'],
   [`Warpriest ${HARMFUL}`]: ["Warpriest's Armor", 'Channel Smite', 'Harming Hands', 'Sap Life', 'Replenishment of War'],
   'Laughing Shadow': ['Force Fang', 'Distracting Spellstrike', 'Spell Retaliation', 'Capture Magic', 'Rapid Recharge'],
   'Inexorable Iron': ['Force Fang', 'Devastating Spellstrike', 'Reactive Strike', 'Spell Swipe', 'Sustaining Steel'],
@@ -197,7 +200,7 @@ const SPARE_WIZARD = ['Widen Spell', 'Reach Spell', 'Energy Ablation', 'Elementa
 /** A ready-made build that fills every slot at this level. */
 export const suggestedFeats = (className: string, level: number, subclass = defaultSubclass(className), choices: Choices = {}): string[] => {
   const list = SUGGESTED_FOR[subclass] ?? SUGGESTED[className] ?? [];
-  if (className !== 'Wizard' && className !== 'Animist') return list.slice(0, featSlots(className, level).length);
+  if (className !== 'Wizard' && className !== 'Animist') return list.slice(0, featSlots(className, level).length).map(name => (name === 'Advanced Domain' ? `${name} (${domainOf(choices)})` : name));
   const picks: string[] = [], room = roomFor(className, level, subclass, choices);
   for (const name of [...list, ...(className === 'Animist' ? SPARE_ANIMIST : SPARE_WIZARD)]) if (picks.length < room && validateSelection(className, level, [...picks, name], subclass, undefined, 0, choices).valid) picks.push(name);
   return picks;
@@ -311,6 +314,7 @@ export function validateSelection(className: string, level: number, names: strin
   if (feats.filter(f => f.traits.includes('Oath')).length > 1) errors.push('You can swear only one oath.');
   if (['Holy', 'Unholy'].every(side => feats.some(f => f.requiredFeatures.includes(side)))) errors.push('You can be holy or unholy, not both.');
   if (feats.filter(f => f.name.startsWith('Second Blessing')).length > 1) errors.push('You can gain only one second blessing.');
+  if (feats.filter(f => f.name.startsWith("Deity's Domain")).length > 1) errors.push('A Champion follows only one domain.');
   if (className === 'Kineticist') features.push(...gateFeatures(subclass, names));
   for (const feat of feats) {
     const reason = unmetPrerequisite(feat, level, [...granted, ...feats.filter(f => f !== feat).map(f => f.name)], features);

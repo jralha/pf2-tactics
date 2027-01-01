@@ -6,6 +6,7 @@ import { aid } from './aid';
 import { animistResistsDisruption, misfortune, treeShelter } from './animist';
 import type { Combatant } from './combatant';
 import { type DamageKind, resolveDefense } from './defenses';
+import { delayed, flameBarrier, type HeldBlow, resistanceLoss } from './domainSpells';
 import { druidOnStruck } from './druid';
 import { type Condition, cure, ignite, stir } from './effects';
 import type { Encounter } from './encounter';
@@ -75,21 +76,30 @@ const ENERGY = new Set<DamageKind>(['Fire', 'Cold', 'Acid', 'Electricity', 'Soni
 
 const WEAKNESS: Partial<Record<DamageKind, Condition>> = { Fire: 'fireWeakness', Cold: 'coldWeakness', Acid: 'acidWeakness', Sonic: 'sonicWeakness', Electricity: 'shockWeakness', Force: 'forceWeakness', Physical: 'weakness' };
 
-/** Weakness and resistance that spells, feats and runes have given a creature. `guard` is resistance worked out elsewhere. */
-function temporaryDefense(unit: Combatant, kind: DamageKind, amount: number, guard: number): number {
+/** Weakness and resistance that spells, feats and runes have given a creature. `guard` is resistance worked out elsewhere, and `loss` is taken off it all. */
+function temporaryDefense(unit: Combatant, kind: DamageKind, amount: number, guard: number, loss: number): number {
   const soft = WEAKNESS[kind], weakness = soft ? unit.level(soft) : 0;
   const resistance = Math.max(guard, kind === 'Physical' ? unit.level('resistPhysical') : 0, kind === 'Poison' ? unit.level('resistPoison') : 0,
     kind === 'Fire' ? unit.level('resistFire') : 0, kind === 'Cold' ? unit.level('resistCold') : 0, ENERGY.has(kind) ? unit.level('resistEnergy') : 0, kind === 'Force' ? 0 : unit.level('resistAll'),
     unit.armorRunes.some(r => RESISTED[r.match(/^Energy-Resistant \((.+)\)$/)?.[1] ?? ''] === kind) ? 5 : 0);
-  return Math.max(0, amount + weakness - resistance);
+  return Math.max(0, amount + weakness - Math.max(0, resistance - loss));
+}
+
+/** A creature's own defenses, with its resistance lowered by `loss`. */
+function innateDefense(e: Encounter, unit: Combatant, kind: DamageKind, amount: number, loss: number): number {
+  const through = (n: number) => impulseDefense(e, unit, kind, n) ?? resolveDefense(unit.monster!.speciesName, kind, n);
+  // A huge amount tells resistance from immunity.
+  const big = 1e6, most = loss > 0 ? through(big) : 0;
+  return most > 0 && most < big ? Math.max(0, amount - Math.max(0, big - most - loss)) : through(amount);
 }
 
 /** Apply a creature's immunities, weaknesses and resistances, logging any change. */
 export function adjust(e: Encounter, unit: Combatant, kind: DamageKind, amount: number): number {
   if (amount <= 0) return amount;
-  const innate = unit.monster ? impulseDefense(e, unit, kind, amount) ?? resolveDefense(unit.monster.speciesName, kind, amount) : amount;
-  const guard = kineticistGuard(e, unit, kind);
-  const adjusted = innate > 0 && (guard > 0 || unit.effects.length > 0 || unit.armorRunes.length > 0) ? temporaryDefense(unit, kind, innate, guard) : innate;
+  const loss = resistanceLoss(e, unit), innate = unit.monster ? innateDefense(e, unit, kind, amount, loss) : amount;
+  let guard = kineticistGuard(e, unit, kind);
+  if (kind === 'Fire') guard = Math.max(guard, flameBarrier(e, unit, innate));
+  const adjusted = innate > 0 && (guard > 0 || unit.effects.length > 0 || unit.armorRunes.length > 0) ? temporaryDefense(unit, kind, innate, guard, loss) : innate;
   if (adjusted !== amount) e.history.push(`${unit.name} · ${kind} ${amount} → ${adjusted}`);
   return adjusted;
 }
@@ -106,7 +116,7 @@ export function spellTargetsForArc(e: Encounter, first: Combatant, arc: boolean)
 export function isFlanked(e: Encounter, a: Combatant, t: Combatant): boolean {
   if (rogueFoils(e, a, t) || a.level('noFlanking') > 0) return false;
   const gang = (u: Combatant) => !a.hostile && (a.has('Gang Up') || u.has('Gang Up'));
-  return kineticistFlanks(e, a, t) || e.order.some(u => u !== a && u.hp > 0 && u.hostile === a.hostile && u.level('noFlanking') === 0 && u.at.inReach(t.at, u.reach) &&
+  return kineticistFlanks(e, a, t) || e.order.some(u => u !== a && u.hp > 0 && u.level('stasis') === 0 && u.hostile === a.hostile && u.level('noFlanking') === 0 && u.at.inReach(t.at, u.reach) &&
     (gang(u) || (Math.sign(u.at.x - t.at.x) === Math.sign(t.at.x - a.at.x) &&
     Math.sign(u.at.y - t.at.y) === Math.sign(t.at.y - a.at.y))));
 }
@@ -156,6 +166,8 @@ export interface StrikeOptions {
   damageRoll?: { amount: number | null };
   /** The weapon deals force damage. */
   force?: boolean;
+  /** The hit was delayed, so the attacker's own turn is over. */
+  late?: boolean;
   /** Ignores concealment, and the cover that creatures in the way give. */
   keen?: boolean;
   pastCover?: boolean;
@@ -195,7 +207,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   const result: StrikeResult = { degree: Degree.CriticalFailure, dealt: 0, offGuard: false, sneak: false, total: 0, dice: 0 };
   const done = (degree: Degree) => { result.degree = degree; return result; };
   // A hero struck down partway through an activity stops attacking.
-  if (a.hp <= 0) return done(Degree.Failure);
+  if (a.hp <= 0 || t.level('stasis') > 0) return done(Degree.Failure);
   const imbued = name === 'Spellstrike';
   const weapon = name === 'Strike' || imbued;
   const profile = options.profile ?? (weapon && own ? gripped(e, a) : null);
@@ -269,7 +281,8 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   }
   const crit = degree === Degree.CriticalSuccess;
   const multiplier = crit ? 2 : 1;
-  if (weapon) resolveWeaponDamage(e, a, t, profile, { ranged, strategic: clever, weakened, crit, multiplier, offGuard, own, arms, forceful: pastSwings, blow }, options, result);
+  const later = weapon && a.hostile && delayed(e, a, t, { profile, ranged, crit, offGuard, weakened });
+  if (weapon && !later) resolveWeaponDamage(e, a, t, profile, { ranged, strategic: clever, weakened, crit, multiplier, offGuard, own, arms, forceful: pastSwings, blow }, options, result);
   if (arms && t.hp > 0) runeEffects(e, a, t, arms, crit);
   if (weapon && melee) unnerve(e, a, t);
   if ((!weapon || imbued) && t.hp > 0) {
@@ -291,7 +304,20 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   if (weapon) { fighterOnAttack(e, a, t, melee, degree); rogueOnAttack(e, a, t, melee, degree, profile, result); druidOnStruck(e, a, t, melee, degree); kineticistOnStruck(e, a, t, melee, profile, result.dealt); }
   if (melee && crit) boilingBlood(e, a, t);
   onAttacked(e, a, t, blow, degree, result.dealt);
-  return done(degree);
+  // A delayed hit does nothing more for now.
+  return done(later ? Degree.Failure : degree);
+}
+
+/** Deal the damage of a hit that was put off, with everything that comes with it. */
+export function landBlow(e: Encounter, a: Combatant, t: Combatant, { profile, ranged, crit, offGuard, weakened }: HeldBlow): void {
+  if (t.hp <= 0) {
+    // Damage brings a hero who is already down closer to death.
+    t.dying = Math.min(t.deathAt, (t.dying || t.wounded) + (crit ? 2 : 1));
+    e.history.push(`${t.name} · Dying ${t.dying}`);
+    return;
+  }
+  const blow: Blow = { weapon: true, ranged, profile, own: false, offGuard, crit };
+  resolveWeaponDamage(e, a, t, profile, { ranged, strategic: false, weakened, crit, multiplier: crit ? 2 : 1, offGuard, own: false, arms: null, forceful: 0, blow }, { late: true }, { degree: Degree.Success, dealt: 0, offGuard, sneak: false, total: 0, dice: 0 });
 }
 
 /** Marks an effect that the next attack uses up. */
@@ -355,7 +381,7 @@ function resolveWeaponDamage(e: Encounter, a: Combatant, t: Combatant, profile: 
   if (crit && a.ability('Draconic Momentum')) a.nextBreath = e.round;
   const effect = profile?.effect;
   if (t.hp <= 0 || !effect) return;
-  if (effect.includes('Knockdown') && !t.prone && e.actions > 0) {
+  if (effect.includes('Knockdown') && !t.prone && e.actions > 0 && !options.late) {
     e.actions--;
     e.history.push(`${a.name} · Knockdown → ${t.name}`);
     tripped(e, a, t, e.check(e.roll(20), (a.monster?.athletics ?? 0) - Math.max(a.shaken, a.level('enfeebled')), 10 + t.save('reflex') + braced(e, t)));
@@ -455,7 +481,7 @@ export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sne
     const die = misfortune(e, foe, e.roll(20));
     const degree = settledAttack(e, foe, actor, blow, e.check(die, mod, actor.ac + clericAcBonus(e, actor) + wary + Math.max(0, guarded(e, foe, actor, blow) - statusAc(e, actor))));
     const critical = blow.crit = degree === Degree.CriticalSuccess;
-    if (degree < Degree.Success) { onAttacked(e, foe, actor, blow, degree, 0); continue; }
+    if (degree < Degree.Success || delayed(e, foe, actor, { profile: weapon, ranged: false, crit: critical, offGuard: false, weakened: 0 })) { onAttacked(e, foe, actor, blow, degree, 0); continue; }
     e.kineticist.blow = { by: foe.id, profile: weapon };
     damage(e, actor, (e.roll(weapon.sides, weapon.dice) + weapon.bonus + foe.battleCry) * (critical ? 2 : 1), true, critical);
     e.kineticist.blow = null;

@@ -71,14 +71,14 @@ export class AfflictionState {
   readonly focusGazeUsedThisTurn = new Set<number>();
 }
 
-/** Whether a medusa's gaze has permanently petrified a combatant. */
+/** Whether a combatant takes no part in the battle: petrified for good by a medusa's gaze, or out of time for a while. */
 export function petrified(e: Encounter, unit: Combatant): boolean {
-  return e.afflictions.petrifiedIds.has(unit.id);
+  return e.afflictions.petrifiedIds.has(unit.id) || unit.level('stasis') > 0;
 }
 
 /** A short summary of afflictions and gaze effects, or an empty string when there are none. */
 export function afflictionStatus(e: Encounter, unit: Combatant): string {
-  if (petrified(e, unit)) return 'Petrified';
+  if (petrified(e, unit)) return unit.level('stasis') > 0 ? '' : 'Petrified';
   const parts: string[] = [];
   if (!unit.hostile && e.order.some(u => u.hp > 0 && hiddenFrom(u, unit))) parts.push('Hidden');
   if (isGazeSlowed(e, unit)) parts.push('Slowed 1');
@@ -91,7 +91,7 @@ export function afflictionStatus(e: Encounter, unit: Combatant): string {
 
 /** The highest enfeebled value imposed by active poisons. */
 export function afflictionEnfeebled(e: Encounter, unit: Combatant): number {
-  if (petrified(e, unit)) return 0;
+  if (petrified(e, unit) || unit.relieved('enfeebled')) return 0;
   let highest = 0;
   for (const poison of e.afflictions.activePoisons.get(unit.id) ?? [])
     highest = Math.max(highest, poison.spec.stages[poison.stage - 1].enfeebled);

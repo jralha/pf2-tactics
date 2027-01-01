@@ -23,6 +23,9 @@ export type Condition =
   // Animist
   | 'misfortune' | 'weaponStatus' | 'spellPenalty' | 'frenzied' | 'warped'
 
+  // Domain spells
+  | 'ruin' | 'luminance' | 'dust' | 'iceBolt' | 'delayed' | 'stasis' | 'tireless'
+
   | 'armor' | 'rusted' | 'reflexStatus' | 'metalSkin' | 'spikeSkin' | 'rodded' | 'muddy' | 'kindled' | 'produce';
 
 /** One timed effect on a combatant. It ends after `turns` more starts or ends of its owner's turn. */
@@ -38,8 +41,8 @@ export interface Effect {
   dc: number;
   /** Runs when its bearer's turn starts and ends. It finds units by id and keeps its state in `memo`, because a battle can be copied under it. */
   pulse?: (e: Encounter, unit: Combatant, effect: Effect, when: 'start' | 'end') => void;
-  /** What `pulse` remembers: rounds left, a square, or Hit Points by unit id. */
-  memo?: { left?: number; at?: Square; hp?: Map<number, number> };
+  /** What `pulse` remembers: rounds left, a square, Hit Points by unit id, or that it deals double damage. */
+  memo?: { left?: number; at?: Square; hp?: Map<number, number>; twice?: boolean };
   /** Ends together with this kind of persistent damage. */
   during?: DamageKind;
   /** Ends when its bearer takes damage. */
@@ -52,14 +55,17 @@ export interface Effect {
  */
 export type Span = 'turn' | 'start' | 'end' | 'theirs' | 'minute' | 'battle' | number;
 
+/** Conditions that Tireless Worker can suppress. The value of its effect says which, counting from 1. */
+export const TIRING: readonly Condition[] = ['clumsy', 'enfeebled', 'fatigued'];
+
 const LABELS: Partial<Record<Condition, string>> = {
   clumsy: 'Clumsy', enfeebled: 'Enfeebled', stupefied: 'Stupefied', drained: 'Drained', sickened: 'Sickened', slowed: 'Slowed', stunned: 'Stunned',
   paralyzed: 'Paralyzed', fleeing: 'Fleeing', commanded: 'Commanded', offGuard: 'Off-guard', immobilized: 'Immobilized', grabbed: 'Grabbed', blinded: 'Blinded', dazzled: 'Dazzled',
   willPenalty: 'Distracted', restrained: 'Restrained', confused: 'Confused', disarmed: 'Weak grip',
   concealed: 'Concealed', invisible: 'Invisible', noReactions: 'No reactions', quickened: 'Quickened', flying: 'Flying', speedPenalty: 'Slowed down', regeneration: 'Regenerating',
-  fatigued: 'Fatigued', asleep: 'Asleep', calm: 'Calmed',
+  fatigued: 'Fatigued', asleep: 'Asleep', calm: 'Calmed', stasis: 'Out of time', luminance: 'Luminance',
 };
-const VALUED = new Set<Condition>(['clumsy', 'enfeebled', 'stupefied', 'drained', 'sickened', 'slowed', 'stunned']);
+const VALUED = new Set<Condition>(['clumsy', 'enfeebled', 'stupefied', 'drained', 'sickened', 'slowed', 'stunned', 'luminance']);
 
 /** The name of a condition as players read it, or an empty string for plain bonuses. */
 export const conditionLabel = (kind: Condition, value: number): string => {
@@ -82,7 +88,8 @@ function clock(e: Encounter, target: Combatant, source: Combatant, span: Span): 
 
 /** Put a timed effect on a combatant and log it. */
 export function afflict(e: Encounter, target: Combatant, kind: Condition, value: number, span: Span, { source = e.active, name = '', dc = 0, ...more }: { source?: Combatant; name?: string; dc?: number } & Pick<Effect, 'pulse' | 'memo' | 'during' | 'fragile'> = {}): void {
-  if (value <= 0 || target.hp <= 0) return;
+  // Nothing affects a creature that is out of time.
+  if (value <= 0 || target.hp <= 0 || target.level('stasis') > 0) return;
   target.effects = target.effects.filter(x => !(x.kind === kind && x.source === source.id && x.name === name && x.value <= value));
   target.effects.push({ kind, value, name, source: source.id, dc, ...more, ...clock(e, target, source, span) });
   const label = conditionLabel(kind, value);
@@ -106,7 +113,9 @@ export function cure(unit: Combatant, kind: Condition, source?: Combatant, name?
 export function tickEffects(e: Encounter, owner: Combatant, at: 'start' | 'end'): void {
   for (const unit of e.order) {
     if (unit.effects.length === 0) continue;
-    unit.effects = unit.effects.filter(x => x.owner !== owner.id || x.at !== at || --x.turns > 0);
+    // Out of time, only the stasis itself runs down. A suppressed condition waits as well.
+    const still = unit.level('stasis') > 0, waits = (x: Effect) => (still ? x.kind !== 'stasis' : unit.relieved(x.kind));
+    unit.effects = unit.effects.filter(x => x.owner !== owner.id || x.at !== at || waits(x) || --x.turns > 0);
     if (at === 'end' && unit === owner) unit.effects = unit.effects.filter(x => !x.during || suffers(unit, x.during));
   }
   if (at === 'start' && e.zones.some(z => z.owner === owner.id)) {
@@ -205,7 +214,7 @@ export function refreshGround(e: Encounter): void {
 }
 
 /** The zone squares a creature walked through, in a straight line. Creatures walk around a zone when they can. */
-function crossed(e: Encounter, unit: Combatant, z: Zone, from: Square): Square[] {
+export function crossed(e: Encounter, unit: Combatant, z: Pick<Zone, 'squares' | 'crossing'>, from: Square): Square[] {
   const { at } = unit, steps = Math.max(Math.abs(at.x - from.x), Math.abs(at.y - from.y));
   const way = Array.from({ length: steps }, (_, i) => sq(Math.round(from.x + (at.x - from.x) * (i + 1) / steps), Math.round(from.y + (at.y - from.y) * (i + 1) / steps)));
   const through = way.filter(c => z.squares.includes(c));

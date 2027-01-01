@@ -1,4 +1,4 @@
-import type { Condition, Effect, Persistent } from './effects';
+import { type Condition, type Effect, type Persistent, TIRING } from './effects';
 import type { FeatLoadout } from './feats';
 import type { Square } from './grid';
 import { aimOf, driveOf, type Weapon } from './gear';
@@ -232,9 +232,12 @@ export class Combatant {
   /** The highest value of a timed condition or bonus, or 0. */
   level(kind: Condition): number {
     let best = 0;
+    if (this.relieved(kind)) return best;
     for (const x of this.effects) if (x.kind === kind && x.value > best) best = x.value;
     return best;
   }
+  /** Whether Tireless Worker suppresses a condition for now. */
+  relieved(kind: Condition): boolean { return TIRING.includes(kind) && this.effects.some(x => x.kind === 'tireless' && TIRING[x.value - 1] === kind); }
   /** Whether one combatant caused a condition on this one. */
   from(kind: Condition, source: Combatant): boolean { return this.effects.some(x => x.kind === kind && x.source === source.id); }
 

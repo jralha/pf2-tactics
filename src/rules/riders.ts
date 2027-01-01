@@ -12,20 +12,25 @@ import { pushAway } from './spells';
 // Building blocks shared by the spell lists.
 
 export const { CriticalSuccess, Success, Failure, CriticalFailure } = Degree;
+// The spell lists call these while they load, which can be before this file has run, so they are functions rather than constants.
 /** Give the victim a condition by save result: [critical failure, failure, success] as value and span. */
-export const byDegree = (kind: Condition, table: [number, Span][], name: string) => (c: Cast, victim: Combatant, save: Degree) => {
-  const entry = table[save];
-  if (entry) afflict(c.e, victim, kind, entry[0], entry[1], { source: c.caster, name });
-};
-export const shove = (failure: number, critical: number) => ({ e, caster }: Cast, victim: Combatant, save: Degree) => {
-  if (save <= Failure) pushAway(e, caster.at, victim, save === CriticalFailure ? critical : failure);
-};
+export function byDegree(kind: Condition, table: [number, Span][], name: string) {
+  return (c: Cast, victim: Combatant, save: Degree) => {
+    const entry = table[save];
+    if (entry) afflict(c.e, victim, kind, entry[0], entry[1], { source: c.caster, name });
+  };
+}
+export function shove(failure: number, critical: number) {
+  return ({ e, caster }: Cast, victim: Combatant, save: Degree) => {
+    if (save <= Failure) pushAway(e, caster.at, victim, save === CriticalFailure ? critical : failure);
+  };
+}
 export const burn = (e: Encounter, victim: Combatant, kind: DamageKind, dice: number, sides: number, flat = 0) => ignite(e, victim, { kind, dice, sides, flat });
 /** Put a bonus on every target of a harmless spell. */
-export const grant = (kind: Condition, value: number | ((c: Cast) => number), span: Span, name: string) => (c: Cast) => {
-  for (const t of c.targets) afflict(c.e, t, kind, typeof value === 'number' ? value : value(c), span, { source: c.caster, name });
-};
-export const lacks = (kind: Condition) => (_e: Encounter, _a: Combatant, t: Combatant) => t.level(kind) === 0;
+export function grant(kind: Condition, value: number | ((c: Cast) => number), span: Span, name: string) {
+  return (c: Cast) => { for (const t of c.targets) afflict(c.e, t, kind, typeof value === 'number' ? value : value(c), span, { source: c.caster, name }); };
+}
+export function lacks(kind: Condition) { return (_e: Encounter, _a: Combatant, t: Combatant) => t.level(kind) === 0; }
 export const allies = (e: Encounter) => e.order.filter(u => !u.hostile && u.hp > 0);
 /** Every open square within a burst that the spell can reach. */
 export const burst = (e: Encounter, at: Square, feet: number): Square[] => e.board.cells().filter(c => c.feet(at) <= feet && e.board.lineOfEffect(at, c));
@@ -76,6 +81,7 @@ export function strikeArea(c: Cast, kind: DamageKind, dice: number, sides: numbe
 
 /** Move a creature towards a square, stopping at obstacles. */
 export function drag(e: Encounter, t: Combatant, to: Square, steps: number): void {
+  if (t.level('stasis') > 0) return;
   const from = t.at, taken = new Set(e.order.filter(u => u !== t && (!u.hostile || u.hp > 0)).map(u => u.at));
   const best = [...e.board.moves(t.at, steps * 5, false, taken, new Set(), true).keys()].sort((p, q) => p.feet(to) - q.feet(to) || p.feet(from) - q.feet(from))[0];
   if (!best || best === from || best.feet(to) >= from.feet(to)) return;

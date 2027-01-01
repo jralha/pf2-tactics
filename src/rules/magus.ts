@@ -9,7 +9,7 @@ import { sq, type Square, type Travel } from './grid';
 import { classPenalty } from './hooks';
 import { canRecall, recall } from './knowledge';
 import type { Option } from './types';
-import { perceptionDc, skillMod } from './maneuvers';
+import { perceptionDc, practiced, skillMod } from './maneuvers';
 import { reacts } from './reactions';
 
 const MAX_FOCUS_POOL = 3;
@@ -897,7 +897,7 @@ function resolveForceFang(e: Encounter, a: Combatant, t: Combatant): void {
 }
 
 function resolveDistractingSpellstrike(e: Encounter, a: Combatant, t: Combatant): void {
-  const feint = e.check(e.roll(20), skillMod(e, a, 'Deception') + magusCascadeDamage(e, a, 'main', false), perceptionDc(t));
+  const feint = practiced(e, a, 'Deception', e.roll(20), skillMod(e, a, 'Deception') + magusCascadeDamage(e, a, 'main', false), perceptionDc(t));
   if (feint === Degree.CriticalSuccess) t.exposed = true;
   resolveVariantSpellstrike(e, a, t, a.sides, feint >= Degree.Success, false);
 }

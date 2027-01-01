@@ -6,7 +6,7 @@ import type { Combatant } from './combatant';
 import { afflict, frighten, ignite } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
-import { approach, athletics, demoralize, perceptionDc, skillMod, travel, tripped } from './maneuvers';
+import { approach, athletics, demoralize, perceptionDc, practiced, skillMod, travel, tripped } from './maneuvers';
 import type { EnemyAttack, Option } from './types';
 import { creatureKnowledgeDc, identified } from './knowledge';
 import { reacts } from './reactions';
@@ -122,7 +122,7 @@ export function rogueAct(e: Encounter, name: string, at: Square): boolean {
     case 'Underhanded Assault': {
       const goal = approach(e, a, t, sneakFeet(e, a));
       if (!goal) break;
-      const degree = e.check(e.roll(20), skillMod(e, a, 'Stealth') - 2, perceptionDc(t));
+      const degree = practiced(e, a, 'Stealth', e.roll(20), skillMod(e, a, 'Stealth') - 2, perceptionDc(t));
       // Sneaking is still movement, so it can provoke.
       if (travel(e, a, goal) && degree >= Degree.Success && t.hp > 0) strike(e, t, 'Strike', { offGuard: true });
       break;

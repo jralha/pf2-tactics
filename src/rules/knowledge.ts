@@ -5,7 +5,7 @@ import { afflict } from './effects';
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { isLucky, onRecalled, skillBonus } from './hooks';
-import { proficiency } from './maneuvers';
+import { practiced, proficiency } from './maneuvers';
 import { type Skill, SKILL_ATTRIBUTE } from './skills';
 import { investigatorOnRecall, investigatorRecallBonus } from './investigator';
 import { factCheck } from './schools';
@@ -86,7 +86,7 @@ export function recall(e: Encounter, a: Combatant, t: Combatant, bonus = 0, whil
   const key = keyOf(a, t), tries = e.studies.get(key) ?? 0;
   const dc = creatureKnowledgeDc(t.monster!.level) + HARDER[Math.min(3, tries)];
   // Automatic Knowledge uses 10 plus proficiency instead of a roll.
-  let degree = fixed ? e.check(10, proficiency(e, a, knowledgeSkill(t, a)), dc) : e.check(recallDie(e, a), knowledgeMod(e, a, t, bonus), dc);
+  let degree = fixed ? e.check(10, proficiency(e, a, knowledgeSkill(t, a)), dc) : practiced(e, a, knowledgeSkill(t, a), recallDie(e, a), knowledgeMod(e, a, t, bonus), dc);
   if (degree === Degree.CriticalFailure && a.has('Eliminate Red Herrings')) {
     degree = Degree.Failure;
     e.history.push('Investigator · Eliminate Red Herrings · CriticalFailure → Failure');

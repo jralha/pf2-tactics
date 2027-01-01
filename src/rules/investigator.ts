@@ -1,5 +1,5 @@
 import { attackPenalty, Degree, signed, stack } from './checks';
-import { demoralize, skillMod } from './maneuvers';
+import { demoralize, practiced, skillMod } from './maneuvers';
 import { adjust, attack, damage, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
 import { resolveDefense } from './defenses';
@@ -567,7 +567,7 @@ function athleticManeuver(e: Encounter, a: Combatant, target: Combatant, isTrip:
   const mod = skillMod(e, a, 'Athletics', true) + (strategic ? a.int - a.str : 0) + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
   e.attacks++;
   const dc = 10 + (isTrip ? target.reflex : target.fort) - target.shaken;
-  const degree = e.check(strategic ? e.forecast : e.roll(20), mod, dc, target, isTrip ? 'reflex' : 'fort');
+  const degree = practiced(e, a, 'Athletics', strategic ? e.forecast : e.roll(20), mod, dc, target, isTrip ? 'reflex' : 'fort');
   if (strategic) e.devised = null;
 
   if (degree === Degree.CriticalFailure) {

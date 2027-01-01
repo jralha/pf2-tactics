@@ -4,7 +4,7 @@ import { afflict } from './effects';
 import { Degree } from './checks';
 import type { Encounter } from './encounter';
 import { skillBonus } from './hooks';
-import { perceptionDc, skillMod } from './maneuvers';
+import { perceptionDc, practicedAll, skillMod } from './maneuvers';
 import type { Option } from './types';
 
 // Hide and Sneak, from Player Core pg. 244. Foes do not Seek; they find a hero by reaching a spot that leaves the hero no cover.
@@ -56,8 +56,9 @@ export function stealth(e: Encounter, a: Combatant, sneaking: boolean): void {
   const foes = watchers(e).map(foe => ({ foe, bonus: shelter(e, foe, a) })).filter(x => hiddenFrom(x.foe, a) === sneaking && x.bonus !== null);
   if (foes.length === 0) return;
   const die = e.roll(20), mod = skillMod(e, a, 'Stealth');
-  for (const { foe, bonus } of foes) {
-    const unseen = e.check(die, mod + Math.max(bonus!, skillBonus(e, a, foe, 'Stealth')), perceptionDc(foe)) >= Degree.Success;
+  const degrees = practicedAll(e, a, 'Stealth', die, foes.map(({ foe, bonus }) => ({ mod: mod + Math.max(bonus!, skillBonus(e, a, foe, 'Stealth')), dc: perceptionDc(foe) })));
+  for (const [i, { foe }] of foes.entries()) {
+    const unseen = degrees[i] >= Degree.Success;
     if (!unseen) { if (sneaking) { forget(foe, a); e.history.push(`${foe.name} · Spots ${a.name}`); } continue; }
     if (sneaking) continue;
     afflict(e, foe, 'offGuardTo', 1, 'battle', { source: a, name: LOST });

@@ -113,6 +113,14 @@ export class Director {
         this.effects.text(this.find(battle, match[1])!.chest, 'Aid', 'label');
         saving = true;
         await this.wait(0.2);
+      } else if ((match = line.match(/^(.+) · (Practice Makes Perfect|Flame Barrier|Delay Consequence)$/)) && this.find(battle, match[1])) {
+        // A reaction spell in the middle of someone else's action.
+        const caster = this.find(battle, match[1])!;
+        caster.play('cast');
+        this.effects.text(caster.chest, match[2], 'label');
+        this.effects.gather(caster.chest, 'holy');
+        this.audio.play(ELEMENT_SOUND.holy, 0.6);
+        await this.wait(0.42);
       } else if ((match = line.match(/^(.+?) · (.+?) → (.+)$/)) && this.find(battle, match[1]) && this.find(battle, match[3])) {
         [actor, action, target] = [this.find(battle, match[1]), match[2], this.find(battle, match[3])];
         launched = false;

@@ -1145,13 +1145,13 @@
   },
   {
     "className": "Cleric",
-    "name": "Domain Initiate",
+    "name": "Domain Initiate (Healing)",
     "level": 1,
     "actionCost": "Passive",
     "traits": [
       "Cleric"
     ],
-    "description": "Select one of your deity's domains to gain its initial domain focus spell and increase your focus pool by 1 Focus Point (max 3).",
+    "description": "Healer’s Blessing: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point, up to 3.",
     "prerequisiteText": "",
     "requiredFeats": [],
     "requiredFeatures": [],
@@ -1159,8 +1159,127 @@
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
     "effect": {
       "kind": "FocusSpell",
-      "combatRule": "Grants an initial domain focus spell and +1 Focus Point.",
-      "grantsAction": "Initial Domain Spell",
+      "combatRule": "Healer’s Blessing: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Cold)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Winter Bolt: a spell attack for 1d8 piercing per rank. The icicle shatters a turn later for 1d12 cold per rank to the target and everyone beside it. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Winter Bolt: a spell attack for 1d8 piercing per rank. The icicle shatters a turn later for 1d12 cold per rank to the target and everyone beside it. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Destruction)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Cry of Destruction: 1d8 sonic per rank in a 15-foot cone, or d12s if you have already hurt a foe this turn. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Cry of Destruction: 1d8 sonic per rank in a 15-foot cone, or d12s if you have already hurt a foe this turn. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Fire)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Fire Ray: a spell attack for 2d6 fire per rank. The target’s space burns for 1d6 per rank until its next turn ends. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Fire Ray: a spell attack for 2d6 fire per rank. The target’s space burns for 1d6 per rank until its next turn ends. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Sun)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Dazzling Flash: blind and dazzle everyone in a 15-foot cone, or 30 feet from rank 3, allies included. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Dazzling Flash: blind and dazzle everyone in a 15-foot cone, or 30 feet from rank 3, allies included. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Time)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Delay Consequence: as a reaction, put off a hit on yourself or an ally within 30 feet until your next turn. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Delay Consequence: as a reaction, put off a hit on yourself or an ally within 30 feet until your next turn. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Domain Initiate (Toil)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Practice Makes Perfect: as a reaction, add 2 to a failed skill check of yourself or an ally within 30 feet, or 3 for a master. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Practice Makes Perfect: as a reaction, add 2 to a failed skill check of yourself or an ally within 30 feet, or 3 for a master. One more Focus Point, up to 3.",
       "extraFocusPoints": 1
     }
   },
@@ -1604,24 +1723,156 @@
   },
   {
     "className": "Cleric",
-    "name": "Advanced Domain",
+    "name": "Advanced Domain (Healing)",
     "level": 8,
     "actionCost": "Passive",
     "traits": [
       "Cleric"
     ],
-    "description": "Gain the advanced domain focus spell for a domain in which you already have an initial domain spell.",
+    "description": "Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point, up to 3.",
     "prerequisiteText": "Domain Initiate",
     "requiredFeats": [
-      "Domain Initiate"
+      "Domain Initiate (Healing)"
     ],
     "requiredFeatures": [],
     "sourceBook": "Player Core pg. 117",
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
     "effect": {
       "kind": "FocusSpell",
-      "combatRule": "Unlocks an advanced domain focus spell.",
-      "grantsAction": "Advanced Domain Spell"
+      "combatRule": "Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Cold)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Diamond Dust: for a minute, anyone else who enters or ends a turn within 15 feet of you takes 2d6 cold, allies included. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Cold)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Diamond Dust: for a minute, anyone else who enters or ends a turn within 15 feet of you takes 2d6 cold, allies included. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Destruction)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Destructive Aura: for a minute, resistances of everyone within 15 feet are 2 lower, yours and your allies’ included. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Destruction)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Destructive Aura: for a minute, resistances of everyone within 15 feet are 2 lower, yours and your allies’ included. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Fire)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Fire)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Sun)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Vital Luminance: shine for a minute while you store light, then release it to heal someone within 30 feet. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Sun)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Vital Luminance: shine for a minute while you store light, then release it to heal someone within 30 feet. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Time)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Stasis: take a foe within 30 feet out of time for a round or longer. It can’t act, and nothing can touch it. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Time)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Stasis: take a foe within 30 feet out of time for a round or longer. It can’t act, and nothing can touch it. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Toil)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Tireless Worker: suppress the clumsy, enfeebled or fatigued condition on an ally within 30 feet while you Sustain it. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Toil)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Tireless Worker: suppress the clumsy, enfeebled or fatigued condition on an ally within 30 feet while you Sustain it. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
     }
   },
   {
@@ -1787,7 +2038,7 @@
     "description": "Whenever you spend a Focus Point to cast a domain spell, gain a +1 status bonus to AC until the start of your next turn.",
     "prerequisiteText": "Domain Initiate",
     "requiredFeats": [
-      "Domain Initiate"
+      "Domain Initiate (Healing)|Domain Initiate (Cold)|Domain Initiate (Destruction)|Domain Initiate (Fire)|Domain Initiate (Sun)|Domain Initiate (Time)|Domain Initiate (Toil)"
     ],
     "requiredFeatures": [],
     "sourceBook": "Player Core pg. 118",
@@ -9070,13 +9321,13 @@
   },
   {
     "className": "Champion",
-    "name": "Deity's Domain",
+    "name": "Deity's Domain (Healing)",
     "level": 1,
     "actionCost": "Passive",
     "traits": [
       "Champion"
     ],
-    "description": "Learn Healer’s Blessing, from the healing domain: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point. Other domains are not in the game.",
+    "description": "Healer’s Blessing: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point, up to 3.",
     "prerequisiteText": "",
     "requiredFeats": [],
     "requiredFeatures": [],
@@ -9084,8 +9335,121 @@
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
     "effect": {
       "kind": "FocusSpell",
-      "combatRule": "Learn Healer’s Blessing, from the healing domain: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point. Other domains are not in the game.",
-      "grantsAction": "Deity's Domain"
+      "combatRule": "Healer’s Blessing: for a minute, an ally regains 2 more HP per rank from healing spells. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Cold)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Winter Bolt: a spell attack for 1d8 piercing per rank. The icicle shatters a turn later for 1d12 cold per rank to the target and everyone beside it. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Winter Bolt: a spell attack for 1d8 piercing per rank. The icicle shatters a turn later for 1d12 cold per rank to the target and everyone beside it. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Destruction)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Cry of Destruction: 1d8 sonic per rank in a 15-foot cone, or d12s if you have already hurt a foe this turn. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Cry of Destruction: 1d8 sonic per rank in a 15-foot cone, or d12s if you have already hurt a foe this turn. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Fire)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Fire Ray: a spell attack for 2d6 fire per rank. The target’s space burns for 1d6 per rank until its next turn ends. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Fire Ray: a spell attack for 2d6 fire per rank. The target’s space burns for 1d6 per rank until its next turn ends. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Sun)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Dazzling Flash: blind and dazzle everyone in a 15-foot cone, or 30 feet from rank 3, allies included. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Dazzling Flash: blind and dazzle everyone in a 15-foot cone, or 30 feet from rank 3, allies included. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Time)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Delay Consequence: as a reaction, put off a hit on yourself or an ally within 30 feet until your next turn. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Delay Consequence: as a reaction, put off a hit on yourself or an ally within 30 feet until your next turn. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Deity's Domain (Toil)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Practice Makes Perfect: as a reaction, add 2 to a failed skill check of yourself or an ally within 30 feet, or 3 for a master. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Practice Makes Perfect: as a reaction, add 2 to a failed skill check of yourself or an ally within 30 feet, or 3 for a master. One more Focus Point, up to 3."
     }
   },
   {
@@ -9619,24 +9983,149 @@
   },
   {
     "className": "Champion",
-    "name": "Advanced Deity's Domain",
+    "name": "Advanced Deity's Domain (Healing)",
     "level": 8,
     "actionCost": "Passive",
     "traits": [
       "Champion"
     ],
-    "description": "Learn Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point.",
+    "description": "Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point, up to 3.",
     "prerequisiteText": "Deity's Domain",
     "requiredFeats": [
-      "Deity's Domain"
+      "Deity's Domain (Healing)"
     ],
     "requiredFeatures": [],
     "sourceBook": "Player Core 2 pg. 96",
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
     "effect": {
       "kind": "FocusSpell",
-      "combatRule": "Learn Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point.",
-      "grantsAction": "Advanced Deity's Domain"
+      "combatRule": "Rebuke Death: heal one creature within 20 feet for each action, without making a dying ally more wounded. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Cold)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Diamond Dust: for a minute, anyone else who enters or ends a turn within 15 feet of you takes 2d6 cold, allies included. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Cold)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Diamond Dust: for a minute, anyone else who enters or ends a turn within 15 feet of you takes 2d6 cold, allies included. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Destruction)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Destructive Aura: for a minute, resistances of everyone within 15 feet are 2 lower, yours and your allies’ included. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Destruction)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Destructive Aura: for a minute, resistances of everyone within 15 feet are 2 lower, yours and your allies’ included. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Fire)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Fire)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Sun)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Vital Luminance: shine for a minute while you store light, then release it to heal someone within 30 feet. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Sun)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Vital Luminance: shine for a minute while you store light, then release it to heal someone within 30 feet. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Time)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Stasis: take a foe within 30 feet out of time for a round or longer. It can’t act, and nothing can touch it. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Time)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Stasis: take a foe within 30 feet out of time for a round or longer. It can’t act, and nothing can touch it. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Toil)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Tireless Worker: suppress the clumsy, enfeebled or fatigued condition on an ally within 30 feet while you Sustain it. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Toil)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Tireless Worker: suppress the clumsy, enfeebled or fatigued condition on an ally within 30 feet while you Sustain it. One more Focus Point, up to 3."
     }
   },
   {

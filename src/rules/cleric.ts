@@ -9,7 +9,6 @@ import { getPrepared, type PreparedEntry } from './spells';
 import type { EnemyAttack, Option } from './types';
 import { reacts } from './reactions';
 
-const BASE_FOCUS_POOL = 1;
 const MAX_FOCUS_POOL = 3;
 const HEAL_TWO_ACTION_FLAT_PER_RANK = 8;
 const HEALERS_BLESSING_PER_RANK = 2;
@@ -81,7 +80,7 @@ export class ClericState {
 /** Remaining Focus Points for domain spells. */
 export function clericFocusPoints(e: Encounter): number { ensureInit(e); return e.cleric.focus; }
 
-/** Focus pool: 1, plus 1 each for Domain Initiate and Advanced Domain, to a maximum of 3. */
+/** Focus pool: 1 for each domain spell, to a maximum of 3. */
 export function clericMaxFocusPoints(e: Encounter): number { ensureInit(e); return e.cleric.maxFocus; }
 
 /** Temporary Hit Points from Replenishment of War. */
@@ -178,8 +177,7 @@ function ensureInit(e: Encounter): void {
   const c = clericUnit(e);
   if (!c) return;
 
-  const bonusFocus = (c.build?.extraFocusPoints ?? 0) + (c.has('Advanced Domain') ? 1 : 0);
-  s.maxFocus = Math.min(MAX_FOCUS_POOL, BASE_FOCUS_POOL + bonusFocus);
+  s.maxFocus = Math.min(MAX_FOCUS_POOL, c.build?.extraFocusPoints ?? 0);
   s.focus = s.maxFocus;
 
   if (c.has('Emblazon Armament')) {
@@ -264,8 +262,7 @@ export function* clericOptions(e: Encounter): Generator<Option> {
     }
   }
 
-  // The later domain feats also unlock the initial domain spell, which a cloistered cleric already has.
-  if ((a.has('Domain Initiate') || a.has('Advanced Domain') || a.has('Shield of Faith')) && s.focus > 0) {
+  if (a.has('Domain Initiate (Healing)') && s.focus > 0) {
     const targets = allies.filter(u => !clericIsUndead(e, u) && inRange(u, HEALERS_BLESSING_RANGE_FEET + e.reachBonus)).map(u => u.at);
     if (targets.length > 0) yield { name: "Healer's Blessing", cost: 1, targets };
   }
@@ -302,7 +299,7 @@ export function* clericOptions(e: Encounter): Generator<Option> {
   if (a.has('Restorative Strike') && a.font > 0 && e.actions >= 2 && melee.length > 0)
     yield { name: 'Restorative Strike', cost: 2, targets: melee };
 
-  if (a.has('Advanced Domain') && s.focus > 0) {
+  if (a.has('Advanced Domain (Healing)') && s.focus > 0) {
     const targets = injuredAllies.filter(u => !clericIsUndead(e, u) && inRange(u, REBUKE_DEATH_RANGE_FEET)).map(u => u.at);
     if (targets.length > 0)
       for (let cost = 1; cost <= Math.min(3, e.actions); cost++) yield { name: `Rebuke Death (${cost})`, cost, targets };
@@ -665,7 +662,7 @@ function healersBlessing(e: Encounter, a: Combatant, at: Square): void {
   s.focus--;
   s.healersBlessingRank.set(t.id, Math.max(s.healersBlessingRank.get(t.id) ?? 0, e.rank));
   e.history.push(`${a.name} · Healer's Blessing → ${t.name} (+${clericHealersBlessingBonus(e, t)} HP on heal)`);
-  applyShieldOfFaith(e, a);
+  clericShieldOfFaith(e, a);
   if (t === a) tryZealousRush(e, a, 1);
 }
 
@@ -821,7 +818,7 @@ function rebukeDeath(e: Encounter, a: Combatant, at: Square, actionsSpent: numbe
   const targets = [primary, ...extras];
   for (const ally of targets) applyVitalityHeal(e, ally, rolled + clericHealersBlessingBonus(e, ally), false);
 
-  applyShieldOfFaith(e, a);
+  clericShieldOfFaith(e, a);
   if (targets.length === 1 && primary === a) tryZealousRush(e, a, actionsSpent);
 }
 
@@ -845,7 +842,8 @@ function tryGrantDivineWeapon(e: Encounter, a: Combatant): void {
   e.imbueSides = DIVINE_WEAPON_DIE_SIDES;
 }
 
-function applyShieldOfFaith(e: Encounter, a: Combatant): void {
+/** Shield of Faith: spending a Focus Point on a domain spell guards the Cleric for a round. */
+export function clericShieldOfFaith(e: Encounter, a: Combatant): void {
   if (!a.has('Shield of Faith')) return;
   e.cleric.shieldOfFaith = true;
   e.history.push(`${a.name} · Shield of Faith (+1 status AC)`);

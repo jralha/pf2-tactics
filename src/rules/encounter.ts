@@ -9,6 +9,7 @@ import { adjust, attack, canStrike, damage, gripped, provoke, type Recent, spell
 import { type Battlefield, prefersRange } from './battlefields';
 import { Combatant } from './combatant';
 import { cure, rouse, runHazards, tickEffects, type Zone } from './effects';
+import { DomainState, shakeOff, stasisTurnEnd } from './domainSpells';
 import { DruidState, druidAct, druidOptions, druidSetup, druidTurnStart, eatFruit, fruitOptions, ignoresRough } from './druid';
 import { FighterState, fighterAct, fighterOptions, fighterTurnStart, settleNerves } from './fighter';
 import { heldWeapon, otherWeapon, type Swing } from './arms';
@@ -32,7 +33,7 @@ import { RangerState } from './ranger';
 import { Question, type ReactionMode } from './reactions';
 import { Rng } from './rng';
 import { settleSave } from './saves';
-import { castSpell, detonate, findSpell, loseSpell, type PreparedEntry, shards, spellOptions, SUSTAIN, type Sustained, sustainEnd } from './spells';
+import { castSpell, detonate, findSpell, loseSpell, type PreparedEntry, shards, spendsFocus, spellOptions, SUSTAIN, type Sustained, sustainEnd } from './spells';
 import { ActionLost, CLASS_NAMES, DEFAULT_PARTY, type EncounterRoster, type EnemyAttack, type Option, PARTY_SIZE } from './types';
 import { HARMFUL } from './subclasses';
 import { WizardState, wizardAct, wizardAfterAction, wizardHasActiveShape, wizardOnBaseSpellshape, wizardOnTurnEnd, wizardOnTurnStart, wizardOptions } from './wizard';
@@ -119,6 +120,7 @@ export class Encounter {
   readonly monk = new MonkState();
   readonly ranger = new RangerState();
   readonly animist = new AnimistState();
+  readonly domains = new DomainState();
   /** A flourish was used this turn. */
   flourished = false;
   /** Areas changed by spells. */
@@ -377,15 +379,17 @@ export class Encounter {
       const ending = this.active;
       magusOnTurnEnd(this, ending);
       ending.heroic = false;
-      if (ending.hp > 0 && ending.fireDice > 0) {
+      const still = ending.level('stasis') > 0;
+      if (still) stasisTurnEnd(this, ending);
+      if (!still && ending.hp > 0 && ending.fireDice > 0) {
         this.history.push('Persistent fire');
         damage(this, ending, adjust(this, ending, 'Fire', this.roll(ending.fireSides, ending.fireDice)), false, false);
         if (this.roll(20) >= Math.min(ending.has('Fire Lung') ? 10 : 15, this.quenchDc(ending, 'Fire'))) ending.fireDice = 0;
         if (this.result) return;
       }
-      this.sufferPersistent(ending);
+      if (!still) this.sufferPersistent(ending);
       if (this.result) return;
-      const calmed = Math.max(0, ending.frightened - 1);
+      const calmed = still ? ending.frightened : Math.max(0, ending.frightened - 1);
       ending.frightened = Math.max(calmed, Math.min(ending.frightened, ending.level('dread')));
       settleNerves(ending);
       tickEffects(this, ending, 'end');
@@ -501,7 +505,9 @@ export class Encounter {
   /** Every action available now. The interface and the enemies both choose from this list. */
   options(): Option[] {
     const list = [...this.listOptions()];
-    return this.animist.yielded ? list.filter(o => yields(this, o.base ?? o.name)) : list;
+    const held = this.order.filter(u => u.level('stasis') > 0).map(u => u.at), allowed = this.animist.yielded ? list.filter(o => yields(this, o.base ?? o.name)) : list;
+    // Nothing can target a creature that is out of time.
+    return held.length > 0 ? allowed.map(o => ({ ...o, targets: o.targets.filter(at => !held.includes(at)) })) : allowed;
   }
 
   private *listOptions(): Generator<Option> {
@@ -723,7 +729,11 @@ export class Encounter {
     const travelled = name === 'Stride' ? this.moves().get(at)?.feet ?? 0 : Infinity;
     // Mobility and Shielded Stride let a hero slip away at half Speed.
     const careful = travelled * 2 <= this.speedOf(a) && (a.has('Mobility') || (a.has('Shielded Stride') && a.shield > 0));
-    if (!a.hostile && ((move && !careful) || manipulate || shot) && provoke(this, a, manipulate, sneaking, move)) {
+    // The Focus Point of a spell being cast is not there for a reaction to what the casting provokes.
+    this.domains.paying = casting !== null && spendsFocus(this, name) ? a.id : null;
+    const disrupted = !a.hostile && ((move && !careful) || manipulate || shot) && provoke(this, a, manipulate, sneaking, move);
+    this.domains.paying = null;
+    if (disrupted) {
       if (name === 'Spellstrike') a.charged = false;
       if (name === 'Heal' || name === 'Heal touch') a.font--;
       loseSpell(this, name);
@@ -851,6 +861,7 @@ export class Encounter {
     if (a.level('restrained') > 0) { if (a.holds.length > 0) this.act('Escape', a.at); else this.endTurn(); return; }
     if (rampage(this, a)) return;
     if ((a.gripLost || a.level('disarmed') > 0) && recoverGrip(this)) { beforeEnemy(this, a, 'handle'); return; }
+    if (shakeOff(this)) return;
     if (a.prone && !held && !guardianIsImmobilized(this, a)) { this.act('Stand', a.at); return; }
     if (!a.taunted && tryFocusGaze(this, heroes)) return;
     if (monsterSpecial(this, heroes)) return;
