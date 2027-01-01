@@ -8,6 +8,7 @@ import { describeRange } from '../rules/knowledge';
 import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
 import { icon } from './icons';
+import { isFinger, usingTouch } from './touch';
 
 /** One line of a menu. Actions that differ only in how many actions they take share a line. */
 interface Entry { label: string; variants: Option[] }
@@ -86,6 +87,8 @@ export class ActionMenu {
   private options: Option[] = [];
   private chosen: Option | null = null;
   private busy = false;
+  /** On a touch screen, the option being read about. Tapping it again picks it. */
+  private read: Option | null = null;
 
   constructor(private readonly bar: HTMLElement, private readonly flyout: HTMLElement, private readonly tooltip: HTMLElement, private readonly on: Handlers) {}
 
@@ -165,6 +168,7 @@ export class ActionMenu {
   private drawFlyout(): void {
     const { flyout, open } = this, a = this.battle.active;
     this.tooltip.hidden = true;
+    this.read = null;
     flyout.hidden = !open;
     if (!open) return;
     const groups = groupsOf(open, this.inCategory(open), a, this.focus, this.battle.animist.slots), group = groups.find(g => g.title === this.group) ?? groups[0];
@@ -175,12 +179,17 @@ export class ActionMenu {
       const first = variants.find(usable) ?? variants[0], on = variants.includes(this.chosen!), able = variants.some(usable);
       const number = ++key;
       const watch = (option: Option) => ({
-        onPointerEnter: (event: PointerEvent) => this.point(event.currentTarget as HTMLElement, option), onFocus: (event: FocusEvent) => this.point(event.currentTarget as HTMLElement, option),
-        onPointerLeave: () => this.leave(), onBlur: () => this.leave(),
+        onPointerEnter: (event: PointerEvent) => { if (!isFinger(event)) this.point(event.currentTarget as HTMLElement, option); }, onFocus: (event: FocusEvent) => { if (!usingTouch()) this.point(event.currentTarget as HTMLElement, option); },
+        onPointerLeave: (event: PointerEvent) => { if (!isFinger(event)) this.leave(); }, onBlur: () => { if (!usingTouch()) this.leave(); },
       });
-      const pick = (option: Option) => ({ disabled: !usable(option), onClick: () => this.pick(option) });
+      // A finger can't rest on an option to read about it, so the first tap does that.
+      const click = (option: Option) => (event: Event) => {
+        if (usingTouch() && this.read !== option) { this.look(event.currentTarget as HTMLElement, option); return; }
+        if (usable(option)) this.pick(option);
+      };
+      const pick = (option: Option) => ({ disabled: !usable(option), onClick: click(option) });
       if (variants.length === 1) {
-        const button = h('button', { className: `menu-row${on ? ' on' : ''}${able ? '' : ' off'}`, role: 'menuitem', ariaDisabled: String(!able), onClick: () => { if (able) this.pick(first); }, ...watch(first) },
+        const button = h('button', { className: `menu-row${on ? ' on' : ''}${able ? '' : ' off'}`, role: 'menuitem', ariaDisabled: String(!able), onClick: click(first), ...watch(first) },
           h('kbd', {}, number <= 9 ? number : ''), h('span', {}, label), pips(first.cost));
         button.dataset.key = String(number);
         return button;
@@ -192,7 +201,7 @@ export class ActionMenu {
     flyout.replaceChildren(
       groups.length > 1 ? h('div', { className: 'menu-groups', role: 'menu' }, groups.map(g => h('button', {
         className: g === group ? 'on' : '', role: 'menuitem', onClick: () => { this.group = g.title; this.on.click(); this.drawFlyout(); },
-        onPointerEnter: () => { if (this.group !== g.title) { this.group = g.title; this.drawFlyout(); } },
+        onPointerEnter: (event: PointerEvent) => { if (!isFinger(event) && this.group !== g.title) { this.group = g.title; this.drawFlyout(); } },
       }, h('span', {}, g.title), h('small', {}, g.note)))) : '',
       h('div', { className: 'menu-list', role: 'menu', ariaLabel: open }, group.entries.map(row)));
     const button = this.bar.querySelectorAll('.menus .menu-button')[CATEGORIES.indexOf(open)].getBoundingClientRect(), zoom = this.zoom;
@@ -207,14 +216,34 @@ export class ActionMenu {
     this.on.choose(option);
   }
 
+  /** Show what an option does and where, before a second tap picks it. */
+  private look(row: HTMLElement, option: Option): void {
+    for (const other of this.flyout.querySelectorAll('.read')) other.classList.remove('read');
+    row.classList.add('read');
+    this.read = option;
+    this.on.click();
+    this.point(row, option);
+    if (usable(option)) this.tooltip.append(h('p', { className: 'note' }, 'Tap it again to choose it.'));
+    this.place(row);
+  }
+
   private point(anchor: HTMLElement, option: Option): void {
-    const text = this.on.describe(this.battle.active, option), { tooltip, zoom } = this;
+    const text = this.on.describe(this.battle.active, option), { tooltip } = this;
     this.on.preview(option);
-    tooltip.hidden = !text && usable(option);
+    tooltip.hidden = !text && usable(option) && !usingTouch();
     tooltip.replaceChildren(h('strong', {}, prettyName(option.name).replace(/^Heal .*/, 'Heal')), h('p', {}, text), usable(option) ? '' : h('p', { className: 'warning' }, 'Nothing is in range.'));
-    if (tooltip.hidden) return;
-    const box = this.flyout.getBoundingClientRect(), width = tooltip.offsetWidth * zoom;
+    if (!tooltip.hidden) this.place(anchor);
+  }
+
+  /** Put the explanation beside the menu, or above it when the screen is narrow. */
+  private place(anchor: HTMLElement): void {
+    const { tooltip, zoom } = this, box = this.flyout.getBoundingClientRect(), width = tooltip.offsetWidth * zoom;
     const right = box.right + 8 + width <= window.innerWidth;
+    if (!right && box.left - width - 8 < 0) {
+      tooltip.style.left = `${box.left / zoom}px`;
+      tooltip.style.top = `${Math.max(8, box.top - tooltip.offsetHeight * zoom - 8) / zoom}px`;
+      return;
+    }
     tooltip.style.left = `${(right ? box.right + 8 : Math.max(8, box.left - width - 8)) / zoom}px`;
     tooltip.style.top = `${Math.max(8, Math.min(anchor.getBoundingClientRect().top, box.bottom - tooltip.offsetHeight * zoom)) / zoom}px`;
   }

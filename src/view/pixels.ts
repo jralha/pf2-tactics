@@ -166,6 +166,8 @@ export class PixelRenderer {
     const ratio = window.devicePixelRatio || 1;
     const width = this.canvas.clientWidth * ratio, height = this.canvas.clientHeight * ratio;
     this.scale = Math.max(1, Math.round(this.pixel > 0 ? this.pixel * ratio : height / AUTO_LINES));
+    // Phones have few but fine pixels, so the smooth look draws up to two for each of theirs.
+    if (this.smooth && this.canvas.clientWidth * this.canvas.clientHeight < 600_000) this.scale = ratio / Math.min(ratio, 2);
     const w = Math.max(1, Math.ceil(width / this.scale)), h = Math.max(1, Math.ceil(height / this.scale));
     // The canvas itself stays low-resolution; CSS enlarges it with image-rendering: pixelated.
     this.renderer.setPixelRatio(1);

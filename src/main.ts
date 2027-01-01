@@ -23,12 +23,14 @@ import { categoryOf, conditionsOf, describeAction, prettyName, spellOf } from '.
 import { Director } from './view/director';
 import { h } from './view/dom';
 import { Effects } from './view/effects';
+import { isUpdating, setUpInstall } from './view/install';
 import { ActionMenu } from './view/menu';
 import { openOptions, readSettings, type Settings, toggleFullScreen } from './view/options';
 import { closeDialog, dialogOpen, lineClass, lineText, openLog, openPick, openReactions, openSetup, openUnit, partyOf } from './view/sheets';
 import { openParty, openSlots } from './view/party';
 import { Stage } from './view/stage';
-import { type Outfit, outfitOf } from './view/heroes';
+import { Gestures, isFinger, usingTouch, watchTouch } from './view/touch';
+import { type Outfit, outfitAt, outfitOf } from './view/heroes';
 import { figure, portrait, speciesOf, UnitView } from './view/units';
 
 /** The battlefield suggested for each level. */
@@ -78,6 +80,8 @@ class Game {
   private pending: Square[] = [];
   private hovered: Square | null = null;
   private busy = false;
+  /** Whose turn it was when the page was last drawn. */
+  private turn = -1;
   /** The hero being moved while the player places the party, and whether this press picked them up. */
   private held: Combatant | null = null;
   private grabbed = false;
@@ -93,6 +97,7 @@ class Game {
     let last = performance.now(), due = last, counted = 0, since = last;
     const frame = (now: number) => {
       requestAnimationFrame(frame);
+      if (isUpdating()) return;
       const { frames, counter } = this.save.settings;
       // Counting from the time a frame was due keeps the average right when screen refreshes don't line up.
       if (frames > 0 && now < due - 1) return;
@@ -132,7 +137,11 @@ class Game {
   }
 
   /** Keep the board clear of the action bar and the turn order. */
-  private fit(): void { this.stage.setCovered(window.innerHeight - $('command').getBoundingClientRect().top, $('initiative').getBoundingClientRect().right); }
+  private fit(): void {
+    const turns = $('initiative').getBoundingClientRect(), below = window.innerHeight - $('command').getBoundingClientRect().top;
+    // On an upright phone the turn order runs along the top.
+    if (turns.width > window.innerWidth / 2) this.stage.setInset(turns.bottom, 0, below); else this.stage.setInset(0, turns.right, below);
+  }
 
   /** Set up a battle with the saved builds, on a new battlefield. The player then places the heroes. Without a variant, one of the encounters is picked at random. */
   start(level: number, difficulty: Difficulty, mapName: string, variant = Math.floor(Math.random() * rostersFor(level, difficulty).length)): void {
@@ -169,6 +178,14 @@ class Game {
     this.busy = false;
     $('feed').replaceChildren();
     this.refresh();
+    this.resetView();
+  }
+
+  private resetView(): void {
+    this.fit();
+    this.stage.resetView();
+    // A small screen starts with the heroes in view, and the rest of the board a swipe away.
+    if (this.stage.close) this.stage.reveal(this.battle.deploying ? this.battle.order.find(u => !u.hostile)!.at : this.battle.active.at, true);
   }
 
   // --- Placing the heroes --------------------------------------------------
@@ -298,11 +315,14 @@ class Game {
     const { active } = this.battle;
     this.audio.play('ui-click', 0.6);
     this.pickWeapon?.(null);
+    // The next tap looks at a tile before it acts there.
+    if (usingTouch()) this.hovered = null;
     if (option.targets.length === 1 && option.targets[0] === active.at) { void this.perform(b => b.act(option.name, active.at)); return; }
     this.chosen = option;
     this.pending = [];
     this.showTargets();
     this.drawCommand();
+    if (usingTouch()) this.hover(null);
   }
 
   private clearTargets(): void {
@@ -323,27 +343,56 @@ class Game {
   }
 
   private setHint(text?: string): void {
-    const { battle, chosen } = this;
+    const { battle, chosen } = this, touch = usingTouch();
     let hint = text ?? '';
     if (!text) {
       if (battle.result) hint = '';
-      else if (battle.deploying) hint = this.held ? `Choose a tile for ${this.held.name}.` : 'Click a hero, then a marked tile. You can also drag.';
+      else if (battle.deploying) hint = this.held ? `Choose a tile for ${this.held.name}.` : `${touch ? 'Tap' : 'Click'} a hero, then a marked tile. You can also drag.`;
       else if (battle.active.hostile) hint = `${battle.active.name} is acting`;
       else if (!chosen) hint = battle.actions === 0 ? 'No actions left. End the turn.' : 'Choose an action.';
       else if (chosen.targets.length === 0) hint = 'Nothing is in range.';
+      else if (touch) hint = `${prettyName(chosen.name)}: tap ${this.limit() > 1 ? `up to ${this.limit()} targets` : categoryOf(chosen.name) === 'Move' ? 'a tile' : 'a target'}.`;
       else if (this.limit() > 1 && chosen.name.startsWith('Force Barrage')) hint = `${chosen.name.replace(/ \d R\d$/, '')}: click to fire all shards, or Shift + click to split them.`;
       else if (this.limit() > 1) hint = `${prettyName(chosen.name)}: choose ${this.limit() > 2 ? `up to ${this.limit()}` : 'two'} targets, or Shift + click for ${this.limit() > 2 ? 'fewer' : 'one'}.`;
       else hint = `${prettyName(chosen.name)}: choose a ${categoryOf(chosen.name) === 'Move' ? 'tile' : 'target'}.`;
     }
     $('hint').textContent = hint;
+    this.drawAim();
+  }
+
+  /** On a touch screen, a tapped target waits for a second tap or for one of these buttons. */
+  private drawAim(): void {
+    const { battle, chosen, hovered, pending } = this, bar = $('aim');
+    const aimed = !!hovered && !!chosen?.targets.includes(hovered);
+    bar.hidden = !usingTouch() || this.busy || !!this.answer || !!this.pickWeapon || battle.deploying || battle.active.hostile || !!battle.result || !chosen || (!aimed && pending.length === 0);
+    if (bar.hidden) return;
+    const limit = this.limit(), left = limit - pending.length, name = prettyName(chosen!.name);
+    const go = (label: string, run: () => void, primary = false) => h('button', { className: primary ? 'primary' : '', onClick: run }, label);
+    const at = (label: string, shift: boolean, primary = false) => go(label, () => this.clickTile(hovered!, shift), primary);
+    const buttons: HTMLElement[] = [];
+    if (aimed && limit <= 1) buttons.push(at(name, false, true));
+    else if (aimed && chosen!.name.startsWith('Force Barrage')) {
+      buttons.push(at(left > 1 ? `Send ${pending.length > 0 ? 'the other' : 'all'} ${left}` : 'Send the last', false, true));
+      if (left > 1) buttons.push(at('Send 1', true));
+    } else if (aimed && !pending.includes(hovered!)) {
+      const last = left <= 1 || chosen!.targets.length < 2;
+      buttons.push(at(last ? name : 'Add target', false, true));
+      if (!last) buttons.push(at(pending.length > 0 ? `Go with ${pending.length + 1}` : 'Only this one', true));
+    } else if (!chosen!.name.startsWith('Force Barrage')) buttons.push(go(`Go with ${pending.length}`, () => void this.commit(chosen!.name, [...pending]), true));
+    buttons.push(go('Cancel', () => { this.pending = []; this.showTargets(); this.hover(null); }));
+    bar.replaceChildren(...buttons);
   }
 
   private limit(): number { return this.chosen ? this.battle.targetLimit(this.chosen.name) : 1; }
 
   /** The tile under the pointer. While aiming, a target tile can be picked through a unit standing in front of it. */
-  private pick({ clientX, clientY }: PointerEvent): Square | null {
+  private pick({ clientX, clientY }: { clientX: number; clientY: number }): Square | null {
     const { battle, chosen } = this;
-    if (chosen && !battle.active.hostile) {
+    if (battle.deploying && this.held) {
+      // Likewise a free starting tile behind another hero.
+      const ground = this.stage.pick(clientX, clientY, () => true);
+      if (ground && battle.field!.zone.includes(ground) && !battle.order.some(u => u.at === ground)) return ground;
+    } else if (chosen && !battle.active.hostile) {
       // A walking hero still strikes a foe in reach when its body is clicked.
       const strikes = chosen.name === 'Stride' ? this.options.find(o => o.name === 'Strike')?.targets ?? [] : [];
       const behind = this.stage.pick(clientX, clientY, cell => !chosen.targets.includes(cell) && !strikes.includes(cell));
@@ -366,14 +415,14 @@ class Game {
       this.pending = [];
       if (quick.name === 'Strike') { this.showTargets(); this.drawCommand(); this.hover(cell); return; }
     }
-    const limit = this.limit(), { name } = chosen;
+    const limit = this.limit(), { name } = chosen, verb = usingTouch() ? 'tap' : 'click';
     if (limit <= 1) { void this.commit(name, [cell]); return; }
     const barrage = name.startsWith('Force Barrage'), repeated = this.pending.includes(cell);
     if (barrage || !repeated) this.pending.push(cell);
     const more = barrage ? shift : !repeated && chosen.targets.length > 1 && !shift;
     if (this.pending.length < limit && more) {
       this.stage.highlight('pick', new Set(this.pending));
-      this.setHint(barrage ? `${limit - this.pending.length} shards left. Click to send the rest.` : limit > 2 ? 'Choose another target, or click one again to go ahead.' : 'Choose a second target, or click the first again.');
+      this.setHint(barrage ? `${limit - this.pending.length} shards left.${usingTouch() ? '' : ' Click to send the rest.'}` : limit > 2 ? `Choose another target, or ${verb} one again to go ahead.` : `Choose a second target, or ${verb} the first again.`);
       return;
     }
     if (barrage) while (this.pending.length < limit) this.pending.push(cell);
@@ -416,8 +465,8 @@ class Game {
         return h('button', { className: i === 0 ? 'primary' : '', onClick: () => this.pickWeapon?.(way) }, h('span', {}, name, h('small', {}, `${signed(odds?.modifier ?? attackBonus)}, ${dice}d${sides}${bonus ? signed(bonus) : ''}${known}`)), h('kbd', {}, i + 1));
       };
       prompt.replaceChildren(this.picture(speciesOf(active)),
-        h('div', { className: 'prompt-text' }, h('strong', {}, 'Which weapon?'), h('p', {}, `${prettyName(ways[0].name)}${target ? ` against ${target.name}` : ''}. Esc goes back.`)),
-        h('div', { className: 'prompt-actions weapons' }, ways.map(button)));
+        h('div', { className: 'prompt-text' }, h('strong', {}, 'Which weapon?'), h('p', {}, `${prettyName(ways[0].name)}${target ? ` against ${target.name}` : ''}.${usingTouch() ? '' : ' Esc goes back.'}`)),
+        h('div', { className: 'prompt-actions weapons' }, ways.map(button), h('button', { className: 'back', onClick: () => this.pickWeapon?.(null) }, 'Back')));
       prompt.hidden = false;
     });
   }
@@ -426,6 +475,7 @@ class Game {
     this.hovered = cell;
     const { battle, chosen } = this, tip = $('tip');
     this.stage.highlight('hover', cell ? [cell] : []);
+    this.drawAim();
     const unit = cell && battle.order.find(u => u.at === cell && (u.hp > 0 || !u.hostile));
     const ground = cell && this.groundText(cell);
     const aimed = !!cell && !this.busy && !battle.deploying && !battle.active.hostile && !!chosen?.targets.includes(cell);
@@ -492,6 +542,12 @@ class Game {
     this.chosen = keep ?? this.options.find(o => o.name === 'Strike' && o.targets.length > 0) ??
       this.options.find(o => o.name === 'Stride' && o.targets.length > 0) ?? null;
     this.pending = [];
+    if (usingTouch() && !battle.deploying && !battle.result) {
+      // A tile looked at on an earlier turn is not a target yet.
+      if (this.turn !== battle.active.id) this.hovered = null;
+      this.stage.reveal(battle.active.at);
+    }
+    this.turn = battle.active.id;
     for (const view of this.views.values()) view.setKnown(battle.knows(view.unit));
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result && !battle.deploying);
     // Spells that linger on the ground stay marked, and so do auras.
@@ -502,7 +558,7 @@ class Game {
     this.drawCommand();
     if (battle.deploying) this.showZone(); else this.showTargets();
     this.setHint();
-    if (this.hovered) this.hover(this.hovered);
+    if (this.hovered || usingTouch()) this.hover(this.hovered);
     if (battle.result && !dialogOpen()) this.showResult();
   }
 
@@ -513,11 +569,8 @@ class Game {
     return this.image('portrait', 56, portrait(species, this.stage, outfit));
   }
 
-  /** A hero as built for the chosen level, for the windows outside a battle. */
-  private face(name: string): HTMLElement {
-    const { level, plans } = this.save, { build, sheet } = resolve(name, level, buildsAt(plans, level)[name]);
-    return this.picture(name, outfitOf(name, build, sheet));
-  }
+  /** A creature, or a hero as built for the chosen level, for the windows outside a battle. */
+  private face(name: string): HTMLElement { return this.picture(name, outfitAt(name, this.save.level, this.save.plans)); }
 
   private image(className: string, size: number, drawing: Promise<string>): HTMLElement {
     const image = h('img', { className, alt: '', width: size, height: size });
@@ -639,13 +692,25 @@ class Game {
       h('button', { onClick: () => this.showReactions() }, 'Reactions'), h('button', { onClick: () => this.showLog() }, 'Log'), h('button', { onClick: () => this.showOptions() }, 'Options'));
     // The opening screens are not skipped by accident.
     $('dialog').addEventListener('cancel', event => { if ($('dialog').classList.contains('first')) event.preventDefault(); });
+    const turn = (label: string, path: string, run: () => void) => {
+      const button = h('button', { ariaLabel: label, title: label, onClick: run });
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+      return button;
+    };
+    $('camera').append(
+      turn('Turn the view left', 'M8 4 4 8l4 4M4 8h9a6 6 0 0 1 0 12H9', () => this.stage.rotate(-1)), turn('Turn the view right', 'm16 4 4 4-4 4M20 8h-9a6 6 0 0 0 0 12h4', () => this.stage.rotate(1)),
+      turn('Overhead view', 'M4 4h16v16H4zM4 12h16M12 4v16', () => this.stage.toggleHigh()), turn('Reset the view', 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', () => this.resetView()));
+    const gestures = this.gestures();
+    watchTouch(() => { this.hovered = null; this.refresh(); this.fit(); });
     let drag: { x: number; y: number; moved: boolean } | null = null;
     canvas.addEventListener('pointerdown', event => {
+      if (isFinger(event)) { gestures.down(event.pointerId, event.clientX, event.clientY); return; }
       if (event.button === 0) { if (this.battle.deploying && !this.busy) this.grab(this.pick(event)); return; }
       drag = { x: event.clientX, y: event.clientY, moved: false };
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', event => {
+      if (isFinger(event)) { gestures.move(event.pointerId, event.clientX, event.clientY); return; }
       if (drag) {
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         if (drag.moved || Math.abs(dx) + Math.abs(dy) > 4) { this.stage.pan(dx, dy); drag = { x: event.clientX, y: event.clientY, moved: true }; }
@@ -654,18 +719,59 @@ class Game {
       const cell = this.pick(event);
       if (cell !== this.hovered) this.hover(cell);
     });
+    canvas.addEventListener('pointercancel', event => { gestures.cancel(event.pointerId); drag = null; });
     canvas.addEventListener('pointerup', event => {
+      if (isFinger(event)) { gestures.up(event.pointerId, event.clientX, event.clientY); return; }
       if (event.button === 0) {
         const cell = this.pick(event);
         if (this.battle.deploying) { if (!this.busy) this.drop(cell); } else if (cell) this.clickTile(cell, event.shiftKey);
       } else if (drag && !drag.moved) this.cancel();
       drag = null;
     });
-    canvas.addEventListener('pointerleave', () => { if (!drag) this.hover(null); });
+    canvas.addEventListener('pointerleave', event => { if (!drag && !isFinger(event)) this.hover(null); });
     canvas.addEventListener('contextmenu', event => event.preventDefault());
     canvas.addEventListener('wheel', event => { event.preventDefault(); this.stage.zoomBy(Math.exp(-event.deltaY * 0.0011)); }, { passive: false });
     window.addEventListener('keydown', event => this.key(event));
     window.addEventListener('resize', () => this.fit());
+  }
+
+  /** What fingers on the board do. */
+  private gestures(): Gestures {
+    const at = (x: number, y: number) => this.pick({ clientX: x, clientY: y });
+    const placing = () => this.battle.deploying && !this.busy;
+    return new Gestures({
+      press: (x, y) => {
+        const cell = at(x, y);
+        if (!placing() || !this.battle.order.some(u => !u.hostile && u.at === cell)) return false;
+        this.grab(cell);
+        return true;
+      },
+      carry: (x, y) => this.hover(at(x, y)),
+      release: (x, y) => this.drop(at(x, y)),
+      abandon: () => { this.held = null; if (this.battle.deploying) this.showZone(); },
+      tap: (x, y) => { if (placing()) { this.grabbed = false; this.drop(at(x, y)); if (!this.held) this.hover(at(x, y)); } else this.tap(at(x, y)); },
+      hold: (x, y) => {
+        const cell = this.stage.pick(x, y), unit = this.battle.order.find(u => u.at === cell && (u.hp > 0 || !u.hostile));
+        if (unit) openUnit(this.battle, unit, this.picture(speciesOf(unit)));
+      },
+      pan: (dx, dy) => this.stage.pan(dx, dy),
+      pinch: (factor, x, y) => this.stage.zoomAt(factor, x, y),
+      twist: quarters => this.stage.rotate(quarters),
+    });
+  }
+
+  /** The first tap looks at a tile and the second one acts there, because a finger hides what it touches. */
+  private tap(cell: Square | null): void {
+    const { battle } = this;
+    if (this.menu.close()) return;
+    if (this.pickWeapon) { this.pickWeapon(null); return; }
+    const free = !!cell && !this.busy && !battle.active.hostile && !battle.result;
+    if (free && !this.chosen?.targets.includes(cell)) {
+      const quick = this.pending.length === 0 && this.options.find(o => (o.name === 'Strike' || o.name === 'Stride') && o.targets.includes(cell));
+      if (quick) { this.chosen = quick; this.showTargets(); this.drawCommand(); }
+    } else if (free && cell === this.hovered) { this.clickTile(cell, false); return; }
+    if (cell) this.audio.play('ui-hover', 0.5);
+    this.hover(cell);
   }
 
   private cancel(): void { if (this.battle.deploying) { this.held = null; this.showZone(); } else if (this.pending.length > 0) { this.pending = []; this.showTargets(); } else { this.chosen = null; this.stage.clearHighlights(); this.drawCommand(); this.setHint(); } }
@@ -688,7 +794,7 @@ class Game {
       case 'r': this.stage.toggleHigh(); break;
       case 'f': toggleFullScreen(); break;
       case 'o': this.showOptions(); break;
-      case 'home': this.stage.resetView(); break;
+      case 'home': this.resetView(); break;
     }
   }
 }
@@ -709,4 +815,5 @@ function oddsLines(f: Forecast, recalling: boolean, unknown: boolean): HTMLEleme
 }
 
 const game = new Game();
+void setUpInstall();
 if (import.meta.env.DEV) Object.assign(window, { game });

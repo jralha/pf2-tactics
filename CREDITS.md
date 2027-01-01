@@ -177,3 +177,7 @@ Changes: converted from OTF to WOFF2, nothing else.
 | --- | --- | --- | --- | --- |
 | `Seshat.woff2` (titles) | Seshat 1.000 | Sora Sagano (dotcolon) | <https://dotcolon.net/fonts/seshat/> | The page links CC0 1.0; the font file says "No Rights Reserved." |
 | `Aileron-Regular`, `-Italic`, `-SemiBold`, `-Bold` (text) | Aileron 1.102 | Sora Sagano (dotcolon) | <https://dotcolon.net/fonts/aileron/> | The page links CC0 1.0; the font files say "No Rights Reserved." |
+
+## Icon (`public/icons/`)
+
+Drawn as an SVG for this project.

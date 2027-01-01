@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import type { Build, Sheet } from '../rules/character';
+import { type Build, resolve, type Sheet } from '../rules/character';
 import { BOSS, BOTH_HANDS, STEEL_SHIELD, WEAPONS } from '../rules/gear';
+import { buildsAt, type Plans } from '../rules/plans';
 import { type ClipName, loadGltf } from './assets';
 import { shade } from './terrain';
 import { ball, box, held, part } from './weapons';
@@ -19,6 +20,14 @@ export interface Outfit { className: string; subclass: string; armor: string; we
 export const outfitOf = (className: string, build: Build, sheet: Sheet): Outfit => ({
   className, subclass: build.subclass ?? '', armor: sheet.armor.name, weapon: sheet.loadout.weapon.name, other: sheet.loadout.other, runes: [...(build.weaponRunes ?? [])],
 });
+
+/** How a hero of the saved builds looks at a level. Creatures have no outfit. */
+export function outfitAt(name: string, level: number, plans: Plans): Outfit | undefined {
+  const chosen = buildsAt(plans, level)[name];
+  if (!chosen) return undefined;
+  const { build, sheet } = resolve(name, level, chosen);
+  return outfitOf(name, build, sheet);
+}
 
 /** What a strip of colour on a model stands for. */
 type Role = 'skin' | 'hair' | 'cloth' | 'cape' | 'trim' | 'metal' | 'leather' | 'pants' | 'boots' | 'fur';

@@ -14,5 +14,7 @@ A Pathfinder 2e tactics game in TypeScript and Three.js. See README.md for the l
 - **The view reads the battle log** (`Encounter.history`) to animate. A new kind of log line may need a case in `src/view/director.ts`.
 - **Assets must be free to use and share in a free game.** CC0 is simplest; CC-BY and non-commercial licences are fine too, because the game is not sold. Record the source and licence in `CREDITS.md`. If the licence asks for credit, also add the model to `src/data/legal.json`, which the game shows. Never use generative models for art or sound. Code-made assets are fine.
 - **Heroes are dressed in `src/view/heroes.ts`** from the parts in `heroes.glb`. A new class, armor or weapon needs a look there or in `src/view/weapons.ts`; `tests/looks.test.ts` checks this.
-- Run `npm run typecheck` and `npm test` before committing. For visible changes, also look at the game.
+- **Everything must work by touch too.** Fingers can't hover, right-click or press keys, so the first tap looks and the second acts (`tap` in `src/main.ts`, `look` in `src/view/menu.ts`). Check new screens at 390×844 and 844×390.
+- **Files in a build are kept for offline play** by `src/offline/worker.js`. Load files by paths that `tools/offline.ts` can list, and never from another website.
+- Run `npm run typecheck` and `npm test` before committing. For visible changes, also look at the game, starting from the title screen.
 - No AI attribution in commits, pull requests, code or docs.

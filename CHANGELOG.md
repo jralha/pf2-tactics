@@ -2,6 +2,15 @@
 
 The website always runs the newest version of `master`.
 
+## 0.4.0, 2027-01-01
+
+- Play on a phone or tablet. Tap a tile or an action to look at it and tap again to go ahead; drag, pinch and twist move the camera, and holding a finger on a creature shows its details. Menus and windows fit small screens, upright or on their side.
+- Install the game from the title screen, Options or the browser's menu. It then starts in its own window and without the internet. **Options**, **Interface** can also download everything for playing offline in the browser.
+- The game says when a new version is ready.
+- Sound stops while the game is in the background, and the music volume also works on iPhones and iPads.
+- Fixed: "Choose a battle" on the title screen did nothing, so battles could not be started from there.
+- Fixed: with the party still being placed, a hero could not be dropped on a tile behind another one.
+
 ## 0.3.0, 2026-12-31
 
 - The Animist, from War of Immortals: four practices, eleven apparitions with their spells and vessel spells, class feats up to level 10, and a look of its own.

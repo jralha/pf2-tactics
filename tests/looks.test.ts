@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import models from '../src/data/models.json';
+import { DIFFICULTIES, MAX_LEVEL, rostersFor } from '../src/rules/bestiary';
 import { resolve } from '../src/rules/character';
 import { ARMORS, WEAPONS } from '../src/rules/gear';
 import { SUBCLASSES } from '../src/rules/subclasses';
 import { CLASS_NAMES } from '../src/rules/types';
-import { clipsFor, LOOKS, outfitOf, partsOf, SHIELDS, SUITS } from '../src/view/heroes';
+import { clipsFor, LOOKS, outfitAt, outfitOf, partsOf, SHIELDS, SUITS } from '../src/view/heroes';
 import { BUILD, MODELS } from '../src/view/weapons';
 
 const ASSETS = new URL('../public/assets/', import.meta.url);
@@ -17,6 +18,14 @@ const read = (file: string): Gltf => {
 const kit = read('models/heroes.glb'), names = new Set(kit.nodes.map(n => n.name)), clips = new Set(kit.animations!.map(a => a.name));
 
 describe('heroes', () => {
+  it('have an outfit at every level, and creatures have none', () => {
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      for (const name of CLASS_NAMES) expect(outfitAt(name, level, {})?.className).toBe(name);
+      // The window for choosing a battle draws both.
+      for (const difficulty of DIFFICULTIES) for (const { enemies } of rostersFor(level, difficulty)) for (const { speciesName } of enemies) expect(outfitAt(speciesName, level, {}), speciesName).toBeUndefined();
+    }
+  });
+
   it('are built from parts that exist, in every class, subclass and armor', () => {
     for (const className of CLASS_NAMES) {
       expect(LOOKS[className], className).toBeDefined();

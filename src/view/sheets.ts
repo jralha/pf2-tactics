@@ -16,6 +16,7 @@ import { CLASS_NAMES, DEFAULT_PARTY, PARTY_SIZE } from '../rules/types';
 import { afflictionStatus } from '../rules/afflictions';
 import { conditionsOf } from './describe';
 import { h } from './dom';
+import { installButton } from './install';
 import { link, openLegal, REPO } from './legal';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
@@ -28,6 +29,8 @@ export function openDialog(className: string, ...content: (Node | string)[]): vo
   box.setAttribute('closedby', className.split(' ').includes('first') ? 'none' : 'closerequest');
   box.replaceChildren(...content);
   if (!box.open) box.showModal();
+  // On a phone a row of tabs can be wider than the screen.
+  for (const tab of box.querySelectorAll<HTMLElement>('.tabs .on')) { const row = tab.parentElement!; row.scrollLeft = tab.offsetLeft - row.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2; }
 }
 export const closeDialog = () => dialog().close();
 export const dialogOpen = () => dialog().open;
@@ -127,7 +130,7 @@ export function openPick({ party, first, portrait, onFeats, onDone }: PickOption
   draw();
 }
 
-const finePrint = (onBack: () => void) => h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.', h('br'), 'The game is open source: ', link('see the code on GitHub', REPO), '.'), h('button', { onClick: () => openLegal(onBack) }, 'Legal and credits'));
+const finePrint = (onBack: () => void) => h('footer', { className: 'fine-print' }, h('span', {}, 'A free, unofficial fan game using Paizo\'s Community Use Policy. Not published or endorsed by Paizo.', h('br'), 'The game is open source: ', link('see the code on GitHub', REPO), '.'), installButton(), h('button', { onClick: () => openLegal(onBack) }, 'Legal and credits'));
 
 const THREATS: Record<Difficulty, string> = {
   Moderate: 'A real fight that the party should win.', Severe: 'The hardest fight most parties can expect to win.', Extreme: 'An even match. The party may well lose.',

@@ -14,7 +14,7 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; overflow: hidden; background: #1d1a22; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #1d1a22; }
 h1, h2, h3 { margin: 0; font-family: var(--title); font-weight: 400; line-height: 1.1; text-wrap: balance; }
 p { margin: 0; }
 button, select, input { font: inherit; color: inherit; }
@@ -37,7 +37,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 /* The player's menu size. */
 #initiative, #tools, #command, #flyout, #banner, #feed, #hint, #prompt, #tip, #tooltip, dialog { zoom: var(--ui); }
 
-#initiative { position: absolute; left: 16px; top: 16px; width: 224px; max-height: calc(100vh / var(--ui) - var(--bar) - 210px); padding: 12px 8px 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge-light) transparent; }
+#initiative { position: absolute; left: 16px; top: 16px; width: 224px; max-height: calc(100dvh / var(--ui) - var(--bar) - 210px); padding: 12px 8px 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge-light) transparent; }
 #initiative h2 { font-size: 22px; padding: 0 8px 8px; }
 #initiative ol { list-style: none; margin: 0; padding: 0; }
 #initiative li button { display: flex; gap: 9px; align-items: center; width: 100%; padding: 4px 6px; text-align: left; border-left: 4px solid transparent; }
@@ -99,7 +99,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .placing strong { font: 400 23px/1.1 var(--title); }
 .placing p { margin: 2px 0 0; }
 .placing .menu-button { width: 230px; font-size: 19px; }
-#flyout { position: absolute; bottom: calc(var(--bar) + 6px); display: flex; --tall: calc(100vh / var(--ui) - var(--bar) - 90px); min-height: min(calc(var(--rows) * 38px + 24px), var(--tall)); max-height: var(--tall); padding: 8px; }
+#flyout { position: absolute; bottom: calc(var(--bar) + 6px); display: flex; --tall: calc(100dvh / var(--ui) - var(--bar) - 90px); min-height: min(calc(var(--rows) * 38px + 24px), var(--tall)); max-height: var(--tall); padding: 8px; }
 .menu-groups { display: grid; align-content: start; gap: 2px; min-width: 148px; padding-right: 8px; margin-right: 8px; border-right: 2px solid var(--edge-light); overflow-y: auto; }
 .menu-groups button { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 10px; text-align: left; }
 .menu-groups button:hover { background: #fff4d780; }
@@ -133,6 +133,7 @@ kbd { font: inherit; font-size: 13px; opacity: 0.6; }
 /* The menu explains itself, so aiming help steps aside. */
 #flyout:not([hidden]) ~ :is(#hint, #tip) { display: none; }
 #tip { position: absolute; bottom: calc(var(--bar) + 48px); left: 50%; transform: translateX(-50%); min-width: 250px; max-width: 380px; padding: 10px 14px; pointer-events: none; }
+.tip-head span { white-space: nowrap; }
 .tip-head { display: flex; justify-content: space-between; gap: 20px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .tip-head strong { font-family: var(--title); font-weight: 400; }
 .conditions { color: var(--foe); }
@@ -153,6 +154,32 @@ kbd { font: inherit; font-size: 13px; opacity: 0.6; }
 #tooltip { position: fixed; z-index: 5; width: 290px; padding: 10px 13px; pointer-events: none; }
 #tooltip strong { font: 400 18px var(--title); }
 
+#update { position: absolute; top: 76px; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; width: max-content; max-width: calc(100vw / var(--ui) - 24px); padding: 10px 14px; z-index: 6; }
+#update button, #aim button, #camera button { padding: 7px 12px; background: linear-gradient(var(--paper-light), var(--paper-deep)); border: 2px solid var(--edge); box-shadow: inset 0 0 0 1px var(--edge-light), 0 3px 0 #1c131066; }
+
+/* Touch controls. They show while the player uses a finger or pen. */
+#aim { position: absolute; bottom: calc(var(--bar) + 12px); left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 3; }
+#aim button { min-height: 46px; padding-inline: 18px; font-size: 18px; white-space: nowrap; }
+#camera { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--bar) + 12px); display: grid; gap: 8px; }
+#camera button { width: 44px; height: 44px; padding: 8px; }
+#camera svg { display: block; width: 100%; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.touch) :is(#aim, #camera, .prompt-actions .back), .touch kbd, .touch .menu-button.end small { display: none; }
+.touch { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: pan-x pan-y; }
+.touch #game:has(#aim:not([hidden])) #hint { display: none; }
+.touch #game:has(#aim:not([hidden])) #tip { bottom: calc(var(--bar) + 70px); }
+.touch #tools button { min-height: 42px; }
+.touch .menu-row { min-height: 46px; grid-template-columns: 1fr auto; padding-inline: 10px; }
+.touch .menu-row.read, .touch .variants button.read { background: #fff4d7; box-shadow: inset 0 0 0 2px var(--gold); color: var(--ink); }
+.touch .menu-groups button { min-height: 44px; align-items: center; }
+.touch .variants button { min-width: 44px; min-height: 40px; }
+.touch #flyout { min-height: min(calc(var(--rows) * 46px + 24px), var(--tall)); }
+.touch .segments button { min-height: 40px; }
+.touch .tabs button { min-height: 42px; }
+.touch :is(.sheet-foot, .fine-print, .roster) button, .touch select { min-height: 42px; }
+.touch .sheet-head .close { min-width: 60px; min-height: 44px; }
+.touch .option { min-height: 46px; }
+.touch input[type=range] { height: 40px; }
+
 .plate { position: absolute; top: 0; left: 0; display: grid; justify-items: center; gap: 2px; will-change: transform; }
 .plate-name { font-size: 13px; line-height: 1; color: #fff; white-space: nowrap; text-shadow: 0 1px 0 #17111a, 1px 0 0 #17111a, -1px 0 0 #17111a, 0 -1px 0 #17111a, 0 0 4px #17111a; opacity: 0; }
 .names-all .plate-name, .names-active .plate.active .plate-name { opacity: 1; }
@@ -172,7 +199,7 @@ kbd { font: inherit; font-size: 13px; opacity: 0.6; }
 
 dialog { padding: 0; max-width: none; max-height: none; margin: auto; }
 dialog::backdrop { background: #17111ab0; }
-.sheet { width: min(1080px, calc(100vw / var(--ui) - 48px)); height: min(720px, calc(100vh / var(--ui) - 48px)); }
+.sheet { width: min(1080px, calc(100vw / var(--ui) - 48px)); height: min(720px, calc(100dvh / var(--ui) - 48px)); }
 .sheet * { scrollbar-color: var(--edge-light) transparent; }
 .sheet[open] { display: flex; flex-direction: column; }
 .sheet-head { display: flex; align-items: center; gap: 22px; padding: 18px 22px 12px; }
@@ -270,7 +297,7 @@ dialog::backdrop { background: #17111ab0; }
 .log-lines .roll { color: var(--ink-soft); }
 .log-lines .harm { color: var(--foe); }
 .log-lines .mend { color: var(--good); }
-.setup { width: min(880px, calc(100vw / var(--ui) - 48px)); height: fit-content; max-height: calc(100vh / var(--ui) - 48px); }
+.setup { width: min(880px, calc(100vw / var(--ui) - 48px)); height: fit-content; max-height: calc(100dvh / var(--ui) - 48px); }
 .setup .title { padding: 28px 30px 8px; }
 .setup .title h1 { font-size: 58px; }
 .setup .title p { font-size: 18px; color: var(--ink-soft); }
@@ -323,7 +350,7 @@ select { padding: 6px 8px; background: var(--paper-light); border: 2px solid var
 .reaction b { font-weight: 600; }
 .reaction .segments button { white-space: nowrap; }
 /* Options open as a drawer, with the board still in view. */
-.options { width: min(470px, calc(100vw / var(--ui) - 24px)); height: calc(100vh / var(--ui) - 24px); margin: 12px 12px 12px auto; }
+.options { width: min(470px, calc(100vw / var(--ui) - 24px)); height: calc(100dvh / var(--ui) - 24px); margin: 12px 12px 12px auto; }
 .options::backdrop { background: none; }
 .options .tabs { padding: 0 22px; }
 .options-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 22px 16px; border-top: 2px solid var(--edge-light); scrollbar-color: var(--edge-light) transparent; }
@@ -341,6 +368,9 @@ select { padding: 6px 8px; background: var(--paper-light); border: 2px solid var
 .segments button + button { border-left: 1px solid var(--edge-light); }
 .segments button.on { background: var(--edge); color: #fbeecb; }
 .plain-button { grid-column: 2 / -1; }
+.option.wide { grid-template-columns: 150px 1fr; }
+.option.wide > :last-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 4px 10px; text-align: right; }
+.sheet.options .option .install { padding: 7px 14px; }
 .presets > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .presets button { flex: 1 1 30%; display: grid; gap: 1px; padding: 7px 10px; text-align: left; background: var(--paper-light); border: 2px solid var(--edge-light); }
 .presets button.on { border-color: var(--edge); background: var(--edge); color: #fbeecb; }
@@ -369,7 +399,146 @@ select { padding: 6px 8px; background: var(--paper-light); border: 2px solid var
   #banner { left: 208px; transform: none; text-align: left; }
   #banner strong { font-size: 22px; }
 }
-@media (max-width: 760px) {
-  .sheet-body, .setup-body { grid-template-columns: 1fr; overflow-y: auto; }
+/* Phones. Windows fill the screen and their parts stack, with one scroll for everything. */
+@media (max-width: 760px), (max-height: 520px) {
+  dialog.sheet, dialog.options { width: calc(100vw / var(--ui)); height: calc(100dvh / var(--ui)); max-height: none; margin: 0; border-width: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  dialog.result { padding: 24px; display: flex; justify-content: center; }
+  .sheet-head { padding: 8px 14px; gap: 10px; }
+  .sheet-head h2 { font-size: 24px; }
+  .sheet-foot { padding: 8px 14px 10px; gap: 8px; flex-wrap: wrap; }
+  .setup .title { padding: 10px 16px 4px; }
+  .setup .title h1 { font-size: 34px; }
+  .heroes, .setup-body { padding-inline: 14px; }
+  .field select { width: 100%; min-width: 0; }
+  .brief .primary { position: sticky; bottom: 0; }
+  .fine-print { margin: 0 14px; padding: 6px 0 8px; font-size: 12px; gap: 8px; align-items: center; }
+  .fine-print span { flex: 1; }
+  .plate-name { font-size: 11px; }
+  .plate-bar { width: 34px; }
+  #hint { font-size: 15px; max-width: 70vw; }
+  #feed { font-size: 12.5px; }
+  #feed p:not(:nth-last-child(-n + 3)) { display: none; }
+  #game:has(:is(#tip, #flyout):not([hidden])) #feed { display: none; }
+  #tip { padding: 7px 12px; min-width: 210px; max-width: min(340px, calc(100vw / var(--ui) - 130px)); }
+  #prompt { width: min(470px, calc(100vw / var(--ui) - 16px)); }
+  #banner .region, #frames { display: none; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  :root { --bar: calc(158px + env(safe-area-inset-bottom)); }
+  .sheet-body, .setup-body { display: block; overflow-y: auto; }
+  .setup-body > * + *, .sheet-body > * + * { margin-top: 18px; }
+  .summary, .feat-list { overflow: visible; }
+  .choices { display: block; }
+  .heroes { grid-template-columns: 1fr; gap: 6px; }
+  .sheet-foot button { flex: 1 1 auto; }
+  .sheet-foot .spacer:empty { display: none; }
+  /* Options leave the upper half of the board in view. */
+  dialog.options { height: calc(56dvh / var(--ui)); margin-top: auto; border-top-width: 3px; padding-top: 0; }
+  .setup .sheet-foot .spacer { flex: 1 1 100%; font-size: 14px; }
+  .setup .sheet-foot button { flex: 1; }
+  .fine-print { flex-wrap: wrap; }
+  .fine-print span { flex: 1 1 100%; }
+  .fine-print button { flex: 1; }
+  .hero .portrait { width: 48px; height: 48px; }
+  .hero { padding-block: 4px; }
+  .hero b { font-size: 19px; }
+  .hero small { font-size: 13px; line-height: 1.25; }
+  .party .sheet-head { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .party .sheet-head .tabs { grid-row: 2; grid-column: 1 / -1; }
+  .party .sheet-head .close { grid-row: 1; grid-column: 2; }
+  .sheet-body > .choices > .tabs { position: sticky; top: -4px; z-index: 1; background: var(--paper); }
+  .identity .figure { width: 128px; height: 128px; }
+  .choice, .slot { grid-template-columns: 1fr; gap: 4px; }
+  .feat-text, .feat-why { grid-column: 1 / -1; }
+  .reaction { grid-template-columns: 1fr; gap: 6px; }
+  .reaction .segments button { flex: 1; padding-inline: 2px; font-size: 13px; white-space: normal; line-height: 1.1; }
+  .option { grid-template-columns: 1fr 130px 44px; }
+  .option.choice { grid-template-columns: 1fr; gap: 4px; padding-bottom: 6px; }
+  .option.choice .segments button { flex: 1; padding-inline: 4px; }
+  .keys div { grid-template-columns: 105px 1fr; }
+
+  /* The turn order becomes a strip of faces under the buttons. */
+  #tools { top: calc(6px + env(safe-area-inset-top)); left: 6px; right: 6px; gap: 4px; }
+  #tools button { flex: 1 1 auto; padding-inline: 4px; font-size: 14px; white-space: nowrap; }
+  #initiative { top: calc(56px + env(safe-area-inset-top)); left: 6px; width: calc(100vw / var(--ui) - 12px); max-height: none; display: flex; align-items: center; gap: 6px; padding: 5px 6px; overflow: auto hidden; scrollbar-width: none; }
+  #initiative h2 { font-size: 15px; padding: 0 2px 0 4px; width: 46px; flex: none; line-height: 1; }
+  #initiative ol { display: flex; gap: 3px; }
+  #initiative li + li { margin: 0; }
+  #initiative li button { display: grid; gap: 2px; padding: 3px 3px 2px; border-left: 0; border-bottom: 3px solid transparent; }
+  #initiative .portrait { width: 38px; height: 38px; }
+  #initiative :is(.name, .detail) { display: none; }
+  #initiative .hp { height: 5px; }
+  #banner { top: calc(128px + env(safe-area-inset-top)); left: 12px; justify-items: start; }
+  #banner strong { font-size: 17px; }
+  #banner span { font-size: 12.5px; }
+
+  #command { bottom: 0; width: calc(100vw / var(--ui)); height: var(--bar); grid-template: 64px 1fr / 1fr 92px; gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-width: 3px 0 0; }
+  .actor .portrait { width: 50px; height: 50px; }
+  .actor-name { font-size: 20px; }
+  .menus { grid-row: 2; grid-column: 1 / -1; gap: 4px; }
+  .menu-button .icon { width: 28px; height: 28px; }
+  .menu-button { font-size: 14px; }
+  .menu-button small { font-size: 11px; }
+  .placing { grid-row: 1 / -1; flex-direction: column; gap: 8px; padding: 0 4px; }
+  .placing > div { align-self: start; }
+  .placing p { font-size: 14px; }
+  .placing .menu-button { width: 100%; flex: 1; }
+  #flyout { left: 6px !important; width: calc(100vw / var(--ui) - 12px); --tall: calc(52dvh / var(--ui)); }
+  .menu-groups { min-width: 112px; }
+  .menu-list { width: auto; flex: 1; min-width: 0; }
+  #tooltip { width: calc(100vw / var(--ui) - 12px); }
+  #feed { left: 10px; width: calc(100vw / var(--ui) - 90px); bottom: calc(var(--bar) + 38px); }
+  #hint { left: 10px; transform: none; text-align: left; }
+  #aim { max-width: calc(100vw / var(--ui) - 16px); }
+  #aim button { padding-inline: 12px; font-size: 17px; }
+  #aim .primary { overflow: hidden; text-overflow: ellipsis; }
+  #game:has(#aim:not([hidden])) #camera { bottom: calc(var(--bar) + 70px); }
+  #update { top: 180px; }
+}
+/* A phone on its side has little height, so everything hugs the edges. */
+@media (max-height: 520px) {
+  :root { --bar: calc(74px + env(safe-area-inset-bottom)); }
+  #tools { top: 6px; right: calc(6px + env(safe-area-inset-right)); gap: 4px; }
+  #initiative { left: calc(6px + env(safe-area-inset-left)); top: 6px; width: 62px; max-height: calc(100dvh / var(--ui) - var(--bar) - 14px); padding: 5px 4px; scrollbar-width: none; }
+  #initiative h2 { font-size: 13px; padding: 0 0 4px; text-align: center; }
+  #initiative li button { display: grid; gap: 2px; padding: 3px; }
+  #initiative .portrait { width: 36px; height: 36px; }
+  #initiative :is(.name, .detail) { display: none; }
+  #initiative .hp { height: 5px; }
+  #banner { top: 8px; left: calc(80px + env(safe-area-inset-left)); transform: none; text-align: left; justify-items: start; }
+  #banner strong { font-size: 17px; }
+  #banner span { font-size: 12px; }
+  #command { bottom: 0; width: calc(100vw / var(--ui)); height: var(--bar); grid-template-columns: 210px 1fr 70px; gap: 6px; padding: 5px calc(8px + env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); border-width: 3px 0 0; }
+  .actor .portrait { width: 44px; height: 44px; }
+  .actor-name { font-size: 18px; }
+  .actor-text { gap: 2px; }
+  .vitals { font-size: 13px; }
+  .facts { font-size: 11px; }
+  .menus { gap: 4px; }
+  .menu-button { font-size: 13px; }
+  .menu-button .icon { width: 24px; height: 24px; }
+  .menu-button small { display: none; }
+  .placing strong { font-size: 19px; }
+  .placing p { font-size: 13px; }
+  .placing .menu-button { width: 170px; }
+  #flyout { --tall: calc(100dvh / var(--ui) - var(--bar) - 14px); }
+  .menu-groups { min-width: 120px; }
+  .menu-list { width: 270px; }
+  #tooltip { width: 250px; }
+  #feed { left: calc(80px + env(safe-area-inset-left)); bottom: calc(var(--bar) + 8px); width: 34vw; }
+  #camera { bottom: calc(var(--bar) + 8px); gap: 6px; }
+  #camera button { width: 40px; height: 40px; }
+  dialog.options { width: min(470px, calc(100vw / var(--ui))); margin-left: auto; border-left-width: 3px; }
+  .sheet-body { grid-template-columns: 270px 1fr; gap: 16px; padding-inline: 14px; }
+  .identity .figure { width: 104px; height: 104px; }
+  .identity h3 { font-size: 21px; }
+  .identity p { font-size: 14px; line-height: 1.2; }
+  .heroes { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .hero .portrait { width: 44px; height: 44px; }
+  .hero { padding-block: 4px; }
+  .hero b { font-size: 18px; }
+  .hero small { font-size: 12px; line-height: 1.2; }
 }
 @media (prefers-reduced-motion: reduce) { .hp i, .plate-bar i { transition: none; } }

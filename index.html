@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1a22">
+  <meta name="apple-mobile-web-app-title" content="PF2 Tactics">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="Free, open-source tactics battles with Pathfinder Second Edition rules. Pick five heroes, build them from level 1 to 10 and fight in your browser.">
   <meta property="og:title" content="PF2 Tactics">
   <meta property="og:description" content="Free, open-source tactics battles with Pathfinder Second Edition rules. Pick five heroes, build them from level 1 to 10 and fight in your browser.">
@@ -11,7 +14,9 @@
   <meta property="og:image" content="https://jralha.github.io/pf2-tactics/preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <title>PF2 Tactics</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23cf9a3c' d='M8 0l8 8-8 8-8-8z'/%3E%3Cpath fill='%233a2a22' d='M8 4l4 4-4 4-4-4z'/%3E%3C/svg%3E">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-180.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body>
@@ -21,13 +26,16 @@
     <aside id="initiative" class="panel" aria-label="Turn order"></aside>
     <header id="banner"></header>
     <nav id="tools" aria-label="Game menu"></nav>
+    <nav id="camera" aria-label="Camera"></nav>
     <section id="command" class="panel" aria-label="Actions"></section>
     <div id="flyout" class="panel" hidden></div>
     <div id="feed" aria-live="polite"></div>
     <div id="hint"></div>
+    <div id="aim"></div>
     <div id="prompt" class="panel" role="alertdialog" aria-label="Reaction" hidden></div>
     <div id="frames" hidden></div>
     <div id="tip" class="panel" hidden></div>
+    <div id="update" class="panel" role="status" hidden></div>
     <div id="tooltip" class="panel" role="tooltip" hidden></div>
   </main>
   <dialog id="dialog"></dialog>

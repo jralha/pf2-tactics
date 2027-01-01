@@ -44,6 +44,8 @@ export interface SceneOptions extends PictureOptions {
 
 const HIGH_PITCH = THREE.MathUtils.degToRad(68);
 const DISTANCE = 40;
+/** The narrowest tile that is easy to tap, in page pixels. */
+const FINGER = 42;
 /** Width of a tile line on each side of an edge, in tiles. */
 const LINE = 0.04;
 
@@ -79,10 +81,8 @@ export class Stage {
   private shake = 0;
   private air?: Air;
   private options?: SceneOptions;
-  /** Share of the height covered by the action bar, so the board can sit above it. */
-  private covered = 0;
-  /** Share of the width that the turn order takes from the left. */
-  private aside = 0;
+  /** The edges of the page that menus cover, in page pixels. */
+  private inset = { top: 0, left: 0, bottom: 0 };
 
   constructor(canvas: HTMLCanvasElement) {
     this.pixels = new PixelRenderer(canvas);
@@ -192,15 +192,62 @@ export class Stage {
 
   rotate(quarters: number): void { this.quarter += quarters; }
   toggleHigh(): void { this.high = !this.high; }
-  zoomBy(factor: number): void { this.zoom = THREE.MathUtils.clamp(this.zoom * factor, 0.55, 2.4); }
-  resetView(): void { this.quarter = 0; this.high = false; this.zoom = 1; this.focus.copy(this.middle); }
+  zoomBy(factor: number): void { this.zoom = THREE.MathUtils.clamp(this.zoom * factor, 0.55, Math.max(2.4, 110 / this.tileWidth)); }
+
+  /** Zoom around a place on the page, which stays where it is. */
+  zoomAt(factor: number, x: number, y: number): void {
+    const before = this.zoom, middle = this.center;
+    this.zoomBy(factor);
+    const growth = this.zoom / before - 1;
+    this.pan((middle.x - x) * growth, (middle.y - y) * growth);
+  }
+
+  resetView(): void {
+    this.quarter = 0;
+    this.high = false;
+    this.focus.copy(this.middle);
+    // On a small screen the whole board would have tiles too small for a finger.
+    this.zoom = Math.max(1, FINGER / this.tileWidth);
+  }
+
+  /** Whether the view starts too close to show the whole board. */
+  get close(): boolean { return FINGER > this.tileWidth; }
+
+  /** Move the camera to a tile, unless it is already well in view. */
+  reveal(at: Square, always = false): void {
+    const point = this.terrain.position(at), { clientWidth, clientHeight } = this.pixels.canvas, { top, left, bottom } = this.inset, { x, y } = this.center;
+    const away = point.clone().sub(this.focus), { right, forward } = this.axes, pitch = this.high ? HIGH_PITCH : this.lowPitch;
+    const across = x + away.dot(right) / this.unit, down = y - (away.dot(forward) * Math.sin(pitch)) / this.unit, edge = 48;
+    if (!always && across > left + edge && across < clientWidth - edge && down > top + edge * 1.5 && down < clientHeight - bottom - edge) return;
+    this.focus.set(point.x, this.middle.y, point.z);
+  }
+
+  /** Half the height of the picture in board tiles, at a zoom of 1. The board fits between the menus. */
+  private get half(): number {
+    const { clientWidth, clientHeight } = this.pixels.canvas, { top, left, bottom } = this.inset;
+    const high = 1 - (top + bottom) / Math.max(1, clientHeight), wide = 1 - left / Math.max(1, clientWidth);
+    // Ten tiles are about 14.6 units across the diagonal.
+    return Math.max(5.3, 4.6 / Math.max(0.2, high), (left > 0 ? 8.1 : 7.6) / (this.aspect * Math.max(0.2, wide))) * this.span;
+  }
+  /** Board tiles per page pixel. */
+  private get unit(): number { return (2 * this.half) / this.zoom / Math.max(1, this.pixels.canvas.clientHeight); }
+  /** How wide a tile looks at a zoom of 1, in page pixels. */
+  private get tileWidth(): number { return (Math.SQRT2 * this.pixels.canvas.clientHeight) / (2 * this.half); }
+  /** Where the camera's focus appears on the page. */
+  private get center(): { x: number; y: number } { return { x: ((1 + this.aside) / 2) * this.pixels.canvas.clientWidth, y: ((1 - this.covered) / 2) * this.pixels.canvas.clientHeight }; }
+  /** How far the board moves up to clear the menus, as a share of half the height, and to the right. */
+  private get covered(): number { return (this.inset.bottom - this.inset.top) / Math.max(1, this.pixels.canvas.clientHeight); }
+  private get aside(): number { return (this.inset.left / Math.max(1, this.pixels.canvas.clientWidth)) * 0.8; }
+  /** The directions on the board that go right and up on the page. */
+  private get axes(): { right: THREE.Vector3; forward: THREE.Vector3 } {
+    const yaw = Math.PI / 4 + this.quarter * (Math.PI / 2);
+    return { right: new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), forward: new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)) };
+  }
   impact(strength: number): void { this.shake = Math.max(this.shake, strength * (this.options?.shake ?? 1)); }
 
   /** Slide the camera by a drag in screen pixels. */
   pan(dx: number, dy: number): void {
-    const unit = (this.camera.top - this.camera.bottom) / this.pixels.canvas.clientHeight;
-    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
-    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+    const { unit, axes: { right, forward } } = this;
     this.focus.addScaledVector(right, -dx * unit).addScaledVector(forward, (dy * unit) / Math.sin(this.pitch));
     this.focus.x = THREE.MathUtils.clamp(this.focus.x, 0, this.middle.x * 2);
     this.focus.z = THREE.MathUtils.clamp(this.focus.z, 0, this.middle.z * 2);
@@ -208,12 +255,8 @@ export class Stage {
 
   private resize(): void { this.aspect = this.pixels.resize(); }
 
-  /** Leave room for the action bar, in page pixels. */
-  setCovered(below: number, left: number): void {
-    const { clientWidth, clientHeight } = this.pixels.canvas;
-    this.covered = below / Math.max(1, clientHeight);
-    this.aside = (left / Math.max(1, clientWidth)) * 0.8;
-  }
+  /** Leave room for the menus along the edges, in page pixels. */
+  setInset(top: number, left: number, bottom: number): void { this.inset = { top, left, bottom }; }
 
   /** Put the player's graphics options into effect. */
   apply(options: SceneOptions): void {
@@ -246,8 +289,7 @@ export class Stage {
     this.shownZoom += (this.zoom - this.shownZoom) * ease;
     this.shownFocus.lerp(this.focus, ease);
     this.shake = Math.max(0, this.shake - delta * 1.4);
-    // Fit the board between the side panels. Ten tiles are about 14.6 units across the diagonal.
-    const half = (Math.max(5.3, 9.6 / this.aspect) * this.span) / this.shownZoom;
+    const half = this.half / this.shownZoom;
     Object.assign(this.camera, { left: -half * this.aspect * (1 + this.aside), right: half * this.aspect * (1 - this.aside), top: half * (1 - this.covered), bottom: -half * (1 + this.covered) });
     const flat = Math.cos(this.pitch) * DISTANCE;
     this.camera.position.set(Math.sin(this.yaw) * flat, Math.sin(this.pitch) * DISTANCE, Math.cos(this.yaw) * flat).add(this.shownFocus);

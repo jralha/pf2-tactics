@@ -2,12 +2,16 @@ import sounds from '../data/audio.json';
 import { assetUrl } from './assets';
 
 const FILES = sounds as Record<string, string[]>;
+/** What browsers accept as the player's go-ahead for sound. */
+const UNLOCKS = ['pointerdown', 'pointerup', 'keydown'];
 const MUSIC = Object.keys(FILES).filter(name => name.startsWith('music'));
 
 /** Sound effects and looping music. Nothing plays until the first click, as browsers require. */
 export class Audio {
   private context?: AudioContext;
   private effects?: GainNode;
+  /** The volume of the music. Phones ignore the volume of the player itself. */
+  private level?: GainNode;
   private readonly buffers = new Map<string, Promise<AudioBuffer | null>>();
   private readonly music = new window.Audio();
   private wanted = '';
@@ -18,20 +22,31 @@ export class Audio {
     this.music.loop = true;
     const unlock = () => {
       this.context ??= new AudioContext();
-      void this.context.resume();
       this.effects ??= new GainNode(this.context, { gain: this.effectsVolume });
       this.effects.connect(this.context.destination);
-      if (this.wanted) void this.music.play().catch(() => {});
+      if (!this.level) {
+        this.level = new GainNode(this.context, { gain: this.musicVolume });
+        this.context.createMediaElementSource(this.music).connect(this.level).connect(this.context.destination);
+        this.music.volume = 1;
+      }
+      if (this.wanted && !document.hidden) void this.music.play().catch(() => {});
+      // A finger only counts once it lifts, so the first event may not be enough.
+      void this.context.resume().then(() => { for (const type of UNLOCKS) window.removeEventListener(type, unlock); });
     };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    for (const type of UNLOCKS) window.addEventListener(type, unlock);
+    // A game in the background of a phone falls silent.
+    document.addEventListener('visibilitychange', () => {
+      if (!this.context) return;
+      if (document.hidden) { this.music.pause(); void this.context.suspend(); }
+      else { void this.context.resume(); if (this.wanted) void this.music.play().catch(() => {}); }
+    });
   }
 
   setVolumes(effects: number, music: number): void {
     this.effectsVolume = effects;
     this.musicVolume = music;
     if (this.effects) this.effects.gain.value = effects;
-    this.music.volume = music;
+    if (this.level) this.level.gain.value = music; else this.music.volume = music;
   }
 
   /** Start the battle music for a party level. */
@@ -41,7 +56,6 @@ export class Audio {
     if (file === this.wanted) return;
     this.wanted = file;
     this.music.src = assetUrl(file);
-    this.music.volume = this.musicVolume;
     if (this.context) void this.music.play().catch(() => {});
   }
 

@@ -1,8 +1,10 @@
 import { h } from './dom';
+import { installRows } from './install';
 import { openLegal } from './legal';
 import type { Grade } from './pixels';
 import { closeDialog, heading, openDialog } from './sheets';
 import type { SceneOptions } from './stage';
+import { usingTouch } from './touch';
 
 export interface Settings extends SceneOptions {
   effects: number;
@@ -64,8 +66,13 @@ const KEYS: [string, string][] = [
   ['Home', 'Reset the camera'], ['F', 'Full screen'], ['O', 'Options'],
 ];
 
+const TOUCHES: [string, string][] = [
+  ['Tap', 'Look at a tile, or read about an action'], ['Tap again', 'Act there, or choose the action'], ['Hold', 'Everything about a creature'], ['Drag', 'Move the camera, or a hero before the battle'],
+  ['Pinch', 'Zoom'], ['Twist', 'Turn the camera'],
+];
+
 export const toggleFullScreen = (): void => {
-  void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch(() => {});
 };
 
 /** Every option, in a drawer that leaves the board visible so changes show at once. */
@@ -126,7 +133,7 @@ export function openOptions(settings: Settings, onChange: () => void): void {
     ],
     Interface: () => [
       group('Menus', choice('Menu size', 'scale', [['Small', 0.85], ['Normal', 1], ['Large', 1.15], ['Huge', 1.3]]),
-        h('div', { className: 'option' }, h('span', {}, 'Full screen'), h('button', { className: 'plain-button', onClick: toggleFullScreen }, 'Turn on or off'))),
+        ...(document.fullscreenEnabled ? [h('div', { className: 'option' }, h('span', {}, 'Full screen'), h('button', { className: 'plain-button', onClick: toggleFullScreen }, 'Turn on or off'))] : []), ...installRows()),
       group('Board', share('Tile highlights', 'tiles', 0.4, 1.4),
         choice('Tile and team colours', 'palette', [['Standard', 'standard'], ['Colour-blind safe', 'safe']])),
       group('Units', choice('Names', 'names', [['Everyone', 'all'], ['Acting unit', 'active'], ['Off', 'none']]),
@@ -134,7 +141,10 @@ export function openOptions(settings: Settings, onChange: () => void): void {
       group('Pace', choice('Animation speed', 'speed', [['Slow', 0.7], ['Normal', 1], ['Fast', 1.8], ['Very fast', 4]])),
     ],
     Sound: () => [group('Volume', share('Sound effects', 'effects'), share('Music', 'music'))],
-    Controls: () => [h('dl', { className: 'keys' }, KEYS.map(([keys, what]) => h('div', {}, h('dt', {}, keys), h('dd', {}, what))))],
+    Controls: () => {
+      const touch = ['Touch', TOUCHES] as const, keys = ['Mouse and keyboard', KEYS] as const;
+      return (usingTouch() ? [touch, keys] : [keys, touch]).map(([title, rows]) => group(title, h('dl', { className: 'keys' }, rows.map(([what, does]) => h('div', {}, h('dt', {}, what), h('dd', {}, does))))));
+    },
   };
 
   const draw = () => {

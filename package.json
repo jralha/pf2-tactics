@@ -1,7 +1,7 @@
 {
   "name": "pf2-tactics",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Pathfinder 2e tactics battles in the browser, with Three.js",
   "license": "PolyForm-Noncommercial-1.0.0",

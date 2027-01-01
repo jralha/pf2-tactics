@@ -6,7 +6,7 @@
 
 A free, open-source tactics game with Pathfinder Second Edition rules, drawn in Three.js as a small painted diorama.
 
-**[Play it in your browser](https://jralha.github.io/pf2-tactics/)**: nothing to install.
+**[Play it in your browser](https://jralha.github.io/pf2-tactics/)**, on a computer, phone or tablet. You can also install it from there and play offline.
 
 ![A battle in the halls of Gallowspire Crypt](docs/battle.png)
 
@@ -20,7 +20,9 @@ Pick five heroes from thirteen classes (Guardian, Investigator, Cleric, Magus, W
 
 Open **<https://jralha.github.io/pf2-tactics/>**. Parties and options are saved in your browser.
 
-To play offline on Windows, download the repository and double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22.12 or newer, and only the first start needs the internet. On other systems, run `npm install` and `npm run build`, then `npm run preview`.
+To install the game, press **Install** on the title screen, or use your browser's menu. On an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen. An installed game keeps all its files (about 23 MB), so it also works without the internet. In a browser, **Options**, **Interface**, **Download everything** does the same.
+
+To run your own copy on Windows, download the repository and double-click `Play PF2.cmd`. It needs [Node.js](https://nodejs.org) 22.12 or newer, and only the first start needs the internet. On other systems, run `npm install` and `npm run build`, then `npm run preview`.
 
 | Input | Does |
 | --- | --- |
@@ -34,6 +36,16 @@ To play offline on Windows, download the repository and double-click `Play PF2.c
 | Home | Reset the camera |
 | F, O | Full screen, options |
 | Shift + click | Split Force Barrage shards, or stop at one target for two-target spells |
+
+On a touch screen, the first tap looks and the second one acts:
+
+| Touch | Does |
+| --- | --- |
+| Tap a tile, or an action in a menu | Show what would happen there, or what the action does |
+| Tap it again, or press the button that appears | Go ahead |
+| Hold a creature | Show everything about it |
+| Drag | Move the camera, or a hero before the battle |
+| Pinch, twist | Zoom and turn the camera. The buttons on the right turn it too |
 
 The game starts by asking who fights, then for the level, difficulty and battlefield. Every battle gets a new field of 10 to 16 tiles a side, where archers and fast foes start far away and brawlers close. Place your heroes on the marked tiles, then begin. Tall grass, water and thorns are difficult terrain for anyone who can't fly or otherwise ignore them, tall grass lets you Take Cover, and dungeons have walls, corridors and doors that take an action to open. **Battles** and **Party** open those windows again. The Party window sets everything about a hero, starting from a suggested build. Each hero can have its own build at every level from 1 to 10. A level without one follows the nearest level below that has one, or else the nearest above:
 
@@ -75,7 +87,8 @@ npm run build
 ```
 
 - `src/rules/`: the rules, with no drawing code. The same seed and choices always give the same battle. `grimoire.ts` and `grimoire2.ts` list the spells, with shared parts in `riders.ts`, and each class has its own file. `character.ts` turns the player's choices into a legal hero, using `gear.ts`, `skills.ts` and `origins.ts` (heritages, ancestry, general and skill feats). `arms.ts` has weapon traits and runes in play, `maneuvers.ts` the skill actions, `stealth.ts` Hide and Sneak, and `aid.ts` the Aid reaction. The Kineticist is split into `gates.ts`, `impulses.ts` and `kineticist.ts`. The Champion, Monk, Ranger, the Wizard's schools (`schools.ts`) and the Investigator's methodologies (`methodologies.ts`) plug into a battle through the hooks in `hooks.ts`. So does the Animist (`animist.ts`), whose apparitions are in `apparitions.ts` and their spells in `apparitionSpells.ts`. `theses.ts` works out a Wizard's slots, `subclasses.ts` lists the choices each class makes, and `plans.ts` keeps a build for each level. `reactions.ts` decides or asks about reactions, and `knowledge.ts` handles what the party knows about a foe. `battlefields.ts` lays out each battlefield from the seed.
-- `src/view/`: the board, units, effects, sound and windows. `party.ts` is the Party window. `heroes.ts` dresses each hero for their class, subclass, armor, weapons and runes from one file of parts, `heroes.glb`, which `tools/make-heroes.py` packs. `weapons.ts` says which model each weapon uses and builds the rest in code.
+- `src/view/`: the board, units, effects, sound and windows. `party.ts` is the Party window. `heroes.ts` dresses each hero for their class, subclass, armor, weapons and runes from one file of parts, `heroes.glb`, which `tools/make-heroes.py` packs. `weapons.ts` says which model each weapon uses and builds the rest in code. `touch.ts` reads taps, drags, pinches and twists, and `install.ts` handles installing and new versions.
+- `src/offline/worker.js`: the service worker, which keeps the game's files for playing offline. `tools/offline.ts` lists every file in it when the game is built, so it only runs in a build (`npm run preview`), not in `npm run dev`.
 - `src/data/`: feats, monsters (`bestiary.json`), encounters (`encounters.json`), and lists of models and sounds.
 - `public/assets/`: art and sound, all free to use. Most of it is CC0, and some models are CC-BY and need credit. Sources and licences are in [CREDITS.md](CREDITS.md).
 
