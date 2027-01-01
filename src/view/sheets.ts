@@ -18,8 +18,14 @@ import { conditionsOf } from './describe';
 import { h } from './dom';
 import { installButton } from './install';
 import { link, openLegal, REPO } from './legal';
+import { usingTouch } from './touch';
 
 const dialog = () => document.querySelector<HTMLDialogElement>('#dialog')!;
+
+const CONTROLS = 'button, select, input';
+/** The control the player used last in the dialog. Safari doesn't focus buttons, so focus can't tell. */
+let used: Element | null = null;
+const noteUse = (event: Event) => { used = (event.target as Element).closest(CONTROLS) ?? used; };
 
 /** Show content in the shared dialog. */
 export function openDialog(className: string, ...content: (Node | string)[]): void {
@@ -27,6 +33,8 @@ export function openDialog(className: string, ...content: (Node | string)[]): vo
   box.className = className;
   // Browsers let a page refuse Esc only once, so the opening windows switch it off.
   box.setAttribute('closedby', className.split(' ').includes('first') ? 'none' : 'closerequest');
+  // Adding the same listener again does nothing.
+  for (const type of ['click', 'change']) box.addEventListener(type, noteUse, true);
   box.replaceChildren(...content);
   if (!box.open) box.showModal();
   // On a phone a row of tabs can be wider than the screen.
@@ -35,10 +43,34 @@ export function openDialog(className: string, ...content: (Node | string)[]): vo
 export const closeDialog = () => dialog().close();
 export const dialogOpen = () => dialog().open;
 
-/** Remember how far a part of the dialog is scrolled. The result scrolls it back there. */
-export function dialogScroll(selector: string): () => void {
-  const top = dialog().querySelector(selector)?.scrollTop ?? 0;
-  return () => { const part = dialog().querySelector(selector); if (part) part.scrollTop = top; };
+/** What a control is called, to find it again after its dialog is redrawn. */
+const nameOf = (control: Element): string => [control.tagName, control.closest('[role=group]')?.getAttribute('aria-label'),
+  control.getAttribute('aria-label') ?? (control.closest('label')?.querySelector('.feat-name') ?? control).firstChild?.textContent].join('|');
+const namesakes = (control: Element, name = nameOf(control)): Element[] => [...dialog().querySelectorAll(CONTROLS)].filter(c => nameOf(c) === name);
+
+/**
+ * Remember how far these parts of the dialog are scrolled, and where the control in use is. The result, called after a redraw,
+ * scrolls them back and keeps that control under the pointer, even if something above it grew or shrank.
+ */
+export function keepPlace(...parts: string[]): () => void {
+  const find = () => parts.flatMap(part => [...dialog().querySelectorAll(part)]);
+  const places = find().map(part => [part.scrollLeft, part.scrollTop]);
+  const control = used && dialog().contains(used) ? used : null, name = control ? nameOf(control) : '', nth = control ? namesakes(control, name).indexOf(control) : 0;
+  const top = control?.getBoundingClientRect().top ?? 0, focused = control !== null && document.activeElement === control;
+  return () => {
+    const now = find();
+    if (now.length === places.length) now.forEach((part, i) => { [part.scrollLeft, part.scrollTop] = places[i]; });
+    const again = control && namesakes(control, name)[nth];
+    if (!again) return;
+    for (const part of now) {
+      if (!part.contains(again)) continue;
+      // The interface can be enlarged, but scrolling counts in its own pixels.
+      const scale = part.getBoundingClientRect().height / (part as HTMLElement).offsetHeight || 1;
+      part.scrollTop += (again.getBoundingClientRect().top - top) / scale;
+    }
+    // On a phone, focusing a list could open it again.
+    if (focused && !usingTouch()) (again as HTMLElement).focus({ preventScroll: true });
+  };
 }
 
 /** A dialog's title row with its Close button. */
@@ -67,9 +99,9 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
       h('div', { className: 'identity' }, picture, h('div', {},
         h('p', {}, monster ? `Level ${monster.level} creature` : `Level ${battle.level}${unit.subclass ? `, ${unit.subclass}` : ''}`),
         h('p', { className: 'conditions' }, conditions.length > 0 ? conditions.join(', ') : 'No conditions'))),
-      h('dl', { className: 'stats' }, stat('HP', battle.knows(unit) ? `${unit.hp}/${unit.maxHp}` : '??'), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
+      h('dl', { className: 'stats' }, stat('HP', battle.hpText(unit)), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
         stat('Fortitude', known('fort')), stat('Reflex', known('reflex')), stat('Will', known('will')), stat('Initiative', unit.initiative)),
-      !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them, and its HP.'),
+      !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them, and its exact HP.'),
       defenses.length > 0 && h('p', { className: 'note' }, defenses.join(', ')),
       monster && h('section', {}, h('h3', {}, 'Strikes'), h('ul', { className: 'plain' }, monster.attacks.map(a =>
         h('li', {}, h('strong', {}, `${a.name} ${signed(a.attackBonus)}`), ` ${a.dice}d${a.sides}${a.bonus ? signed(a.bonus) : ''} ${a.damageType}, ${a.reach ? `reach ${a.reach} feet` : `range ${a.rangeIncrement} feet`}${a.effect ? `. ${a.effect}` : ''}`)))),

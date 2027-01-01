@@ -19,7 +19,7 @@ import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
 import { type ClassName, type Option } from './rules/types';
 import { Audio } from './view/audio';
-import { categoryOf, conditionsOf, describeAction, prettyName, spellOf } from './view/describe';
+import { categoryOf, conditionsOf, describeAction, hpBar, prettyName, spellOf } from './view/describe';
 import { Director } from './view/director';
 import { h } from './view/dom';
 import { Effects } from './view/effects';
@@ -485,7 +485,7 @@ class Game {
     if (unit) {
       const feet = battle.active.at.feet(cell);
       const cover = !battle.deploying && unit.hostile !== battle.active.hostile ? coverBonus(battle, battle.active.at, unit, true) : 0;
-      lines.push(h('div', { className: 'tip-head' }, h('strong', {}, unit.name), h('span', {}, this.hpText(unit))),
+      lines.push(h('div', { className: 'tip-head' }, h('strong', {}, unit.name), h('span', {}, `${this.battle.hpText(unit)} HP`)),
         h('p', {}, [`AC ${describeRange(battle.estimate(unit, 'ac'))}`, unit === battle.active || battle.deploying ? '' : `${feet} feet away`, cover ? `+${cover} cover` : ''].filter(Boolean).join(', ')));
       const conditions = conditionsOf(unit, afflictionStatus(battle, unit));
       if (conditions.length > 0) lines.push(h('p', { className: 'conditions' }, conditions.join(', ')));
@@ -548,7 +548,6 @@ class Game {
       this.stage.reveal(battle.active.at);
     }
     this.turn = battle.active.id;
-    for (const view of this.views.values()) view.setKnown(battle.knows(view.unit));
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result && !battle.deploying);
     // Spells that linger on the ground stay marked, and so do auras.
     this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle), ...animistAura(battle)]));
@@ -561,9 +560,6 @@ class Game {
     if (this.hovered || usingTouch()) this.hover(this.hovered);
     if (battle.result && !dialogOpen()) this.showResult();
   }
-
-  /** Hit Points, or ?? for a creature nobody has identified. */
-  private hpText(unit: Combatant): string { return this.battle.knows(unit) ? `${unit.hp}/${unit.maxHp} HP` : '?? HP'; }
 
   private picture(species: string, outfit = this.outfits.get(species)): HTMLElement {
     return this.image('portrait', 56, portrait(species, this.stage, outfit));
@@ -584,13 +580,12 @@ class Game {
     const upcoming = [...battle.order.slice(battle.index), ...battle.order.slice(0, battle.index)].filter(u => !u.hostile || u.hp > 0);
     $('initiative').replaceChildren(h('h2', {}, battle.deploying ? 'Turn order' : `Round ${battle.round}`), h('ol', {}, upcoming.map(unit => {
       const conditions = conditionsOf(unit, afflictionStatus(battle, unit));
-      const share = Math.max(0, unit.hp / unit.maxHp);
       return h('li', { className: `${unit.hostile ? 'foe' : 'ally'}${unit === battle.active && !battle.deploying ? ' active' : ''}${unit.hp <= 0 ? ' down' : ''}` },
         h('button', { ariaLabel: `Inspect ${unit.name}`, onClick: () => openUnit(battle, unit, this.picture(speciesOf(unit))),
           onPointerEnter: () => this.stage.highlight('pick', [unit.at]), onPointerLeave: () => this.stage.highlight('pick', this.held ? [this.held.at] : new Set(this.pending)) },
           this.picture(speciesOf(unit)),
-          h('span', { className: 'who' }, h('span', { className: 'name' }, unit.name), battle.knows(unit) && h('span', { className: 'hp' }, h('i', { className: share <= 0.25 ? 'critical' : share <= 0.5 ? 'hurt' : '', style: `width:${share * 100}%` })),
-            h('span', { className: 'detail' }, conditions.length > 0 ? conditions.slice(0, 2).join(', ') : this.hpText(unit)))));
+          h('span', { className: 'who' }, h('span', { className: 'name' }, unit.name), hpBar(unit),
+            h('span', { className: 'detail' }, conditions.length > 0 ? conditions.slice(0, 2).join(', ') : `${this.battle.hpText(unit)} HP`))));
     })));
   }
 

@@ -21,7 +21,7 @@ import { ATTUNEMENT, BLENDING, blendsOf, NEXUS, openBlends, staffCharges, staffO
 import { CLASS_NAMES, type ClassName, type FeatActionCost } from '../rules/types';
 import { spellText } from './describe';
 import { h, pips } from './dom';
-import { closeDialog, dialogScroll, heading, openDialog, stat } from './sheets';
+import { closeDialog, heading, keepPlace, openDialog, stat } from './sheets';
 
 /** Feats that are legal choices but have nothing to act on in a single battle. */
 const NO_EFFECT: Record<string, string> = {
@@ -117,7 +117,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   const draft: Plans = structuredClone(plans), members = [...party];
   // `shown` can go beyond the levels that can be planned. Its numbers follow the last of those.
   let current: string = hero, shown = start, level = start, tab: Tab = 'gear', changed = false;
-  let build: Build, now: Resolved, plan: Plan, last = '';
+  let build: Build, now: Resolved, plan: Plan, last: { hero?: string; page?: Tab } = {};
 
   /** The heroes of the battle being fought, to tell whether it has to restart. */
   const fighters = () => { const builds = buildsAt(draft, start); return JSON.stringify(members.map(name => [name, builds[name]])); };
@@ -128,17 +128,18 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   const drop = (keys: (keyof Build)[]) => edit(p => { for (const key of keys) delete p[key]; });
 
   const draw = () => {
-    // Keep the place in a list while changing it, but start other lists from the top.
-    const scroll = dialogScroll('.feat-list'), here = `${current} ${tab}`, same = here === last;
-    last = here;
+    if (tab === 'spells' && !isCaster(current)) tab = 'feats';
+    // Keep the player's place while they change a hero. Another tab starts at the top of its list, and another hero at the very top.
+    const beyond = shown > PLAN_LEVELS, page: Tab = beyond ? 'progress' : tab, sameHero = last.hero === current, samePage = last.page === page;
+    const restore = sameHero && keepPlace('.summary', '.sheet-body', ...(samePage ? ['.tabs', '.feat-list'] : []));
+    last = { hero: current, page };
     level = Math.min(shown, PLAN_LEVELS);
     plan = planAt(draft, current, level);
     build = buildAt(draft, current, level);
     now = resolve(current, level, build);
-    const beyond = shown > PLAN_LEVELS, c = beyond ? resolve(current, shown, buildAt(draft, current, shown)).sheet : now.sheet;
+    const c = beyond ? resolve(current, shown, buildAt(draft, current, shown)).sheet : now.sheet;
     const slots = Object.values(c.spellSlots), open = openChoices(current, level, build);
-    if (tab === 'spells' && !isCaster(current)) tab = 'feats';
-    const page: Tab = beyond ? 'progress' : tab, restart = !onBack && changed && fighters() !== before;
+    const restart = !onBack && changed && fighters() !== before;
     const waiting: Partial<Record<Tab, number>> = { feats: open.feats, origins: open.ancestry + open.general, skills: open.trained };
     const { weapon, offhand } = c.loadout, dice = automaticBonuses(shown).dice;
     const strike = (w: Weapon, attack: number, flat: number) => h('p', {}, h('b', {}, w.name), ` ${signed(attack)}, ${dice}d${w.sides}${flat ? signed(flat) : ''}`);
@@ -168,7 +169,12 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
         h('span', { className: 'spacer' }),
         h('button', { className: 'primary', disabled: !changed, onClick: () => { if (!onBack) closeDialog(); onApply(draft, members, restart); } }, restart ? 'Save and restart battle' : 'Save')));
     if (onBack) document.querySelector('#dialog .close')!.remove();
-    if (same) scroll();
+    if (!restore) return;
+    restore();
+    if (samePage) return;
+    // On a phone the list scrolls together with everything above it.
+    const body = document.querySelector<HTMLElement>('#dialog .sheet-body')!;
+    body.scrollTop = Math.min(body.scrollTop, body.querySelector<HTMLElement>('.choices')!.offsetTop - body.offsetTop);
   };
 
   /** Whether this class is in the party, and who it would replace. */

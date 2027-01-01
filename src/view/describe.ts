@@ -6,6 +6,7 @@ import type { Encounter } from '../rules/encounter';
 import { describeBlast, impulseFeat } from '../rules/kineticist';
 import { type Feat, FEATS } from '../rules/feats';
 import { spellNamed, type SpellSpec } from '../rules/spells';
+import { h } from './dom';
 
 export type Category = 'Move' | 'Attack' | 'Class' | 'Spells' | 'Skills';
 export const CATEGORIES: Category[] = ['Attack', 'Move', 'Class', 'Spells', 'Skills'];
@@ -103,6 +104,12 @@ export function describeAction(battle: Encounter, unit: Combatant, name: string)
   const assured = name.match(/^(.+) \(Assurance\)$/)?.[1];
   if (assured) return `${ACTION_TEXT[assured]} Uses a fixed result of 10 plus your proficiency instead of a roll, so the penalty for earlier attacks does not matter.`;
   return featBehind(unit, name)?.effect.combatRule ?? '';
+}
+
+/** How much of its Hit Points a creature has left, as a bar. */
+export function hpBar(unit: Combatant): HTMLElement {
+  const share = Math.max(0, unit.hp / unit.maxHp);
+  return h('span', { className: 'hp' }, h('i', { className: share <= 0.25 ? 'critical' : share <= 0.5 ? 'hurt' : '', style: `width:${share * 100}%` }));
 }
 
 /** Conditions worth showing beside a unit. */

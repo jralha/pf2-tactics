@@ -5,7 +5,7 @@ import type { Encounter } from '../rules/encounter';
 import { classPenalty, focusPool } from '../rules/hooks';
 import { ELEMENTS } from '../rules/gates';
 import { describeRange } from '../rules/knowledge';
-import { CATEGORIES, categoryOf, type Category, prettyName, spellOf } from './describe';
+import { CATEGORIES, categoryOf, type Category, hpBar, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
 import { icon } from './icons';
 import { isFinger, usingTouch } from './touch';
@@ -140,7 +140,7 @@ export class ActionMenu {
 
   private drawBar(): void {
     const { battle, bar } = this, a = battle.active, idle = this.busy || a.hostile || !!battle.result;
-    const penalty = attackPenalty(battle.attacks), hunted = Math.max(penalty, ...battle.order.filter(u => u.hostile && u.hp > 0).map(u => classPenalty(battle, a, u, false, penalty))), share = Math.max(0, a.hp / a.maxHp);
+    const penalty = attackPenalty(battle.attacks), hunted = Math.max(penalty, ...battle.order.filter(u => u.hostile && u.hp > 0).map(u => classPenalty(battle, a, u, false, penalty)));
     const facts = [
       a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
       a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
@@ -151,9 +151,9 @@ export class ActionMenu {
     bar.classList.toggle('waiting', idle);
     bar.replaceChildren(
       h('button', { className: 'actor', ariaLabel: `Inspect ${a.name}`, onClick: () => this.on.inspect(a) }, this.on.picture(a), h('span', { className: 'actor-text' },
-        h('span', { className: 'actor-name' }, a.name, pips(battle.actions, Math.max(0, 3 - battle.actions))),
-        h('span', { className: 'hp' }, h('i', { className: share <= 0.25 ? 'critical' : share <= 0.5 ? 'hurt' : '', style: `width:${share * 100}%` })),
-        h('span', { className: 'vitals' }, `${a.hp}/${a.maxHp} HP, AC ${describeRange(battle.estimate(a, 'ac'))}`), h('span', { className: 'facts' }, facts.join(', ')))),
+        h('span', { className: 'actor-name' }, h('span', {}, a.name), pips(battle.actions, Math.max(0, 3 - battle.actions))),
+        hpBar(a),
+        h('span', { className: 'vitals' }, `${battle.hpText(a)} HP, AC ${describeRange(battle.estimate(a, 'ac'))}`), h('span', { className: 'facts' }, facts.join(', ')))),
       h('div', { className: 'menus' }, CATEGORIES.map((category, i) => {
         const list = a.hostile ? [] : this.inCategory(category), ready = entriesOf(list).filter(e => e.variants.some(usable)).length;
         return h('button', {

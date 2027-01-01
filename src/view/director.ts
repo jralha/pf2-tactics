@@ -97,7 +97,7 @@ export class Director {
           this.effects.text(target.chest, missed ? 'Fails' : word[0], word[1]);
           if (word[1] === 'miss') { this.audio.play('miss', 0.7); await this.wait(0.25); }
         }
-      } else if ((match = line.match(/^(.+) −(\d+) HP(?: · (?:(\d+)\/\d+|Defeated))?$/))) {
+      } else if ((match = line.match(/^(.+) −(\d+) HP(?: · (?:(\d+)\/\d+|\d+%|Defeated))?$/))) {
         const victim = this.find(battle, match[1]);
         if (!victim) continue;
         if (actor && !launched) { await this.launch(actor, victim, action); launched = true; }

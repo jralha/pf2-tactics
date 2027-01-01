@@ -159,9 +159,6 @@ export class UnitView {
     return action.getClip().duration / action.timeScale;
   }
 
-  /** Whether the party can see how hurt this creature is. */
-  setKnown(known: boolean): void { this.plate.classList.toggle('secret', !known); }
-
   setHp(hp: number): void {
     this.shownHp = hp;
     this.fill.style.width = `${Math.max(0, (hp / this.unit.maxHp) * 100)}%`;

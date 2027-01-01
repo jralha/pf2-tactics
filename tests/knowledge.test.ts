@@ -56,13 +56,24 @@ describe('unknown creatures', () => {
     expect(e.history.find(l => l.startsWith('d20 9'))).toMatch(/^d20 9 vs \d+ · /);
     expect(e.estimate(foes[0], 'fort')).not.toEqual([-Infinity, Infinity]);
   });
-  test('the log tells a foe’s HP only once it is known', () => {
+  test('an unknown foe shows its HP as a percentage, and heroes show theirs in full', () => {
+    const { e, hero, foes: [foe] } = duel(), at = (hp: number) => { foe.hp = hp; return e.hpText(foe); };
+    expect(at(foe.maxHp)).toBe('100%');
+    expect(at(foe.maxHp - 1)).toMatch(/^\d\d%$/);
+    expect(at(0)).toBe('0%');
+    Object.assign(foe, { maxHp: 200 });
+    expect([at(199), at(100), at(1)]).toEqual(['99%', '50%', '1%']);
+    expect(e.hpText(hero)).toBe(`${hero.hp}/${hero.maxHp}`);
+    e.identify(foe);
+    expect(e.hpText(foe)).toBe('1/200');
+  });
+  test('the log tells a foe’s exact HP only once it is known', () => {
     const { e, foes: [foe] } = duel(), hits = () => e.history.filter(line => line.startsWith(`${foe.name} −`));
     foe.reaction = false;
     fixDice(e, 19);
     e.act('Strike', foe.at);
     expect(hits()).toHaveLength(1);
-    expect(hits()[0]).toMatch(/−\d+ HP( · Defeated)?$/);
+    expect(hits()[0]).toMatch(/−\d+ HP · (\d+%|Defeated)$/);
     foe.hp = foe.maxHp;
     e.identify(foe);
     expect(e.history.at(-1)).toContain(`${foe.maxHp} HP`);

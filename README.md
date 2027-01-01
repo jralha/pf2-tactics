@@ -67,7 +67,7 @@ Every hero is human. **Reactions** says what each hero does when a reaction come
 | Manual | Asks every time |
 | Don't React | Never uses it |
 
-A foe's HP, AC and saves are hidden until a hero succeeds at Recall Knowledge about its kind. Until then the game narrows down the AC and saves from the rolls you see: a miss that totals 24 shows the AC as over 24. Bonuses and penalties that applied to that roll are taken off first, so the range is about the foe's normal AC.
+A foe's exact HP, AC and saves are hidden until a hero succeeds at Recall Knowledge about its kind. Until then the game shows its HP as a percentage, and narrows down the AC and saves from the rolls you see: a miss that totals 24 shows the AC as over 24. Bonuses and penalties that applied to that roll are taken off first, so the range is about the foe's normal AC.
 
 **Log** lists every roll and exports a replay. **Options** has three looks (Smooth, Painterly with large pixels, and Fast for slow computers), finer graphics settings under Advanced, menu size, sound and the controls. Changes show on the board at once.
 

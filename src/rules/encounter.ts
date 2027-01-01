@@ -312,7 +312,13 @@ export class Encounter {
   }
 
   /** What the log says of a creature's Hit Points after it loses some. */
-  hpLeft(unit: Combatant): string { return this.knows(unit) ? ` · ${unit.hp}/${unit.maxHp}` : unit.hp <= 0 ? ' · Defeated' : ''; }
+  hpLeft(unit: Combatant): string { return !this.knows(unit) && unit.hp <= 0 ? ' · Defeated' : ` · ${this.hpText(unit)}`; }
+
+  /** A creature's Hit Points, or only a percentage while nobody has identified it. Just a whole one has 100%, and just a fallen one 0%. */
+  hpText(unit: Combatant): string {
+    if (this.knows(unit)) return `${unit.hp}/${unit.maxHp}`;
+    return `${unit.hp <= 0 ? 0 : Math.max(1, Math.floor((unit.hp / unit.maxHp) * 100))}%`;
+  }
 
   /** Whether the party knows a creature's Hit Points, AC and saves. Knowledge covers every creature of its kind. */
   knows(unit: Combatant): boolean { return !unit.monster || this.known.has(unit.monster.speciesName); }

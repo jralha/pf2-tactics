@@ -2,6 +2,13 @@
 
 The website always runs the newest version of `master`.
 
+## 0.4.1, 2027-01-01
+
+- Fixed: changing a hero in the party window scrolled it back to the top. It now stays where you were, and the choice you changed stays under the pointer or finger.
+- Enemies nobody has identified now show a health bar and a percentage instead of ??. The exact HP still takes a successful Recall Knowledge.
+- Fixed: during an enemy's turn, the action bar showed its exact HP before anyone had succeeded at Recall Knowledge.
+- Fixed: on a phone held sideways, a long enemy name ran into the Attack button.
+
 ## 0.4.0, 2027-01-01
 
 - Play on a phone or tablet. Tap a tile or an action to look at it and tap again to go ahead; drag, pinch and twist move the camera, and holding a finger on a creature shows its details. Menus and windows fit small screens, upright or on their side.

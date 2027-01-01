@@ -33,7 +33,7 @@ export const ACTION_TEXT: Record<string, string> = {
   'Telekinetic Projectile': 'Cantrip. Spell attack with a hurled object.',
   'Drain Bonded Item': 'Free action, once per battle. Cast a spell you have already cast from a slot again, without a slot. With Unified Magical Theory it works once for each spell rank.',
   'Shifted Claw': 'Strike with the claws of Shifting Form: 1d8 slashing, agile and finesse, with the extra dice of your weapon.',
-  'Recall Knowledge': 'Identify a creature. Success tells the whole party the HP, AC and saves of its kind. After a failure, you can’t try that kind again this battle.',
+  'Recall Knowledge': 'Identify a creature. Success tells the whole party the exact HP, AC and saves of its kind. After a failure, you can’t try that kind again this battle.',
   Shove: 'Athletics against Fortitude DC. Push the target 5 feet, or 10 on a critical success. Counts as an attack.',
   Grapple: 'Athletics against Fortitude DC. Success holds the target until the end of your next turn, off-guard and unable to move. A critical success also stops it attacking. Counts as an attack.',
   Disarm: 'Athletics against Reflex DC, against a foe with a weapon. A critical success knocks it away. Success gives −2 to attacks with it until the foe recovers its grip. Counts as an attack.',

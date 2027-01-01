@@ -77,8 +77,10 @@ button:disabled { opacity: 0.45; cursor: default; }
 .actor { display: flex; gap: 11px; align-items: center; text-align: left; min-width: 0; padding: 0 6px 0 2px; }
 .actor:hover { background: #fff4d780; }
 .actor .portrait { width: 64px; height: 64px; }
-.actor-text { display: grid; flex: 1; min-width: 0; gap: 3px; line-height: 1.15; }
+.actor-text { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; min-width: 0; gap: 3px; line-height: 1.15; }
 .actor-name { display: flex; justify-content: space-between; align-items: center; font: 400 23px/1 var(--title); white-space: nowrap; }
+.actor-name > span:first-child { overflow: hidden; text-overflow: ellipsis; padding-block: 2px; }
+.actor-name .pips { flex: none; }
 .actor-name .pips i { width: 12px; height: 12px; background: var(--gold); box-shadow: 0 0 0 2px var(--edge); margin: 2px 3px; }
 .actor-name .pips i.spent { background: #0000; }
 .vitals { font-variant-numeric: tabular-nums; font-size: 15px; }
@@ -187,7 +189,7 @@ html:not(.touch) :is(#aim, #camera, .prompt-actions .back), .touch kbd, .touch .
 .plate.foe .plate-name { color: #ffd3c8; }
 .plate.active .plate-name { color: #ffe08d; }
 .plate-bar { width: 46px; }
-.plate.secret .plate-bar, .bars-none .plate-bar, .bars-hurt .plate.whole .plate-bar { display: none; }
+.bars-none .plate-bar, .bars-hurt .plate.whole .plate-bar { display: none; }
 .floating { position: absolute; top: 0; left: 0; font: 400 24px/1 var(--title); color: #fff; white-space: nowrap; text-shadow: 0 2px 0 #21161a, 2px 0 0 #21161a, -2px 0 0 #21161a, 0 -2px 0 #21161a; }
 .floating.damage { font-size: 30px; color: #ffe9d6; }
 .floating.big { font-size: 42px; color: #ffc34d; }
