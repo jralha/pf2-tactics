@@ -2,6 +2,11 @@
 
 The website always runs the newest version of `master`.
 
+## 0.5.1, 2027-01-01
+
+- Class feats are picked slot by slot. Each slot says what it holds, such as a Kineticist's impulse or gate's threshold, and opens a menu of only the feats that fit it, with a search. This replaces the long list of checkboxes.
+- A class feat stays in the slot you put it in, and the menu says when a feat would push out others.
+
 ## 0.5.0, 2027-01-01
 
 - Six more domains for the Cleric and the Champion: Cold, Destruction, Fire, Sun, Time and Toil, each with its first and advanced domain spell. A Cleric can learn several domains, a Champion one.

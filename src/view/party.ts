@@ -6,7 +6,6 @@ import { attributesAt, automaticBonuses, chassisFor } from '../rules/chassis';
 import { blessedSpeed } from '../rules/champion';
 import { signed } from '../rules/checks';
 import type { Build, Builds } from '../rules/encounter';
-import { featsFor, MAX_FEAT_LEVEL, roomFor, validateSelection } from '../rules/feats';
 import {
   type Armor, armorChoices, armorLimit, armorRunesFor, BOSS, BOTH_HANDS, describeWeapon, FREE_HAND, otherHandChoices, STEEL_SHIELD, type Weapon, weaponChoices, weaponRunesFor, WEAPONS, worn,
 } from '../rules/gear';
@@ -16,72 +15,16 @@ import { amend, buildAt, buildsAt, forget, type Plan, planAt, type Plans, PLAN_L
 import { type Attribute, ATTRIBUTES, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
 import { adaptable, builtInCantrips, cantripChoices, cantripList, cantripsFor, isCaster, slotList, slotsFor, spellNamed, type SpellSpec, spellsFor } from '../rules/spells';
 import { curriculumFor, schoolRanks, schoolSpell } from '../rules/schools';
+import { classSlots, type Learner, seat } from '../rules/slots';
 import { choicesFor, SUBCLASSES } from '../rules/subclasses';
 import { ATTUNEMENT, BLENDING, blendsOf, NEXUS, openBlends, staffCharges, staffOf } from '../rules/theses';
-import { CLASS_NAMES, type ClassName, type FeatActionCost } from '../rules/types';
+import { CLASS_NAMES, type ClassName } from '../rules/types';
 import { spellText } from './describe';
 import { h, pips } from './dom';
+import { featMenu, featSlotList } from './feats';
 import { closeDialog, heading, keepPlace, openDialog, stat } from './sheets';
 
-/** Feats that are legal choices but have nothing to act on in a single battle. */
-const NO_EFFECT: Record<string, string> = {
-  'Magnetic Field': 'Little effect here: only orc veterans, frost giants and fire giants wear metal armor.',
-  'Rain of Rust': 'Little effect here: only orc veterans, frost giants and fire giants wear metal armor.',
-  'Expand the Portal (Metal Skill)': 'Little effect here: Crafting has no use in a fight.',
-  'Expand the Portal (Wood Skill)': 'Little effect here: Survival has no use in a fight.',
-  'Magic Hands': 'No effect here: Treat Wounds takes ten minutes.',
-  'Spellbook Prodigy': 'No effect here: it speeds up learning spells between battles.',
-  'Convincing Illusion': 'No effect here: the Wizard prepares no illusions.',
-  'Explosive Arrival': 'No effect here: the Wizard prepares no summoning spells.',
-  'Conceal Spell': 'Little effect here: enemies do not react to visible casting.',
-  'Nonlethal Spell': 'Little effect here: foes are defeated either way.',
-  'Overwhelming Energy': 'No effect here: no enemy has energy resistance.',
-  'Irresistible Magic': 'No effect here: no enemy has a bonus against magic.',
-  Counterspell: 'No effect here: no enemy casts spells.',
-  'Divine Castigation': 'No effect here: no enemy is undead, holy or unholy.',
-  'Castigating Weapon': 'No effect here: no enemy is undead, holy or unholy.',
-  'Sanctify Armament': 'No effect here: no enemy is undead, holy or unholy.',
-  'Blind-Fight': 'Little effect here: it only helps you see through your own party’s mist.',
-  'Shield your Eyes': 'Only a medusa uses visual effects.',
-  'Person of Interest': 'Little effect here: it only names a lead, because Devise a Stratagem is always free.',
-
-  'Advanced Domain (Destruction)': 'Little effect here: among the foes, only gargoyles have resistances.',
-  'Advanced Domain (Fire)': 'Only matters against foes that use fire.',
-
-  // Champion
-  "Advanced Deity's Domain (Destruction)": 'Little effect here: among the foes, only gargoyles have resistances.',
-  "Advanced Deity's Domain (Fire)": 'Only matters against foes that use fire.',
-  'Divine Grace': 'Little effect here: only your own party’s spells could catch you.',
-  'Oath of the Defender': 'Only helps against Young Cinder Dragons and wyverns.',
-  'Oath of the Slayer': 'Only helps against Young Cinder Dragons and wyverns.',
-  'Sense Unholiness': 'No effect here: no enemy is unholy.',
-
-  // Monk
-  'Wall Run': 'No effect here: there are no walls to climb.',
-  'Elemental Fist': 'Matters against foes that are weak to electricity, fire or cold.',
-  'Water Step': 'Only matters on maps with shallow water.',
-  'Projectile Snatching': 'Only matters against foes that shoot or throw.',
-  'Deflect Projectile': 'Only matters against foes that shoot or throw.',
-  'Return Fire': 'Only matters against foes with bows.',
-
-  // Ranger
-  'Animal Empathy (Ranger)': 'No effect here: the wolves have made up their minds.',
-  'Hazard Finder': 'No effect here: there are no traps or hazards.',
-  'Terrain Master': 'No effect here: every battlefield already counts as your favored terrain.',
-  "Warden's Step": 'No effect here: it helps while exploring.',
-  'Far Shot': 'Little effect here: only thrown weapons and shortbows ever shoot past their range on this board.',
-  "Peerless Warden (Hunter's Vision)": 'Little effect here: it only helps you see through your own party’s mist.',
-
-  // Animist
-  'Apparition Sense': 'No effect here: there are no spirits, haunts or undead to sense.',
-  'Spirit Walk': 'No effect here: it helps while exploring.',
-  'Incredible Familiar (Animist)': 'No effect here: the familiar’s other abilities have no use in a fight.',
-  'Apparition Stabilization': 'Only matters against foes that can disrupt spells.',
-};
-
 const FOREST = 'Darkened Forest Form';
-const COSTS: Record<FeatActionCost, string | number> = { Passive: 'Passive', Free: 0, Reaction: 'Reaction', OneAction: 1, TwoActions: 2, ThreeActions: 3 };
-const costMark = (cost: FeatActionCost) => (typeof COSTS[cost] === 'number' ? pips(COSTS[cost] as number) : h('span', { className: 'cost' }, COSTS[cost]));
 
 const openIn = (name: string, level: number, build: Build): number => Object.values(openChoices(name, level, build)).reduce((sum, n) => sum + n, 0);
 /** Feats and skills the party has not chosen yet. */
@@ -90,8 +33,8 @@ export const openSlots = (level: number, builds: Builds, party: readonly string[
 const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins: 'Other feats', feats: 'Class feats', spells: 'Spells', progress: 'Features' } as const;
 type Tab = keyof typeof TABS;
 /** The choices each tab's reset button clears. */
-const RESETS: Partial<Record<Tab, (keyof Build)[]>> = {
-  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats'],
+const RESETS: Partial<Record<Tab, (keyof Plan)[]>> = {
+  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'],
 };
 const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
@@ -122,7 +65,9 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   const draft: Plans = structuredClone(plans), members = [...party];
   // `shown` can go beyond the levels that can be planned. Its numbers follow the last of those.
   let current: string = hero, shown = start, level = start, tab: Tab = 'gear', changed = false;
-  let build: Build, now: Resolved, plan: Plan, last: { hero?: string; page?: Tab } = {};
+  let build: Build, now: Resolved, plan: Plan, last: { hero?: string; page?: string; level?: number; slot?: string } = {};
+  /** The class feat slot whose menu is open, and how far the slots were scrolled. */
+  let slot: string | null = null, left: number[] = [];
 
   /** The heroes of the battle being fought, to tell whether it has to restart. */
   const fighters = () => { const builds = buildsAt(draft, start); return JSON.stringify(members.map(name => [name, builds[name]])); };
@@ -130,18 +75,22 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   /** Record a change to the hero at this level and redraw. */
   const edit = (change: (plan: Plan) => void) => { amend(draft, current, level, change); changed = true; draw(); };
   const choose = (change: Plan) => edit(p => Object.assign(p, change));
-  const drop = (keys: (keyof Build)[]) => edit(p => { for (const key of keys) delete p[key]; });
+  const drop = (keys: (keyof Plan)[]) => edit(p => { for (const key of keys) delete p[key]; });
 
   const draw = () => {
     if (tab === 'spells' && !isCaster(current)) tab = 'feats';
-    // Keep the player's place while they change a hero. Another tab starts at the top of its list, and another hero at the very top.
-    const beyond = shown > PLAN_LEVELS, page: Tab = beyond ? 'progress' : tab, sameHero = last.hero === current, samePage = last.page === page;
-    const restore = sameHero && keepPlace('.summary', '.sheet-body', ...(samePage ? ['.tabs', '.feat-list'] : []));
-    last = { hero: current, page };
+    const beyond = shown > PLAN_LEVELS, page: Tab = beyond ? 'progress' : tab;
+    // A slot's menu closes when the player looks at something else.
+    if (page !== 'feats' || last.hero !== current || last.level !== shown) slot = null;
     level = Math.min(shown, PLAN_LEVELS);
     plan = planAt(draft, current, level);
     build = buildAt(draft, current, level);
     now = resolve(current, level, build);
+    if (slot && !classSlots(learner(), build.feats).some(s => s.key === slot)) slot = null;
+    // Keep the player's place while they change a hero. Another tab starts at the top of its list, and another hero at the very top.
+    const place = slot ? `${page}: ${slot}` : page, sameHero = last.hero === current, samePage = last.page === place;
+    const restore = sameHero && keepPlace('.summary', '.sheet-body', ...(samePage ? ['.tabs', '.feat-list'] : []));
+    last = { ...last, hero: current, page: place, level: shown };
     const c = beyond ? resolve(current, shown, buildAt(draft, current, shown)).sheet : now.sheet;
     const slots = Object.values(c.spellSlots), open = openChoices(current, level, build);
     const restart = !onBack && changed && fighters() !== before;
@@ -167,13 +116,15 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
           h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => beyond ? t === 'progress' : t !== 'spells' || isCaster(current)).map(t =>
             h('button', { className: page === t ? 'on' : '', onClick: () => { tab = t; draw(); } }, TABS[t], (waiting[t] ?? 0) > 0 && h('small', { title: `${waiting[t]} left to choose` }, ` +${waiting[t]}`)))),
           h('div', { className: `feat-list ${page}` }, PAGES[page](),
-            reset && h('button', { className: 'reset', disabled: !reset.some(key => plan[key]), onClick: () => drop(reset) }, 'Use the suggestions')))),
+            reset && !slot && h('button', { className: 'reset', disabled: !reset.some(key => plan[key]), onClick: () => drop(reset) }, 'Use the suggestions')))),
       h('footer', { className: 'sheet-foot' },
         onBack && h('button', { onClick: onBack }, 'Back'),
         h('button', { disabled: Object.keys(draft).length === 0, onClick: () => { for (const at of Object.keys(draft)) delete draft[Number(at)]; changed = true; draw(); } }, 'Use suggestions for every hero and level'),
         h('span', { className: 'spacer' }),
         h('button', { className: 'primary', disabled: !changed, onClick: () => { if (!onBack) closeDialog(); onApply(draft, members, restart); } }, restart ? 'Save and restart battle' : 'Save')));
     if (onBack) document.querySelector('#dialog .close')!.remove();
+    // Esc, or going back on a phone, leaves a slot's menu before it leaves the window.
+    document.querySelector<HTMLDialogElement>('#dialog')!.oncancel = event => { if (slot && document.querySelector('#dialog .feat-menu')) { event.preventDefault(); openSlot(null); } };
     if (!restore) return;
     restore();
     if (samePage) return;
@@ -326,26 +277,21 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   const fits = (field: 'ancestry' | 'general', name: string, others: string[]) => (resolve(current, level, { ...build, [field]: [...others, name] }).build[field] ?? []).includes(name);
 
   // --- Class feats ---
+  const learner = (): Learner => ({ className: current, level, subclass: build.subclass!, ranks: now.sheet.ranks, extra: build.ancestry?.includes('Natural Ambition') ? 1 : 0, choices: build.choices ?? {} });
+  /** Open the menu of one slot, or go back to the slots where the player left them. */
+  const openSlot = (key: string | null) => {
+    const parts = () => ['.sheet-body', '.feat-list'].map(part => document.querySelector<HTMLElement>(`#dialog ${part}`)!);
+    if (key) left = parts().map(part => part.scrollTop);
+    slot = key;
+    draw();
+    if (!key) parts().forEach((part, i) => { part.scrollTop = left[i]; });
+    document.querySelector<HTMLElement>(key ? '#dialog .feat-menu .back' : `#dialog [data-slot="${last.slot}"]`)?.focus({ preventScroll: true });
+    if (key) last.slot = key;
+  };
   const feats = () => {
-    const subclass = build.subclass!, picks = build.feats, extra = build.ancestry?.includes('Natural Ambition') ? 1 : 0, choices = build.choices ?? {}, total = roomFor(current, level, subclass, choices, extra), { ranks } = now.sheet;
-    const legal = (names: string[]) => validateSelection(current, level, names, subclass, ranks, extra, choices);
-    return [h('p', { className: 'note' }, total === 0 ? 'The first class feat comes at level 2.' : `${picks.length} of ${total} chosen for level ${level}.`),
-      ...featsFor(current, MAX_FEAT_LEVEL).map(feat => {
-        const chosen = picks.includes(feat.name), { valid, errors } = legal([...picks, feat.name]);
-        const toggle = () => {
-          const kept: string[] = [];
-          for (const name of chosen ? picks.filter(p => p !== feat.name) : [...picks, feat.name]) if (legal([...kept, name]).valid) kept.push(name);
-          choose({ feats: kept });
-        };
-        return h('label', { className: `feat ${chosen ? 'picked' : valid ? '' : 'locked'}` },
-          h('input', { type: 'checkbox', checked: chosen, disabled: !chosen && !valid, onChange: toggle }),
-          h('span', { className: 'feat-name' }, feat.name, costMark(feat.actionCost)),
-          h('span', { className: 'feat-level' }, `Level ${feat.level}`),
-          h('span', { className: 'feat-text' }, feat.description),
-          NO_EFFECT[feat.name] && h('span', { className: 'feat-why' }, NO_EFFECT[feat.name]),
-          // The count above already says when the slots are full.
-          !chosen && !valid && !errors[0].startsWith('No class feat slot') && h('span', { className: 'feat-why' }, errors[0].replace(`${feat.name}: `, '')));
-      })];
+    const hero = learner(), at = { feats: build.feats, seats: plan.seats ?? {} };
+    if (slot) return featMenu(hero, at, slot, () => openSlot(null), name => { const next = seat(hero, at, slot!, name); if (next) { amend(draft, current, level, p => Object.assign(p, next)); changed = true; } openSlot(null); });
+    return featSlotList(hero, at, openSlot);
   };
 
   // --- Spells ---

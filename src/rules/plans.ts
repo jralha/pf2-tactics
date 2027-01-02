@@ -2,11 +2,12 @@ import { completeBuild } from './character';
 import { nameDomain } from './domains';
 import type { Build, Builds } from './encounter';
 import { grantedFeats } from './feats';
+import type { Seats } from './slots';
 import { defaultSubclass } from './subclasses';
 import { CLASS_NAMES } from './types';
 
 /** What a player chose for one hero at one level. Anything left out is suggested, and so are the feats when they are. */
-export type Plan = Partial<Build>;
+export type Plan = Partial<Build> & { /** The slot the player put each class feat in. */ seats?: Seats };
 /** Every hero's choices, by level and then class. */
 export type Plans = Record<number, Record<string, Plan>>;
 

@@ -44,12 +44,67 @@ export const KINETICIST_SLOTS = [1, 1, 1, 2, 4, 5, 5, 6, 8, 9, 9, 10];
 const CLASS_SLOTS = [1, 2, 4, 6, 8, 10], THRESHOLDS = [5, 9];
 
 interface Pick { name: string; level: number; traits: string[] }
-interface Slot { level: number; fits: (feat: Pick) => boolean }
+/** One place for a feat. */
+export interface FeatSlot {
+  /** Names the slot for good, whatever fills it. */
+  key: string; level: number; label: string;
+  /** Whether it is made for this kind of feat. */
+  takes: (feat: Pick) => boolean;
+  /** Whether it can hold this feat beside the others. */
+  fits: (feat: Pick) => boolean;
+}
 
-/** Problems with how a Kineticist's feats fill the slots, each of which only holds some kinds of feat. */
-export function gateErrors(level: number, subclass: string, feats: readonly Pick[], /** Slots for class feats from Natural Ambition. */ extra: number, impulses: readonly Pick[]): string[] {
-  const errors: string[] = [], names = feats.map(f => f.name), gate = gateOf(subclass);
+/** A Kineticist's slots in order of level, given the feats chosen so far. Each only holds some kinds of feat. */
+export function gateSlots(level: number, subclass: string, names: readonly string[], /** Slots for class feats from Natural Ambition. */ extra: number, impulses: readonly Pick[]): FeatSlot[] {
   // The first threshold choice belongs to level 5 and the next to level 9.
+  const gate = gateOf(subclass), choices = names.filter(isThreshold);
+  const elementsAt = (at: number) => [...gate, ...choices.filter((_, i) => (THRESHOLDS[i] ?? 99) <= at).map(name => forkOf(name) ?? '').filter(isElement)];
+  const elementsOf = (feat: Pick) => feat.traits.filter(isElement);
+  const isImpulse = (feat: Pick) => feat.traits.includes('Impulse');
+  const ready = (feat: Pick, at: number) => feat.level <= at && elementsOf(feat).every(element => elementsAt(at).includes(element));
+  const same = (test: FeatSlot['fits']) => ({ takes: test, fits: test });
+  const ordinary = (key: string, label: string, at: number): FeatSlot => ({ key, level: at, label, takes: f => !isThreshold(f.name) && f.level <= at, fits: f => !isThreshold(f.name) && ready(f, at) });
+  return [
+    ...(gate.length === 1 ? [gate[0], gate[0]] : gate).map((element, i): FeatSlot => ({ key: `gate-${i + 1}`, level: 1, label: `${element} impulse`, ...same(f => isImpulse(f) && f.level === 1 && elementsOf(f).join() === element) })),
+    ...Array.from({ length: extra }, (_, i) => ordinary(`ambition-${i + 1}`, 'Natural Ambition', 1)),
+    ...CLASS_SLOTS.map(at => ordinary(`class-${at}`, 'Class feat', at)),
+    ...THRESHOLDS.flatMap((at, i): FeatSlot[] => {
+      const fork = forkOf(choices[i] ?? '');
+      const spent = !impulses.some(f => ready(f, at) && !names.includes(f.name));
+      return [
+        { key: `threshold-${at}`, level: at, label: 'Gate’s threshold', takes: f => isThreshold(f.name), fits: f => f.name === choices[i] },
+        // Forking the path grants an impulse of the new element alone.
+        fork ? { key: `impulse-${at}`, level: at, label: `${fork} impulse`, ...same(f => isImpulse(f) && f.level <= at && elementsOf(f).join() === fork) }
+          : { key: `impulse-${at}`, level: at, label: 'Impulse', takes: f => f.level <= at && !isThreshold(f.name) && (isImpulse(f) || spent), fits: f => ready(f, at) && !isThreshold(f.name) && (isImpulse(f) || spent) },
+      ];
+    }),
+  ].filter(slot => slot.level <= level).sort((a, b) => a.level - b.level);
+}
+
+/** Put feats in slots that can hold them, moving earlier ones along when a later feat needs their place. `home` names a feat's own slot, which it gets when it can. Returns the feats without a place. */
+export function seatFeats<T extends Pick>(slots: readonly FeatSlot[], feats: readonly T[], home: (feat: T) => string | undefined = () => undefined, /** A feat that must have its own slot. */ fixed?: string): { held: Map<FeatSlot, T>; left: T[] } {
+  const held = new Map<FeatSlot, T>(), late: T[] = [];
+  for (const feat of feats) {
+    const slot = slots.find(s => s.key === home(feat) && s.fits(feat) && !held.has(s));
+    if (slot) held.set(slot, feat); else late.push(feat);
+  }
+  const seat = (feat: T, tried: Set<FeatSlot>): boolean => {
+    const open = feat.name === fixed ? [] : slots.filter(s => !tried.has(s) && s.fits(feat) && (!fixed || held.get(s)?.name !== fixed)), free = open.find(s => !held.has(s));
+    if (free) { held.set(free, feat); return true; }
+    return open.some(slot => {
+      if (tried.has(slot)) return false;
+      tried.add(slot);
+      if (!seat(held.get(slot)!, tried)) return false;
+      held.set(slot, feat);
+      return true;
+    });
+  };
+  return { held, left: late.filter(feat => !seat(feat, new Set())) };
+}
+
+/** Problems with how a Kineticist's feats fill the slots. */
+export function gateErrors(level: number, subclass: string, feats: readonly Pick[], extra: number, impulses: readonly Pick[]): string[] {
+  const errors: string[] = [], names = feats.map(f => f.name), gate = gateOf(subclass);
   const choices = names.filter(isThreshold), known = [...gate];
   choices.forEach(name => {
     const fork = forkOf(name), junction = junctionOf(name);
@@ -60,40 +115,11 @@ export function gateErrors(level: number, subclass: string, feats: readonly Pick
   });
   if (errors.length > 0) return errors;
 
-  const elementsAt = (at: number) => [...gate, ...choices.filter((_, i) => (THRESHOLDS[i] ?? 99) <= at).map(name => forkOf(name) ?? '').filter(isElement)];
-  const elementsOf = (feat: Pick) => feat.traits.filter(isElement);
-  const isImpulse = (feat: Pick) => feat.traits.includes('Impulse');
-  const ready = (feat: Pick, at: number) => feat.level <= at && elementsOf(feat).every(element => elementsAt(at).includes(element));
-  const gateSlot = (element: KineticElement): Slot => ({ level: 1, fits: f => isImpulse(f) && f.level === 1 && elementsOf(f).join() === element });
-  const slots: Slot[] = [
-    ...(gate.length === 1 ? [gate[0], gate[0]] : gate).map(gateSlot),
-    ...[...Array.from({ length: extra }, () => 1), ...CLASS_SLOTS].map(at => ({ level: at, fits: (f: Pick) => !isThreshold(f.name) && ready(f, at) })),
-    ...THRESHOLDS.flatMap((at, i): Slot[] => {
-      const fork = forkOf(choices[i] ?? '');
-      const spent = !impulses.some(f => ready(f, at) && !names.includes(f.name));
-      return [
-        { level: at, fits: f => f.name === choices[i] },
-        // Forking the path grants an impulse of the new element alone.
-        { level: at, fits: f => (fork ? isImpulse(f) && f.level <= at && elementsOf(f).join() === fork : ready(f, at) && !isThreshold(f.name) && (isImpulse(f) || spent)) },
-      ];
-    }),
-  ].filter(slot => slot.level <= level);
-
-  // Match feats to slots, moving earlier ones along when a later feat needs their place.
-  const held = new Map<Slot, Pick>();
-  const seat = (feat: Pick, tried: Set<Slot>): boolean => slots.some(slot => {
-    if (tried.has(slot) || !slot.fits(feat)) return false;
-    tried.add(slot);
-    const other = held.get(slot);
-    if (other && !seat(other, tried)) return false;
-    held.set(slot, feat);
-    return true;
-  });
-  for (const feat of feats) if (!seat(feat, new Set())) {
+  const slots = gateSlots(level, subclass, names, extra, impulses), [feat] = seatFeats(slots, feats).left;
+  if (feat) {
     if (feats.length > slots.length) errors.push(`No class feat slot is left for ${feat.name}.`);
     else if (isThreshold(feat.name) || choices.some(forkOf)) errors.push(`${feat.name}: a threshold choice only fits at levels 5 and 9, and Fork the Path also needs its impulse slot for an impulse of the new element.`);
     else errors.push(`${feat.name}: the open slots only hold ${choices.length < THRESHOLDS.filter(at => at <= level).length ? 'an impulse or a threshold choice' : 'an impulse'}.`);
-    break;
   }
   return errors;
 }

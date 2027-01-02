@@ -63,7 +63,7 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 #banner strong { font: 400 28px/1.1 var(--title); }
 #banner .region { font-size: 14px; opacity: 0.85; }
 #tools { position: absolute; top: 16px; right: 16px; display: flex; gap: 6px; }
-#tools button, .sheet button:not(.close):not(.hero):not(.tabs button):not(.segments button):not(.presets button) {
+#tools button, .sheet button:not(.close):not(.hero):not(.tabs button):not(.segments button):not(.presets button):not(.feat) {
   padding: 7px 10px; background: linear-gradient(var(--paper-light), var(--paper-deep)); border: 2px solid var(--edge); box-shadow: inset 0 0 0 1px var(--edge-light), 0 3px 0 #1c131066;
 }
 #tools button { padding-inline: 13px; }
@@ -282,6 +282,22 @@ dialog::backdrop { background: #17111ab0; }
 .taught h5 { margin: 0 0 3px; font-size: 1em; }
 .taught p { margin: 2px 0; max-width: 78ch; }
 .feat-list .reset { margin: 14px 0; }
+.sheet .feat-slot { display: grid; grid-template-columns: 124px 1fr; gap: 14px; width: 100%; margin-top: 9px; padding: 9px 12px; text-align: left; }
+.sheet button.feat-slot.open { background: #fff4d766 !important; border-style: dashed !important; box-shadow: none !important; }
+/* The slots are an overview. A slot's menu has the whole text. */
+.feat-slot .feat-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.feat-slot.open .feat-name { color: var(--foe); }
+.feat-slot.granted { border: 2px solid #a98a5c80; }
+.slot-at, .slot-feat { display: grid; align-content: start; gap: 2px; min-width: 0; }
+.slot-at b { font: 400 19px var(--title); }
+.slot-at small { font-size: 14px; color: var(--ink-soft); }
+.feat-menu header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 2px 0 10px; background: var(--paper); }
+.feat-list .feat-menu header h4 { flex: 1; margin: 0; }
+.feat-menu input[type=search] { width: 100%; padding: 7px 10px; background: var(--paper-light); border: 2px solid var(--edge); }
+.feat-menu .feat { grid-template-columns: 1fr auto; width: 100%; text-align: left; }
+.feat-menu :is(.feat-text, .feat-why) { grid-column: 1 / -1; }
+.feat-menu .feat.picked { box-shadow: inset 4px 0 0 var(--gold); }
+.feat-menu summary { margin-top: 18px; padding: 8px 0; cursor: pointer; }
 .roster { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .roster span { flex: 1 1 100%; }
 .sheet-foot { display: flex; gap: 10px; padding: 14px 22px 18px; }
@@ -454,6 +470,11 @@ select { padding: 6px 8px; background: var(--paper-light); border: 2px solid var
   .identity .figure { width: 128px; height: 128px; }
   .choice, .slot { grid-template-columns: 1fr; gap: 4px; }
   .feat-text, .feat-why { grid-column: 1 / -1; }
+  .sheet .feat-slot { grid-template-columns: 1fr; gap: 3px; }
+  .slot-at { grid-auto-flow: column; justify-content: start; align-items: baseline; gap: 9px; }
+  .slot-at b { font-size: 16px; }
+  /* Below the row of tabs, which stays in view as well. */
+  .feat-menu header { top: 38px; }
   .reaction { grid-template-columns: 1fr; gap: 6px; }
   .reaction .segments button { flex: 1; padding-inline: 2px; font-size: 13px; white-space: normal; line-height: 1.1; }
   .option { grid-template-columns: 1fr 130px 44px; }
