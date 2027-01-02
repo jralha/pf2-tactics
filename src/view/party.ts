@@ -7,17 +7,18 @@ import { blessedSpeed } from '../rules/champion';
 import { signed } from '../rules/checks';
 import type { Build, Builds } from '../rules/encounter';
 import {
-  type Armor, armorChoices, armorLimit, armorRunesFor, BOSS, BOTH_HANDS, describeWeapon, FREE_HAND, otherHandChoices, STEEL_SHIELD, type Weapon, weaponChoices, weaponRunesFor, WEAPONS, worn,
+  type Armor, armorChoices, armorLimit, armorRunesFor, BANNER, BOSS, BOTH_HANDS, describeWeapon, FREE_HAND, otherHandChoices, STEEL_SHIELD, type Weapon, weaponChoices, weaponRunesFor, WEAPONS, worn,
 } from '../rules/gear';
 import { incredibleMovement } from '../rules/monk';
 import { ancestrySlots, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, type OriginFeat, placeOrigins, SKILL_FEATS } from '../rules/origins';
 import { amend, buildAt, buildsAt, forget, type Plan, planAt, type Plans, PLAN_LEVELS, sourceLevel, spread } from '../rules/plans';
-import { type Attribute, ATTRIBUTES, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
+import { type Attribute, ATTRIBUTES, educations, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
 import { adaptable, builtInCantrips, cantripChoices, cantripList, cantripsFor, isCaster, slotList, slotsFor, spellNamed, type SpellSpec, spellsFor } from '../rules/spells';
 import { readied, readyChoices } from '../rules/readied';
 import { curriculumFor, schoolRanks, schoolSpell } from '../rules/schools';
 import { classSlots, type Learner, seat } from '../rules/slots';
 import { choicesFor, SUBCLASSES } from '../rules/subclasses';
+import { fitTactics, folioFor, folioSize, preparedCount, type TacticKind, tacticNamed, TACTICS } from '../rules/tactics';
 import { ATTUNEMENT, BLENDING, blendsOf, NEXUS, openBlends, staffCharges, staffOf } from '../rules/theses';
 import { CLASS_NAMES, type ClassName } from '../rules/types';
 import { spellText } from './describe';
@@ -31,11 +32,11 @@ const openIn = (name: string, level: number, build: Build): number => Object.val
 /** Feats and skills the party has not chosen yet. */
 export const openSlots = (level: number, builds: Builds, party: readonly string[]): number => party.reduce((sum, name) => sum + openIn(name, level, builds[name]), 0);
 
-const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins: 'Other feats', feats: 'Class feats', spells: 'Spells', progress: 'Features' } as const;
+const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins: 'Other feats', feats: 'Class feats', spells: 'Spells', tactics: 'Tactics', progress: 'Features' } as const;
 type Tab = keyof typeof TABS;
 /** The choices each tab's reset button clears. */
 const RESETS: Partial<Record<Tab, (keyof Plan)[]>> = {
-  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes', 'ready'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'],
+  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes', 'ready'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'], tactics: ['tactics'],
 };
 const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
@@ -78,8 +79,10 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   const choose = (change: Plan) => edit(p => Object.assign(p, change));
   const drop = (keys: (keyof Plan)[]) => edit(p => { for (const key of keys) delete p[key]; });
 
+  /** Whether the hero has anything to choose on a tab. */
+  const has = (t: Tab) => (t === 'spells' ? isCaster(current) : t !== 'tactics' || current === 'Commander');
   const draw = () => {
-    if (tab === 'spells' && !isCaster(current)) tab = 'feats';
+    if (!has(tab)) tab = 'feats';
     const beyond = shown > PLAN_LEVELS, page: Tab = beyond ? 'progress' : tab;
     // A slot's menu closes when the player looks at something else.
     if (page !== 'feats' || last.hero !== current || last.level !== shown) slot = null;
@@ -114,7 +117,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
           h('div', { className: 'strikes' }, strike(weapon, c.attack, c.damage), offhand && strike(offhand, c.offhandAttack, c.offhandDamage), h('p', {}, `Wears ${c.armor.name.toLowerCase()}.`)),
           c.spellDc > 0 && slots.length > 0 && h('p', { className: 'slots' }, `Spell DC ${c.spellDc}, spell attack ${signed(c.spellAttack)}. Slots by rank: ${slots.join(', ')}.${current === 'Animist' ? ` Apparition slots: ${Object.values(c.bonusSpellSlots).join(', ')}.` : ''}`)),
         h('section', { className: 'choices' },
-          h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => beyond ? t === 'progress' : t !== 'spells' || isCaster(current)).map(t =>
+          h('div', { className: 'tabs small' }, (Object.keys(TABS) as Tab[]).filter(t => beyond ? t === 'progress' : has(t)).map(t =>
             h('button', { className: page === t ? 'on' : '', onClick: () => { tab = t; draw(); } }, TABS[t], (waiting[t] ?? 0) > 0 && h('small', { title: `${waiting[t]} left to choose` }, ` +${waiting[t]}`)))),
           h('div', { className: `feat-list ${page}` }, PAGES[page](),
             reset && !slot && h('button', { className: 'reset', disabled: !reset.some(key => plan[key]), onClick: () => drop(reset) }, 'Use the suggestions')))),
@@ -168,7 +171,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
     })));
 
   /** One drop-down with an explanation beside it. */
-  const row = (label: string, control: HTMLElement, ...text: (string | false | undefined)[]) => h('div', { className: 'choice' }, h('span', {}, label), control, h('p', { className: 'feat-text' }, text.filter(Boolean).join(' ')));
+  const row = (label: string, control: HTMLElement, ...text: (string | HTMLElement | false | undefined)[]) => h('div', { className: 'choice' }, h('span', {}, label), control, h('p', { className: 'feat-text' }, text.filter(Boolean).flatMap((t, i) => (i > 0 ? [' ', t] : [t]))));
   const swap = <T>(list: readonly T[], i: number, value: T): T[] => list.map((x, j) => (j === i ? value : x));
 
   // --- Attributes ---
@@ -199,6 +202,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   // --- Gear ---
   const HANDS: Record<string, string> = {
     [FREE_HAND]: 'Lets you Trip, Shove, Grapple, Disarm and Reposition without a suitable weapon.', [BOTH_HANDS]: 'Both hands hold the weapon.',
+    [BANNER]: 'Your banner flies from a pole of its own, and the weapon stays free when you plant it. Otherwise it is tied to your weapon.',
     [STEEL_SHIELD]: 'Raise it for +2 AC, use Shield Block if you have it, or Strike with it for 1d4 bludgeoning.', [BOSS]: 'A steel shield that hits harder: 1d6 bludgeoning, and it holds your runes.',
   };
   const armorText = (a: Armor) => {
@@ -245,7 +249,8 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   // --- Skills ---
   const skills = () => {
     const { sheet } = now, fixed = fixedSkills(current, build.subclass!, build.feats), picks = skillPicks(current, build, sheet.int);
-    const plan = now.skills, taught = plan.trained.length, levels = increaseLevels(current, level), steps = potencySlots(level);
+    const plan = now.skills, taught = plan.trained.length, levels = increaseLevels(current, level, build.feats), steps = potencySlots(level);
+    const plain20 = increaseLevels(current, level).length;
     const before: Ranks = Object.fromEntries([...fixed, ...plan.trained].map(s => [s, TRAINED]));
     if (build.heritage === 'Skilled Human' && build.skilled && level >= 5) before[build.skilled] = 2;
     return [h('p', { className: 'note' }, `${taught} of ${picks} trained skills chosen${fixed.length > 0 ? `, on top of ${fixed.join(' and ')}` : ''}.`),
@@ -257,9 +262,9 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
       })),
       levels.length > 0 && h('section', {}, h('h4', {}, 'Skill increases'), levels.map((at, i) => {
         const chosen = plan.increases[i], options = SKILLS.filter(s => s === chosen || !increaseProblem(before[s] ?? 0, at));
-        const text = chosen && `Becomes ${RANK_NAMES[(before[chosen] ?? 0) + 1].toLowerCase()}.`, control = picker(`Skill increase at level ${at}`, chosen ?? '', plain(options), value => choose({ increases: swap(plan.increases, i, value as Skill) }));
+        const text = chosen && `Becomes ${RANK_NAMES[(before[chosen] ?? 0) + 1].toLowerCase()}.`, control = picker(i < plain20 ? `Skill increase at level ${at}` : `Skill increase ${i + 1}`, chosen ?? '', plain(options), value => choose({ increases: swap(plan.increases, i, value as Skill) }));
         if (chosen) before[chosen] = (before[chosen] ?? 0) + 1;
-        return row(`Level ${at}`, control, text);
+        return row(i < plain20 ? `Level ${at}` : 'Education', control, text);
       })),
       steps.length > 0 && h('section', {}, h('h4', {}, 'Skill potency'), steps.map((bonus, i) => row(`+${bonus} bonus`, picker(`Skill with a +${bonus} bonus`, plan.potency[i], plain(SKILLS.filter(s => s === plan.potency[i] || !plan.potency.includes(s))),
         value => choose({ potency: swap(plan.potency, i, value as Skill) })), 'From Automatic Bonus Progression.')))];
@@ -282,7 +287,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
       h('section', {}, h('h4', {}, 'Heritage'), row('Heritage', picker('Heritage', heritage.name, plain(HERITAGES.map(x => x.name)), value => choose({ heritage: value })), heritage.text),
         heritage.name === 'Skilled Human' && level >= 5 && row('Expert in', picker('Skill to become an expert in', build.skilled ?? '', [['', [...(build.skilled ? [] : [['', 'Choose a skill'] as [string, string]]), ...SKILLS.map((s): [string, string] => [s, s])]]], value => choose({ skilled: value as Skill })), 'The heritage’s extra skill.')),
       slots('Ancestry feats', 'ancestry', HUMAN_FEATS, ancestry, ancestrySlots(level, general)),
-      slots('General feats', 'general', GENERAL_FEATS, general, generalSlots(level, heritage.name, ancestry)),
+      slots('General feats', 'general', GENERAL_FEATS, general, generalSlots(level, heritage.name, ancestry, educations(build.feats))),
       h('section', {}, h('h4', {}, 'Skill feats'), h('p', { className: 'note' }, 'Every skill feat that matters in a battle comes for free once the hero qualifies.'),
         h('ul', { className: 'plain' }, SKILL_FEATS.filter(f => now.sheet.extras.includes(f.name)).map(f => h('li', {}, h('strong', {}, f.name), ` ${f.text}`))))];
   };
@@ -368,6 +373,22 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   };
   const top = () => Math.trunc((level + 1) / 2);
 
+  // --- Tactics ---
+  /** A Commander's folio, a slot for each tactic. The first ones are prepared. */
+  const tactics = () => {
+    const folio = folioFor(level, build.feats, build.tactics), ready = preparedCount(level, build.feats), kinds: TacticKind[] = ['Offensive', 'Mobility', 'Expert'];
+    /** The folio with another tactic in a slot. One that is in it already trades places. */
+    const placed = (i: number, name: string) => folio.map((n, j) => (j === i ? name : n === name ? folio[i] : n));
+    const slot = (name: string, i: number) => {
+      const t = tacticNamed(name)!, legal = TACTICS.filter(x => fitTactics(level, build.feats, placed(i, x.name)).errors.length === 0);
+      return row(i < ready ? `Prepared ${i + 1}` : `Known ${i - ready + 1}`, picker(i < ready ? `Prepared tactic ${i + 1}` : `Known tactic ${i - ready + 1}`, name,
+        kinds.map((kind): [string, [string, string][]] => [kind, legal.filter(x => x.kind === kind).map(x => [x.name, x.name])]), value => choose({ tactics: placed(i, value) })), h('span', {}, pips(t.cost), ` ${t.text}`, t.idle && h('b', {}, ` ${t.idle}`)));
+    };
+    return [h('p', { className: 'note' }, `Tactics let the party act on your turn. You know ${folioSize(level, build.feats)} and bring ${ready} of them into a battle. ${level < 7 ? 'Expert tactics come at level 7. ' : ''}A tactic that says reaction uses up one from each who answers, but one of them gets theirs for free each round.`),
+      h('section', {}, h('h4', {}, 'Prepared'), folio.slice(0, ready).map(slot)),
+      h('section', {}, h('h4', {}, 'Known, but not prepared'), h('p', { className: 'note' }, build.feats.includes('Adaptive Stratagem') ? 'Adaptive Stratagem can swap one of these in when a battle starts.' : 'The feat Adaptive Stratagem can swap one of these in when a battle starts.'), folio.slice(ready).map((name, i) => slot(name, i + ready)))];
+  };
+
   // --- Features ---
   /** What each level adds, up to 20. */
   const progress = () => Array.from({ length: 20 }, (_, i) => i + 1).map(at => {
@@ -375,6 +396,6 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
     return gained.length > 0 && h('section', { className: at > shown ? 'ahead' : '' }, h('h4', {}, `Level ${at}`), h('p', {}, gained.join(', ')));
   });
 
-  const PAGES: Record<Tab, () => (Node | string | false | null)[]> = { attributes, gear, skills, origins, feats, spells, progress };
+  const PAGES: Record<Tab, () => (Node | string | false | null)[]> = { attributes, gear, skills, origins, feats, spells, tactics, progress };
   draw();
 }

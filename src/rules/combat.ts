@@ -5,6 +5,7 @@ import { clericAcBonus, clericExtraWeaponDamage, clericMitigateDamage, clericMod
 import { aid } from './aid';
 import { animistResistsDisruption, misfortune, treeShelter } from './animist';
 import type { Combatant } from './combatant';
+import { screened, twirled } from './commander';
 import { type DamageKind, resolveDefense } from './defenses';
 import { delayed, flameBarrier, type HeldBlow, resistanceLoss } from './domainSpells';
 import { druidOnStruck } from './druid';
@@ -234,7 +235,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   const prior = e.attacks;
   e.attacks += options.counts ?? (own ? (imbued ? 2 : 1) : 0);
   if (imbued) a.charged = false;
-  if (!seesTarget(e, a, t, options.keen || arms?.seeking)) return done(Degree.Failure);
+  if (!seesTarget(e, a, t, options.keen || arms?.seeking, ranged)) return done(Degree.Failure);
   const melee = !ranged, helped = own && !a.hostile ? aid(e, a, t) : 0;
   const flank = !t.prone && !t.exposed && (options.offGuard === true || (weapon && melee && isFlanked(e, a, t)) || hasOpening(e, a, t, melee));
 
@@ -331,8 +332,8 @@ export const concealedFrom = (e: Encounter, watcher: Combatant, t: Combatant): b
   veiled(e, watcher, t) || t.level('invisible') > 0 || watcher.blinded || watcher.level('blinded') > 0 || watcher.dazzled > 0 || watcher.level('dazzled') > 0;
 
 /** A dazzled or blinded creature needs a flat check to hit anything. */
-export function seesTarget(e: Encounter, a: Combatant, t: Combatant, clear = false): boolean {
-  const blind = a.blinded || a.level('blinded') > 0, hidden = t.level('invisible') > 0 || hiddenFrom(a, t), murky = veiled(e, a, t) && !seesClearly(e, a, t);
+export function seesTarget(e: Encounter, a: Combatant, t: Combatant, clear = false, ranged = false): boolean {
+  const blind = a.blinded || a.level('blinded') > 0, hidden = t.level('invisible') > 0 || hiddenFrom(a, t), murky = (veiled(e, a, t) || (ranged && twirled(e, t))) && !seesClearly(e, a, t);
   if (!blind && !hidden && !murky && a.dazzled <= 0 && a.level('dazzled') <= 0) return true;
   if (a.level('sureStrike') > 0 || (clear && !blind && !hidden)) return true;
   const keen = a.has('Blind-Fight') && !blind;
@@ -463,8 +464,9 @@ function deal(e: Encounter, unit: Combatant, amount: number, physical: boolean, 
 /** The status bonus to AC a creature has against every attack. */
 const statusAc = (e: Encounter, u: Combatant): number => Math.max(u.level('acStatus'), u.name === 'Cleric' && e.cleric.shieldOfFaith ? 1 : 0);
 
-/** Reactive Strikes by enemies. `moving` is whether movement set them off. Returns true when the triggering action is lost. */
-export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sneaking = false, moving = false): boolean {
+/** Reactive Strikes by enemies. `moving` is whether movement set them off, and `handling` a manipulate action that is no spell. Returns true when the triggering action is lost. */
+export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sneaking = false, moving = false, handling = false): boolean {
+  if (!moving && !handling && screened(e, actor)) return false;
   const threats = e.order.filter(u => u.hostile && u.hp > 0 && u.reaction && u.ability('Reactive Strike') && !u.from('charmed', actor) && notices(u, actor, sneaking));
   for (const foe of threats) {
     // The first melee Strike that reaches. A dragon only reacts with its jaws.

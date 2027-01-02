@@ -11,6 +11,7 @@ import { readyChoices } from '../../src/rules/readied';
 import { curriculumFor, schoolRanks } from '../../src/rules/schools';
 import { choicesFor, defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
 import { openBlends, staffCharges } from '../../src/rules/theses';
+import { TACTICS } from '../../src/rules/tactics';
 import { cantripChoices, cantripsFor, isCaster, slotsFor, spellsFor } from '../../src/rules/spells';
 import { CLASS_NAMES, PARTY_SIZE } from '../../src/rules/types';
 
@@ -103,6 +104,8 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
       const { armors, buffs } = readyChoices(name, feats);
       training.ready = { aura: pick(3) > 0, armor: ['', ...armors][pick(armors.length + 1)], down: buffs.filter(() => pick(2) === 0) };
     }
+    // A shuffled folio, of which only what fits is kept.
+    if (name === 'Commander' && pick(4) > 0) training.tactics = TACTICS.map(t => ({ n: t.name, key: pick(1000) })).sort((a, b) => a.key - b.key).map(t => t.n);
     // Keep only what is legal.
     const { build } = resolve(name, level, { ...training, subclass, choices, feats, ...randomLessons(name, level, subclass, choices, pick) });
     return [name, resolve(name, level, { ...build, ...randomSpells(name, level, subclass, build, pick) }).build];

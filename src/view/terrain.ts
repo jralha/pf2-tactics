@@ -185,7 +185,7 @@ export class Terrain {
     for (const [at, { name, model }] of this.conjured) if (things.get(at) !== name) { model.removeFromParent(); model.traverse(node => { if (node instanceof THREE.Mesh) node.geometry.dispose(); }); this.conjured.delete(at); }
     for (const [at, name] of things) {
       if (this.conjured.has(at)) continue;
-      const model = name === TREE ? sapling() : slab(name, at);
+      const model = name === TREE ? sapling() : name.endsWith(' banner') ? standard(name.startsWith('Fallen')) : slab(name, at);
       model.position.copy(this.position(at));
       this.group.add(model);
       this.conjured.set(at, { name, model });
@@ -269,6 +269,15 @@ function slab(name: string, { x, y }: Square): THREE.Group {
 function sapling(): THREE.Group {
   const bark = toon({ color: '#6b4a2e' }), leaves = toon({ color: '#6fae4a' });
   return new THREE.Group().add(solid(new THREE.CylinderGeometry(0.07, 0.11, 0.7, 6), bark, 0, 0.35, 0), solid(new THREE.IcosahedronGeometry(0.34, 0), leaves, 0, 0.92, 0), solid(new THREE.IcosahedronGeometry(0.22, 0), leaves, 0.2, 0.7, 0.12));
+}
+
+/** A Commander's banner, standing in a corner of its tile or lying where a foe threw it. */
+function standard(fallen: boolean): THREE.Group {
+  const pole = solid(new THREE.CylinderGeometry(0.025, 0.035, 2.1, 6), toon({ color: '#6b4a2e' }), 0, 1.05, 0), knob = solid(new THREE.IcosahedronGeometry(0.06, 0), toon({ color: '#d0a040' }), 0, 2.13, 0);
+  const cloth = solid(new THREE.BoxGeometry(0.62, 0.5, 0.025), toon({ color: '#2f8f83' }), 0.33, 1.8, 0), stripe = solid(new THREE.BoxGeometry(0.62, 0.1, 0.03), toon({ color: '#f0c564' }), 0.33, 1.8, 0);
+  const flag = new THREE.Group().add(pole, knob, cloth, stripe);
+  if (fallen) { flag.rotation.z = -Math.PI / 2 + 0.06; flag.position.set(-0.9, 0.06, 0.25); } else flag.position.set(-0.36, 0, -0.36);
+  return new THREE.Group().add(flag);
 }
 
 /** The look of a plank door, drawn once. */

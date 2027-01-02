@@ -53,6 +53,12 @@ const NO_EFFECT: Record<string, string> = {
   'Far Shot': 'Little effect here: only thrown weapons and shortbows ever shoot past their range on this board.',
   "Peerless Warden (Hunter's Vision)": 'Little effect here: it only helps you see through your own party’s mist.',
 
+  // Commander
+  'Armor Regiment Training': 'No effect here: it helps on the march and at rest.',
+  "Banner's Inspiration": 'Little effect here: frightened is the only mental condition that lasts, and few foes cause it.',
+  "Standard-Bearer's Sacrifice": 'Only matters against foes that shoot or throw.',
+  'Banner Twirl': 'Only matters against foes that shoot or throw.',
+
   // Animist
   'Apparition Sense': 'No effect here: there are no spirits, haunts or undead to sense.',
   'Spirit Walk': 'No effect here: it helps while exploring.',

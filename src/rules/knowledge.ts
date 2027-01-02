@@ -7,6 +7,7 @@ import type { Square } from './grid';
 import { isLucky, onRecalled, skillBonus } from './hooks';
 import { practiced, proficiency } from './maneuvers';
 import { type Skill, SKILL_ATTRIBUTE } from './skills';
+import { warfareRank } from './tactics';
 import { investigatorOnRecall, investigatorRecallBonus } from './investigator';
 import { factCheck } from './schools';
 
@@ -65,12 +66,20 @@ export function knowledgeSkill(t: Combatant, a?: Combatant): Skill {
   return isNatural(species) ? 'Nature' : isArcane(species) ? 'Arcana' : 'Society';
 }
 
+/** A Commander's Warfare Lore, which no armor hinders. */
+export function warfareLore(e: Encounter, c: Combatant): { rank: number; mod: number } {
+  const rank = warfareRank(e.level);
+  return { rank, mod: c.int + e.level + rank * 2 - Math.max(c.shaken, c.level('stupefied')) };
+}
+
 /** A hero's modifier to Recall Knowledge about a creature. */
 export function knowledgeMod(e: Encounter, a: Combatant, t: Combatant, bonus = 0): number {
   const skill = knowledgeSkill(t, a);
   const circumstance = Math.max(bonus, skillBonus(e, a, t, 'Recall Knowledge'), a.name === 'Magus' && e.magus.tomeRaised ? 1 : 0, a.has('Familiar') ? 1 : 0, a.name === 'Investigator' ? investigatorRecallBonus(e, t) : 0);
-  return a[SKILL_ATTRIBUTE[skill]] + proficiency(e, a, skill) + (a.skillItem[skill] ?? 0) + circumstance -
+  const usual = a[SKILL_ATTRIBUTE[skill]] + proficiency(e, a, skill) + (a.skillItem[skill] ?? 0) + circumstance -
     Math.max(a.shaken, a.level('stupefied'), a.name === 'Investigator' && e.investigator.stupefiedRounds > 0 ? 1 : 0);
+  // From level 3 a Commander can size up almost any creature.
+  return a.name === 'Commander' && e.level >= 3 ? Math.max(usual, warfareLore(e, a).mod + circumstance) : usual;
 }
 
 function recallDie(e: Encounter, a: Combatant): number {

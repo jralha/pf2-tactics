@@ -131,7 +131,7 @@ export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : 
 interface PickOptions { party: string[]; first: boolean; portrait: (name: string) => HTMLElement; onFeats: (party: string[]) => void; onDone: (party: string[]) => void }
 
 /** Who stands in front when the party lines up, first to last. */
-const VANGUARD = ['Guardian', 'Champion', 'Fighter', 'Magus', 'Monk', 'Rogue', 'Investigator', 'Ranger', 'Druid', 'Kineticist', 'Animist', 'Cleric', 'Wizard'];
+const VANGUARD = ['Guardian', 'Champion', 'Fighter', 'Commander', 'Magus', 'Monk', 'Rogue', 'Investigator', 'Ranger', 'Druid', 'Kineticist', 'Animist', 'Cleric', 'Wizard'];
 /** The starting places, front to back. */
 const SEATS = [0, 3, 1, 2, 4];
 

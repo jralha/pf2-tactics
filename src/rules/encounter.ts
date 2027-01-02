@@ -8,6 +8,7 @@ import { ClericState, clericAct, clericOnTurnEnd, clericOnTurnStart, clericOptio
 import { adjust, attack, canStrike, damage, gripped, provoke, type Recent, spellTargetsForArc, targetAt } from './combat';
 import { type Battlefield, prefersRange } from './battlefields';
 import { Combatant } from './combatant';
+import { CommanderState, orderOptions, pullBanner, redirect } from './commander';
 import { cure, rouse, runHazards, tickEffects, type Zone } from './effects';
 import { DomainState, shakeOff, stasisTurnEnd } from './domainSpells';
 import { DruidState, druidAct, druidOptions, druidSetup, druidTurnStart, eatFruit, fruitOptions, ignoresRough } from './druid';
@@ -19,13 +20,13 @@ import { reveal, settleHiding, stealth } from './stealth';
 import { type DamageKind, spellKind } from './defenses';
 import { blessedRune, blessedShield, ChampionState } from './champion';
 import { evaluateFeats, grantedFeats } from './feats';
-import { type Weapon, worn } from './gear';
+import { BANNER, type Weapon, worn } from './gear';
 import { Grid, sq, type Square, type Travel } from './grid';
 import { GuardianState, guardianAct, guardianIsImmobilized, guardianMoves, guardianOnAfterMove, guardianOnTurnEnd, guardianOnTurnStart, guardianOptions } from './guardian';
 import { beforeEnemy, classAct, classOptions, onMoved, onSetup, onTurnEnd, onTurnStart, quenchBonus, speedChange, surefooted } from './hooks';
 import { InvestigatorState, investigatorAct, investigatorBlocksStrike, investigatorEndTurnTick, investigatorOptions, investigatorStartTurn } from './investigator';
 import { conjuredAct, conjuredOptions, kineticistAct, kineticistAfterAction, kineticistBesiege, kineticistDrag, kineticistOnMove, kineticistOptions, kineticistSetup, kineticistSpeed, KineticistState, kineticistTurnEnd, kineticistTurnStart } from './kineticist';
-import { deduce, type Defense, type Range, recall, recallTargets } from './knowledge';
+import { deduce, type Defense, type Range, recall, recallTargets, warfareLore } from './knowledge';
 import { MagusState, magusAct, magusEnterCascade, magusOnTurnEnd, magusOnTurnStart, magusOptions, magusRoundStart, magusSpeedBonus } from './magus';
 import { MonkState, monkLimit } from './monk';
 import { afterMonsterStrike, frozenTurnEnd, monsterSpecial, recoverGrip, strikeLabel } from './monsters';
@@ -64,13 +65,16 @@ const SPELLSHAPES = ['Reach Spell', 'Widen Spell', 'Heroic Recovery', 'Quickened
 /** Joins an action to the weapon in the other hand, as in "Strike with Shield Bash". */
 const WITH = ' with ';
 /** Activities of a single melee Strike that either weapon can make. The long ones also move or stretch. */
-const EITHER_WEAPON = new Set(['Combat Assessment', 'Exacting Strike', 'Vicious Swing', 'Intimidating Strike', 'Quick Reversal', 'Swipe', 'Advantageous Assault', 'Shatter Defenses', 'Certain Strike',
+const EITHER_WEAPON = new Set(['Combat Assessment', 'Set-up Strike', 'Unsteadying Strike', 'Exacting Strike', 'Vicious Swing', 'Intimidating Strike', 'Quick Reversal', 'Swipe', 'Advantageous Assault', 'Shatter Defenses', 'Certain Strike',
   'Taunting Strike', 'Proud Nail', 'Lock Down', 'Momentum Strike', 'Channel Smite (Harm)', 'Channel Smite (Heal)', 'Restorative Strike',
   'Spellstrike', 'Expansive Spellstrike', 'Devastating Spellstrike', 'Distracting Spellstrike', 'Standby Spellstrike']);
 const LONG_STRIKES = new Set(['Sudden Charge', 'Lunge', 'Juggernaut Charge', 'Skirmish Strike', 'Underhanded Assault', 'Lunging Spellstrike', 'Meteoric Spellstrike']);
 /** The action behind a name, whichever weapon it uses. */
 const plainName = (name: string): string => { const [base] = name.split(WITH); return base === 'Strike' || EITHER_WEAPON.has(base) || LONG_STRIKES.has(base) ? base : name; };
 const MANIPULATE_ACTIONS = new Set(['Ignition', 'Spellstrike', 'Electric Arc', 'Frostbite', 'Heal', 'Heal touch', 'Divine Lance', OPEN_DOOR, CLOSE_DOOR]);
+
+/** What belongs to the turn under way, which lending a turn sets aside. */
+const TURN = ['actions', 'attacks', 'odd', 'devised', 'forecast', 'shape', 'imbueSides', 'canCascade', 'aims', 'freeStep', 'advance', 'recent', 'previous', 'swings', 'flourished', 'extraAction', 'grip'] as const;
 
 /** One deterministic tactical battle. The same seed, builds and commands always give the same result. */
 export class Encounter {
@@ -105,6 +109,8 @@ export class Encounter {
   /** Explicit targets for the spell being cast. */
   aims: Square[] | null = null;
   resolvingEnemy = false;
+  /** Another hero is acting on a Commander's order. */
+  lent = false;
   readonly prepared = new Map<number, PreparedEntry[]>();
 
   readonly guardian = new GuardianState();
@@ -120,6 +126,7 @@ export class Encounter {
   readonly monk = new MonkState();
   readonly ranger = new RangerState();
   readonly animist = new AnimistState();
+  readonly commander = new CommanderState();
   readonly domains = new DomainState();
   /** A flourish was used this turn. */
   flourished = false;
@@ -257,10 +264,10 @@ export class Encounter {
       blocks: c.features.includes('Shield Block') || extras.has('Shield Block') || subclass === 'Sparkling Targe',
       build, hardness: hardness > 0 ? (holy?.hardness ?? hardness) + build.shieldHardnessBonus : 0, shieldMax: holy?.hp ?? hardness * (level >= 4 ? 8 : 4),
       dice: level >= 4 ? 2 : 1, sides: weapon.sides, reach: weapon.reach, rangeIncrement: weapon.rangeIncrement, bonus: c.damage,
-      font: harmful ? 0 : fontSlots,
+      font: harmful ? 0 : fontSlots, carries: c.loadout.other === BANNER,
     });
     // A Rogue starts from hiding or with a trick, which sets up Surprise Attack.
-    const ready = name === 'Rogue' ? Math.max(skillMod(this, hero, 'Stealth'), skillMod(this, hero, 'Deception')) : c.perception + (name === 'Fighter' && level >= 7 ? 2 : 0);
+    const ready = name === 'Rogue' ? Math.max(skillMod(this, hero, 'Stealth'), skillMod(this, hero, 'Deception')) : name === 'Commander' && level >= 3 ? Math.max(c.perception, warfareLore(this, hero).mod) : c.perception + (name === 'Fighter' && level >= 7 ? 2 : 0);
     hero.initiative = this.roll(20) + ready + (extras.has('Incredible Initiative') ? 2 : 0) + (hero.has("Medium's Awareness") ? 2 : 0);
     for (const [rank, count] of Object.entries(c.spellSlots)) hero.slots[Number(rank)] = count;
     if (harmful) hero.slots[this.rank] += fontSlots;
@@ -514,6 +521,7 @@ export class Encounter {
   private *listOptions(): Generator<Option> {
     const a = this.active;
     if (this.result || this.deploying || a.hp === 0) return;
+    if (this.commander.drill) { yield* orderOptions(this); return; }
     if (a.name === 'Investigator')
       for (const option of investigatorOptions(this)) if (option.cost <= this.actions) yield option;
     if (this.freeStep) yield { name: 'Free Step', cost: 0, targets: stepSquares(this, a) };
@@ -645,6 +653,21 @@ export class Encounter {
     this.record(name, at);
     this.grip = option.base ? 'off' : 'main';
     try { return this.perform(option.base ?? name, at, option); } finally { this.grip = 'main'; }
+  }
+
+  /** Let another hero act as if it were their turn, with some actions of their own, and then give the turn back. */
+  lend<T>(unit: Combatant, actions: number, run: () => T): T {
+    const owner = this.active, { drill } = this.commander, kept = Object.fromEntries(TURN.map(key => [key, this[key]])), { resolvingEnemy, lent } = this;
+    Object.assign(this, { actions, attacks: 0, odd: false, shape: '', devised: null, forecast: 0, imbueSides: 0, canCascade: false, aims: null, freeStep: false, advance: false, recent: null, previous: null, swings: [], flourished: false, extraAction: false, grip: 'main' });
+    this.index = this.order.indexOf(unit);
+    this.commander.drill = null;
+    // Nothing done on borrowed time is a command of its own.
+    this.resolvingEnemy = this.lent = true;
+    try { return run(); } finally {
+      Object.assign(this, kept, { resolvingEnemy, lent });
+      this.index = this.order.indexOf(owner);
+      this.commander.drill = drill;
+    }
   }
 
   private perform(name: string, at: Square, option: Option): boolean {
@@ -872,7 +895,8 @@ export class Encounter {
       this.actions -= strike.actionCost;
       if (strike.rangeIncrement > 0 && beforeEnemy(this, a, 'ranged')) return;
       this.history.push(`${a.name} · ${strikeLabel(a, strike.name)} → ${hero.name}`);
-      afterMonsterStrike(this, a, hero, strike, attack(this, hero, 'Strike', strike));
+      const victim = redirect(this, a, hero, strike);
+      afterMonsterStrike(this, a, victim, strike, attack(this, victim, 'Strike', strike));
       return;
     }
     if (held) {
@@ -885,6 +909,7 @@ export class Encounter {
 
   /** Walk towards a hero, around walls and through doors. The Guardian who taunted the creature comes first, then the nearest. */
   private closeIn(a: Combatant, heroes: Combatant[]): void {
+    if (pullBanner(this, a)) return;
     const light = surefooted(this, a, ignoresRough(a, this)), ways = heroes.map(hero => ({ hero, way: this.board.distances(hero.at, light) }));
     const { way } = ways.find(w => a.taunted && w.hero.name === 'Guardian' && w.way.has(a.at)) ?? ways.sort((p, q) => (p.way.get(a.at) ?? Infinity) - (q.way.get(a.at) ?? Infinity))[0];
     const left = (at: Square) => way.get(at) ?? Infinity, here = left(a.at);

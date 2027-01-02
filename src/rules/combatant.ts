@@ -47,6 +47,8 @@ export interface CombatantStats {
   extras?: readonly string[];
   /** Has the Shield Block reaction. */
   blocks?: boolean;
+  /** Holds something that is no weapon in the other hand. */
+  carries?: boolean;
   /** Full plate: +3 instead of Dexterity against damage. */
   bulwark?: boolean;
 }
@@ -90,6 +92,8 @@ export class Combatant {
   readonly skillItem: Ranks;
   readonly checkPenalty: number;
   blocks: boolean;
+  /** The other hand holds something that is no weapon, such as a banner on a pole. */
+  carries: boolean;
   /** Extra Reflex bonus against damage from bulwark armor. */
   readonly bulwark: number;
   private readonly extras: ReadonlySet<string>;
@@ -180,6 +184,7 @@ export class Combatant {
     this.skillItem = stats.skillItem ?? {};
     this.checkPenalty = stats.checkPenalty ?? 0;
     this.blocks = stats.blocks ?? false;
+    this.carries = stats.carries ?? false;
     this.bulwark = stats.bulwark ? Math.max(0, 3 - this.dex) : 0;
     this.extras = new Set(stats.extras);
     this.shieldMax = this.shieldHp = stats.shieldMax ?? 0;
@@ -227,7 +232,7 @@ export class Combatant {
   /** The general feats, ancestry feats and skill feats of a hero. */
   get otherFeats(): string[] { return [...this.extras]; }
   /** Holds a one-handed weapon and nothing else. */
-  get freeHand(): boolean { return !this.form && this.own.weapon?.hands === 1 && !this.own.weapon.shield && !this.own.offhand; }
+  get freeHand(): boolean { return !this.form && this.own.weapon?.hands === 1 && !this.own.weapon.shield && !this.own.offhand && !this.carries; }
 
   /** The highest value of a timed condition or bonus, or 0. */
   level(kind: Condition): number {

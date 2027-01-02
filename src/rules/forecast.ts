@@ -1,4 +1,5 @@
 import { Degree, resolveCheck } from './checks';
+import { asOrdered } from './commander';
 import type { Combatant } from './combatant';
 import type { Encounter } from './encounter';
 import { Square } from './grid';
@@ -48,6 +49,7 @@ export function cloneBattle(battle: Encounter): Encounter {
 }
 
 function rollerOf(battle: Encounter, actor: Combatant, name: string): Forecast['kind'] {
+  if (name === 'Topple') return 'save';
   if (name === 'Electric Arc' || name === 'Frostbite' || /^(Daze|Void Warp|Rebuke Death|Cast Down)/.test(name)) return 'save';
   const match = actor.hostile ? null : findSpell(battle, name);
   return !match || match.spell.defense === 'SpellAttack' || match.spell.traits.includes('attack') ? 'attack' : 'save';
@@ -72,5 +74,5 @@ export function forecast(battle: Encounter, name: string, at: Square): Forecast 
   const { modifier, dc } = found ?? { modifier: 0, dc: 0 };
   const odds = [0, 0, 0, 0];
   if (found) for (let die = 1; die <= 20; die++) odds[resolveCheck(die, modifier, dc)] += 0.05;
-  return { kind: rollerOf(battle, battle.active, name), modifier, dc, odds, provokes };
+  return { kind: asOrdered(battle, name, plain => rollerOf(battle, battle.active, plain)), modifier, dc, odds, provokes };
 }

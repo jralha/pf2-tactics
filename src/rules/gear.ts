@@ -126,12 +126,12 @@ const SHIELD_BOSS = arm('Shield Boss', 6, 'shield', { type: 'B' });
 /** Any shield is a martial weapon, but only a boss or spikes can hold runes. Player Core pg. 274. */
 const SHIELD_BASH = arm('Shield Bash', 4, 'shield', { type: 'B', plain: true });
 
-export const FREE_HAND = 'Free hand', BOTH_HANDS = 'Both hands', STEEL_SHIELD = 'Steel shield', BOSS = 'Shield boss';
+export const FREE_HAND = 'Free hand', BOTH_HANDS = 'Both hands', STEEL_SHIELD = 'Steel shield', BOSS = 'Shield boss', BANNER = 'Banner';
 
 /** Weapons favored by a deity of Golarion, which that deity's clerics are trained in. */
 const FAVORED = new Set(['Bastard Sword', 'Battle Axe', 'Flail', 'Light Hammer', 'Light Pick', 'Longsword', 'Pick', 'Rapier', 'Scimitar', 'Shortsword', 'Trident', 'Warhammer', 'Whip', 'Falchion',
   'Glaive', 'Greataxe', 'Greatclub', 'Greatpick', 'Greatsword', 'Halberd', 'Maul', 'Ranseur', 'Scythe', 'War Flail', 'Shortbow', 'Longbow']);
-const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue', 'Champion', 'Ranger']);
+const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue', 'Champion', 'Ranger', 'Commander']);
 
 /** The bows of Monastic Archer Stance. */
 export const STANCE_BOWS = new Set(['Longbow', 'Shortbow']);
@@ -167,6 +167,7 @@ const DEFAULTS: Record<string, [weapon: string, other: string]> = {
   Ranger: ['Shortsword', 'Shortsword'],
   Precision: ['Composite Shortbow', BOTH_HANDS],
   Animist: ['Spear', STEEL_SHIELD],
+  Commander: ['Longsword', STEEL_SHIELD],
 };
 
 type Body = { str: number; dex: number };
@@ -228,7 +229,7 @@ export function otherHandChoices(className: string, subclass: string, weapon: st
   if (style === 'Twofold Tine') return second;
   // A deity's favored weapon, a monk's weapons and a stance's bow say nothing about shields.
   const boss = MARTIAL_CLASSES.has(className) || trained.map(name => WEAPONS[name]).some(x => !x.simple && !x.monk && !x.uncommon && x.group !== 'bow' && !x.unarmed && !FAVORED.has(x.name));
-  return [FREE_HAND, ...(w.twoHand > 0 ? [BOTH_HANDS] : []), STEEL_SHIELD, ...(boss ? [BOSS] : []), ...second];
+  return [FREE_HAND, ...(w.twoHand > 0 ? [BOTH_HANDS] : []), ...(className === 'Commander' ? [BANNER] : []), STEEL_SHIELD, ...(boss ? [BOSS] : []), ...second];
 }
 
 /** The gear a hero fights with. Choices that do not fit fall back to the usual ones. */

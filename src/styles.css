@@ -216,9 +216,10 @@ dialog::backdrop { background: #17111ab0; }
 .sheet-body { display: grid; grid-template-columns: 330px 1fr; gap: 26px; flex: 1; min-height: 0; padding: 4px 22px; }
 .summary { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge-light) transparent; padding-right: 6px; }
 .identity { display: flex; gap: 14px; align-items: center; }
+.identity > div:last-child { min-width: 0; }
 .identity .portrait { width: 84px; height: 84px; }
-.identity .figure { width: 192px; height: 192px; flex: none; image-rendering: pixelated; background: #57483d; border: 2px solid var(--edge); }
-.identity h3 { font-size: 26px; margin-bottom: 4px; }
+.identity .figure { width: 180px; height: 180px; flex: none; image-rendering: pixelated; background: #57483d; border: 2px solid var(--edge); }
+.identity h3 { font-size: 24px; margin-bottom: 4px; }
 .plan { display: grid; gap: 6px; margin: 16px 0 14px; }
 .plan h4 { font: 400 21px var(--title); margin: 0; }
 .plan .note { margin: 0; font-size: 14px; }

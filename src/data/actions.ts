@@ -18,6 +18,7 @@ export const ACTION_TEXT: Record<string, string> = {
   'Devise a Stratagem': 'Roll the d20 now for your next Strike against this foe. That Strike uses Intelligence and adds strategic strike damage. Always a free action here, once per turn.',
   Spellstrike: 'Strike and deliver a cantrip through your weapon. Counts as two attacks, and you must recharge afterwards.',
   Recharge: 'Recharge your Spellstrike.',
+  'Retrieve Banner': 'Take your planted banner back. You can wave it, and use the weapon it is tied to, again.',
   'Arcane Cascade': 'After casting, enter a stance that adds damage to your melee Strikes.',
   Ignition: 'Cantrip. Spell attack for fire damage within 30 feet, with bigger dice in melee.',
   'Heal touch': 'Use the divine font to heal a creature you can touch.',
@@ -166,4 +167,5 @@ export const CLASS_TEXT: Record<ClassName, string> = {
   Monk: 'A swift, unarmored fighter who lands two blows for one action and flows between stances.',
   Ranger: 'A hunter who marks one prey and brings it down with blades, bow and wild magic.',
   Animist: 'A divine caster who shares body and magic with restless apparitions, and calls on a different one each turn.',
+  Commander: 'A banner-bearing officer whose drilled tactics let the whole party move and strike out of turn.',
 };

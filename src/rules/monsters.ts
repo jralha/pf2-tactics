@@ -1,6 +1,6 @@
 import { basicSave, Degree } from './checks';
 import { clericDivineRebuttal } from './cleric';
-import { saveGuard } from './hooks';
+import { saveBonus, saveGuard } from './hooks';
 import { adjust, attack, damage, strike } from './combat';
 import { DAMAGE_KINDS, type DamageKind } from './defenses';
 import type { Combatant } from './combatant';
@@ -41,9 +41,10 @@ function screech(e: Encounter, a: Combatant, scream: EnemyAbility, heroes: Comba
   a.screeched = true;
   e.actions--;
   e.history.push(`${a.name} · Bloodcurdling Screech`);
+  e.commander.dread = scream.saveDc;
   for (const hero of heroes.filter(h => a.at.feet(h.at) <= scream.areaFeet)) {
     const die = e.roll(20);
-    const mod = hero.save('will') + Math.max(hero.raisedSymbol ? 2 : 0, resilient(hero)) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true);
+    const mod = hero.save('will') + Math.max(hero.raisedSymbol ? 2 : 0, resilient(hero)) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true) + saveBonus(e, hero, { fear: true });
     const degree = settleSave(e, hero, 'will', e.check(die, mod, scream.saveDc - a.shaken - guardianStupefied(e, a)), true);
     frighten(e, hero, 3 - degree);
   }

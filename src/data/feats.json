@@ -13362,5 +13362,618 @@
       "kind": "PassiveModifier",
       "combatRule": "More familiar abilities each day. None of them matter in a battle here."
     }
+  },
+  {
+    "className": "Commander",
+    "name": "Armor Regiment Training",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Heavy armor counts as lighter to carry, you can rest in any armor, and it does not slow the party on the road.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7792",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Heavy armor counts as lighter to carry, you can rest in any armor, and it does not slow the party on the road."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Combat Assessment",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Fighter"
+    ],
+    "description": "Strike a foe in melee, then Recall Knowledge about it if you hit. A critical hit adds +2. Once per creature.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 140",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4768",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike a foe in melee, then Recall Knowledge about it if you hit. A critical hit adds +2. Once per creature.",
+      "grantsAction": "Combat Assessment"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Deceptive Tactics",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Use Warfare Lore in place of Deception to Feint and Create a Diversion. You gain the Lengthy Diversion feat.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7794",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Use Warfare Lore in place of Deception to Feint and Create a Diversion. You gain the Lengthy Diversion feat."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Officer's Medical Training",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "You are trained in Medicine, use Intelligence for it if that is better than Wisdom, and gain the Battle Medicine feat.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7795",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You are trained in Medicine, use Intelligence for it if that is better than Wisdom, and gain the Battle Medicine feat."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Plant Banner",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Manipulate"
+    ],
+    "description": "Plant your banner in your square. Allies within 40 feet gain 4 temporary Hit Points, and 4 more at levels 4 and 8. They last a round, and come back whenever an ally starts a turn there. The aura of a planted banner reaches 40 feet, but you can’t wave it or use the weapon it is tied to until you retrieve it, and a foe beside it can pull it out.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7796",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Plant your banner in your square. Allies within 40 feet gain 4 temporary Hit Points, and 4 more at levels 4 and 8. They last a round, and come back whenever an ally starts a turn there. The aura of a planted banner reaches 40 feet, but you can’t wave it or use the weapon it is tied to until you retrieve it, and a foe beside it can pull it out.",
+      "grantsAction": "Plant Banner"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Adaptive Stratagem",
+    "level": 2,
+    "actionCost": "Free",
+    "traits": [
+      "Commander"
+    ],
+    "description": "At the start of your first turn, swap one of your prepared tactics for another one in your folio.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7797",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "At the start of your first turn, swap one of your prepared tactics for another one in your folio.",
+      "grantsAction": "Adaptive Stratagem"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Defensive Swap",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Commander"
+    ],
+    "description": "When you or an ally beside you is attacked, trade places with each other. The attack hits the other one instead.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7798",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When you or an ally beside you is attacked, trade places with each other. The attack hits the other one instead.",
+      "grantsAction": "Defensive Swap"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Guiding Shot",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Flourish"
+    ],
+    "description": "Strike with a ranged weapon. If you hit, the next ally to attack that foe before your next turn gets +1, or +2 after a critical hit.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 30",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7799",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike with a ranged weapon. If you hit, the next ally to attack that foe before your next turn gets +1, or +2 after a critical hit.",
+      "grantsAction": "Guiding Shot"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Rapid Assessment",
+    "level": 2,
+    "actionCost": "Free",
+    "traits": [
+      "Commander"
+    ],
+    "description": "When a battle starts, Recall Knowledge about one of the foes. It picks the strongest one the party knows nothing about.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7800",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "When a battle starts, Recall Knowledge about one of the foes. It picks the strongest one the party knows nothing about."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Set-up Strike",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Flourish"
+    ],
+    "description": "Strike a foe. If you hit, it is off-guard against the next attack an ally makes against it before your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7801",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike a foe. If you hit, it is off-guard against the next attack an ally makes against it before your next turn.",
+      "grantsAction": "Set-up Strike"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Tactical Expansion",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Two more tactics in your folio.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7802",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Two more tactics in your folio."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Tactical Expansion (Again)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Another two tactics in your folio.",
+    "prerequisiteText": "Tactical Expansion",
+    "requiredFeats": [
+      "Tactical Expansion"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7802",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Another two tactics in your folio."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Banner Twirl",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Brandish",
+      "Commander",
+      "Manipulate"
+    ],
+    "description": "Spin your banner. You and allies beside you are concealed from ranged attacks until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7803",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Spin your banner. You and allies beside you are concealed from ranged attacks until your next turn.",
+      "grantsAction": "Banner Twirl"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Banner's Inspiration",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Brandish",
+      "Commander",
+      "Emotion",
+      "Flourish",
+      "Mental",
+      "Visual"
+    ],
+    "description": "Wave your banner. Allies in its aura lower their frightened condition by 1, and try a new Will save to shake off the rest. Once per battle for each ally.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7804",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Wave your banner. Allies in its aura lower their frightened condition by 1, and try a new Will save to shake off the rest. Once per battle for each ally.",
+      "grantsAction": "Banner's Inspiration"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Observational Analysis",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Combat Assessment gives +2 to Recall Knowledge, or +4 after a critical hit, if you or an ally attacked the foe since the start of your last turn.",
+    "prerequisiteText": "Combat Assessment",
+    "requiredFeats": [
+      "Combat Assessment"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7805",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Combat Assessment gives +2 to Recall Knowledge, or +4 after a critical hit, if you or an ally attacked the foe since the start of your last turn."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Shielded Recovery",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "The hand with your shield can use Battle Medicine and give First Aid. An ally you treat with Battle Medicine while you hold a shield gets +1 to AC and Reflex saves until your next turn, as long as they stay beside you.",
+    "prerequisiteText": "Officer's Medical Training",
+    "requiredFeats": [
+      "Officer's Medical Training"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7806",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The hand with your shield can use Battle Medicine and give First Aid. An ally you treat with Battle Medicine while you hold a shield gets +1 to AC and Reflex saves until your next turn, as long as they stay beside you."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Unsteadying Strike",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Commander",
+      "Flourish"
+    ],
+    "description": "Strike a foe in melee. If you hit, its DCs against Grapple, Reposition, Shove and Disarm are 2 lower until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7807",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Strike a foe in melee. If you hit, its DCs against Grapple, Reposition, Shove and Disarm are 2 lower until your next turn.",
+      "grantsAction": "Unsteadying Strike"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Claim the Field",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "With your banner on a thrown weapon, plant it anywhere within its first range increment. A foe that wants to pull it out first needs a Will save, and flees on a critical failure.",
+    "prerequisiteText": "Plant Banner",
+    "requiredFeats": [
+      "Plant Banner"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7809",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "With your banner on a thrown weapon, plant it anywhere within its first range increment. A foe that wants to pull it out first needs a Will save, and flees on a critical failure.",
+      "grantsAction": "Claim the Field"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Efficient Preparation",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Prepare one more tactic.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 31",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7810",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Prepare one more tactic."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Reactive Strike",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Barbarian",
+      "Champion",
+      "Commander",
+      "Exemplar",
+      "Guardian",
+      "Magus",
+      "Swashbuckler"
+    ],
+    "description": "Strike a foe in reach that moves, uses a manipulate action or makes a ranged attack. A critical hit disrupts a manipulate action.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 80",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5832",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Strike a foe in reach that moves, uses a manipulate action or makes a ranged attack. A critical hit disrupts a manipulate action.",
+      "grantsAction": "Reactive Strike"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Shield Warden",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion",
+      "Commander",
+      "Fighter"
+    ],
+    "description": "With your shield raised, use Shield Block for an adjacent ally.",
+    "prerequisiteText": "Shield Block",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Shield Block"
+    ],
+    "sourceBook": "Player Core pg. 145",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4807",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "With your shield raised, use Shield Block for an adjacent ally."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Defiant Banner",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Brandish",
+      "Commander",
+      "Flourish",
+      "Manipulate",
+      "Visual"
+    ],
+    "description": "Wave your banner. You and allies in its aura resist physical damage equal to your Intelligence modifier until your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7811",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Wave your banner. You and allies in its aura resist physical damage equal to your Intelligence modifier until your next turn.",
+      "grantsAction": "Defiant Banner"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Officer's Education",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Two more trained skills, one more skill increase up to expert, and a general feat.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7812",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Two more trained skills, one more skill increase up to expert, and a general feat."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Officer's Education (Again)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "The same once more: two trained skills, a skill increase up to expert, and a general feat.",
+    "prerequisiteText": "Officer's Education",
+    "requiredFeats": [
+      "Officer's Education"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7812",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "The same once more: two trained skills, a skill increase up to expert, and a general feat."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Rallying Banner",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Brandish",
+      "Commander",
+      "Emotion",
+      "Healing",
+      "Mental",
+      "Visual"
+    ],
+    "description": "Wave your banner to restore 4d6 Hit Points to each ally in its aura, or 5d6 from level 10. Once per battle.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7813",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Wave your banner to restore 4d6 Hit Points to each ally in its aura, or 5d6 from level 10. Once per battle.",
+      "grantsAction": "Rallying Banner"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Unrivaled Analysis",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "Rapid Assessment gives up to four checks instead of one.",
+    "prerequisiteText": "Rapid Assessment",
+    "requiredFeats": [
+      "Rapid Assessment"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 32",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7814",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Rapid Assessment gives up to four checks instead of one."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Drilled Reflexes",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "When you use a tactic, two allies can have the extra reaction that you give out each round, instead of one.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 33",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7816",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When you use a tactic, two allies can have the extra reaction that you give out each round, instead of one."
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Standard-Bearer's Sacrifice",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Brandish",
+      "Commander",
+      "Manipulate",
+      "Visual"
+    ],
+    "description": "When a foe shoots at an ally within your sight, wave your banner. On a failed Will save it shoots at you instead. On a critical failure you also get +2 AC.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 33",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7817",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When a foe shoots at an ally within your sight, wave your banner. On a failed Will save it shoots at you instead. On a critical failure you also get +2 AC.",
+      "grantsAction": "Standard-Bearer's Sacrifice"
+    }
+  },
+  {
+    "className": "Commander",
+    "name": "Targeting Strike",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Commander"
+    ],
+    "description": "After Guiding Shot or Set-up Strike deals damage, the next ally to attack that foe before your next turn deals extra precision damage equal to your Intelligence modifier.",
+    "prerequisiteText": "Guiding Shot or Set-up Strike",
+    "requiredFeats": [
+      "Guiding Shot|Set-up Strike"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Battlecry! pg. 33",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7818",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "After Guiding Shot or Set-up Strike deals damage, the next ally to attack that foe before your next turn deals extra precision damage equal to your Intelligence modifier."
+    }
   }
 ]

@@ -3,6 +3,7 @@ import type { Degree } from './checks';
 import { champion } from './champion';
 import { clericFocusPoints } from './cleric';
 import type { Combatant } from './combatant';
+import { commander } from './commander';
 import type { DamageKind } from './defenses';
 import { domains } from './domainSpells';
 import type { Encounter } from './encounter';
@@ -118,7 +119,7 @@ export interface Pool { focus: number; maxFocus: number }
 export type Footing = boolean | ((at: Square) => boolean);
 
 /** Read when called, because these files import each other. */
-const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology, animist, domains];
+const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology, animist, commander, domains];
 
 export const onSetup = (e: Encounter): void => { for (const r of rules()) r.setup?.(e); };
 export function* classOptions(e: Encounter, a: Combatant): Generator<Option> { for (const r of rules()) if (r.options) yield* r.options(e, a); }

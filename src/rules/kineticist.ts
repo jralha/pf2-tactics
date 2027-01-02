@@ -968,7 +968,7 @@ function performImpulse(e: Encounter, a: Combatant, name: string, at: Square): v
   const k = e.kineticist, { spell: spec, cost } = kineticistSpell(e, name)!, elements = elementsIn(spec);
   e.history.push(`${a.name} · ${name.replace(CHANNEL, '')}`);
   const manipulate = !spec.traits.includes('verbal');
-  if ((manipulate || spec.defense === 'SpellAttack') && provoke(e, a, manipulate)) return;
+  if ((manipulate || spec.defense === 'SpellAttack') && provoke(e, a, manipulate, false, false, spec.defense !== 'SpellAttack')) return;
   channeling(e, spec.traits, () => {
     const fire = (spec.kind === 'Fire' && spec.dice > 0) || (spec.extraKind === 'Fire' && spec.extraDice > 0);
     const junction = cost > 1 ? junctionBefore(e, a, elements, fire) : null;

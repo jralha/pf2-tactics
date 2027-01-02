@@ -5,10 +5,11 @@ import {
   type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, driveOf, type Loadout, loadoutFor, martiallyTrained, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
 } from './gear';
 import { ancestrySlots, fitOrigins, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, skillFeats } from './origins';
-import { type Attribute, ATTRIBUTES, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
+import { type Attribute, ATTRIBUTES, educations, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
 import { fitReady, type Ready } from './readied';
 import { isCaster, slotsFor, spellsFor, validateSpells } from './spells';
 import { choicesFor, defaultSubclass, SUBCLASSES } from './subclasses';
+import { fitTactics } from './tactics';
 import { allSlots, BLENDING, blendsOf, schoolChoices, staffOf } from './theses';
 
 /** Everything a player chooses for a hero. Anything left out follows the class's plain defaults. */
@@ -36,6 +37,8 @@ export interface Build {
   armor?: string;
   /** What a Kineticist has up when a battle starts. */
   ready?: Ready;
+  /** A Commander's folio of tactics, the prepared ones first. */
+  tactics?: string[];
   weaponRunes?: string[];
   armorRunes?: string[];
   /** Trained skills, the skill raised at each increase, and the ones with a potency bonus. */
@@ -166,7 +169,7 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   if (heritage) build.heritage = heritage;
   const caster = isCaster(className), fit = (wanted: string[]) => {
     const ancestry = fitOrigins(HUMAN_FEATS, chosen.ancestry ?? [], ancestrySlots(level, wanted), modifiers, {}, caster);
-    return { ancestry, general: fitOrigins(GENERAL_FEATS, wanted, generalSlots(level, heritage, ancestry.kept), modifiers, {}, caster) };
+    return { ancestry, general: fitOrigins(GENERAL_FEATS, wanted, generalSlots(level, heritage, ancestry.kept, educations(chosen.feats)), modifiers, {}, caster) };
   };
   let { ancestry, general } = fit(chosen.general ?? []);
   if (chosen.general?.includes(PARAGON) && !general.kept.includes(PARAGON)) {
@@ -180,9 +183,9 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   const has = (name: string) => general.kept.includes(name) || ancestry.kept.includes(name);
 
   // Skills
-  const picks = skillPicks(className, { subclass, ancestry: ancestry.kept, heritage, feats: [] }, modifiers.int);
+  const picks = skillPicks(className, { subclass, ancestry: ancestry.kept, heritage, feats: chosen.feats }, modifiers.int);
   const expert = heritage === 'Skilled Human' && level >= 5 && chosen.skilled ? chosen.skilled : null;
-  // Only a Kineticist's feats train skills, and none of those need one.
+  // Only feats of a Kineticist and a Commander train skills, and none of those need one.
   const plan = suggestSkills(className, subclass, level, picks, chosen.trained, expert, chosen.feats);
   const skills = rankSkills(className, subclass, level, picks, {
     trained: chosen.trained ?? plan.trained, increases: chosen.increases ?? plan.increases, potency: chosen.potency ?? plan.potency,
@@ -210,6 +213,11 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   if (chosen.spells) build.spells = chosen.spells;
   if (chosen.cantrips) build.cantrips = chosen.cantrips;
 
+  if (className === 'Commander' && chosen.tactics) {
+    const { kept, errors: wrong } = fitTactics(level, build.feats, chosen.tactics);
+    errors.push(...wrong);
+    build.tactics = kept;
+  }
   if (chosen.ready) {
     const { kept, errors: wrong } = fitReady(className, build.feats, chosen.ready);
     errors.push(...wrong);
@@ -269,7 +277,7 @@ const ARMOR_RUNE_PLAN = ['Energy-Resistant (fire)', 'Unnerving', 'Moonweave'];
 export function suggestBuild(className: string, level: number, chosen: Build): Build {
   const subclass = chosen.subclass ?? defaultSubclass(className), heritage = chosen.heritage ?? HERITAGES[0].name;
   const ancestry = chosen.ancestry ?? ancestrySlots(level, chosen.general ?? []).map(() => 'General Training');
-  const slots = generalSlots(level, heritage, ancestry);
+  const slots = generalSlots(level, heritage, ancestry, educations(chosen.feats));
   const lightly = className === 'Cleric' && !subclass.startsWith('Cloistered') ? [] : GENERAL_FIRST[className] ?? [];
   const general = chosen.general ?? [];
   if (!chosen.general) for (const name of [...lightly, ...GENERAL_PLAN]) {
@@ -280,7 +288,7 @@ export function suggestBuild(className: string, level: number, chosen: Build): B
   const fill = (chosen: string[] = [], plan: string[], legal: { name: string }[], count: number) => [...new Set([...chosen, ...plan])].filter(n => legal.some(r => r.name === n)).slice(0, count);
   build.weaponRunes = fill(build.weaponRunes, WEAPON_RUNE_PLAN, weaponRunesFor(level, loadout), weaponRuneSlots(level));
   build.armorRunes = fill(build.armorRunes, ARMOR_RUNE_PLAN, armorRunesFor(level, armor), armorRuneSlots(level));
-  if (build.increases) build.increases = fillIncreases(className, subclass, level, ranks, build.increases);
+  if (build.increases) build.increases = fillIncreases(className, subclass, level, ranks, build.increases, build.feats);
   if (build.potency) build.potency = [...new Set([...build.potency, ...SKILLS.filter(s => ranks[s]).sort((a, b) => ranks[b]! - ranks[a]!)])].slice(0, potencySlots(level).length);
   return build;
 }
@@ -314,14 +322,14 @@ export function openChoices(className: string, level: number, build: Build): { f
   return {
     feats: roomFor(className, level, build.subclass!, build.choices ?? {}, ancestry.includes('Natural Ambition') ? 1 : 0) - build.feats.length,
     ancestry: ancestrySlots(level, general).length - ancestry.length,
-    general: generalSlots(level, heritage, ancestry).length - general.length,
+    general: generalSlots(level, heritage, ancestry, educations(build.feats)).length - general.length,
     trained: build.trained ? skillPicks(className, build, sheet.int) - build.trained.length : 0,
   };
 }
 
 /** How many skills a build picks to be trained in. */
-export const skillPicks = (className: string, { subclass = defaultSubclass(className), ancestry, heritage }: Build, int: number): number =>
-  trainedPicks(className, subclass, int, (ancestry?.includes('Natural Skill') ? 2 : 0) + (heritage === 'Skilled Human' ? 1 : 0));
+export const skillPicks = (className: string, { subclass = defaultSubclass(className), ancestry, heritage, feats }: Build, int: number): number =>
+  trainedPicks(className, subclass, int, (ancestry?.includes('Natural Skill') ? 2 : 0) + 2 * educations(feats) + (heritage === 'Skilled Human' ? 1 : 0));
 
 /** A skill modifier outside battle. */
 export function skillBonus(sheet: Sheet, skill: Skill): number {

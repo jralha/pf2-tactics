@@ -23,6 +23,9 @@ export type Condition =
   // Animist
   | 'misfortune' | 'weaponStatus' | 'spellPenalty' | 'frenzied' | 'warped'
 
+  // Commander
+  | 'screened' | 'led' | 'swimming' | 'twirled'
+
   // Domain spells
   | 'ruin' | 'luminance' | 'dust' | 'iceBolt' | 'delayed' | 'stasis' | 'tireless' | 'athleticsStatus'
 

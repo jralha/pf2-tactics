@@ -31,6 +31,8 @@ const TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Champion: [['Religion'], 3], Monk: [[], 4], Ranger: [['Nature', 'Survival'], 4],
   // One of the Animist's picks stands for Nature or Occultism.
   Animist: [['Religion'], 3],
+  // Warfare Lore rises on its own, outside these skills.
+  Commander: [['Society'], 2],
 };
 const SUBCLASS_TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Thief: [['Thievery'], 0], Scoundrel: [['Deception', 'Diplomacy'], 0], Ruffian: [['Intimidation'], 0], Mastermind: [['Society'], 1],
@@ -59,6 +61,7 @@ const PLANS: Record<string, Skill[]> = {
   Ranger: ['Nature', 'Stealth', 'Athletics', 'Medicine', 'Acrobatics', 'Intimidation', 'Survival'],
   Kineticist: ['Nature', 'Athletics', 'Medicine', 'Intimidation', 'Acrobatics'],
   Animist: ['Nature', 'Religion', 'Medicine', 'Athletics', 'Occultism', 'Diplomacy', 'Intimidation'],
+  Commander: ['Athletics', 'Medicine', 'Intimidation', 'Society', 'Diplomacy', 'Acrobatics', 'Arcana', 'Nature', 'Deception', 'Stealth'],
 };
 
 /** The skill choices of a build. */
@@ -66,18 +69,21 @@ export interface SkillChoices { trained?: Skill[]; increases?: Skill[]; potency?
 
 /** The skill of each element's skill junction, from Rage of Elements. */
 export const JUNCTION_SKILLS: Record<string, Skill> = { Air: 'Stealth', Earth: 'Athletics', Fire: 'Intimidation', Metal: 'Crafting', Water: 'Athletics', Wood: 'Survival' };
+/** Feats of a Commander that train or raise skills. */
+const MEDICAL = "Officer's Medical Training", EDUCATION = ["Officer's Education", "Officer's Education (Again)"];
+export const educations = (feats: readonly string[]): number => feats.filter(f => EDUCATION.includes(f)).length;
 const junctionSkill = (feat: string): Skill | undefined => JUNCTION_SKILLS[feat.match(/^Expand the Portal \((\w+) Skill\)$/)?.[1] ?? ''];
 /** Skills a hero is trained in without choosing them. A Kineticist's skill junctions add to these. */
 export const fixedSkills = (className: string, subclass: string, feats: readonly string[] = []): Skill[] =>
-  [...new Set([...(TRAINING[className]?.[0] ?? []), ...(SUBCLASS_TRAINING[subclass]?.[0] ?? []), ...feats.flatMap(f => junctionSkill(f) ?? [])])];
+  [...new Set([...(TRAINING[className]?.[0] ?? []), ...(SUBCLASS_TRAINING[subclass]?.[0] ?? []), ...feats.flatMap(f => junctionSkill(f) ?? (f === MEDICAL ? ['Medicine' as const] : []))])];
 /** How many skills a hero picks to be trained in. One comes from the background. */
 export const trainedPicks = (className: string, subclass: string, int: number, bonus = 0): number =>
   (TRAINING[className]?.[1] ?? 2) + (SUBCLASS_TRAINING[subclass]?.[1] ?? 0) + Math.max(0, int) + 1 + bonus;
 
-/** The levels at which a class raises a skill. */
-export function increaseLevels(className: string, level: number): number[] {
+/** The levels at which a class raises a skill. Each Officer's Education adds one more, which makes an expert and no master. */
+export function increaseLevels(className: string, level: number, feats: readonly string[] = []): number[] {
   const every = className === 'Rogue' || className === 'Investigator';
-  return Array.from({ length: level }, (_, i) => i + 1).filter(at => (every ? at >= 2 : at >= 3 && at % 2 === 1));
+  return [...Array.from({ length: level }, (_, i) => i + 1).filter(at => (every ? at >= 2 : at >= 3 && at % 2 === 1)), ...Array.from({ length: educations(feats) }, () => 6)];
 }
 
 /** Skills with a potency bonus, best first. Automatic Bonus Progression, GM Core pg. 83. */
@@ -91,13 +97,13 @@ export function suggestSkills(className: string, subclass: string, level: number
   const trained = [...new Set([...(chosen ?? plan), ...(chosen ? [] : SKILLS)])].filter(s => !fixed.includes(s)).slice(0, picks);
   const known = [...new Set([...plan, ...SPARE])].filter(s => fixed.includes(s) || trained.includes(s));
   const ranks: Ranks = Object.fromEntries(known.map(s => [s, s === expert ? EXPERT : TRAINED]));
-  return { trained, increases: fillIncreases(className, subclass, level, ranks, []), potency: known.slice(0, potencySlots(level).length) };
+  return { trained, increases: fillIncreases(className, subclass, level, ranks, [], feats), potency: known.slice(0, potencySlots(level).length) };
 }
 
 /** Add a suggested increase for every level that has none. `ranks` already counts the ones chosen. */
-export function fillIncreases(className: string, subclass: string, level: number, ranks: Ranks, chosen: readonly Skill[]): Skill[] {
+export function fillIncreases(className: string, subclass: string, level: number, ranks: Ranks, chosen: readonly Skill[], feats: readonly string[] = []): Skill[] {
   const now = { ...ranks }, increases = [...chosen], order = [...new Set([...planFor(className, subclass), ...SPARE])];
-  for (const at of increaseLevels(className, level).slice(chosen.length)) {
+  for (const at of increaseLevels(className, level, feats).slice(chosen.length)) {
     const next = order.find(s => (now[s] ?? 0) >= TRAINED && now[s]! < (at >= 7 ? MASTER : EXPERT));
     if (!next) break;
     now[next]!++;
@@ -122,7 +128,7 @@ export function rankSkills(className: string, subclass: string, level: number, p
     else { ranks[s] = TRAINED; trained.push(s); }
   }
   if (expert && (ranks[expert] ?? 0) < EXPERT) ranks[expert] = EXPERT;
-  const levels = increaseLevels(className, level);
+  const levels = increaseLevels(className, level, feats);
   for (const s of chosen.increases) {
     const at = levels[increases.length], rank = ranks[s] ?? UNTRAINED;
     if (!SKILLS.includes(s)) errors.push(`'${s}' is not a skill.`);

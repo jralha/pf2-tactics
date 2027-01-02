@@ -2,6 +2,7 @@ import { afflictionStatus } from './rules/afflictions';
 import { BIOMES, createBattlefield, THORNS } from './rules/battlefields';
 import { DIFFICULTIES, type Difficulty, MAX_LEVEL, rosterFor, rostersFor } from './rules/bestiary';
 import { championAura } from './rules/champion';
+import { asOrdered, bannerAura } from './rules/commander';
 import { resolve } from './rules/character';
 import { mainProfile, offhandProfile } from './rules/arms';
 import { Degree, signed } from './rules/checks';
@@ -18,9 +19,10 @@ import { buildsAt, type Plans, plansFrom } from './rules/plans';
 import { DEFAULT_MODE, Question, type ReactionMode } from './rules/reactions';
 import { exportReplay } from './rules/replay';
 import { previewSpell, spellArea } from './rules/spells';
+import { ORDER_DONE } from './rules/tactics';
 import { type ClassName, type Option } from './rules/types';
 import { Audio } from './view/audio';
-import { categoryOf, conditionsOf, describeAction, hpBar, prettyName, spellOf } from './view/describe';
+import { categoryOf, conditionsOf, deedOf, describeAction, hpBar, prettyName, spellOf } from './view/describe';
 import { Director } from './view/director';
 import { h } from './view/dom';
 import { Effects } from './view/effects';
@@ -306,7 +308,8 @@ class Game {
   private endTurn(): void {
     this.pickWeapon?.(null);
     if (this.busy || this.battle.deploying || this.battle.active.hostile || this.battle.result) return;
-    void this.perform(b => b.endTurn());
+    // In the middle of a tactic, this ends the tactic instead.
+    void this.perform(b => (b.commander.drill ? b.act(ORDER_DONE, b.active.at) : b.endTurn()));
   }
 
   // --- Choosing and aiming ------------------------------------------------
@@ -337,7 +340,8 @@ class Game {
     if (battle.deploying) return;
     this.stage.clearHighlights();
     if (!shown || battle.active.hostile || this.busy) return;
-    const kind = categoryOf(shown.name) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify|Shared Focus/.test(shown.name) || (spellOf(shown.name) && spellOf(shown.name)!.aim !== 'foe') ? 'help' : 'attack';
+    const deed = deedOf(shown.name);
+    const kind = categoryOf(deed) === 'Move' ? 'move' : /Heal|Bless|Restor|Rebuke|Infusion|Sanctify|Shared Focus|^Swap$|^Screen$/.test(shown.name) || (spellOf(shown.name) && spellOf(shown.name)!.aim !== 'foe') ? 'help' : 'attack';
     this.stage.highlight(kind, shown.targets);
     if (shown === this.chosen) this.stage.highlight('pick', new Set(this.pending));
     this.setHint();
@@ -350,12 +354,13 @@ class Game {
       if (battle.result) hint = '';
       else if (battle.deploying) hint = this.held ? `Choose a tile for ${this.held.name}.` : `${touch ? 'Tap' : 'Click'} a hero, then a marked tile. You can also drag.`;
       else if (battle.active.hostile) hint = `${battle.active.name} is acting`;
+      else if (!chosen && battle.commander.drill) hint = 'Give an order, or finish the tactic.';
       else if (!chosen) hint = battle.actions === 0 ? 'No actions left. End the turn.' : 'Choose an action.';
       else if (chosen.targets.length === 0) hint = 'Nothing is in range.';
-      else if (touch) hint = `${prettyName(chosen.name)}: tap ${this.limit() > 1 ? `up to ${this.limit()} targets` : categoryOf(chosen.name) === 'Move' ? 'a tile' : 'a target'}.`;
+      else if (touch) hint = `${prettyName(chosen.name)}: tap ${this.limit() > 1 ? `up to ${this.limit()} targets` : categoryOf(deedOf(chosen.name)) === 'Move' ? 'a tile' : 'a target'}.`;
       else if (this.limit() > 1 && chosen.name.startsWith('Force Barrage')) hint = `${chosen.name.replace(/ \d R\d$/, '')}: click to fire all shards, or Shift + click to split them.`;
       else if (this.limit() > 1) hint = `${prettyName(chosen.name)}: choose ${this.limit() > 2 ? `up to ${this.limit()}` : 'two'} targets, or Shift + click for ${this.limit() > 2 ? 'fewer' : 'one'}.`;
-      else hint = `${prettyName(chosen.name)}: choose a ${categoryOf(chosen.name) === 'Move' ? 'tile' : 'target'}.`;
+      else hint = `${prettyName(chosen.name)}: choose a ${categoryOf(deedOf(chosen.name)) === 'Move' ? 'tile' : 'target'}.`;
     }
     $('hint').textContent = hint;
     this.drawAim();
@@ -480,7 +485,7 @@ class Game {
     const unit = cell && battle.order.find(u => u.at === cell && (u.hp > 0 || !u.hostile));
     const ground = cell && this.groundText(cell);
     const aimed = !!cell && !this.busy && !battle.deploying && !battle.active.hostile && !!chosen?.targets.includes(cell);
-    this.stage.highlight('area', aimed ? spellArea(battle, chosen!.name, cell) : []);
+    this.stage.highlight('area', aimed ? asOrdered(battle, chosen!.name, name => spellArea(battle, name, cell)) : []);
     if (!cell || (!unit && !aimed && !ground)) { tip.hidden = true; return; }
     const lines: (HTMLElement | null)[] = [];
     if (unit) {
@@ -517,7 +522,7 @@ class Game {
   /** The likely outcome of the chosen action at a tile. */
   private aimLines(option: Option, cell: Square, unit: Combatant | null): HTMLElement[] {
     const { battle } = this, lines: HTMLElement[] = [];
-    const caught = previewSpell(battle, option.name, cell);
+    const caught = asOrdered(battle, option.name, name => previewSpell(battle, name, cell));
     if (caught.length > 1 || (caught.length === 1 && caught[0] !== unit)) {
       const foes = caught.filter(u => u.hostile), friends = caught.filter(u => !u.hostile);
       lines.push(h('p', {}, `Hits ${foes.length} ${foes.length === 1 ? 'enemy' : 'enemies'}`));
@@ -550,9 +555,11 @@ class Game {
     }
     this.turn = battle.active.id;
     for (const [id, view] of this.views) view.setActive(battle.active.id === id && !battle.result && !battle.deploying);
+    // A planted banner has left the Commander's hands.
+    for (const view of this.views.values()) { const flag = view.unit.name === 'Commander' && view.root.getObjectByName('banner'); if (flag) flag.visible = !battle.commander.planted; }
     // Spells that linger on the ground stay marked, and so do auras.
-    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle), ...animistAura(battle), ...domainAuras(battle)]));
-    this.stage.terrain.setConjured(new Map([...battle.kineticist.walls.flatMap(w => w.squares.map((at): [Square, string] => [at, w.name])), ...battle.zones.filter(z => z.name === 'Protector Tree').map((z): [Square, string] => [z.squares[0], z.name])]));
+    this.stage.highlight('zone', new Set([...battle.zones.flatMap(z => z.squares), ...auraSquares(battle), ...championAura(battle), ...bannerAura(battle), ...animistAura(battle), ...domainAuras(battle)]));
+    this.stage.terrain.setConjured(new Map([...battle.kineticist.walls.flatMap(w => w.squares.map((at): [Square, string] => [at, w.name])), ...battle.zones.filter(z => z.name === 'Protector Tree').map((z): [Square, string] => [z.squares[0], z.name]), ...(battle.commander.planted ? [[battle.commander.planted, battle.commander.fallen ? 'Fallen banner' : 'Planted banner'] as [Square, string]] : [])]));
     this.drawInitiative();
     this.drawBanner();
     this.drawCommand();

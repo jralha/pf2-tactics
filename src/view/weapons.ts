@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BOSS, STEEL_SHIELD } from '../rules/gear';
+import { BANNER, BOSS, STEEL_SHIELD } from '../rules/gear';
 import { toon } from './assets';
 
 // Weapons without a model are built from simple shapes. In the hand, +Y runs along the weapon, X across it and +Z faces away from the hero.
@@ -34,6 +34,10 @@ const sword = (length: number, width: number, guard: number, grip = 0.26, hilt =
 /** An axe blade on one side of a haft. */
 const axeHead = (size: number, y: number, side = 1): Part[] => [
   box(size * 0.75, size * 0.6, 0.07, STEEL, { x: side * size * 0.4, y }), box(size * 0.22, size * 1.15, 0.05, EDGE, { x: side * size * 0.8, y }),
+];
+/** A Commander's colours, flying from a shaft. */
+export const flag = (width: number, height: number, y: number): Part[] => [
+  box(width, height, 0.03, '#2f8f83', { x: width / 2 + 0.03, y }), box(width, height * 0.2, 0.04, '#f0c564', { x: width / 2 + 0.03, y }),
 ];
 const pole = (top: number): Part => rod(0.04, -0.95, top, WOOD);
 const flail = (haft: number, size: number): Part[] => [rod(0.045, -0.3, haft, WOOD), ...[0, 1, 2].map(i => ball(0.045, IRON, { x: 0.07 + i * 0.08, y: haft + 0.02 - i * 0.07 })), ball(size, IRON, { x: 0.34, y: haft - 0.26 }), cone(size * 0.5, size * 1.4, STEEL, { x: 0.34 + size, y: haft - 0.26, rz: -Math.PI / 2 })];
@@ -78,6 +82,11 @@ export function held(name: string, side: 'r' | 'l', items: Map<string, THREE.Mes
     if (turned && side === 'r') copy.rotateY(Math.PI);
     if (/bow/.test(item)) copy.name = 'bow';
     group.add(copy);
+  } else if (name === BANNER) {
+    const standard = new THREE.Group().add(rod(0.035, -0.9, 2.3, WOOD), ball(0.07, GOLD, { y: 2.33 }), ...flag(0.7, 0.55, 1.98));
+    standard.rotation.y = -Math.PI / 2;
+    standard.name = 'banner';
+    group.add(standard);
   } else if (BUILD[name]) group.add(...BUILD[name]());
   else return undefined;
   return group;

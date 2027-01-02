@@ -26,7 +26,7 @@ const KINDS: Partial<Record<DamageKind, Element>> = {
 /** Actions that act on someone without a blow. */
 const WORDS = /^(Taunt|Demoralize|Devise a Stratagem|Shielding Taunt|Recall Knowledge|Bon Mot|Evangelize|Disturbing Knowledge|Battle Cry|Battle Medicine|First Aid|Feint|Hunt Prey|Favored Prey|Warden's Boon|Additional Recollection)/;
 /** Conditions worth floating above a unit. */
-const STATUS = /^(Ill-fated|Engulfed|Carried|A mirror breaks|Every mirror breaks|Lost in the geometry|Comes out of|Cannot act against|Too powerful|Grows fangs|Restrained|Weak grip|Loses sight of|Spots |No longer hidden|Distracted|Drops its|Stable|Breaks free|The bleeding stops|Prepares to Aid|Weakness|Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Fatigued|Asleep|Calmed|Confused|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted|Action disrupted|Wipes its eyes|Swat Projectile|Boiling Blood$|Frozen in place|No longer confused|Wakes up|Hits itself|Flung|Falls|Skewered|Open to your impulses|Metal Carapace shatters|Doomed to|.+ stage \d$|.+ ends$)/;
+const STATUS = /^(Pinned between|Open to an ally|Unsteady|Screened by|Shakes off|Reaches for|Pulls out|Ill-fated|Engulfed|Carried|A mirror breaks|Every mirror breaks|Lost in the geometry|Comes out of|Cannot act against|Too powerful|Grows fangs|Restrained|Weak grip|Loses sight of|Spots |No longer hidden|Distracted|Drops its|Stable|Breaks free|The bleeding stops|Prepares to Aid|Weakness|Frightened|Prone|Off-guard|Persistent|Pushed|Pulled|Knockdown|Stunned|Dying|Petrified|Clumsy|Enfeebled|Stupefied|Drained|Sickened|Slowed|Paralyzed|Fleeing|Immobilized|Grabbed|Blinded|Dazzled|Concealed|Invisible|Fatigued|Asleep|Calmed|Confused|Quickened|Flying|No reactions|Nimble Dodge|Spell disrupted|Action disrupted|Wipes its eyes|Swat Projectile|Boiling Blood$|Frozen in place|No longer confused|Wakes up|Hits itself|Flung|Falls|Skewered|Open to your impulses|Metal Carapace shatters|Doomed to|.+ stage \d$|.+ ends$)/;
 const RANGED = /R\d$|Lance|Ignition|Arc$|Frostbite|Rock|Boulder|Icicle|^Flame$|Bow|Projectile|Daze|Bolt|Ray|Bomb|Spine|Gaze|Void Warp|Fang| Blast|Lightning Rod|Ballista/;
 const OUTCOMES: Record<string, [string, string]> = {
   CriticalSuccess: ['Critical!', 'crit'], Failure: ['Miss', 'miss'], CriticalFailure: ['Miss', 'miss'],
@@ -108,6 +108,10 @@ export class Director {
         const healed = match[1] ? this.find(battle, match[1]) : target ?? actor;
         if (healed) this.mend(healed, Number(match[2]));
         await this.wait(0.35);
+      } else if ((match = line.match(/^(.+) · Swaps with (.+)$/))) {
+        const both = [match[1], match[2]].map(name => this.find(battle, name)).filter(v => v !== undefined);
+        this.audio.play('footstep', 0.45);
+        await Promise.all(both.map(v => v.walk([v.unit.at])));
       } else if ((match = line.match(/^(.+) · Aid → .+$/)) && this.find(battle, match[1])) {
         // An ally helps with a check that is under way. The next roll is the ally's.
         this.effects.text(this.find(battle, match[1])!.chest, 'Aid', 'label');

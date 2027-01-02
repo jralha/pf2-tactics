@@ -127,6 +127,10 @@ const REACTIONS: Record<string, Reaction[]> = {
     { name: 'Interposing Earth', text: 'Raise a slab of stone against a Strike or for a Reflex save, with an apparition spell slot.', has: u => attunedTo(u, 'Steward of Stone and Fire') },
     feat('Blazing Spirit', 'Resist a melee hit and burn the attacker. Once per battle.'),
   ],
+  Commander: [
+    SHIELD_BLOCK, feat('Defensive Swap', 'Trade places with an ally when one of you is attacked, so that the other takes the blow.'), feat('Reactive Strike', 'Strike a foe that moves or shoots within reach.'), feat('Shield Warden', 'Use Shield Block for an adjacent ally.'),
+    feat("Standard-Bearer's Sacrifice", 'Make a foe that shoots an ally aim at you instead.'),
+  ],
   Druid: [feat('Storm Retribution', 'Answer a critical hit with Tempest Surge, for a Focus Point.'), feat('Fiery Retort', 'Burn a foe that attacks you in melee. Once per minute.')],
 };
 

@@ -85,7 +85,7 @@ export const findFeat = (className: string, name: string) => FEATS.find(f => f.c
 /** The levels at which a class has gained a class feat. */
 export function featSlots(className: string, level: number, extra = 0): number[] {
   if (className === 'Kineticist') return [...Array.from({ length: extra }, () => 1), ...KINETICIST_SLOTS.filter(slot => slot <= level)];
-  const early = [...(['Guardian', 'Investigator', 'Fighter', 'Rogue', 'Champion', 'Monk', 'Ranger'].includes(className) ? [1] : []), ...Array.from({ length: extra }, () => 1)];
+  const early = [...(['Guardian', 'Investigator', 'Fighter', 'Rogue', 'Champion', 'Monk', 'Ranger', 'Commander'].includes(className) ? [1] : []), ...Array.from({ length: extra }, () => 1)];
   const slots = [...early, 2, 4, 6, 8, 10].filter(slot => slot <= level);
   // Combat Flexibility: a Fighter can use one more feat of up to 8th level each day.
   if (className === 'Fighter' && level >= 9) slots.splice(slots.indexOf(8), 0, 8);
@@ -124,6 +124,7 @@ const SUGGESTED: Record<string, string[]> = {
   Guardian: ['Reactive Shield', 'Taunting Strike', 'Shielded Attrition', 'Reactive Strike', 'Group Taunt', 'Tough Cookie'],
   Investigator: ['Known Weaknesses', 'Shared Stratagem', 'Strategic Assessment', 'Thorough Research', 'Defensive Stratagem', 'Ongoing Strategy'],
   Cleric: ['Healing Hands', 'Divine Infusion', 'Selective Energy', 'Advanced Domain', 'Shield of Faith'],
+  Commander: ['Combat Assessment', 'Set-up Strike', 'Banner Twirl', 'Reactive Strike', 'Rallying Banner', 'Targeting Strike'],
   Wizard: ['Reach Spell', 'Bespell Strikes', 'Split Slot', 'Knowledge Is Power', 'Quickened Casting'],
 };
 

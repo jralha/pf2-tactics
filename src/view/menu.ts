@@ -5,6 +5,7 @@ import type { Encounter } from '../rules/encounter';
 import { classPenalty, focusPool } from '../rules/hooks';
 import { ELEMENTS } from '../rules/gates';
 import { describeRange } from '../rules/knowledge';
+import { ORDER } from '../rules/tactics';
 import { CATEGORIES, categoryOf, type Category, hpBar, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
 import { icon } from './icons';
@@ -53,8 +54,9 @@ const usable = (option: Option) => option.targets.length > 0;
 function entriesOf(options: Option[]): Entry[] {
   const entries = new Map<string, Entry>();
   for (const option of options) {
-    const base = baseName(option.name), entry = entries.get(base);
-    if (entry) entry.variants.push(option); else entries.set(base, { label: prettyName(base).replace(/, rank \d$/, ''), variants: [option] });
+    // Orders stay apart, because each is for someone else's actions.
+    const base = option.name.startsWith(ORDER) ? option.name : baseName(option.name), entry = entries.get(base);
+    if (entry) entry.variants.push(option); else entries.set(base, { label: base.startsWith(ORDER) ? prettyName(base) : prettyName(base).replace(/, rank \d$/, ''), variants: [option] });
   }
   for (const entry of entries.values()) entry.variants.sort((a, b) => a.cost - b.cost);
   return [...entries.values()];
@@ -97,10 +99,15 @@ export class ActionMenu {
   /** Redraw for the current state of the battle. */
   draw(battle: Encounter, options: Option[], chosen: Option | null, busy: boolean): void {
     Object.assign(this, { battle, options, chosen, busy });
+    // While a tactic is under way, the squad's orders come up by themselves.
+    if (this.drilling && !chosen?.name.startsWith(ORDER)) { this.open = 'Class'; this.group = ''; }
     if (busy || battle.active.hostile || battle.result || !this.inCategory(this.open).length) this.open = null;
     this.drawBar();
     this.drawFlyout();
   }
+
+  /** Whether the squad is waiting for orders. */
+  private get drilling(): boolean { return this.options.some(o => o.name.startsWith(ORDER)); }
 
   close(): boolean {
     if (!this.open) return false;
@@ -146,6 +153,7 @@ export class ActionMenu {
       a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
       a.name === 'Kineticist' && battle.kineticist.overflowed && 'Overflow spent',
       a.name === 'Animist' && battle.animist.primary.join(' and '), a.name === 'Animist' && battle.animist.mirrors > 0 && `Mirrors ${battle.animist.mirrors}`,
+      a.name === 'Commander' && battle.commander.planted && (battle.commander.fallen ? 'Banner pulled out' : 'Banner planted'),
       !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}${hunted > penalty ? ` (−${-hunted} against your prey)` : ''}`,
     ].filter((x): x is string => !!x);
     bar.classList.toggle('waiting', idle);
@@ -161,8 +169,8 @@ export class ActionMenu {
           disabled: idle || list.length === 0, ariaExpanded: String(this.open === category), ariaHasPopup: 'menu', onClick: () => this.toggle(category),
         }, h('kbd', {}, i + 1), icon(category), h('span', {}, category === 'Spells' && a.name === 'Kineticist' ? 'Impulses' : category), h('small', {}, ready > 0 ? `${ready} ready` : ' '));
       })),
-      h('button', { className: `menu-button end${battle.actions === 0 && !idle ? ' primary' : ''}`, disabled: idle, onClick: () => this.on.end() },
-        icon('End'), h('span', {}, 'End turn'), h('small', {}, 'Space')));
+      h('button', { className: `menu-button end${(battle.actions === 0 || this.drilling) && !idle ? ' primary' : ''}`, disabled: idle, onClick: () => this.on.end() },
+        icon('End'), h('span', {}, this.drilling ? 'Finish tactic' : 'End turn'), h('small', {}, 'Space')));
   }
 
   private drawFlyout(): void {

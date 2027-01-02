@@ -83,9 +83,9 @@ export function skillFeats(level: number, ranks: Ranks, attributes: Record<Attri
   }).map(f => f.name);
 }
 
-/** Levels of the general feat slots. */
-export const generalSlots = (level: number, heritage: string, ancestry: readonly string[]): number[] =>
-  [...(heritage === 'Versatile Human' ? [1] : []), ...ancestry.filter(n => n === 'General Training').map(() => 1), ...[3, 7].filter(at => at <= level)];
+/** Levels of the general feat slots. `extra` counts a Commander's Officer's Education. */
+export const generalSlots = (level: number, heritage: string, ancestry: readonly string[], extra = 0): number[] =>
+  [...Array.from({ length: extra }, () => level), ...(heritage === 'Versatile Human' ? [1] : []), ...ancestry.filter(n => n === 'General Training').map(() => 1), ...[3, 7].filter(at => at <= level)];
 /** Levels of the ancestry feat slots. */
 export const ancestrySlots = (level: number, general: readonly string[]): number[] => [1, ...(general.includes('Ancestral Paragon') ? [1] : []), ...[5, 9].filter(at => at <= level)].sort((a, b) => a - b);
 

@@ -1,6 +1,7 @@
 import { aid } from './aid';
 import { heldWeapon, thrownProfile, weaponPotency } from './arms';
 import { attackPenalty, Degree, resolveCheck, stack } from './checks';
+import { tend, unsteadied } from './commander';
 import { attack, damage, isFlanked, NEXT_ATTACK, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
 import { sizeOf, speaksCommon } from './defenses';
@@ -12,7 +13,7 @@ import type { Square } from './grid';
 import { investigatorAllySkillMod } from './investigator';
 import { classPenalty, maneuverBonus, skillBonus } from './hooks';
 import { kineticistSkill } from './kineticist';
-import { creatureKnowledgeDc, knowledgeSkill, recall, recallTargets } from './knowledge';
+import { creatureKnowledgeDc, knowledgeSkill, recall, recallTargets, warfareLore } from './knowledge';
 import { reacts } from './reactions';
 import { hiddenFrom, stealth, stealthOptions } from './stealth';
 import { EXPERT, MASTER, type Skill, SKILL_ATTRIBUTE, TRAINED } from './skills';
@@ -31,7 +32,21 @@ export function skillMod(e: Encounter, a: Combatant, skill: Skill, attacking = f
   const attribute = SKILL_ATTRIBUTE[skill];
   const weak = attribute === 'str' ? a.level('enfeebled') : attribute === 'dex' ? a.level('clumsy') : a.level('stupefied');
   const armor = !attacking && (attribute === 'str' || attribute === 'dex') ? a.checkPenalty : 0;
-  return a[attribute] + proficiency(e, a, skill) + Math.max(item, a.skillItem[skill] ?? 0) + kineticistSkill(e, a, skill) + (skill === 'Athletics' ? a.level('athleticsStatus') : 0) - Math.max(a.shaken, weak) - armor;
+  if (a.name === 'Commander') {
+    const lore = drilledLore(e, a, skill);
+    if (lore !== null) return lore;
+  }
+  const drilled = skill === 'Stealth' && !a.ranks.Stealth && a.level('led') > 0 ? Math.max(0, e.level - proficiency(e, a, skill)) : 0;
+  return a[attribute] + proficiency(e, a, skill) + drilled + Math.max(item, a.skillItem[skill] ?? 0) + kineticistSkill(e, a, skill) + (skill === 'Athletics' ? a.level('athleticsStatus') : 0) - Math.max(a.shaken, weak) - armor;
+}
+
+/** What a Commander's Warfare Lore or Intelligence makes of a skill, or null when the skill itself is as good. */
+function drilledLore(e: Encounter, c: Combatant, skill: Skill): number | null {
+  const stands = (skill === 'Deception' && c.has('Deceptive Tactics')) || (skill === 'Stealth' && e.commander.prepared.includes('Shadows in the Moonlight')), smart = skill === 'Medicine' && c.has("Officer's Medical Training");
+  if (!stands && !smart) return null;
+  const armor = SKILL_ATTRIBUTE[skill] === 'dex' ? c.checkPenalty : 0, item = c.skillItem[skill] ?? 0;
+  const usual = c[SKILL_ATTRIBUTE[skill]] + proficiency(e, c, skill) + item - Math.max(c.shaken, c.level(SKILL_ATTRIBUTE[skill] === 'dex' ? 'clumsy' : 'stupefied')) - armor;
+  return Math.max(usual, smart ? c.int + proficiency(e, c, skill) + item - Math.max(c.shaken, c.level('stupefied')) : warfareLore(e, c).mod);
 }
 
 /** Whether a hero can use an action that needs training in a skill. */
@@ -89,7 +104,7 @@ export function maneuverTargets(e: Encounter, a: Combatant, kind: Maneuver): Com
 
 /** An Athletics check for a maneuver. It takes and adds to the multiple attack penalty. */
 export function athletics(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, attacks = e.attacks, assured = false): Degree {
-  const { stat } = MANEUVERS[kind], weapon = gripFor(e, a, kind, t), dc = 10 + t.save(stat);
+  const { stat } = MANEUVERS[kind], weapon = gripFor(e, a, kind, t), dc = 10 + t.save(stat) - unsteadied(e, t, kind);
   // Assurance gives 10 plus proficiency and ignores every modifier.
   const degree = assured ? e.check(10, proficiency(e, a, 'Athletics'), dc, t, stat)
     : skillCheck(e, a, 'Athletics', dc, { t, stat, mod: skillMod(e, a, 'Athletics', true, weapon ? weaponPotency(e.level) : 0) + classPenalty(e, a, t, weapon?.agile ?? false, attackPenalty(attacks, weapon?.agile ?? false), attacks), bonus: Math.max(kind === 'Disarm' && t.level('disarmed') > 0 ? 2 : 0, maneuverBonus(e, a, kind)) });
@@ -98,7 +113,7 @@ export function athletics(e: Encounter, a: Combatant, t: Combatant, kind: Maneuv
 }
 
 /** Attempt a maneuver, at the current multiple attack penalty or an earlier one. */
-export function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, assured = false, attacks = e.attacks): void {
+export function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: Maneuver, assured = false, attacks = e.attacks): Degree {
   const degree = athletics(e, a, t, kind, attacks, assured), crit = degree === Degree.CriticalSuccess;
   switch (kind) {
     case 'Trip': tripped(e, a, t, degree); break;
@@ -117,6 +132,7 @@ export function resolveManeuver(e: Encounter, a: Combatant, t: Combatant, kind: 
       else if (degree === Degree.CriticalFailure) reposition(e, t, a, 1);
       break;
   }
+  return degree;
 }
 
 /** What a Grapple does. The hold lasts to the end of the hero's next turn, unless they move. */
@@ -226,7 +242,7 @@ function divert(e: Encounter, a: Combatant, skill: Skill, hidden: Combatant, bon
 /** Dirty Trick: Thievery against Reflex DC. A critical success lasts until the foe spends an action on it. */
 function dirtyTrick(e: Encounter, a: Combatant, t: Combatant): void {
   e.history.push(`${a.name} · Dirty Trick → ${t.name}`);
-  if (provoke(e, a, true)) return;
+  if (provoke(e, a, true, false, false, true)) return;
   const degree = skillCheck(e, a, 'Thievery', 10 + t.save('reflex'), { t, stat: 'reflex', mod: skillMod(e, a, 'Thievery', true) + classPenalty(e, a, t, false, attackPenalty(e.attacks)) });
   e.attacks++;
   if (degree >= Degree.Success) afflict(e, t, 'clumsy', 1, degree === Degree.CriticalSuccess ? 'battle' : 'start', { name: 'Dirty Trick' });
@@ -286,8 +302,9 @@ const TREATMENTS = [{ label: '', rank: TRAINED, dc: 15, extra: 0 }, { label: ' (
 
 function battleMedicine(e: Encounter, a: Combatant, t: Combatant, { dc, extra }: { dc: number; extra: number }): void {
   e.history.push(`${a.name} · Battle Medicine → ${t.name}`);
-  if (provoke(e, a, true)) return;
+  if (provoke(e, a, true, false, false, true)) return;
   e.immune.add(`Battle Medicine ${a.id}:${t.id}`);
+  tend(e, a, t);
   const degree = skillCheck(e, a, 'Medicine', dc, {});
   if (degree >= Degree.Success) mend(e, t, e.roll(8, degree === Degree.CriticalSuccess ? 4 : 2) + extra + (t.has('Robust Health') ? e.level : 0) + (a.subclass === 'Forensic Medicine' ? e.level : 0), false);
   else if (degree === Degree.CriticalFailure) damage(e, t, e.roll(8), false, false);
@@ -297,7 +314,7 @@ const bleeding = (u: Combatant) => u.persistent.find(p => p.kind === 'Bleed');
 
 function firstAid(e: Encounter, a: Combatant, t: Combatant, stabilize: boolean): void {
   e.history.push(`${a.name} · First Aid → ${t.name}`);
-  if (provoke(e, a, true)) return;
+  if (provoke(e, a, true, false, false, true)) return;
   const degree = skillCheck(e, a, 'Medicine', stabilize ? 15 + t.dying : 15, {});
   if (stabilize) {
     if (degree >= Degree.Success) { t.dying = 0; t.wounded++; e.history.push(`${t.name} · Stable`); }
@@ -334,7 +351,7 @@ export function* maneuverOptions(e: Encounter): Generator<Option> {
   // A fixed result only helps once penalties have built up.
   if (a.has('Assurance') && e.attacks > 0) for (const kind of Object.keys(MANEUVERS) as Maneuver[]) yield { name: kind + ASSURED, cost: 1, targets: at(maneuverTargets(e, a, kind)) };
 
-  if (trained(a, 'Deception')) {
+  if (trained(a, 'Deception') || a.has('Deceptive Tactics')) {
     yield { name: 'Feint', cost: 1, targets: near(a.rangeIncrement > 0 ? 5 : a.reach).filter(cell => a.at.inReach(cell, a.rangeIncrement > 0 ? 5 : a.reach)) };
   }
   if (foes.some(u => !u.effects.some(x => x.name === DIVERSION && x.source === a.id) && e.board.lineOfEffect(a.at, u.at))) yield { name: 'Create a Diversion', cost: 1, targets: [a.at] };

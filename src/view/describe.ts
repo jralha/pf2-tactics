@@ -6,6 +6,7 @@ import type { Encounter } from '../rules/encounter';
 import { describeBlast, impulseFeat } from '../rules/kineticist';
 import { type Feat, FEATS } from '../rules/feats';
 import { spellNamed, type SpellSpec } from '../rules/spells';
+import { ORDER, ORDER_DONE, orderOf, tacticNamed } from '../rules/tactics';
 import { h } from './dom';
 
 export type Category = 'Move' | 'Attack' | 'Class' | 'Spells' | 'Skills';
@@ -27,18 +28,29 @@ const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple
   'Stand Still', 'Crane Flutter', 'Return Fire', 'Projectile Snatching', 'Mixed Maneuver: Grapple and Trip', 'Mixed Maneuver: Trip and Shove', 'Mixed Maneuver: Grapple and Reposition', 'Sleeper Hold',
 
   // Ranger
-  'Twin Takedown', 'Hunted Shot', "Hunter's Aim", 'Deadly Aim', 'Penetrating Shot', 'Haft Beatdown',
+  'Twin Takedown', 'Hunted Shot', 'Guiding Shot', "Hunter's Aim", 'Deadly Aim', 'Penetrating Shot', 'Haft Beatdown',
 
   // Animist
   'Roaring Heart',
 ]);
 
+/** What a squadmate does on a Commander's order. */
+const ORDERS: Record<string, string> = {
+  Stride: 'Move as a part of the tactic.', Step: 'Move 5 feet without triggering reactions.', Strike: 'Strike with their own weapon and bonuses. It does not count towards your attacks this turn.',
+  Shove: 'Athletics against Fortitude DC, pushing the foe 5 feet, or 10 on a critical success.', Reposition: 'Athletics against Fortitude DC, moving the foe up to 5 feet, or 10 on a critical success.', Trip: 'Athletics against Reflex DC. If the foe falls, another of the squad can cast a spell at it.',
+  Swap: 'Trade places with an ally beside them. Nobody reacts to it.', Screen: 'Choose who they shield from reactions.', Leap: 'Leap up to 25 feet, over anything in the way.', Topple: 'Choose the foe that has to save or fall prone.',
+  'Raise Shield': 'Gain +2 AC until their next turn.', Parry: 'Gain the AC bonus of their parry weapon until their next turn.', Shield: 'Cast the cantrip for +1 AC.',
+};
+/** The action itself, without whom it was ordered from. */
+export const deedOf = (name: string): string => orderOf(name)?.verb ?? name;
+
 /** A spell option's name without its source, actions and rank. */
-export const spellName = (name: string) => name.replace(/^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
+export const spellName = (name: string) => deedOf(name).replace(/^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Channel|Crawling Fire): /, '').replace(/( \d)? R\d$/, '');
 /** The spell an action casts, if any. */
-export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test(name) ? undefined : spellNamed(spellName(name)));
+export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test(deedOf(name)) ? undefined : spellNamed(spellName(name)));
 
 export function categoryOf(name: string): Category {
+  if (name.startsWith(ORDER) || tacticNamed(name) || name.startsWith('Shadows in the Moonlight')) return 'Class';
   if (MOVES.test(name) && !/ R\d$/.test(name)) return 'Move';
   if (SKILLS.test(name)) return 'Skills';
   if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Darkened Forest Form|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
@@ -47,7 +59,11 @@ export function categoryOf(name: string): Category {
 }
 
 /** Spell names as players read them. */
-export const prettyName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift|Darkened Forest Form|Apparition|Reflection): /, '').replace(/^Darkened Forest Form \((.+)\)$/, '$1');
+export function prettyName(name: string): string {
+  const order = orderOf(name);
+  return name === ORDER_DONE ? 'Finish the tactic' : !order ? plainName(name) : order.who === 'Commander' && /^(Set aside|Prepare) /.test(order.verb) ? order.verb : `${order.who}: ${plainName(order.verb)}`;
+}
+const plainName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift|Darkened Forest Form|Apparition|Reflection): /, '').replace(/^Darkened Forest Form \((.+)\)$/, '$1');
 
 const DEFENSES = { AutoHit: 'no roll', SpellAttack: 'spell attack', Reflex: 'Reflex save', Fortitude: 'Fortitude save', Will: 'Will save', ReflexOrWill: 'Reflex or Will save', None: 'no roll' };
 
@@ -87,6 +103,11 @@ const THROW_TEXT = 'Throw the weapon. Without the Returning rune it takes two ac
 
 /** What an action does, in a sentence or two. */
 export function describeAction(battle: Encounter, unit: Combatant, name: string): string {
+  if (name === ORDER_DONE) return 'Go on with your turn. Whoever has not acted for this tactic can still answer the next one.';
+  const order = orderOf(name), who = order && battle.order.find(u => u.name === order.who);
+  if (order && who) return ORDERS[order.verb] ?? tacticNamed(order.verb.replace(/^(Set aside|Prepare) /, ''))?.text ?? describeAction(battle, who, order.verb);
+  const tactic = tacticNamed(name.replace(/ \(2 actions\)$/, ''));
+  if (tactic) return tactic.text;
   const shape = name.match(/^(?:Untamed|Plant|Darkened Forest) Form: (.+)$/)?.[1] ?? spellName(name).match(/^(?:Darkened Forest|Devouring Dark|Animal|Aerial) Form \((.+)\)$/)?.[1];
   if (shape && !name.startsWith('Sustain: ')) return describeForm(battle, unit, shape, Number(name.match(/ R(\d)$/)?.[1] ?? battle.rank));
   const spec = spellOf(name);

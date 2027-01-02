@@ -105,7 +105,7 @@ function apparitionSlots(level: number): Record<number, number> {
  * Class progressions from Archives of Nethys: Guardian (Battlecry! pg. 37), Investigator (Player Core 2 pg. 100),
  * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9), Wizard (Player Core pg. 192),
  * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164), Druid (Player Core pg. 122), Champion (Player Core 2 pg. 86),
- * Monk (Player Core 2 pg. 114), Ranger (Player Core pg. 152) and Animist (War of Immortals pg. 10).
+ * Monk (Player Core 2 pg. 114), Ranger (Player Core pg. 152), Animist (War of Immortals pg. 10) and Commander (Battlecry! pg. 21).
  */
 const CLASSES: Record<string, ClassSpec> = {
   Guardian: {
@@ -441,6 +441,36 @@ const CLASSES: Record<string, ClassSpec> = {
       [15, 'Fourth Apparition', 'Master Spellcaster'],
       [17, 'Third Invocation'],
       [19, 'Legendary Spellcaster', 'Supreme Incarnation'],
+    ],
+  },
+  Commander: {
+    hpPerLevel: 8,
+    attributes: ['int', 'str', 'con', 'wis'],
+    weaponAttribute: 'str',
+    armorType: 'heavy',
+    proficiencies: {
+      perception: { expert: 1, master: 13 },
+      fort: { trained: 1, expert: 9 },
+      reflex: { expert: 1, master: 15 },
+      will: { expert: 1, master: 11 },
+      weapon: { trained: 1, expert: 5, master: 13 },
+      armor: { trained: 1, expert: 11, master: 17 },
+      classDc: { trained: 1, expert: 7, master: 15, legendary: 19 },
+      spell: {},
+    },
+    casting: null,
+    focusPoints: 0,
+    features: [
+      [1, 'Commander’s Banner', 'Tactics', 'Drilled Reactions', 'Shield Block'],
+      [3, 'Warfare Expertise'],
+      [5, 'Military Expertise'],
+      [7, 'Expert Tactician', 'Weapon Specialization'],
+      [9, 'Fortitude Expertise'],
+      [11, 'Armor Expertise', 'Commanding Will'],
+      [13, 'Perception Mastery', 'Weapon Mastery'],
+      [15, 'Battlefield Intuition', 'Greater Weapon Specialization', 'Master Tactician'],
+      [17, 'Armor Mastery'],
+      [19, 'Legendary Tactician'],
     ],
   },
   Ranger: {
