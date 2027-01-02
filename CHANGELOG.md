@@ -2,6 +2,15 @@
 
 The website always runs the newest version of `master`.
 
+## 0.6.0, 2027-01-02
+
+- The Commander, from Battlecry!: tactics that send squadmates into action on your turn, drilled reactions, a banner to carry or plant, warfare lore, class feats up to level 10, and a look of its own.
+- The Bard, from Player Core: all six muses, composition cantrips and focus spells, a repertoire of occult spells with signature spells, class feats up to level 10, and a look of its own with a feathered hat and lute.
+- A Kineticist starts each battle with the gate open and lasting impulses such as Armor in Earth, Metal Carapace or Hardwood Armor already up. **Party**, **Gear** chooses which.
+- The Might domain for the Cleric and the Champion.
+- The action bar says when a spellshape is waiting for the next spell.
+- The Shield cantrip can Shield Block for any hero who knows it.
+
 ## 0.5.1, 2027-01-01
 
 - Class feats are picked slot by slot. Each slot says what it holds, such as a Kineticist's impulse or gate's threshold, and opens a menu of only the feats that fit it, with a search. This replaces the long list of checkboxes.
