@@ -113,7 +113,7 @@ export class Director {
         this.effects.text(this.find(battle, match[1])!.chest, 'Aid', 'label');
         saving = true;
         await this.wait(0.2);
-      } else if ((match = line.match(/^(.+) · (Practice Makes Perfect|Flame Barrier|Delay Consequence)$/)) && this.find(battle, match[1])) {
+      } else if ((match = line.match(/^(.+) · (Practice Makes Perfect|Flame Barrier|Enduring Might|Delay Consequence)$/)) && this.find(battle, match[1])) {
         // A reaction spell in the middle of someone else's action.
         const caster = this.find(battle, match[1])!;
         caster.play('cast');

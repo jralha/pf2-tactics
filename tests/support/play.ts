@@ -7,6 +7,7 @@ import { featsFor, validateSelection } from '../../src/rules/feats';
 import { ARMOR_RUNES, ARMORS, otherHandChoices, WEAPON_RUNES, weaponChoices } from '../../src/rules/gear';
 import { GENERAL_FEATS, HERITAGES, HUMAN_FEATS } from '../../src/rules/origins';
 import { type Attribute, ATTRIBUTES, SKILLS } from '../../src/rules/skills';
+import { readyChoices } from '../../src/rules/readied';
 import { curriculumFor, schoolRanks } from '../../src/rules/schools';
 import { choicesFor, defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
 import { openBlends, staffCharges } from '../../src/rules/theses';
@@ -97,6 +98,11 @@ export function randomBuilds(level: number, pick: (count: number) => number): Bu
     // Some class feats open more weapons.
     const opened = weaponChoices(name, level, subclass, feats).filter(w => !weaponChoices(name, level, subclass).includes(w));
     if (opened.length > 0 && pick(3) > 0) { training.weapon = opened[pick(opened.length)]; delete training.other; }
+    // A Kineticist can start a battle without some of what they know.
+    if (name === 'Kineticist' && pick(2) > 0) {
+      const { armors, buffs } = readyChoices(name, feats);
+      training.ready = { aura: pick(3) > 0, armor: ['', ...armors][pick(armors.length + 1)], down: buffs.filter(() => pick(2) === 0) };
+    }
     // Keep only what is legal.
     const { build } = resolve(name, level, { ...training, subclass, choices, feats, ...randomLessons(name, level, subclass, choices, pick) });
     return [name, resolve(name, level, { ...build, ...randomSpells(name, level, subclass, build, pick) }).build];

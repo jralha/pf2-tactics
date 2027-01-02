@@ -24,7 +24,7 @@ export type Condition =
   | 'misfortune' | 'weaponStatus' | 'spellPenalty' | 'frenzied' | 'warped'
 
   // Domain spells
-  | 'ruin' | 'luminance' | 'dust' | 'iceBolt' | 'delayed' | 'stasis' | 'tireless'
+  | 'ruin' | 'luminance' | 'dust' | 'iceBolt' | 'delayed' | 'stasis' | 'tireless' | 'athleticsStatus'
 
   | 'armor' | 'rusted' | 'reflexStatus' | 'metalSkin' | 'spikeSkin' | 'rodded' | 'muddy' | 'kindled' | 'produce';
 

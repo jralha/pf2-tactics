@@ -12,6 +12,7 @@ import { between, IMPULSES, topple } from './impulses';
 import { reacts } from './reactions';
 import { settleSave } from './saves';
 import { JUNCTION_SKILLS } from './skills';
+import { readied } from './readied';
 import { reveal } from './stealth';
 import type { SpellSpec } from './spec';
 import { areaSquares, performSpell, pushAway, resolveSpellTargets, spellAims } from './spells';
@@ -257,11 +258,11 @@ function breakSection(e: Encounter, section: Section): void {
 
 /** Put on conjured armor, with its shield. */
 export function wear(e: Encounter, a: Combatant, name: string, up: number): void {
-  const k = e.kineticist;
+  const k = e.kineticist, more = { source: a, name };
   shed(a, k);
   k.armor = name;
   const [bonus, cap] = name === 'Armor in Earth' ? [e.level >= 3 ? 5 : 4, 1] : [3, 2];
-  afflict(e, a, 'armor', bonus + Math.min(a.dex, cap) - a.suit.ac, 'battle', { name });
+  afflict(e, a, 'armor', bonus + Math.min(a.dex, cap) - a.suit.ac, 'battle', more);
   if (name === 'Armor in Earth') return;
   const [hardness, hp] = name === 'Metal Carapace' ? [5, 20] : [3, 12];
   a.hardness = hardness + up;
@@ -353,6 +354,20 @@ function closeAura(e: Encounter): void {
   k.extracted.clear();
   k.snared.clear();
   e.history.push('Kinetic aura ends');
+}
+
+/** Before the first turn: the gate is already open, and long-lasting impulses on the Kineticist are up. */
+export function kineticistSetup(e: Encounter): void {
+  const a = find(e);
+  if (!a) return;
+  const { aura, armor, buffs } = readied(a.name, a.build!.selectedFeats.map(f => f.name), e.builds[a.name]?.ready);
+  if (aura) openAura(e, a, a.has('Aura Shaping') ? SHAPED_FEET : AURA_FEET);
+  for (const name of [armor, ...buffs]) {
+    const spec = IMPULSES.find(s => s.name === name);
+    if (!spec) continue;
+    e.history.push(`${a.name} · ${name}`);
+    spec.effect!({ e, caster: a, spec, rank: e.level, up: Math.trunc((e.level - spec.baseRank) / spec.step), cost: spec.actions, at: a.at, targets: [a], dealt: 0 });
+  }
 }
 
 /** Enter a stance that changes the aura. */

@@ -14,6 +14,7 @@ import { ancestrySlots, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, typ
 import { amend, buildAt, buildsAt, forget, type Plan, planAt, type Plans, PLAN_LEVELS, sourceLevel, spread } from '../rules/plans';
 import { type Attribute, ATTRIBUTES, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
 import { adaptable, builtInCantrips, cantripChoices, cantripList, cantripsFor, isCaster, slotList, slotsFor, spellNamed, type SpellSpec, spellsFor } from '../rules/spells';
+import { readied, readyChoices } from '../rules/readied';
 import { curriculumFor, schoolRanks, schoolSpell } from '../rules/schools';
 import { classSlots, type Learner, seat } from '../rules/slots';
 import { choicesFor, SUBCLASSES } from '../rules/subclasses';
@@ -34,7 +35,7 @@ const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins
 type Tab = keyof typeof TABS;
 /** The choices each tab's reset button clears. */
 const RESETS: Partial<Record<Tab, (keyof Plan)[]>> = {
-  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'],
+  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes', 'ready'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'],
 };
 const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
@@ -223,10 +224,22 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
       runes('weaponRunes', weaponRunesFor(level, loadout), 2), loadout.offhand && (build.weaponRunes ?? []).length > 0 && h('p', { className: 'note' }, loadout.offhand.plain ? 'A plain shield cannot hold runes.' : 'Both weapons share these runes.')),
     h('section', {}, h('h4', {}, 'Armor'), row('Armor', picker('Armor', armor.name, plain(suits.map(a => a.name)), name => choose({ armor: name })), armorText(armor)),
       runes('armorRunes', armorRunesFor(level, armor), 5)),
+    current === 'Kineticist' && readyImpulses(),
     h('section', {}, h('h4', {}, 'Automatic bonuses'), h('p', {}, `At level ${level}: ${[
       bonus.attack && `+${bonus.attack} to attack rolls`, bonus.dice > 1 && `${bonus.dice} weapon dice`, bonus.armor && `+${bonus.armor} AC`, bonus.saves && `+${bonus.saves} to saves`, bonus.perception && `+${bonus.perception} to Perception`,
       potencySlots(level).length > 0 && `${potencySlots(level).map(n => `+${n}`).join(' and ')} to chosen skills`].filter(Boolean).join(', ') || 'none yet. They start at level 2'}.`),
     h('p', { className: 'note' }, 'These replace magic weapons, armor and items with plain bonuses.'))];
+  };
+
+  /** What a Kineticist already has up when a battle starts. */
+  const readyImpulses = () => {
+    const { armors, buffs } = readyChoices(current, build.feats), up = readied(current, build.feats, build.ready), set = (change: Plan['ready']) => choose({ ready: { ...plan.ready, ...change } });
+    const text = (name: string) => spellText(spellNamed(name)!), onOff: [string, [string, string][]][] = [['', [['on', 'On'], ['off', 'Off']]]];
+    return h('section', {}, h('h4', {}, 'Up when a battle starts'),
+      h('p', { className: 'note' }, 'Your gate is open from the first turn, and impulses on yourself that last ten minutes are already in place. They end as usual.'),
+      row('Kinetic aura', picker('Kinetic aura at the start', up.aura ? 'on' : 'off', onOff, value => set({ aura: value === 'on' })), ACTION_TEXT['Channel Elements']),
+      armors.length > 0 && row('Conjured armor', picker('Conjured armor at the start', up.armor, [['', [...armors.map((n): [string, string] => [n, n]), ['', 'None']]]], armor => set({ armor })), up.armor ? text(up.armor) : 'You start in the armor you wear.'),
+      buffs.map(name => row(name, picker(`${name} at the start`, up.buffs.includes(name) ? 'on' : 'off', onOff, value => set({ down: [...(build.ready?.down ?? []).filter(n => n !== name), ...(value === 'off' ? [name] : [])] })), text(name))));
   };
 
   // --- Skills ---

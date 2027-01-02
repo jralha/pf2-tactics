@@ -1225,6 +1225,26 @@
   },
   {
     "className": "Cleric",
+    "name": "Domain Initiate (Might)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Athletic Rush: with one action, Stride 10 feet faster than usual. Until your next turn you keep the speed and have +2 status to Athletics. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 113",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4644",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Athletic Rush: with one action, Stride 10 feet faster than usual. Until your next turn you keep the speed and have +2 status to Athletics. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
     "name": "Domain Initiate (Sun)",
     "level": 1,
     "actionCost": "Passive",
@@ -1806,6 +1826,28 @@
     "effect": {
       "kind": "FocusSpell",
       "combatRule": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3.",
+      "extraFocusPoints": 1
+    }
+  },
+  {
+    "className": "Cleric",
+    "name": "Advanced Domain (Might)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Cleric"
+    ],
+    "description": "Enduring Might: as a reaction, resist 8 plus your Strength modifier of all the damage an attack or effect deals to you, and 2 more at rank 5. One more Focus Point, up to 3.",
+    "prerequisiteText": "Domain Initiate",
+    "requiredFeats": [
+      "Domain Initiate (Might)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 117",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4666",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Enduring Might: as a reaction, resist 8 plus your Strength modifier of all the damage an attack or effect deals to you, and 2 more at rank 5. One more Focus Point, up to 3.",
       "extraFocusPoints": 1
     }
   },
@@ -9397,6 +9439,25 @@
   },
   {
     "className": "Champion",
+    "name": "Deity's Domain (Might)",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Athletic Rush: with one action, Stride 10 feet faster than usual. Until your next turn you keep the speed and have +2 status to Athletics. One more Focus Point, up to 3.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 93",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5883",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Athletic Rush: with one action, Stride 10 feet faster than usual. Until your next turn you keep the speed and have +2 status to Athletics. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
     "name": "Deity's Domain (Sun)",
     "level": 1,
     "actionCost": "Passive",
@@ -10063,6 +10124,27 @@
     "effect": {
       "kind": "FocusSpell",
       "combatRule": "Flame Barrier: as a reaction, give yourself or an ally within 60 feet resistance 15 against an effect’s fire damage. One more Focus Point, up to 3."
+    }
+  },
+  {
+    "className": "Champion",
+    "name": "Advanced Deity's Domain (Might)",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Champion"
+    ],
+    "description": "Enduring Might: as a reaction, resist 8 plus your Strength modifier of all the damage an attack or effect deals to you, and 2 more at rank 5. One more Focus Point, up to 3.",
+    "prerequisiteText": "Deity's Domain",
+    "requiredFeats": [
+      "Deity's Domain (Might)"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core 2 pg. 96",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5902",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Enduring Might: as a reaction, resist 8 plus your Strength modifier of all the damage an attack or effect deals to you, and 2 more at rank 5. One more Focus Point, up to 3."
     }
   },
   {

@@ -3,12 +3,14 @@ import models from '../src/data/models.json';
 import type { Combatant } from '../src/rules/combatant';
 import { attack } from '../src/rules/combat';
 import { chassisFor } from '../src/rules/chassis';
+import { resolve } from '../src/rules/character';
 import { Encounter } from '../src/rules/encounter';
 import { FEATS, featSlots, findFeat, suggestedFeats, validateSelection } from '../src/rules/feats';
 import { COMPOSITES, ELEMENTS, GATES } from '../src/rules/gates';
 import { sq } from '../src/rules/grid';
 import { IMPULSES } from '../src/rules/impulses';
 import { auraSquares, describeBlast, impulseFeat, kineticistAfterAction, kineticistTurnStart } from '../src/rules/kineticist';
+import { readyChoices } from '../src/rules/readied';
 import { reactionsOf } from '../src/rules/reactions';
 import { exportReplay, playReplay } from '../src/rules/replay';
 import { spellNamed } from '../src/rules/spells';
@@ -19,9 +21,12 @@ import { fixDice, offered, scene } from './support/scene';
 const PARTY = ['Kineticist', 'Fighter', 'Cleric', 'Rogue', 'Wizard'];
 type Places = Record<string, [number, number]>;
 
+/** Start with the gate closed and nothing up, so a test can use its impulses itself. */
+const DOWN = (feats: string[]) => ({ aura: false, armor: '', down: readyChoices('Kineticist', feats).buffs });
+
 /** A Kineticist's turn with the aura open and one very tough foe. */
 function stage(level: number, gate: string, feats: string[] = [], places: Places = {}, d20 = 10, aura = true) {
-  const set = scene(level, { Kineticist: { subclass: gate, feats } }, 'Kineticist', { Kineticist: [4, 4], foe0: [7, 4], ...places }, PARTY);
+  const set = scene(level, { Kineticist: { subclass: gate, feats, ready: DOWN(feats) } }, 'Kineticist', { Kineticist: [4, 4], foe0: [7, 4], ...places }, PARTY);
   fixDice(set.e, d20);
   if (aura) set.e.kineticist.aura = true;
   for (const foe of set.foes) foe.hp = 500;
@@ -269,6 +274,40 @@ describe('other junctions', () => {
     use(e, 'Demoralize', foe.at);
     const [on, off] = e.history.filter(l => l.startsWith('d20 10 ')).map(l => Number(l.match(/= (\d+)/)![1]));
     expect(on - off).toBe(2);
+  });
+});
+
+describe('the start of a battle', () => {
+  const begin = (level: number, feats: string[], ready?: object, gate = 'Earth and Metal') => {
+    const set = scene(level, { Kineticist: { subclass: gate, feats, ...(ready && { ready }) } }, 'Kineticist', { Kineticist: [4, 4], foe0: [7, 4] }, PARTY);
+    return { ...set, k: set.e.kineticist };
+  };
+  test('the aura and one conjured armor are up without spending an action', () => {
+    const { e, hero, k } = begin(3, ['Armor in Earth', 'Metal Carapace']);
+    expect([k.aura, k.radius, k.armor, k.stance, hero.level('armor') > 0]).toEqual([true, 10, 'Armor in Earth', '', true]);
+    expect([offered(e, 'Channel Elements'), offered(e, 'Armor in Earth')]).toEqual([[], []]);
+  });
+  test('the player picks the armor, or nothing', () => {
+    const metal = begin(1, ['Armor in Earth', 'Metal Carapace'], { armor: 'Metal Carapace' });
+    expect([metal.k.armor, metal.hero.shieldMax > 0, metal.hero.blocks]).toEqual(['Metal Carapace', true, true]);
+    const none = begin(1, ['Armor in Earth', 'Metal Carapace'], { armor: '', aura: false });
+    expect([none.k.armor, none.k.aura]).toEqual(['', false]);
+  });
+  test('flight and Spike Skin are up, for the Kineticist, as strong as when used', () => {
+    const { hero, e } = begin(9, ['Spike Skin', 'Cyclonic Ascent', 'Tremor'], undefined, 'Air and Earth');
+    expect([hero.level('flying'), hero.level('spikeSkin'), hero.level('resistPhysical')]).toEqual([1, 2, 4]);
+    expect(e.order.filter(u => u !== hero && u.level('spikeSkin') > 0)).toEqual([]);
+    expect(begin(9, ['Spike Skin', 'Cyclonic Ascent', 'Tremor'], { down: ['Cyclonic Ascent'] }, 'Air and Earth').hero.level('flying')).toBe(0);
+  });
+  test('choices that name an unknown impulse are dropped', () => {
+    const { build, errors } = resolve('Kineticist', 1, { subclass: 'Fire', feats: ['Flying Flame', 'Burning Jet'], ready: { armor: 'Armor in Earth', aura: false } });
+    expect([build.ready, errors]).toEqual([{ aura: false }, ['You do not know Armor in Earth.']]);
+    expect(resolve('Fighter', 1, { feats: [], ready: { aura: true } }).errors).toHaveLength(1);
+  });
+  test('an overflow impulse still closes the aura, and the armor stays', () => {
+    const { e, foes, k } = begin(1, ['Armor in Earth', 'Tremor'], undefined, 'Earth');
+    use(e, 'Tremor', foes[0].at);
+    expect([k.aura, k.armor]).toEqual([false, 'Armor in Earth']);
   });
 });
 

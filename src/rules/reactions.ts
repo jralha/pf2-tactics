@@ -62,6 +62,7 @@ const DOMAIN: Reaction[] = [
   { name: 'Practice Makes Perfect', text: 'Add 2 to a failed skill check of yours or an ally within 30 feet, or 3 for a master, for a Focus Point.', has: u => initialFeats('Toil').some(f => u.has(f)) },
   { name: 'Delay Consequence', text: 'Put off a hit on you or an ally within 30 feet until your next turn, for a Focus Point.', has: u => initialFeats('Time').some(f => u.has(f)) },
   { name: 'Flame Barrier', text: 'Resist 15 fire damage to you or an ally within 60 feet, for a Focus Point.', has: u => advancedFeats('Fire').some(f => u.has(f)) },
+  { name: 'Enduring Might', text: 'Resist all the damage of an attack or effect on you, for a Focus Point.', has: u => advancedFeats('Might').some(f => u.has(f)) },
 ];
 
 /** Every reaction each class can have. */

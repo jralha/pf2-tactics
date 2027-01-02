@@ -185,7 +185,7 @@ const AIR: SpellSpec[] = [
       if (save <= Failure) e.kineticist.follow = { ...rebuff(), fling: { id: unit.id, feet: save === CriticalFailure ? far : Math.trunc(far / 10) * 5 } };
     } }),
   impulse(8, ['Air'], [], { name: 'Cyclonic Ascent', ...self, fits: (_e, a) => a.level('flying') === 0, text: 'You fly for the rest of the battle, at 30 feet or your Speed if higher. Difficult terrain no longer slows you.',
-    effect: ({ e, caster, spec }) => afflict(e, caster, 'flying', 1, 'battle', { name: spec.name }) }),
+    effect: ({ e, caster, spec }) => afflict(e, caster, 'flying', 1, 'battle', { source: caster, name: spec.name }) }),
   impulse(8, ['Air'], ['overflow'], { name: 'Storm Spiral', actions: 3, kind: 'Electricity', extraKind: 'Sonic', ...burst(20, 60), step: 3, dice: 3, sides: 12, heightenDice: 1, extraDice: 1, extraSides: 10,
     text: '3d12 electricity and 1d10 sonic in a 20-foot burst, plus 1d12 electricity every three levels. Basic Reflex save, at −1 for foes in metal armor. Deafness has no effect here.' }),
 ];

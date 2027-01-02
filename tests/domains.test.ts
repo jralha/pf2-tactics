@@ -11,7 +11,7 @@ import type { Encounter } from '../src/rules/encounter';
 import { suggestedFeats, validateSelection } from '../src/rules/feats';
 import { cloneBattle } from '../src/rules/forecast';
 import { sq } from '../src/rules/grid';
-import { demoralize } from '../src/rules/maneuvers';
+import { demoralize, skillMod } from '../src/rules/maneuvers';
 import { plansFrom } from '../src/rules/plans';
 import { modeKey, Question, type ReactionMode, reactionsOf } from '../src/rules/reactions';
 import { spellNamed } from '../src/rules/spells';
@@ -43,7 +43,7 @@ function hit(e: Encounter, by: Combatant, t: Combatant, d20 = 19): Degree { turn
 describe('learning domains', () => {
   test('every spell is known by name, except healing ones, which have their own rules', () => {
     for (const { name, initial, advanced } of DOMAINS.slice(1)) for (const spell of [initial, advanced])
-      if (!['Practice Makes Perfect', 'Delay Consequence', 'Flame Barrier'].includes(spell)) expect([name, spell, DOMAIN_SPELLS.some(s => s.name.split(': ')[0] === spell)]).toEqual([name, spell, true]);
+      if (!['Practice Makes Perfect', 'Delay Consequence', 'Flame Barrier', 'Enduring Might'].includes(spell)) expect([name, spell, DOMAIN_SPELLS.some(s => s.name.split(': ')[0] === spell)]).toEqual([name, spell, true]);
     for (const s of DOMAIN_SPELLS) expect(spellNamed(s.name)).toBe(s);
   });
   test('a Cloistered Cleric starts with one domain and can learn more', () => {
@@ -175,6 +175,33 @@ describe('fire', () => {
     expect([hero.reaction, spent(e)]).toEqual([false, 1]);
     e.commands.push({ round: 1, actor: foe.id, action: 'AI', at: foe.at, targets: null });
     expect(adjust(e, ally, 'Fire', 20)).toBe(20);
+  });
+});
+
+describe('might', () => {
+  test('Athletic Rush carries its caster 10 feet further and helps Athletics for a round', () => {
+    const { e, hero } = field('Might', 1, { foe0: [9, 9], foe1: [8, 9] }), speed = e.speedOf(hero), plain = skillMod(e, hero, 'Athletics');
+    const far = offered(e, 'Athletic Rush').filter(at => !offered(e, 'Stride').includes(at) && at !== hero.at);
+    expect(far.length).toBeGreaterThan(0);
+    expect(offered(e, 'Athletic Rush')).toContain(hero.at);
+    expect(e.act('Athletic Rush', far[0])).toBe(true);
+    expect([hero.at, e.actions, spent(e), e.speedOf(hero) - speed, skillMod(e, hero, 'Athletics') - plain]).toEqual([far[0], 2, 1, 10, 2]);
+    passTo(e, hero);
+    expect([e.speedOf(hero) - speed, skillMod(e, hero, 'Athletics') - plain]).toEqual([0, 0]);
+  });
+  test('Enduring Might resists every part of one attack, only for its caster', () => {
+    const { e, hero, foe, ally } = field('Might', 8), resist = 8 + hero.str, step = () => e.commands.push({ round: 1, actor: foe.id, action: 'AI', at: foe.at, targets: null });
+    turnOf(e, foe);
+    mode(e, 'Enduring Might', 'Always React');
+    step();
+    damage(e, ally, 20, false, false);
+    expect([ally.hp, spent(e)]).toEqual([180, 0]);
+    damage(e, hero, 30, false, false);
+    damage(e, hero, 20, false, false);
+    expect([hero.hp, hero.reaction, spent(e)]).toEqual([200 - 50 + 2 * resist, false, 1]);
+    step();
+    damage(e, hero, 20, false, false);
+    expect(hero.hp).toBe(200 - 70 + 2 * resist);
   });
 });
 

@@ -15,6 +15,7 @@ import { inside, resist } from './riders';
 import { MASTER, type Skill } from './skills';
 import { atCost, type Cast, none, single, spell, type SpellSpec } from './spec';
 import type { FreeSpell } from './spells';
+import { strideSquares, strideTo } from './strides';
 import type { EnemyAttack } from './types';
 
 // The focus spells of every domain but healing, which Clerics and Champions share.
@@ -29,13 +30,15 @@ export class DomainState {
   held: HeldBlow[] = [];
   /** Flame Barrier's answer to the effect being resolved, or 0 resistance when it was declined. */
   barrier: { step: number; target: number; resist: number } | null = null;
+  /** Enduring Might's answer, kept the same way. */
+  endured: { step: number; target: number; resist: number } | null = null;
   /** The hero whose Focus Point is already going into the spell being cast. */
   paying: number | null = null;
   /** The last turn on which Diamond Dust hurt each creature. */
   readonly dusted = new Map<number, string>();
 }
 
-const PRACTICE = 'Practice Makes Perfect', DELAY = 'Delay Consequence', BARRIER = 'Flame Barrier', CRY = 'Cry of Destruction', RAY = 'Fire Ray', FLASH = 'Dazzling Flash', BOLT = 'Winter Bolt', DUST = 'Diamond Dust';
+const PRACTICE = 'Practice Makes Perfect', DELAY = 'Delay Consequence', BARRIER = 'Flame Barrier', CRY = 'Cry of Destruction', RAY = 'Fire Ray', FLASH = 'Dazzling Flash', RUSH = 'Athletic Rush', MIGHT = 'Enduring Might', BOLT = 'Winter Bolt', DUST = 'Diamond Dust';
 const TIRELESS = 'Tireless Worker', RELEASE = 'Release Luminance', STILL = 'Still the Dust', STIR = 'Stir the Dust', CLEAR = 'Clear Eyes';
 const DUST_FEET = 15, RUIN_FEET = 15, LIGHT_FEET = 30;
 
@@ -113,6 +116,15 @@ export const DOMAIN_SPELLS: SpellSpec[] = [
   spell({ ...FOCUS, ...single, name: RAY, kind: 'Fire', rangeFeet: 60, defense: 'SpellAttack', dice: 2, sides: 6, heightenDice: 2,
     rider: (c, t, degree) => { if (degree > Degree.CriticalFailure) scorch(c, t); }, after: c => { for (const t of c.targets) if (t.hp <= 0) scorch(c, t); },
     text: 'Spell attack for 2d6 fire per rank, within 60 feet. Unless you critically fail, the target’s space burns until its next turn ends: 1d6 fire per rank to anyone who ends a turn there.' }),
+  spell({ ...FOCUS, ...single, ...none, name: RUSH, actions: 1, rangeFeet: 500, defense: 'None', aim: 'space',
+    spaces: (e, a) => [a.at, ...strideSquares(e, a, e.speedOf(a) + Math.max(0, 10 - a.level('speedBonus')), e.odd)],
+    effect: ({ e, caster, at }) => {
+      const more = { source: caster, name: RUSH };
+      afflict(e, caster, 'speedBonus', 10, 'start', more);
+      afflict(e, caster, 'athleticsStatus', 2, 'start', more);
+      strideTo(e, caster, at);
+    },
+    text: 'Until your next turn you are 10 feet faster and have +2 status to Athletics, which helps you Trip, Shove, Grapple, Disarm and Reposition. Stride right away as part of the spell, or choose your own square to stay put.' }),
   spell({ ...FOCUS, ...none, name: FLASH, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Fortitude', rider: dazzle, byRank: rank => (rank >= 3 ? { rangeFeet: 30, areaFeet: 30 } : {}),
     text: 'A flash in a 15-foot cone, or 30 feet from rank 3. Fortitude save: dazzled for a round on a success; blinded for a round and dazzled for a minute on a failure, which an action can shorten; longer on a critical failure. Allies are caught too.' }),
   spell({ ...AURA, name: 'Vital Luminance', actions: 1, areaFeet: LIGHT_FEET, effect: surround('luminance', up => 4 + up, up => ({ left: 4 + up })),
@@ -185,6 +197,24 @@ export function flameBarrier(e: Encounter, unit: Combatant, amount: number): num
     return resistance;
   }
   return 0;
+}
+
+/** Enduring Might: resistance to all the damage of an attack or effect. It covers every part of it, and does not add to a champion's protection. */
+function endure(e: Encounter, unit: Combatant, amount: number): number {
+  const s = e.domains, step = e.commands.length, { hurt } = e.champion;
+  if (unit.hostile || unit.hp <= 0) return amount;
+  if (s.endured?.step !== step || s.endured.target !== unit.id) {
+    if (!ready(e, MIGHT, unit.at, 0).includes(unit)) return amount;
+    const resistance = Math.max(0, 8 + unit.str + 2 * (e.rank - 4));
+    s.endured = { step, target: unit.id, resist: 0 };
+    if (!reacts(e, unit, MIGHT, `${amount} damage to you. Resists ${resistance} damage of every type, for a Focus Point.`)) return amount;
+    spend(e, unit, MIGHT);
+    s.endured.resist = resistance;
+  }
+  const already = hurt?.step === step && hurt.target === unit.id ? hurt.resist : 0;
+  const resisted = Math.min(amount, Math.max(0, s.endured.resist - already - resistanceLoss(e, unit)));
+  if (resisted > 0) e.history.push(`${unit.name} · Resists ${resisted}`);
+  return amount - resisted;
 }
 
 /** Delay Consequence: put off everything a hit does until the start of the caster's next turn. */
@@ -308,5 +338,6 @@ export const domains: ClassRules = {
     if (around(e, c, from, DUST_FEET)) return false;
     return around(e, c, unit.at, DUST_FEET) || crossed(e, unit, { squares: e.board.cells().filter(at => around(e, c, at, DUST_FEET)), crossing: true }, from).length > 0;
   }),
+  mitigate: endure,
   harmed: (e, target) => { if (target.hostile && !e.active.hostile) e.domains.fierce = true; },
 };

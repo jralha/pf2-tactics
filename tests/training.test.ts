@@ -222,7 +222,7 @@ describe('the Kineticist', () => {
   });
   test('conjured armor replaces the armor that is worn', () => {
     const ac = (armor: string) => {
-      const { e, hero } = scene(5, { Kineticist: { ...earth(), armor } }, 'Kineticist', { Kineticist: [4, 4] }, ['Kineticist', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
+      const { e, hero } = scene(5, { Kineticist: { ...earth(), armor, ready: { aura: false, armor: '' } } }, 'Kineticist', { Kineticist: [4, 4] }, ['Kineticist', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
       const before = hero.ac;
       if (offered(e, 'Channel Elements').length > 0) e.act('Channel Elements', hero.at);
       expect(e.act('Armor in Earth', hero.at)).toBe(true);
@@ -297,7 +297,7 @@ describe('skill junctions', () => {
     const { errors, sheet } = resolve('Kineticist', level, { subclass, feats });
     expect(errors).toEqual([]);
     expect(sheet.ranks[skill]).toBeGreaterThanOrEqual(1);
-    const { e, hero } = scene(level, { Kineticist: { subclass, feats } }, 'Kineticist', { Kineticist: [4, 4], foe0: [9, 9] }, ['Kineticist', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
+    const { e, hero } = scene(level, { Kineticist: { subclass, feats, ready: { aura: false } } }, 'Kineticist', { Kineticist: [4, 4], foe0: [9, 9] }, ['Kineticist', 'Guardian', 'Cleric', 'Magus', 'Wizard']);
     const before = skillMod(e, hero, skill);
     expect(e.act('Channel Elements', hero.at)).toBe(true);
     expect(skillMod(e, hero, skill)).toBe(before + 1);

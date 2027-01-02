@@ -6,6 +6,7 @@ import {
 } from './gear';
 import { ancestrySlots, fitOrigins, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, skillFeats } from './origins';
 import { type Attribute, ATTRIBUTES, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
+import { fitReady, type Ready } from './readied';
 import { isCaster, slotsFor, spellsFor, validateSpells } from './spells';
 import { choicesFor, defaultSubclass, SUBCLASSES } from './subclasses';
 import { allSlots, BLENDING, blendsOf, schoolChoices, staffOf } from './theses';
@@ -33,6 +34,8 @@ export interface Build {
   weapon?: string;
   other?: string;
   armor?: string;
+  /** What a Kineticist has up when a battle starts. */
+  ready?: Ready;
   weaponRunes?: string[];
   armorRunes?: string[];
   /** Trained skills, the skill raised at each increase, and the ones with a potency bonus. */
@@ -206,6 +209,12 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   errors.push(...validateSpells(className, level, subclass, build.feats, chosen.spells, chosen.cantrips, adaptedCantrips({ extras: ancestry.kept }), build));
   if (chosen.spells) build.spells = chosen.spells;
   if (chosen.cantrips) build.cantrips = chosen.cantrips;
+
+  if (chosen.ready) {
+    const { kept, errors: wrong } = fitReady(className, build.feats, chosen.ready);
+    errors.push(...wrong);
+    if (Object.keys(kept).length > 0) build.ready = kept;
+  }
 
   // Gear
   const opening = [...general.kept, ...build.feats], trained = weaponChoices(className, level, subclass, opening);

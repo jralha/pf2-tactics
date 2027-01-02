@@ -31,7 +31,7 @@ export function skillMod(e: Encounter, a: Combatant, skill: Skill, attacking = f
   const attribute = SKILL_ATTRIBUTE[skill];
   const weak = attribute === 'str' ? a.level('enfeebled') : attribute === 'dex' ? a.level('clumsy') : a.level('stupefied');
   const armor = !attacking && (attribute === 'str' || attribute === 'dex') ? a.checkPenalty : 0;
-  return a[attribute] + proficiency(e, a, skill) + Math.max(item, a.skillItem[skill] ?? 0) + kineticistSkill(e, a, skill) - Math.max(a.shaken, weak) - armor;
+  return a[attribute] + proficiency(e, a, skill) + Math.max(item, a.skillItem[skill] ?? 0) + kineticistSkill(e, a, skill) + (skill === 'Athletics' ? a.level('athleticsStatus') : 0) - Math.max(a.shaken, weak) - armor;
 }
 
 /** Whether a hero can use an action that needs training in a skill. */

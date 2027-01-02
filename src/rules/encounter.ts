@@ -24,7 +24,7 @@ import { Grid, sq, type Square, type Travel } from './grid';
 import { GuardianState, guardianAct, guardianIsImmobilized, guardianMoves, guardianOnAfterMove, guardianOnTurnEnd, guardianOnTurnStart, guardianOptions } from './guardian';
 import { beforeEnemy, classAct, classOptions, onMoved, onSetup, onTurnEnd, onTurnStart, quenchBonus, speedChange, surefooted } from './hooks';
 import { InvestigatorState, investigatorAct, investigatorBlocksStrike, investigatorEndTurnTick, investigatorOptions, investigatorStartTurn } from './investigator';
-import { conjuredAct, conjuredOptions, kineticistAct, kineticistAfterAction, kineticistBesiege, kineticistDrag, kineticistOnMove, kineticistOptions, kineticistSpeed, KineticistState, kineticistTurnEnd, kineticistTurnStart } from './kineticist';
+import { conjuredAct, conjuredOptions, kineticistAct, kineticistAfterAction, kineticistBesiege, kineticistDrag, kineticistOnMove, kineticistOptions, kineticistSetup, kineticistSpeed, KineticistState, kineticistTurnEnd, kineticistTurnStart } from './kineticist';
 import { deduce, type Defense, type Range, recall, recallTargets } from './knowledge';
 import { MagusState, magusAct, magusEnterCascade, magusOnTurnEnd, magusOnTurnStart, magusOptions, magusRoundStart, magusSpeedBonus } from './magus';
 import { MonkState, monkLimit } from './monk';
@@ -230,6 +230,7 @@ export class Encounter {
     this.deploying = false;
     for (const u of this.order) this.starts[u.id] = u.at;
     druidSetup(this);
+    kineticistSetup(this);
     onSetup(this);
     this.history.push(`Round 1 · ${this.active.name} acts first`);
     fighterTurnStart(this, this.active);
