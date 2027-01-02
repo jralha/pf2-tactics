@@ -308,8 +308,8 @@ class Game {
   private endTurn(): void {
     this.pickWeapon?.(null);
     if (this.busy || this.battle.deploying || this.battle.active.hostile || this.battle.result) return;
-    // In the middle of a tactic, this ends the tactic instead.
-    void this.perform(b => (b.commander.drill ? b.act(ORDER_DONE, b.active.at) : b.endTurn()));
+    // In the middle of a tactic or a composition's cue, this ends that instead.
+    void this.perform(b => (b.commander.drill || b.bard.cue ? b.act(ORDER_DONE, b.active.at) : b.endTurn()));
   }
 
   // --- Choosing and aiming ------------------------------------------------

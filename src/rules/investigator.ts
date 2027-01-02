@@ -1,3 +1,4 @@
+import { uplift } from './bard';
 import { attackPenalty, Degree, signed, stack } from './checks';
 import { demoralize, practiced, skillMod } from './maneuvers';
 import { adjust, attack, damage, targetAt as livingAt } from './combat';
@@ -567,7 +568,7 @@ function athleticManeuver(e: Encounter, a: Combatant, target: Combatant, isTrip:
   const mod = skillMod(e, a, 'Athletics', true) + (strategic ? a.int - a.str : 0) + attackPenalty(e.attacks) + investigatorAttackMod(e, a, target, false, strategic);
   e.attacks++;
   const dc = 10 + (isTrip ? target.reflex : target.fort) - target.shaken;
-  const degree = practiced(e, a, 'Athletics', strategic ? e.forecast : e.roll(20), mod, dc, target, isTrip ? 'reflex' : 'fort');
+  const degree = practiced(e, a, 'Athletics', strategic ? e.forecast : e.roll(20), mod + uplift(e, a), dc, target, isTrip ? 'reflex' : 'fort');
   if (strategic) e.devised = null;
 
   if (degree === Degree.CriticalFailure) {

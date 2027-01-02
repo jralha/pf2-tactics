@@ -13975,5 +13975,1302 @@
       "kind": "PassiveModifier",
       "combatRule": "After Guiding Shot or Set-up Strike deals damage, the next ally to attack that foe before your next turn deals extra precision damage equal to your Intelligence modifier."
     }
+  },
+  {
+    "className": "Bard",
+    "name": "Bamboozling Performance",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Feint and Create a Diversion with Performance in place of Deception. A foe that has seen one of your diversions is only 2 harder to fool again, not 4.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 36",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9562",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Feint and Create a Diversion with Performance in place of Deception. A foe that has seen one of your diversions is only 2 harder to fool again, not 4."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Bardic Lore",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Bardic Lore lets you Recall Knowledge about any foe, with Intelligence and trained proficiency.",
+    "prerequisiteText": "Enigma muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Enigma muse"
+    ],
+    "sourceBook": "Player Core pg. 100",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4573",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Bardic Lore lets you Recall Knowledge about any foe, with Intelligence and trained proficiency."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Hymn of Healing",
+    "level": 1,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Hymn of Healing, a focus composition. You or an ally heals at the start of each turn and gains temporary Hit Points, while you Sustain it for up to four rounds.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4574",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Hymn of Healing, a focus composition. You or an ally heals at the start of each turn and gains temporary Hit Points, while you Sustain it for up to four rounds.",
+      "grantsAction": "Hymn of Healing"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Lingering Composition",
+    "level": 1,
+    "actionCost": "Free",
+    "traits": [
+      "Bard",
+      "Spellshape"
+    ],
+    "description": "Before a composition cantrip that lasts a round, roll Performance to make it last three rounds, or four on a critical success. Costs a Focus Point only if you succeed.",
+    "prerequisiteText": "Maestro muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Maestro muse"
+    ],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4575",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Before a composition cantrip that lasts a round, roll Performance to make it last three rounds, or four on a critical success. Costs a Focus Point only if you succeed.",
+      "grantsAction": "Lingering Composition"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Martial Performance",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "When you damage a foe with a Strike while your Courageous Anthem is active, it lasts a round longer. Works once for each casting, and for Rallying Anthem and Song of Strength too.",
+    "prerequisiteText": "Warrior muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4576",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When you damage a foe with a Strike while your Courageous Anthem is active, it lasts a round longer. Works once for each casting, and for Rallying Anthem and Song of Strength too."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Reach Spell",
+    "level": 1,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Concentrate",
+      "Druid",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Your next spell reaches 30 feet further.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4577",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next spell reaches 30 feet further.",
+      "grantsAction": "Reach Spell"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Versatile Performance",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Demoralize with Performance in place of Intimidation. Performance also counts as Deception, Diplomacy and Intimidation for the prerequisites of skill feats.",
+    "prerequisiteText": "Polymath muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Polymath muse"
+    ],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4578",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Demoralize with Performance in place of Intimidation. Performance also counts as Deception, Diplomacy and Intimidation for the prerequisites of skill feats."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Well-Versed",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "+1 to saves against auditory and visual effects.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4579",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "+1 to saves against auditory and visual effects."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Zoophonic Communication",
+    "level": 1,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Use Performance to make requests of animals and command them.",
+    "prerequisiteText": "Zoophonia muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Zoophonia muse"
+    ],
+    "sourceBook": "Howl of the Wild pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5415",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Use Performance to make requests of animals and command them."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Bestial Snarling",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Emotion",
+      "Fear",
+      "Mental"
+    ],
+    "description": "Roll Nature or Performance against the Will DC of each foe beside you. Success frightens it by 1, or an animal by 2. Once per foe.",
+    "prerequisiteText": "Zoophonia muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Zoophonia muse"
+    ],
+    "sourceBook": "Howl of the Wild pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5416",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Roll Nature or Performance against the Will DC of each foe beside you. Success frightens it by 1, or an animal by 2. Once per foe.",
+      "grantsAction": "Bestial Snarling"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Cantrip Expansion",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Magus",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Two more cantrips.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4580",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Two more cantrips.",
+      "extraCantrips": 2
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Directed Audience",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Shape the emanation of a composition into a cone 10 feet longer. The cone is offered when it would reach someone the emanation would not.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4581",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Shape the emanation of a composition into a cone 10 feet longer. The cone is offered when it would reach someone the emanation would not."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Double Take",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "When you fail a save against a visual effect, ignore it until your next turn. If you can still see it then, it affects you as a critical failure. Once per battle.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9563",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When you fail a save against a visual effect, ignore it until your next turn. If you can still see it then, it affects you as a critical failure. Once per battle.",
+      "grantsAction": "Double Take"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Emotional Push",
+    "level": 2,
+    "actionCost": "Reaction",
+    "traits": [
+      "Bard",
+      "Concentrate"
+    ],
+    "description": "When a foe fails its save against an emotion spell, it is off-guard against your next attack before the end of your next turn.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4582",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When a foe fails its save against an emotion spell, it is off-guard against your next attack before the end of your next turn.",
+      "grantsAction": "Emotional Push"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Esoteric Polymath",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Choose one more occult spell. If you know it already, it becomes another signature spell.",
+    "prerequisiteText": "Polymath muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Polymath muse"
+    ],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4583",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Choose one more occult spell. If you know it already, it becomes another signature spell."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Loremaster's Etude",
+    "level": 2,
+    "actionCost": "Free",
+    "traits": [
+      "Bard",
+      "Fortune"
+    ],
+    "description": "Learn Loremaster’s Etude, a focus composition. When you or an ally within 30 feet tries to Recall Knowledge, roll twice and use the better result.",
+    "prerequisiteText": "Enigma muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Enigma muse"
+    ],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4584",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Learn Loremaster’s Etude, a focus composition. When you or an ally within 30 feet tries to Recall Knowledge, roll twice and use the better result.",
+      "grantsAction": "Loremaster's Etude"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Maestro)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the maestro muse. Gain Lingering Composition, which stretches a composition over three or four rounds, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the maestro muse. Gain Lingering Composition, which stretches a composition over three or four rounds, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Warrior)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the warrior muse. Gain Martial Performance, which extends Courageous Anthem when you hurt a foe with a Strike, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the warrior muse. Gain Martial Performance, which extends Courageous Anthem when you hurt a foe with a Strike, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Enigma)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the enigma muse. Gain Bardic Lore, which can Recall Knowledge about any foe, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the enigma muse. Gain Bardic Lore, which can Recall Knowledge about any foe, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Polymath)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the polymath muse. Gain Versatile Performance, which Demoralizes with Performance, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the polymath muse. Gain Versatile Performance, which Demoralizes with Performance, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Trickster)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the trickster muse. Gain Bamboozling Performance, which Feints and Creates a Diversion with Performance, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the trickster muse. Gain Bamboozling Performance, which Feints and Creates a Diversion with Performance, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Multifarious Muse (Zoophonia)",
+    "level": 2,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "You also follow the zoophonia muse. Gain Zoophonic Communication, which does nothing here, and take feats that need this muse.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 101",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4585",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "You also follow the zoophonia muse. Gain Zoophonic Communication, which does nothing here, and take feats that need this muse."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Song of Strength",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Song of Strength, a composition cantrip. You and allies within 60 feet gain +1 to Athletics, and to DCs against Athletics maneuvers.",
+    "prerequisiteText": "Warrior muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 102",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4586",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Song of Strength, a composition cantrip. You and allies within 60 feet gain +1 to Athletics, and to DCs against Athletics maneuvers.",
+      "grantsAction": "Song of Strength"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Uplifting Overture",
+    "level": 2,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Uplifting Overture, a composition cantrip. It readies you to Aid an ally’s skill check with Performance, and a failure on that roll counts as a success.",
+    "prerequisiteText": "Maestro muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Maestro muse"
+    ],
+    "sourceBook": "Player Core pg. 102",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4587",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Uplifting Overture, a composition cantrip. It readies you to Aid an ally’s skill check with Performance, and a failure on that roll counts as a success.",
+      "grantsAction": "Uplifting Overture"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Combat Reading",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Secret"
+    ],
+    "description": "Roll Occultism against a foe’s Deception or Stealth DC, whichever is higher. Success reveals its lowest save, and a critical success the next lowest as well. Weaknesses and resistances are always shown. Once per foe.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 102",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4588",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Roll Occultism against a foe’s Deception or Stealth DC, whichever is higher. Success reveals its lowest save, and a critical success the next lowest as well. Weaknesses and resistances are always shown. Once per foe.",
+      "grantsAction": "Combat Reading"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Courageous Advance",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "If you cast Courageous Anthem next, one ally it inspires can Stride as a reaction.",
+    "prerequisiteText": "Warrior muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 102",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4589",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast Courageous Anthem next, one ally it inspires can Stride as a reaction.",
+      "grantsAction": "Courageous Advance"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "In Tune",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "If you cast a composition with an emanation next, it spreads from an ally within 60 feet instead of you.",
+    "prerequisiteText": "Maestro muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Maestro muse"
+    ],
+    "sourceBook": "Player Core pg. 102",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4590",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast a composition with an emanation next, it spreads from an ally within 60 feet instead of you.",
+      "grantsAction": "In Tune"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Melodious Spell",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "Hide your next spell in a performance, so that nobody notices you casting it.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4591",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Hide your next spell in a performance, so that nobody notices you casting it.",
+      "grantsAction": "Melodious Spell"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Misdirecting Composition",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Visual"
+    ],
+    "description": "Right after a composition, Feint against a foe within 30 feet with Performance. An ally who can reach the foe can have the benefit in your place. Once per battle.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9564",
+    "effect": {
+      "kind": "ActionGrant",
+      "combatRule": "Right after a composition, Feint against a foe within 30 feet with Performance. An ally who can reach the foe can have the benefit in your place. Once per battle.",
+      "grantsAction": "Misdirecting Composition"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Rallying Anthem",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Rallying Anthem, a composition cantrip. You and allies within 60 feet gain +1 to AC and saves, and resist physical damage equal to half its rank.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4592",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Rallying Anthem, a composition cantrip. You and allies within 60 feet gain +1 to AC and saves, and resist physical damage equal to half its rank.",
+      "grantsAction": "Rallying Anthem"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Triple Time",
+    "level": 4,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Triple Time, a composition cantrip. You and allies within 60 feet move 10 feet faster.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4594",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Triple Time, a composition cantrip. You and allies within 60 feet move 10 feet faster.",
+      "grantsAction": "Triple Time"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Versatile Signature",
+    "level": 4,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Swap one of your signature spells each morning.",
+    "prerequisiteText": "Polymath muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Polymath muse"
+    ],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4595",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Swap one of your signature spells each morning."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Zoophonic Composition",
+    "level": 4,
+    "actionCost": "Free",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Right after a composition, command an animal or Sustain Summon Animal. Once per day.",
+    "prerequisiteText": "Zoophonia muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Zoophonia muse"
+    ],
+    "sourceBook": "Howl of the Wild pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5417",
+    "effect": {
+      "kind": "TriggerModifier",
+      "combatRule": "Right after a composition, command an animal or Sustain Summon Animal. Once per day."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Assured Knowledge",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Fortune"
+    ],
+    "description": "When you Recall Knowledge, take 10 plus your proficiency bonus in place of a roll whenever that is enough to succeed.",
+    "prerequisiteText": "Enigma muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Enigma muse"
+    ],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4596",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When you Recall Knowledge, take 10 plus your proficiency bonus in place of a roll whenever that is enough to succeed."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Defensive Coordination",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "If you cast Rallying Anthem next, Raise a Shield, and one ally it protects can Raise a Shield as a reaction.",
+    "prerequisiteText": "Rallying Anthem, Warrior muse",
+    "requiredFeats": [
+      "Rallying Anthem"
+    ],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4597",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast Rallying Anthem next, Raise a Shield, and one ally it protects can Raise a Shield as a reaction.",
+      "grantsAction": "Defensive Coordination"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Dirge of Doom",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Dirge of Doom, a composition cantrip. Foes within 30 feet are frightened 1, with no save, and can’t shake it off while they stay there.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4598",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Dirge of Doom, a composition cantrip. Foes within 30 feet are frightened 1, with no save, and can’t shake it off while they stay there.",
+      "grantsAction": "Dirge of Doom"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Educate Allies",
+    "level": 6,
+    "actionCost": "Reaction",
+    "traits": [
+      "Bard",
+      "Concentrate"
+    ],
+    "description": "When an auditory or visual effect reaches an ally who has the benefit of your composition, they all gain your +1 from Well-Versed until your next turn, and yours becomes +2.",
+    "prerequisiteText": "Well-Versed",
+    "requiredFeats": [
+      "Well-Versed"
+    ],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4599",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When an auditory or visual effect reaches an ally who has the benefit of your composition, they all gain your +1 from Well-Versed until your next turn, and yours becomes +2.",
+      "grantsAction": "Educate Allies"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Harmonize",
+    "level": 6,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Manipulate",
+      "Spellshape"
+    ],
+    "description": "If you cast a composition next, it does not end when you cast another, and you can cast another in the same turn.",
+    "prerequisiteText": "Maestro muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Maestro muse"
+    ],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4600",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast a composition next, it does not end when you cast another, and you can cast another in the same turn.",
+      "grantsAction": "Harmonize"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Song of Marching",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Song of Marching, a composition cantrip that helps the party travel.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4601",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Learn Song of Marching, a composition cantrip that helps the party travel."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Steady Spellcasting",
+    "level": 6,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Cleric",
+      "Druid",
+      "Necromancer",
+      "Oracle",
+      "Psychic",
+      "Sorcerer",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "A DC 15 flat check keeps a spell that a reaction would disrupt.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 103",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4602",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "A DC 15 flat check keeps a spell that a reaction would disrupt."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Accompany",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Manipulate"
+    ],
+    "description": "When an ally within 30 feet casts a spell, roll Performance to pay for it yourself: with a Focus Point for a focus spell, or with a slot of a higher rank for any other.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 104",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4603",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When an ally within 30 feet casts a spell, roll Performance to pay for it yourself: with a Focus Point for a focus spell, or with a slot of a higher rank for any other.",
+      "grantsAction": "Accompany"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Call and Response",
+    "level": 8,
+    "actionCost": "OneAction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "If you cast a composition cantrip that lasts a round next, one ally it affects can spend an action to make it last a round longer.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 104",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4604",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast a composition cantrip that lasts a round next, one ally it affects can spend an action to make it last a round longer.",
+      "grantsAction": "Call and Response"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Ears of the Forest",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Borrow the senses of nearby animals when you Seek.",
+    "prerequisiteText": "Zoophonia muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Zoophonia muse"
+    ],
+    "sourceBook": "Howl of the Wild pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5418",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Borrow the senses of nearby animals when you Seek."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Eclectic Skill",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Add your level to skills you are not trained in, and use actions that need training.",
+    "prerequisiteText": "Polymath muse, Master in Occultism",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Polymath muse",
+      "Master in Occultism"
+    ],
+    "sourceBook": "Player Core pg. 104",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4605",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Add your level to skills you are not trained in, and use actions that need training."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Faceless Trickster",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Know Animal Form and Pest Form as extra signature spells. Pest Form can’t fight, so only Animal Form is offered here.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9565",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Know Animal Form and Pest Form as extra signature spells. Pest Form can’t fight, so only Animal Form is offered here."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Fortissimo Composition",
+    "level": 8,
+    "actionCost": "Free",
+    "traits": [
+      "Bard",
+      "Spellshape"
+    ],
+    "description": "Before Courageous Anthem, Rallying Anthem or Song of Strength, roll Performance to raise its bonus to +2, or to +3 on a critical success. Costs a Focus Point only if you succeed.",
+    "prerequisiteText": "Maestro muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Maestro muse"
+    ],
+    "sourceBook": "Player Core pg. 104",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4606",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Before Courageous Anthem, Rallying Anthem or Song of Strength, roll Performance to raise its bonus to +2, or to +3 on a critical success. Costs a Focus Point only if you succeed.",
+      "grantsAction": "Fortissimo Composition"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Know-It-All",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Thaumaturge"
+    ],
+    "description": "When you Recall Knowledge successfully, learn more about the foe.",
+    "prerequisiteText": "Enigma muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Enigma muse"
+    ],
+    "sourceBook": "Player Core pg. 104",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4607",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "When you Recall Knowledge successfully, learn more about the foe."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Reflexive Courage",
+    "level": 8,
+    "actionCost": "Reaction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Concentrate"
+    ],
+    "description": "While Courageous Anthem inspires you, Strike a foe in reach that moves, shoots or uses a manipulate action. A critical hit disrupts a manipulate action.",
+    "prerequisiteText": "Warrior muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4608",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "While Courageous Anthem inspires you, Strike a foe in reach that moves, shoots or uses a manipulate action. A critical hit disrupts a manipulate action.",
+      "grantsAction": "Reflexive Courage"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Songbird's Call",
+    "level": 8,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Songbird’s Call, a focus composition. Birds whirl within 15 feet of you, hide everyone inside, and hurt others who enter or end a turn there. You can Sustain it for a minute.",
+    "prerequisiteText": "Zoophonia muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Zoophonia muse"
+    ],
+    "sourceBook": "Howl of the Wild pg. 65",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5419",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Songbird’s Call, a focus composition. Birds whirl within 15 feet of you, hide everyone inside, and hurt others who enter or end a turn there. You can Sustain it for a minute.",
+      "grantsAction": "Songbird's Call"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Soulsight",
+    "level": 8,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Sorcerer"
+    ],
+    "description": "Sense the spirits of creatures within 60 feet.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4609",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Sense the spirits of creatures within 60 feet."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Annotate Composition",
+    "level": 10,
+    "actionCost": "Passive",
+    "traits": [
+      "Bard",
+      "Exploration",
+      "Linguistic"
+    ],
+    "description": "Write a composition down in ten minutes, so that someone else can perform it later.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4610",
+    "effect": {
+      "kind": "PassiveModifier",
+      "combatRule": "Write a composition down in ten minutes, so that someone else can perform it later."
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Courageous Assault",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Concentrate",
+      "Spellshape"
+    ],
+    "description": "If you cast Courageous Anthem next, one ally it inspires can make a melee Strike as a reaction.",
+    "prerequisiteText": "Warrior muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Warrior muse"
+    ],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4611",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "If you cast Courageous Anthem next, one ally it inspires can make a melee Strike as a reaction.",
+      "grantsAction": "Courageous Assault"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "House of Imaginary Walls",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn House of Imaginary Walls, a composition cantrip. Mime a wall two squares long beside you, which foes believe in for a round.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4612",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn House of Imaginary Walls, a composition cantrip. Mime a wall two squares long beside you, which foes believe in for a round.",
+      "grantsAction": "House of Imaginary Walls"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Just A Flesh Wound",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Auditory",
+      "Bard",
+      "Linguistic",
+      "Mental"
+    ],
+    "description": "When a foe’s Strike critically hits you, or you critically fail a basic save against a foe, roll Performance against its Perception DC to take the damage of a plain hit or failure. Once per battle.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9566",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "When a foe’s Strike critically hits you, or you critically fail a basic save against a foe, roll Performance against its Perception DC to take the damage of a plain hit or failure. Once per battle.",
+      "grantsAction": "Just A Flesh Wound"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Ode to Ouroboros",
+    "level": 10,
+    "actionCost": "Reaction",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Ode to Ouroboros, a focus composition. When a creature within 60 feet is about to die of its wounds, it stays one step from death.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4613",
+    "effect": {
+      "kind": "ReactionGrant",
+      "combatRule": "Learn Ode to Ouroboros, a focus composition. When a creature within 60 feet is about to die of its wounds, it stays one step from death.",
+      "grantsAction": "Ode to Ouroboros"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Quickened Casting",
+    "level": 10,
+    "actionCost": "Free",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Necromancer",
+      "Oracle",
+      "Sorcerer",
+      "Spellshape",
+      "Witch",
+      "Wizard"
+    ],
+    "description": "Your next cantrip, or spell at least two ranks below your highest, costs one action less. Once per battle.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4614",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next cantrip, or spell at least two ranks below your highest, costs one action less. Once per battle.",
+      "grantsAction": "Quickened Casting"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Symphony of the Unfettered Heart",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Symphony of the Unfettered Heart, a focus composition. Roll Performance to free yourself or an ally within 30 feet from being grabbed, immobilized, paralyzed, restrained, slowed or stunned.",
+    "prerequisiteText": "",
+    "requiredFeats": [],
+    "requiredFeatures": [],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4615",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Symphony of the Unfettered Heart, a focus composition. Roll Performance to free yourself or an ally within 30 feet from being grabbed, immobilized, paralyzed, restrained, slowed or stunned.",
+      "grantsAction": "Symphony of the Unfettered Heart"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Theatrical Throwdown",
+    "level": 10,
+    "actionCost": "TwoActions",
+    "traits": [
+      "Bard"
+    ],
+    "description": "Learn Theatrical Throwdown, a focus composition. A foe within 30 feet must match your performance on its turn, or take mental damage and fight worse. Sustain it for up to three rounds, and challenge another foe each time.",
+    "prerequisiteText": "Trickster muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Trickster muse"
+    ],
+    "sourceBook": "Feybound pg. 37",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=9567",
+    "effect": {
+      "kind": "FocusSpell",
+      "combatRule": "Learn Theatrical Throwdown, a focus composition. A foe within 30 feet must match your performance on its turn, or take mental damage and fight worse. Sustain it for up to three rounds, and challenge another foe each time.",
+      "grantsAction": "Theatrical Throwdown"
+    }
+  },
+  {
+    "className": "Bard",
+    "name": "Unusual Composition",
+    "level": 10,
+    "actionCost": "OneAction",
+    "traits": [
+      "Bard",
+      "Concentrate",
+      "Manipulate",
+      "Spellshape"
+    ],
+    "description": "Your next composition reaches creatures through any of their senses.",
+    "prerequisiteText": "Polymath muse",
+    "requiredFeats": [],
+    "requiredFeatures": [
+      "Polymath muse"
+    ],
+    "sourceBook": "Player Core pg. 105",
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4616",
+    "effect": {
+      "kind": "Spellshape",
+      "combatRule": "Your next composition reaches creatures through any of their senses.",
+      "grantsAction": "Unusual Composition"
+    }
   }
 ]

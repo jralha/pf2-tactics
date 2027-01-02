@@ -163,12 +163,12 @@ const FAMILIES: Family[] = [
   } },
 ];
 
-/** The battle form a shape gives at this rank. An Animist uses their own attack modifier when it is better, without the Druid's bonus. */
+/** The battle form a shape gives at this rank. An Animist or a Bard uses their own attack modifier when it is better, without the Druid's bonus. */
 function formOf(e: Encounter, a: Combatant, name: string, own: boolean, rank = e.rank): BattleForm & { tempHp: number } {
   const family = FAMILIES.find(f => name in f.shapes)!, shape = family.shapes[name];
   const [ac, tempHp, attack, bonus, reach, double] = family.steps[Math.min(rank, 5)];
   // The Druid's own attack modifier earns a +2 status bonus from Untamed Form.
-  const better = own ? a.attack + 2 > attack : a.name === 'Animist' && a.mainAttack > attack;
+  const better = own ? a.attack + 2 > attack : (a.name === 'Animist' || a.name === 'Bard') && a.mainAttack > attack;
   const strikes = shape.strikes.map(([strikeName, dice, sides, damageType, more = {}]): EnemyAttack => ({
     name: strikeName, attackBonus: better ? (own ? a.attack : a.mainAttack) : attack, dice: double ? dice * 2 : dice, sides, bonus, damageType, reach: reach + (more.reach ?? 0), rangeIncrement: 0, isAgile: more.agile ?? false, actionCost: 1, effect: more.effect ?? null,
   }));

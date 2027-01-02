@@ -6,40 +6,41 @@ import { afflict, frighten, grantTempHp, layZone, mend, type Span } from './effe
 import type { Encounter } from './encounter';
 import { sq } from './grid';
 import { MORE_SPELLS } from './grimoire2';
+import { OCCULT_SPELLS } from './occult';
 import { allies, burn, burst, byDegree, CriticalFailure, CriticalSuccess, drag, drain, Failure, grant, inside, lacks, patch, repeatAttack, resist, shove, strikeArea, Success, topple } from './riders';
-import { A, AD, ADP, AP, boon, cantrip, D, DP, none, P, self, single, spell, type SpellSpec } from './spec';
+import { ADO, ALL, AO, AP, APO, D, DO, DP, DPO, P, boon, cantrip, none, self, single, spell, type SpellSpec } from './spec';
 import { pushAway } from './spells';
 
 export { drain, patch } from './riders';
 
 /** Spells the first five classes prepare, checked against Archives of Nethys (Player Core, Player Core 2, Secrets of Magic). */
 export const SPELLS = {
-  ForceBarrage: spell({ name: 'Force Barrage', traditions: A, kind: 'Force', baseRank: 1, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'AutoHit', dice: 1, sides: 4, variableActions: true }),
+  ForceBarrage: spell({ name: 'Force Barrage', traditions: AO, kind: 'Force', baseRank: 1, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'AutoHit', dice: 1, sides: 4, variableActions: true }),
   BreatheFire: spell({ name: 'Breathe Fire', traditions: AP, kind: 'Fire', baseRank: 1, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Reflex', dice: 2, sides: 6, heightenDice: 2 }),
   Thunderstrike: spell({ name: 'Thunderstrike', traditions: AP, kind: 'Electricity', extraKind: 'Sonic', baseRank: 1, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Reflex', dice: 1, sides: 12, heightenDice: 1, extraDice: 1, extraSides: 4, extraHeightenDice: 1 }),
   HydraulicPush: spell({ name: 'Hydraulic Push', traditions: AP, kind: 'Physical', traits: ['water'], baseRank: 1, rangeFeet: 60, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 3, sides: 6, heightenDice: 2, knockback: true }),
-  NoiseBlast: spell({ name: 'Noise Blast', traditions: AD, kind: 'Sonic', baseRank: 2, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 10, heightenDice: 1 }),
+  NoiseBlast: spell({ name: 'Noise Blast', traditions: ADO, kind: 'Sonic', baseRank: 2, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 10, heightenDice: 1 }),
   BlazingBolt: spell({ name: 'Blazing Bolt', traditions: AP, kind: 'Fire', baseRank: 2, rangeFeet: 60, area: 'TwoTargets', areaFeet: 0, defense: 'SpellAttack', dice: 4, sides: 6, heightenDice: 2 }),
-  VomitSwarm: spell({ name: 'Vomit Swarm', traditions: AP, baseRank: 2, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 2, sides: 8, heightenDice: 1 }),
+  VomitSwarm: spell({ name: 'Vomit Swarm', traditions: APO, baseRank: 2, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 2, sides: 8, heightenDice: 1 }),
   Fireball: spell({ name: 'Fireball', traditions: AP, kind: 'Fire', baseRank: 3, rangeFeet: 500, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 6, sides: 6, heightenDice: 2 }),
   LightningBolt: spell({ name: 'Lightning Bolt', traditions: AP, kind: 'Electricity', baseRank: 3, rangeFeet: 120, area: 'Line', areaFeet: 120, defense: 'Reflex', dice: 4, sides: 12, heightenDice: 1 }),
-  VisionOfDeath: spell({ name: 'Vision of Death', traditions: AD, kind: 'Mental', baseRank: 4, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Will', dice: 8, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 4 }),
-  ChromaticRay: spell({ name: 'Chromatic Ray', traditions: A, baseRank: 4, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 0, sides: 0, chromaticRay: true }),
+  VisionOfDeath: spell({ name: 'Vision of Death', traditions: ADO, kind: 'Mental', baseRank: 4, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'Will', dice: 8, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 4 }),
+  ChromaticRay: spell({ name: 'Chromatic Ray', traditions: AO, baseRank: 4, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 0, sides: 0, chromaticRay: true }),
   WeaponStorm: spell({ name: 'Weapon Storm', traditions: AP, kind: 'Physical', baseRank: 4, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 4, sides: 8, heightenDice: 1, useWeaponDie: true }),
   ImpalingSpike: spell({ name: 'Impaling Spike', traditions: AP, kind: 'Physical', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Reflex', dice: 8, sides: 6, heightenDice: 2, exposeOnCritFail: true }),
-  ConcordantChoir: spell({ name: 'Concordant Choir', traditions: D, kind: 'Sonic', baseRank: 1, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2 }),
-  Fear: spell({ name: 'Fear', traditions: ADP, baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 0, sides: 0, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
+  ConcordantChoir: spell({ name: 'Concordant Choir', traditions: DO, kind: 'Sonic', baseRank: 1, rangeFeet: 30, area: 'Burst', areaFeet: 10, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2 }),
+  Fear: spell({ name: 'Fear', traditions: ALL, baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 0, sides: 0, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
   Harm: spell({ name: 'Harm', traditions: D, kind: 'Void', baseRank: 1, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 1, sides: 8, heightenDice: 1 }),
-  InnerRadianceTorrent: spell({ name: 'Inner Radiance Torrent', traditions: D, kind: 'Force', baseRank: 2, rangeFeet: 60, area: 'Line', areaFeet: 60, defense: 'Reflex', dice: 4, sides: 4, heightenDice: 4 }),
+  InnerRadianceTorrent: spell({ name: 'Inner Radiance Torrent', traditions: DO, kind: 'Force', baseRank: 2, rangeFeet: 60, area: 'Line', areaFeet: 60, defense: 'Reflex', dice: 4, sides: 4, heightenDice: 4 }),
   SuddenBlight: spell({ name: 'Sudden Blight', traditions: DP, kind: 'Void', baseRank: 2, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Fortitude', dice: 2, sides: 10, heightenDice: 1 }),
   HolyLight: spell({ name: 'Holy Light', traditions: DP, kind: 'Fire', baseRank: 3, rangeFeet: 120, area: 'Single', areaFeet: 0, defense: 'SpellAttack', dice: 5, sides: 6, heightenDice: 2 }),
   CrisisOfFaith: spell({ name: 'Crisis of Faith', traditions: D, kind: 'Mental', baseRank: 3, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Will', dice: 6, sides: 6, heightenDice: 2 }),
-  AgonizingDespair: spell({ name: 'Agonizing Despair', traditions: AD, kind: 'Mental', baseRank: 3, rangeFeet: 60, area: 'Single', areaFeet: 0, defense: 'Will', dice: 4, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
+  AgonizingDespair: spell({ name: 'Agonizing Despair', traditions: ADO, kind: 'Mental', baseRank: 3, rangeFeet: 60, area: 'Single', areaFeet: 0, defense: 'Will', dice: 4, sides: 6, heightenDice: 2, frightenedSuccess: 1, frightenedFailure: 2, frightenedCritFailure: 3 }),
   DivineWrath: spell({ name: 'Divine Wrath', traditions: D, kind: 'Spirit', selective: true, baseRank: 4, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Fortitude', dice: 4, sides: 10, heightenDice: 1, basicSaveDoubleCrit: false }),
-  PainfulVibrations: spell({ name: 'Painful Vibrations', traditions: D, kind: 'Sonic', baseRank: 4, rangeFeet: 100, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 8, sides: 6, heightenDice: 2 }),
+  PainfulVibrations: spell({ name: 'Painful Vibrations', traditions: DO, kind: 'Sonic', baseRank: 4, rangeFeet: 100, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 8, sides: 6, heightenDice: 2 }),
   DivineImmolation: spell({ name: 'Divine Immolation', traditions: D, kind: 'Spirit', selective: true, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 6, sides: 6, heightenDice: 1, persistentFireDice: 2, persistentFireHeightenDice: 1 }),
-  ShadowBlast: spell({ name: 'Shadow Blast', traditions: AD, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 15, defense: 'ReflexOrWill', dice: 6, sides: 8, heightenDice: 1 }),
-  RipTheSpirit: spell({ name: 'Rip the Spirit', traditions: D, kind: 'Spirit', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 10, sides: 6, heightenDice: 2 }),
+  ShadowBlast: spell({ name: 'Shadow Blast', traditions: ADO, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 15, defense: 'ReflexOrWill', dice: 6, sides: 8, heightenDice: 1 }),
+  RipTheSpirit: spell({ name: 'Rip the Spirit', traditions: DO, kind: 'Spirit', baseRank: 5, rangeFeet: 30, area: 'Single', areaFeet: 0, defense: 'Fortitude', dice: 10, sides: 6, heightenDice: 2 }),
 };
 
 // --- Cantrips -----------------------------------------------------------------------------------
@@ -68,7 +69,7 @@ const CANTRIPS: SpellSpec[] = [
     } }),
   spell({ ...cantrip, name: 'Gale Blast', traditions: AP, kind: 'Physical', traits: ['air'], rangeFeet: 0, area: 'Emanation', areaFeet: 5, defense: 'Fortitude', dice: 1, sides: 6, heightenDice: 1,
     text: '1d6 bludgeoning per rank to every creature beside you. Fortitude save; a failure also pushes it 5 feet, or 10 on a critical failure.', rider: shove(1, 2) }),
-  spell({ ...cantrip, name: 'Haunting Hymn', traditions: D, kind: 'Sonic', step: 2, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Fortitude', dice: 1, sides: 8, heightenDice: 1,
+  spell({ ...cantrip, name: 'Haunting Hymn', traditions: DO, kind: 'Sonic', step: 2, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Fortitude', dice: 1, sides: 8, heightenDice: 1,
     text: '1d8 sonic in a 15-foot cone, plus 1d8 every two ranks. Basic Fortitude save.' }),
   spell({ ...cantrip, ...single, name: 'Live Wire', traditions: AP, kind: 'Physical', extraKind: 'Electricity', step: 2, rangeFeet: 30, defense: 'SpellAttack', dice: 1, sides: 4, heightenDice: 1, extraDice: 1, extraSides: 4, extraHeightenDice: 1,
     text: 'Spell attack for 1d4 slashing and 1d4 electricity, plus 1d4 each every two ranks. A miss still deals the electricity, unless it is a critical miss.',
@@ -88,19 +89,19 @@ const CANTRIPS: SpellSpec[] = [
       const beside = e.board.cells().filter(c => c.feet(at) === 5 && (c.x === at.x || c.y === at.y)).sort((p, q) => p.feet(caster.at) - q.feet(caster.at))[0];
       layZone(e, { name: 'Scatter Scree', squares: beside ? [at, beside] : [at], owner: caster.id, turns: 10, rough: 5 });
     } }),
-  spell({ ...cantrip, ...single, name: 'Needle Darts', traditions: ADP, kind: 'Physical', rangeFeet: 60, defense: 'SpellAttack', dice: 3, sides: 4, heightenDice: 1,
+  spell({ ...cantrip, ...single, name: 'Needle Darts', traditions: ALL, kind: 'Physical', rangeFeet: 60, defense: 'SpellAttack', dice: 3, sides: 4, heightenDice: 1,
     text: 'Spell attack for 3d4 piercing, plus 1d4 per rank. A critical hit also bleeds for 1 per rank.',
     rider: ({ e, rank }, t, degree) => { if (degree === CriticalSuccess) burn(e, t, 'Bleed', 0, 0, rank); } }),
   spell({ ...cantrip, name: 'Slashing Gust', traditions: AP, kind: 'Physical', traits: ['air'], rangeFeet: 60, area: 'TwoTargets', areaFeet: 0, defense: 'SpellAttack', dice: 2, sides: 4, heightenDice: 1,
     text: 'Spell attack against one or two foes for 2d4 slashing, plus 1d4 per rank. A critical hit also bleeds for 1d4 per rank.',
     rider: ({ e, rank }, t, degree) => { if (degree === CriticalSuccess) burn(e, t, 'Bleed', rank, 4); } }),
-  spell({ ...cantrip, ...boon, name: 'Guidance', traditions: DP, traits: ['verbal'], rangeFeet: 30, actions: 1, fits: (e, _a, t) => !e.immune.has(`Guidance ${t.id}`),
+  spell({ ...cantrip, ...boon, name: 'Guidance', traditions: DPO, traits: ['verbal'], rangeFeet: 30, actions: 1, fits: (e, _a, t) => !e.immune.has(`Guidance ${t.id}`),
     text: '+1 status bonus to one ally’s next attack roll before your next turn. Each ally can have it once per battle.',
     effect: c => {
       grant('guided', 1, 'start', 'Guidance')(c);
       for (const t of c.targets) { c.e.immune.add(`Guidance ${t.id}`); c.e.history.push(`${t.name} · Guidance +1`); }
     } }),
-  spell({ ...cantrip, ...boon, name: 'Forbidding Ward', traditions: D, rangeFeet: 30, fits: lacks('warded'), sustain: () => {},
+  spell({ ...cantrip, ...boon, name: 'Forbidding Ward', traditions: DO, rangeFeet: 30, fits: lacks('warded'), sustain: () => {},
     text: 'Ward an ally against the nearest foe: +1 status bonus to AC against it while you Sustain the spell.',
     effect: ({ e, targets }) => {
       for (const t of targets) {
@@ -114,6 +115,9 @@ const CANTRIPS: SpellSpec[] = [
 
 // --- Rank 1 -------------------------------------------------------------------------------------
 
+/** Spares an ally who already has the same blessing. */
+function unblessed(name: string) { return (_e: Encounter, _a: Combatant, t: Combatant) => !t.effects.some(x => x.name === name); }
+
 const RANK_1: SpellSpec[] = [
   spell({ name: 'Heal', traditions: DP, traits: ['healing'], baseRank: 1, ...boon, variableActions: true,
     byCost: { 1: { rangeFeet: 5 }, 2: { rangeFeet: 30 }, 3: { rangeFeet: 0, area: 'Emanation', areaFeet: 30 } },
@@ -123,20 +127,20 @@ const RANK_1: SpellSpec[] = [
       const amount = e.roll(caster.has('Healing Hands') ? 10 : 8, rank) + (cost === 2 ? 8 * rank : 0) + spec.flat;
       for (const t of targets) if (t.hp < t.maxHp) mend(e, t, amount);
     } }),
-  spell({ name: 'Bane', traditions: D, baseRank: 1, rangeFeet: 0, area: 'Emanation', areaFeet: 10, ...none, defense: 'Will', selective: true,
+  spell({ name: 'Bane', traditions: DO, baseRank: 1, rangeFeet: 0, area: 'Emanation', areaFeet: 10, ...none, defense: 'Will', selective: true,
     text: 'Foes within 10 feet take a −1 status penalty to attack rolls for a minute. Will save negates.',
     rider: byDegree('attackPenalty', [[1, 'minute'], [1, 'minute']], 'Bane') }),
-  spell({ name: 'Bless', traditions: D, baseRank: 1, ...self, area: 'Emanation', areaFeet: 15, fits: lacks('attackStatus'),
+  spell({ name: 'Bless', traditions: DO, baseRank: 1, ...self, area: 'Emanation', areaFeet: 15, fits: unblessed('Bless'),
     text: 'You and allies within 15 feet gain a +1 status bonus to attack rolls for a minute.',
     effect: c => { grant('attackStatus', 1, 'minute', 'Bless')(c); c.e.history.push(`Bless · ${c.targets.length} allies`); } }),
-  spell({ name: 'Command', traditions: AD, traits: ['mental'], baseRank: 1, rangeFeet: 30, ...single, ...none, defense: 'Will', fits: lacks('commanded'),
+  spell({ name: 'Command', traditions: ADO, traits: ['mental'], baseRank: 1, rangeFeet: 30, ...single, ...none, defense: 'Will', fits: lacks('commanded'),
     text: 'On a failed Will save the foe loses its first action and drops prone. On a critical failure it loses the whole turn.',
     rider: ({ e, caster }, t, save) => {
       if (save > Failure) return;
       if (save === CriticalFailure) afflict(e, t, 'stunned', 3, 'minute', { source: caster, name: 'Command' });
       else afflict(e, t, 'commanded', 1, 'theirs', { source: caster, name: 'Command' });
     } }),
-  spell({ name: 'Dizzying Colors', traditions: A, baseRank: 1, incapacitation: true, rangeFeet: 15, area: 'Cone', areaFeet: 15, ...none, defense: 'Will',
+  spell({ name: 'Dizzying Colors', traditions: AO, baseRank: 1, incapacitation: true, rangeFeet: 15, area: 'Cone', areaFeet: 15, ...none, defense: 'Will',
     text: 'Will save in a 15-foot cone. A success dazzles for a round; a failure stuns 1, blinds for a round and dazzles for a minute. Incapacitation.',
     rider: ({ e, caster }, t, save) => {
       if (save === CriticalSuccess) return;
@@ -146,7 +150,7 @@ const RANK_1: SpellSpec[] = [
       afflict(e, t, 'blinded', 1, save === Failure ? 1 : 'minute', more);
       afflict(e, t, 'dazzled', 1, 'minute', more);
     } }),
-  spell({ name: 'Enfeeble', traditions: AD, baseRank: 1, rangeFeet: 30, ...single, ...none, defense: 'Fortitude',
+  spell({ name: 'Enfeeble', traditions: ADO, baseRank: 1, rangeFeet: 30, ...single, ...none, defense: 'Fortitude',
     text: 'Fortitude save. Success: enfeebled 1 for a round. Failure: enfeebled 2 for a minute. Critical failure: enfeebled 3.',
     rider: byDegree('enfeebled', [[3, 'minute'], [2, 'minute'], [1, 'start']], 'Enfeeble') }),
   spell({ name: 'Fleet Step', traditions: AP, baseRank: 1, ...self, fits: lacks('speedBonus'), text: 'Your Speed rises by 30 feet for a minute.', effect: grant('speedBonus', 30, 'minute', 'Fleet Step') }),
@@ -156,7 +160,7 @@ const RANK_1: SpellSpec[] = [
     rider: ({ e }, t, save) => { if (save <= Failure) topple(e, t); },
     after: ({ e, caster, at }) => layZone(e, { name: 'Grease', squares: patch(e, at), owner: caster.id, turns: 10, dc: caster.spellDc, when: 'enter',
       hazard: (battle, unit, zone) => { inside(battle, unit, 'Grease'); if (resist(battle, unit, 'reflex', zone.dc) <= Failure) topple(battle, unit); } }) }),
-  spell({ name: 'Grim Tendrils', traditions: A, kind: 'Void', baseRank: 1, rangeFeet: 30, area: 'Line', areaFeet: 30, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2,
+  spell({ name: 'Grim Tendrils', traditions: AO, kind: 'Void', baseRank: 1, rangeFeet: 30, area: 'Line', areaFeet: 30, defense: 'Fortitude', dice: 2, sides: 4, heightenDice: 2,
     text: '2d4 void per rank in a 30-foot line and 1 persistent bleed per rank. Basic Fortitude save; a success also stops the bleeding.',
     rider: ({ e, rank }, t, save) => { if (save <= Failure) burn(e, t, 'Bleed', 0, 0, rank * (save === CriticalFailure ? 2 : 1)); } }),
   spell({ name: 'Gust of Wind', traditions: AP, traits: ['air'], baseRank: 1, rangeFeet: 60, area: 'Line', areaFeet: 60, ...none, defense: 'Fortitude',
@@ -166,7 +170,7 @@ const RANK_1: SpellSpec[] = [
       if (save === CriticalFailure) { pushAway(e, caster.at, t, 6); damage(e, t, e.roll(6, 2), true, false); }
       topple(e, t);
     } }),
-  spell({ name: 'Protection', traditions: D, baseRank: 1, ...boon, fits: lacks('acStatus'),
+  spell({ name: 'Protection', traditions: DO, baseRank: 1, ...boon, fits: lacks('acStatus'),
     text: 'An ally in reach gains a +1 status bonus to AC and saves for a minute. From rank 3 it also covers allies within 10 feet of them.',
     effect: c => {
       const { e, rank, at } = c;
@@ -179,7 +183,7 @@ const RANK_1: SpellSpec[] = [
     text: '2d4 bludgeoning per rank in a 15-foot cone. Reflex save; a failure also pushes 5 feet, or 10 on a critical failure.', rider: shove(1, 2) }),
   spell({ name: 'Chilling Spray', traditions: AP, kind: 'Cold', baseRank: 1, rangeFeet: 15, area: 'Cone', areaFeet: 15, defense: 'Reflex', dice: 2, sides: 4, heightenDice: 2,
     text: '2d4 cold per rank in a 15-foot cone. Reflex save; a failure also costs 5 feet of Speed for 2 rounds, or 10 on a critical failure.', rider: byDegree('speedPenalty', [[10, 2], [5, 2]], 'Chilling Spray') }),
-  spell({ name: 'Runic Weapon', traditions: ADP, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && !t.weapon.unarmed && t.level('runic') === 0,
+  spell({ name: 'Runic Weapon', traditions: ALL, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && !t.weapon.unarmed && t.level('runic') === 0,
     text: 'An ally’s weapon becomes +1 striking for a minute: two damage dice, and +1 to hit if it had no potency rune. Useful before level 4.',
     effect: ({ e, caster, targets }) => {
       for (const t of targets) {
@@ -187,7 +191,7 @@ const RANK_1: SpellSpec[] = [
         e.history.push(`${t.name} · Runic Weapon`);
       }
     } }),
-  spell({ name: 'Runic Body', traditions: ADP, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && t.weapon.unarmed && t.level('runic') === 0,
+  spell({ name: 'Runic Body', traditions: ALL, baseRank: 1, ...boon, fits: (e, _a, t) => e.level < 4 && t.weapon !== null && t.weapon.unarmed && t.level('runic') === 0,
     text: 'The unarmed attacks of an ally in reach become +1 striking for a minute: two damage dice, and +1 to hit if they had no potency rune. For Monks who fight bare-handed, before level 4.',
     effect: ({ e, caster, targets }) => {
       for (const t of targets) {
@@ -205,7 +209,7 @@ const RANK_1: SpellSpec[] = [
       burn(e, t, 'Poison', 1, 4);
       afflict(e, t, 'enfeebled', save === CriticalFailure ? 2 : 1, 4, { source: caster, name: 'Spider Sting' });
     } }),
-  spell({ name: 'Sure Strike', traditions: A, traits: ['verbal'], baseRank: 1, ...self, actions: 1, fits: (e, _a, t) => !e.immune.has(`Sure Strike ${t.id}`),
+  spell({ name: 'Sure Strike', traditions: AO, traits: ['verbal'], baseRank: 1, ...self, actions: 1, fits: (e, _a, t) => !e.immune.has(`Sure Strike ${t.id}`),
     text: 'Roll your next attack this turn twice and keep the better die. It ignores concealment. Once per battle.',
     effect: c => { grant('sureStrike', 1, 'turn', 'Sure Strike')(c); c.e.immune.add(`Sure Strike ${c.caster.id}`); } }),
   spell({ name: 'Leaden Steps', traditions: AP, baseRank: 1, rangeFeet: 30, ...single, ...none, defense: 'Fortitude', sustain: () => {},
@@ -238,12 +242,12 @@ const RANK_2: SpellSpec[] = [
       burn(e, t, 'Acid', 1 + up, 6);
       afflict(e, t, 'speedPenalty', 10, 3, { source: caster, name: 'Acid Grip' });
     } }),
-  spell({ name: 'Blur', traditions: A, baseRank: 2, ...boon, fits: lacks('concealed'), text: 'An ally in reach is concealed for a minute: attacks against them need a DC 5 flat check.', effect: grant('concealed', 1, 'minute', 'Blur') }),
+  spell({ name: 'Blur', traditions: AO, baseRank: 2, ...boon, fits: lacks('concealed'), text: 'An ally in reach is concealed for a minute: attacks against them need a DC 5 flat check.', effect: grant('concealed', 1, 'minute', 'Blur') }),
   spell({ name: 'Entangling Flora', traditions: AP, traits: ['plant'], baseRank: 2, rangeFeet: 120, area: 'Burst', areaFeet: 20, ...none, defense: 'None',
     text: 'A 20-foot burst becomes difficult terrain for a minute. Creatures that start their turn there must succeed at a Reflex save or lose 10 feet of Speed, and are immobilized on a critical failure.',
     effect: ({ e, caster, at, spec }) => layZone(e, { name: 'Entangling Flora', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, rough: 5, dc: caster.spellDc, when: 'start', hazard: entangle }) }),
-  spell({ name: 'False Vitality', traditions: A, baseRank: 2, ...self, fits: (_e, _a, t) => t.tempHp < 10, text: 'Gain 10 temporary HP, plus 3 per rank above 2nd.', effect: ({ e, caster, up }) => grantTempHp(e, caster, 10 + 3 * up) }),
-  spell({ name: 'Laughing Fit', traditions: A, traits: ['mental'], baseRank: 2, rangeFeet: 30, ...single, ...none, defense: 'Will', sustain: () => {},
+  spell({ name: 'False Vitality', traditions: AO, baseRank: 2, ...self, fits: (_e, _a, t) => t.tempHp < 10, text: 'Gain 10 temporary HP, plus 3 per rank above 2nd.', effect: ({ e, caster, up }) => grantTempHp(e, caster, 10 + 3 * up) }),
+  spell({ name: 'Laughing Fit', traditions: AO, traits: ['mental'], baseRank: 2, rangeFeet: 30, ...single, ...none, defense: 'Will', sustain: () => {},
     text: 'Will save. A success costs the foe its reactions. A failure also slows it 1, and a critical failure leaves it prone and unable to act for a round. Lasts while you Sustain it.',
     rider: ({ e, caster }, t, save) => {
       if (save === CriticalSuccess) return;
@@ -259,14 +263,14 @@ const RANK_2: SpellSpec[] = [
   spell({ name: 'Mist', traditions: AP, traits: ['water'], baseRank: 2, actions: 3, rangeFeet: 120, area: 'Burst', areaFeet: 20, ...none, defense: 'None',
     text: 'A 20-foot burst of fog for a minute. Attacks into it, out of it or within it need a DC 5 flat check.',
     effect: ({ e, caster, at, spec }) => layZone(e, { name: 'Mist', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, hides: true }) }),
-  spell({ name: 'Phantom Crowd', traditions: A, baseRank: 2, rangeFeet: 60, area: 'Patch', areaFeet: 10, ...none, defense: 'None', sustain: () => {},
+  spell({ name: 'Phantom Crowd', traditions: AO, baseRank: 2, rangeFeet: 60, area: 'Patch', areaFeet: 10, ...none, defense: 'None', sustain: () => {},
     text: 'An illusory crowd fills a 10-foot square and makes it difficult terrain while you Sustain the spell. Each rank above 2nd adds another square beside it. Nobody here stops to disbelieve it.',
     effect: ({ e, caster, at, up }) => layZone(e, { name: 'Phantom Crowd', owner: caster.id, turns: 10, rough: 5,
       squares: [...new Set(Array.from({ length: up + 1 }, (_, i) => sq(at.x + (i % 2 ? i + 1 : -i), at.y)).flatMap(c => patch(e, c)))] }) }),
   spell({ name: 'Oaken Resilience', traditions: AP, traits: ['plant'], step: 2, baseRank: 2, ...boon, fits: lacks('resistPhysical'),
     text: 'An ally in reach resists 2 physical damage for the battle but is weak to fire 3. Both grow every two ranks. The rules exclude slashing damage; this game does not track it separately.',
     effect: c => { grant('resistPhysical', 2 + 2 * c.up, 'battle', 'Oaken Resilience')(c); grant('fireWeakness', 3 + 3 * c.up, 'battle', 'Oaken Resilience')(c); for (const t of c.targets) c.e.history.push(`${t.name} · Oaken Resilience`); } }),
-  spell({ name: 'Resist Energy', traditions: ADP, baseRank: 2, ...boon, fits: lacks('resistFire'),
+  spell({ name: 'Resist Energy', traditions: ALL, baseRank: 2, ...boon, fits: lacks('resistFire'),
     text: 'An ally in reach resists 5 fire damage, the energy most foes here use. From rank 4 it is 10, and a second ally beside them is covered too.',
     effect: c => {
       const { e, rank, at } = c;
@@ -274,17 +278,17 @@ const RANK_2: SpellSpec[] = [
       grant('resistFire', rank >= 4 ? 10 : 5, 'battle', 'Resist Energy')(c);
       for (const t of c.targets) e.history.push(`${t.name} · Resist Energy`);
     } }),
-  spell({ name: 'Spiritual Armament', traditions: D, kind: 'Spirit', step: 2, baseRank: 2, rangeFeet: 120, ...single, defense: 'SpellAttack', dice: 2, sides: 8, heightenDice: 1, sustainAims: true, sustain: repeatAttack,
+  spell({ name: 'Spiritual Armament', traditions: DO, kind: 'Spirit', step: 2, baseRank: 2, rangeFeet: 120, ...single, defense: 'SpellAttack', dice: 2, sides: 8, heightenDice: 1, sustainAims: true, sustain: repeatAttack,
     text: 'Spell attack for 2d8, plus 1d8 every two ranks. Sustain the spell to attack any foe within 120 feet again.' }),
-  spell({ name: 'Stupefy', traditions: A, traits: ['mental'], baseRank: 2, rangeFeet: 30, ...single, ...none, defense: 'Will',
+  spell({ name: 'Stupefy', traditions: AO, traits: ['mental'], baseRank: 2, rangeFeet: 30, ...single, ...none, defense: 'Will',
     text: 'Will save. Success: stupefied 1 for a round. Failure: stupefied 2 for a minute. Critical failure: stupefied 3.', rider: byDegree('stupefied', [[3, 'minute'], [2, 'minute'], [1, 'start']], 'Stupefy') }),
-  spell({ name: 'Invisibility', traditions: A, traits: [], baseRank: 2, ...boon, fits: lacks('invisible'),
+  spell({ name: 'Invisibility', traditions: AO, traits: [], baseRank: 2, ...boon, fits: lacks('invisible'),
     text: 'An ally in reach turns invisible until their first attack: foes are off-guard to them and need a DC 11 flat check to hit them. From rank 4 attacking does not end it, but it lasts a minute.',
     effect: c => grant('invisible', 1, 'minute', c.rank >= 4 ? 'Greater invisibility' : 'Invisibility')(c) }),
   spell({ name: 'Web', traditions: AP, baseRank: 2, actions: 3, rangeFeet: 30, area: 'Burst', areaFeet: 10, ...none, defense: 'None',
     text: 'A 10-foot burst of web for a minute. It is difficult terrain, and creatures that start their turn in it must succeed at a Reflex save or be slowed by 10 feet, or immobilized on a critical failure.',
     effect: ({ e, caster, at, spec }) => layZone(e, { name: 'Web', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, rough: 5, dc: caster.spellDc, when: 'start', hazard: entangle }) }),
-  spell({ name: 'Animated Assault', traditions: A, kind: 'Physical', step: 2, baseRank: 2, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Reflex', dice: 2, sides: 10, heightenDice: 2,
+  spell({ name: 'Animated Assault', traditions: AO, kind: 'Physical', step: 2, baseRank: 2, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Reflex', dice: 2, sides: 10, heightenDice: 2,
     text: '2d10 bludgeoning in a 10-foot burst, plus 2d10 every two ranks. Basic Reflex save. Sustain the spell to deal half as many dice there again.',
     sustain: c => strikeArea(c, 'Physical', 1 + c.up, 10, 'reflex') }),
 ];
@@ -292,24 +296,24 @@ const RANK_2: SpellSpec[] = [
 // --- Rank 3 -------------------------------------------------------------------------------------
 
 const RANK_3: SpellSpec[] = [
-  spell({ name: 'Blindness', traditions: ADP, baseRank: 3, incapacitation: true, rangeFeet: 30, ...single, ...none, defense: 'Fortitude', fits: lacks('blinded'),
+  spell({ name: 'Blindness', traditions: ALL, baseRank: 3, incapacitation: true, rangeFeet: 30, ...single, ...none, defense: 'Fortitude', fits: lacks('blinded'),
     text: 'Fortitude save. A success blinds the foe until its next turn, a failure for a minute and a critical failure for good. Incapacitation.', rider: byDegree('blinded', [[1, 'battle'], [1, 'minute'], [1, 1]], 'Blindness') }),
   spell({ name: 'Chilling Darkness', traditions: D, kind: 'Cold', baseRank: 3, rangeFeet: 120, ...single, defense: 'SpellAttack', dice: 5, sides: 6, heightenDice: 2, text: 'Spell attack for 5d6 cold, plus 2d6 per rank.' }),
   spell({ name: 'Crashing Wave', traditions: AP, kind: 'Physical', traits: ['water'], baseRank: 3, rangeFeet: 30, area: 'Cone', areaFeet: 30, defense: 'Reflex', dice: 6, sides: 6, heightenDice: 2, text: '6d6 bludgeoning in a 30-foot cone, plus 2d6 per rank. Basic Reflex save.' }),
-  spell({ name: 'Haste', traditions: AP, baseRank: 3, ...boon, rangeFeet: 30, fits: lacks('quickened'), text: 'An ally gains one extra action each turn for a minute, for a Strike or a Stride.',
+  spell({ name: 'Haste', traditions: APO, baseRank: 3, ...boon, rangeFeet: 30, fits: lacks('quickened'), text: 'An ally gains one extra action each turn for a minute, for a Strike or a Stride.',
     effect: c => { grant('quickened', 1, 'minute', 'Haste')(c); if (c.targets.includes(c.caster)) c.e.extraAction = true; } }),
-  spell({ name: 'Heroism', traditions: D, baseRank: 3, ...boon, fits: lacks('attackStatus'), text: 'An ally in reach gains a +1 status bonus to attack rolls and saves for the battle.',
+  spell({ name: 'Heroism', traditions: DO, baseRank: 3, ...boon, fits: unblessed('Heroism'), text: 'An ally in reach gains a +1 status bonus to attack rolls and saves for the battle.',
     effect: c => { grant('attackStatus', 1, 'battle', 'Heroism')(c); grant('saveStatus', 1, 'battle', 'Heroism')(c); for (const t of c.targets) c.e.history.push(`${t.name} · Heroism +1`); } }),
-  spell({ name: 'Paralyze', traditions: A, traits: ['mental'], baseRank: 3, incapacitation: true, rangeFeet: 30, ...single, ...none, defense: 'Will', fits: (_e, _a, t) => canParalyze(t.monster?.speciesName ?? '') && t.level('paralyzed') === 0,
+  spell({ name: 'Paralyze', traditions: AO, traits: ['mental'], baseRank: 3, incapacitation: true, rangeFeet: 30, ...single, ...none, defense: 'Will', fits: (_e, _a, t) => canParalyze(t.monster?.speciesName ?? '') && t.level('paralyzed') === 0,
     text: 'Will save. A success stuns the foe 1, a failure paralyzes it for a round and a critical failure for 4. Incapacitation.',
     rider: ({ e, caster }, t, save) => {
       const more = { source: caster, name: 'Paralyze' };
       if (save === Success) afflict(e, t, 'stunned', 1, 'minute', more);
       if (save <= Failure) { t.reaction = false; afflict(e, t, 'paralyzed', 1, save === Failure ? 'theirs' : 4, more); }
     } }),
-  spell({ name: 'Slow', traditions: AP, baseRank: 3, rangeFeet: 30, ...single, ...none, defense: 'Fortitude',
+  spell({ name: 'Slow', traditions: APO, baseRank: 3, rangeFeet: 30, ...single, ...none, defense: 'Fortitude',
     text: 'Fortitude save. A success slows the foe 1 for a round, a failure for a minute, and a critical failure slows it 2.', rider: byDegree('slowed', [[2, 'minute'], [1, 'minute'], [1, 'theirs']], 'Slow') }),
-  spell({ name: 'Vampiric Feast', traditions: AD, kind: 'Void', baseRank: 3, rangeFeet: 5, ...single, defense: 'Fortitude', dice: 6, sides: 6, heightenDice: 2,
+  spell({ name: 'Vampiric Feast', traditions: ADO, kind: 'Void', baseRank: 3, rangeFeet: 5, ...single, defense: 'Fortitude', dice: 6, sides: 6, heightenDice: 2,
     text: '6d6 void by touch, plus 2d6 per rank. Basic Fortitude save. You gain half the damage as temporary HP.',
     after: ({ e, caster, dealt }) => grantTempHp(e, caster, Math.trunc(dealt / 2)) }),
 ];
@@ -317,7 +321,7 @@ const RANK_3: SpellSpec[] = [
 // --- Rank 4 -------------------------------------------------------------------------------------
 
 const RANK_4: SpellSpec[] = [
-  spell({ name: 'Fly', traditions: ADP, baseRank: 4, ...boon, fits: lacks('flying'), text: 'An ally in reach flies for the battle: difficult terrain no longer slows them.', effect: grant('flying', 1, 'battle', 'Fly') }),
+  spell({ name: 'Fly', traditions: ALL, baseRank: 4, ...boon, fits: lacks('flying'), text: 'An ally in reach flies for the battle: difficult terrain no longer slows them.', effect: grant('flying', 1, 'battle', 'Fly') }),
   spell({ name: 'Hydraulic Torrent', traditions: P, kind: 'Physical', traits: ['water'], baseRank: 4, rangeFeet: 60, area: 'Line', areaFeet: 60, defense: 'Fortitude', dice: 8, sides: 6, heightenDice: 2,
     text: '8d6 bludgeoning in a 60-foot line, plus 2d6 per rank. Basic Fortitude save; a failure also pushes 5 feet, or 10 on a critical failure.', rider: shove(1, 2) }),
   spell({ name: 'Mountain Resilience', traditions: AP, baseRank: 4, ...boon, fits: (_e, _a, t) => t.level('resistPhysical') < 5, text: 'An ally in reach resists 5 physical damage for the battle.',
@@ -328,20 +332,20 @@ const RANK_4: SpellSpec[] = [
     text: '2d8 bludgeoning and 2d8 cold in a 20-foot burst. Basic Reflex save. While you Sustain it the area is difficult terrain, and creatures that end their turn there take 2 cold.',
     after: ({ e, caster, at, spec, up }) => layZone(e, { name: 'Ice Storm', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, rough: 5, rank: 2 + up,
       hazard: (battle, unit, zone) => { inside(battle, unit, 'Ice Storm'); damage(battle, unit, adjust(battle, unit, 'Cold', zone.rank), false, false); } }) }),
-  spell({ name: 'Vampiric Maiden', traditions: AD, kind: 'Physical', extraKind: 'Void', baseRank: 4, rangeFeet: 30, ...single, defense: 'Fortitude', dice: 4, sides: 4, heightenDice: 1, extraDice: 4, extraSides: 4, extraHeightenDice: 1,
+  spell({ name: 'Vampiric Maiden', traditions: ADO, kind: 'Physical', extraKind: 'Void', baseRank: 4, rangeFeet: 30, ...single, defense: 'Fortitude', dice: 4, sides: 4, heightenDice: 1, extraDice: 4, extraSides: 4, extraHeightenDice: 1,
     text: '4d4 piercing and 4d4 void, plus 1d4 each per rank. Fortitude save; a failure also immobilizes for a round. You gain about half the damage as temporary HP.',
     after: ({ e, caster, dealt }) => grantTempHp(e, caster, Math.trunc(dealt / 2)),
     rider: ({ e, caster }, t, save) => {
       if (save <= Failure) afflict(e, t, 'immobilized', 1, 'theirs', { source: caster, name: 'Vampiric Maiden', dc: caster.spellDc });
     } }),
-  spell({ name: 'Whispers of the Void', traditions: D, step: 2, baseRank: 4, rangeFeet: 60, area: 'Burst', areaFeet: 10, ...none, defense: 'Fortitude',
+  spell({ name: 'Whispers of the Void', traditions: DO, step: 2, baseRank: 4, rangeFeet: 60, area: 'Burst', areaFeet: 10, ...none, defense: 'Fortitude',
     text: 'Fortitude save in a 10-foot burst. A success leaves 2d8 persistent void damage. A failure leaves 4d8 and drains 1, or 2 on a critical failure.',
     rider: ({ e, caster, up }, t, save) => {
       if (save === CriticalSuccess) return;
       burn(e, t, 'Void', save === Success ? 2 + up : 4 + 2 * up, 8);
       if (save <= Failure) drain(e, t, save === CriticalFailure ? 2 : 1, caster, 'Whispers of the Void');
     } }),
-  spell({ name: 'Bestial Curse', traditions: AP, baseRank: 4, rangeFeet: 5, ...single, ...none, defense: 'Fortitude', fits: (_e, _a, t) => !isAnimal(t.monster?.speciesName ?? '') && t.level('clumsy') === 0,
+  spell({ name: 'Bestial Curse', traditions: APO, baseRank: 4, rangeFeet: 5, ...single, ...none, defense: 'Fortitude', fits: (_e, _a, t) => !isAnimal(t.monster?.speciesName ?? '') && t.level('clumsy') === 0,
     text: 'Fortitude save by touch. A success makes the foe clumsy 1 for a round, a failure for the rest of the battle.', rider: byDegree('clumsy', [[1, 'battle'], [1, 'battle'], [1, 1]], 'Bestial Curse') }),
 ];
 
@@ -356,7 +360,7 @@ const RANK_5: SpellSpec[] = [
         const amount = battle.roll(8, zone.rank), save = resist(battle, unit, 'fort', zone.dc);
         damage(battle, unit, adjust(battle, unit, 'Poison', basicSave(amount, save)), false, save === CriticalFailure);
       } }) }),
-  spell({ name: 'Wave of Despair', traditions: A, traits: ['mental'], baseRank: 5, rangeFeet: 30, area: 'Cone', areaFeet: 30, ...none, defense: 'Will',
+  spell({ name: 'Wave of Despair', traditions: AO, traits: ['mental'], baseRank: 5, rangeFeet: 30, area: 'Cone', areaFeet: 30, ...none, defense: 'Will',
     text: 'Will save in a 30-foot cone. A success costs reactions and slows 1 for a round, a failure for a minute. The rules allow another save each turn against the slowing.',
     rider: ({ e, caster }, t, save) => {
       if (save === CriticalSuccess) return;
@@ -366,7 +370,7 @@ const RANK_5: SpellSpec[] = [
       if (save === CriticalFailure) afflict(e, t, 'slowed', 1, 'minute', more);
       else afflict(e, t, 'sobbing', caster.spellDc, save === Success ? 'theirs' : 'minute', more);
     } }),
-  spell({ name: 'Blister', traditions: AP, baseRank: 5, rangeFeet: 60, ...single, ...none, defense: 'Fortitude', fits: (_, a, t) => !t.from('blistered', a),
+  spell({ name: 'Blister', traditions: APO, baseRank: 5, rangeFeet: 60, ...single, ...none, defense: 'Fortitude', fits: (_, a, t) => !t.from('blistered', a),
     text: 'Fortitude save. The foe grows one, two or four blisters. Spend an action to pop one for 7d6 acid in a 15-foot cone, with a basic Fortitude save.',
     rider: byDegree('blistered', [[4, 'minute'], [2, 'minute'], [1, 'minute']], 'Blister') }),
   spell({ name: 'Corrosive Muck', traditions: AP, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 10, ...none, defense: 'None',
@@ -399,7 +403,7 @@ const RANK_5: SpellSpec[] = [
     byCost: { 2: {}, 3: { rangeFeet: 500, area: 'Burst', areaFeet: 30 } },
     text: '10d6 cold, plus 2d6 per rank, with a basic Reflex save. Two actions make a 60-foot cone and three a 30-foot burst. The area is difficult terrain until your next turn.',
     after: ({ e, caster, at, spec }) => layZone(e, { name: 'Howling Blizzard', squares: spec.area === 'Burst' ? burst(e, at, spec.areaFeet) : e.board.cells().filter(c => c !== caster.at && c.feet(at) <= 15), owner: caster.id, turns: 1, rough: 5 }) }),
-  spell({ name: 'Invoke Spirits', traditions: AD, kind: 'Mental', extraKind: 'Void', step: 2, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Will', dice: 2, sides: 4, heightenDice: 1, extraDice: 2, extraSides: 4, extraHeightenDice: 1, sustainAims: true, sustainFeet: 30,
+  spell({ name: 'Invoke Spirits', traditions: ADO, kind: 'Mental', extraKind: 'Void', step: 2, baseRank: 5, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Will', dice: 2, sides: 4, heightenDice: 1, extraDice: 2, extraSides: 4, extraHeightenDice: 1, sustainAims: true, sustainFeet: 30,
     text: '2d4 mental and 2d4 void in a 10-foot burst. Basic Will save; a critical failure frightens 2 and sends the foe running for a round. Sustain the spell to move the spirits up to 30 feet and hit again.',
     rider: ({ e, caster }, t, save) => {
       if (save !== CriticalFailure) return;
@@ -407,7 +411,7 @@ const RANK_5: SpellSpec[] = [
       afflict(e, t, 'fleeing', 1, 'theirs', { source: caster, name: 'Invoke Spirits' });
     },
     sustain: c => strikeArea(c, 'Mental', 4 + 2 * c.up, 4, 'will', (t, save) => { if (save === CriticalFailure) frighten(c.e, t, 2); }) }),
-  spell({ name: 'Slither', traditions: A, kind: 'Physical', baseRank: 5, actions: 3, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 0, sides: 0,
+  spell({ name: 'Slither', traditions: AO, kind: 'Physical', baseRank: 5, actions: 3, rangeFeet: 120, area: 'Burst', areaFeet: 20, defense: 'Reflex', dice: 0, sides: 0,
     text: 'Shadow snakes fill a 20-foot burst for a minute. A failed Reflex save, now or at the end of a turn there, deals 3d6 piercing and 1d6 persistent poison and grabs the creature.',
     rider: ({ e, caster }, t, save) => snakebite(e, t, save, caster.id, caster.spellDc),
     after: ({ e, caster, at, spec }) => layZone(e, { name: 'Slither', squares: burst(e, at, spec.areaFeet), owner: caster.id, turns: 10, dc: caster.spellDc,
@@ -417,7 +421,7 @@ const RANK_5: SpellSpec[] = [
 ];
 
 /** Every spell except the Druid's order spells. */
-export const GRIMOIRE: SpellSpec[] = [...CANTRIPS, ...Object.values(SPELLS), ...RANK_1, ...RANK_2, ...RANK_3, ...RANK_4, ...RANK_5, ...MORE_SPELLS];
+export const GRIMOIRE: SpellSpec[] = [...CANTRIPS, ...Object.values(SPELLS), ...RANK_1, ...RANK_2, ...RANK_3, ...RANK_4, ...RANK_5, ...MORE_SPELLS, ...OCCULT_SPELLS];
 
 // --- Shared resolutions -------------------------------------------------------------------------
 

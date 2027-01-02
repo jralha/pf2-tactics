@@ -105,7 +105,8 @@ function apparitionSlots(level: number): Record<number, number> {
  * Class progressions from Archives of Nethys: Guardian (Battlecry! pg. 37), Investigator (Player Core 2 pg. 100),
  * Cloistered Cleric (Player Core pg. 108), Magus (Impossible Magic pg. 9), Wizard (Player Core pg. 192),
  * Fighter (Player Core pg. 136), Rogue (Player Core pg. 164), Druid (Player Core pg. 122), Champion (Player Core 2 pg. 86),
- * Monk (Player Core 2 pg. 114), Ranger (Player Core pg. 152), Animist (War of Immortals pg. 10) and Commander (Battlecry! pg. 21).
+ * Monk (Player Core 2 pg. 114), Ranger (Player Core pg. 152), Animist (War of Immortals pg. 10), Commander (Battlecry! pg. 21)
+ * and Bard (Player Core pg. 94).
  */
 const CLASSES: Record<string, ClassSpec> = {
   Guardian: {
@@ -441,6 +442,35 @@ const CLASSES: Record<string, ClassSpec> = {
       [15, 'Fourth Apparition', 'Master Spellcaster'],
       [17, 'Third Invocation'],
       [19, 'Legendary Spellcaster', 'Supreme Incarnation'],
+    ],
+  },
+  Bard: {
+    hpPerLevel: 8,
+    attributes: ['cha', 'dex', 'con', 'wis'],
+    weaponAttribute: 'dex',
+    armorType: 'light',
+    proficiencies: {
+      perception: { expert: 1, master: 11 },
+      fort: { trained: 1, expert: 9 },
+      reflex: { trained: 1, expert: 3 },
+      will: { expert: 1, master: 9, legendary: 17 },
+      weapon: { trained: 1, expert: 11 },
+      armor: { trained: 1, expert: 13 },
+      classDc: { trained: 1 },
+      spell: { trained: 1, expert: 7, master: 15, legendary: 19 },
+    },
+    casting: { attribute: 'cha', slotsPerRank: 3, tenthRank: true },
+    focusPoints: 1,
+    features: [
+      [1, 'Bard Spellcasting', 'Spell Repertoire', 'Composition Spells', 'Muse'],
+      [3, 'Reflex Expertise', 'Signature Spells'],
+      [7, 'Expert Spellcaster'],
+      [9, 'Fortitude Expertise', 'Performer’s Heart'],
+      [11, 'Bard Weapon Expertise', 'Perception Mastery'],
+      [13, 'Light Armor Expertise', 'Weapon Specialization'],
+      [15, 'Master Spellcaster'],
+      [17, 'Greater Performer’s Heart'],
+      [19, 'Legendary Spellcaster', 'Magnum Opus'],
     ],
   },
   Commander: {

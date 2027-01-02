@@ -30,7 +30,7 @@ describe('builds', () => {
     expect(validateSpells('Druid', 1, 'Storm', [], { 1: ['Heal', 'Heal', 'Heal'] })).not.toEqual([]);
   });
   test('every caster has several spells to choose from at every rank', () => {
-    for (const name of ['Cleric', 'Magus', 'Wizard', 'Druid']) {
+    for (const name of ['Cleric', 'Magus', 'Wizard', 'Druid', 'Bard']) {
       expect(cantripsFor(name).length).toBeGreaterThanOrEqual(cantripChoices(name));
       for (const rank of Object.keys(slotsFor(name, 10, SUBCLASSES[name]?.[0].name ?? ''))) expect(spellsFor(name, Number(rank)).length).toBeGreaterThan(5);
     }

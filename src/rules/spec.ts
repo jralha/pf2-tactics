@@ -89,6 +89,8 @@ export interface SpellSpec {
   readonly roams: boolean;
   /** Keeps going on turns when it is not Sustained. */
   readonly lingers: boolean;
+  /** How often it can be Sustained before it ends, or 0 for no limit. */
+  readonly uses: number;
   /** Turns the spell can last, counting the one it is cast on. */
   readonly turns: number;
   /** What changes with the actions spent. */
@@ -126,14 +128,17 @@ export const spell = (spec: Pick<SpellSpec, RequiredSpell> & Partial<SpellSpec>)
   useWeaponDie: false, chromaticRay: false, knockback: false, exposeOnCritFail: false,
   traditions: [], kind: 'Other', extraKind: null, actions: 2, aim: 'foe', step: 1, flat: 0, incapacitation: false, selective: false,
   traits: [], text: '', cantrip: false, focus: false, rider: null, after: null, effect: null, sustain: null, sustainAims: false, sustainFeet: 0, byCost: null, fits: null,
-  roams: false, lingers: false, turns: 10, byRank: null, most: 0, clear: false, pierce: 0, against: null, saveMod: null, spaces: null, aims: null, squares: null, gather: null, ...spec,
+  roams: false, lingers: false, uses: 0, turns: 10, byRank: null, most: 0, clear: false, pierce: 0, against: null, saveMod: null, spaces: null, aims: null, squares: null, gather: null, ...spec,
 });
 
 // Parts shared by the spell lists. They are here because this file loads before all of those.
 
 export const A: Tradition[] = ['arcane'], D: Tradition[] = ['divine'], P: Tradition[] = ['primal'];
 export const AP: Tradition[] = ['arcane', 'primal'], AD: Tradition[] = ['arcane', 'divine'], DP: Tradition[] = ['divine', 'primal'];
-export const ADP: Tradition[] = ['arcane', 'divine', 'primal'];
+export const ADP: Tradition[] = ['arcane', 'divine', 'primal'], O: Tradition[] = ['occult'];
+export const AO: Tradition[] = ['arcane', 'occult'], DO: Tradition[] = ['divine', 'occult'], PO: Tradition[] = ['primal', 'occult'];
+export const APO: Tradition[] = ['arcane', 'primal', 'occult'], ADO: Tradition[] = ['arcane', 'divine', 'occult'], DPO: Tradition[] = ['divine', 'primal', 'occult'];
+export const ALL: Tradition[] = ['arcane', 'divine', 'primal', 'occult'];
 
 export const single = { area: 'Single', areaFeet: 0 } as const;
 export const none = { dice: 0, sides: 0 } as const;

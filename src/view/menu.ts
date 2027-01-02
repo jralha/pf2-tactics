@@ -5,6 +5,7 @@ import type { Encounter } from '../rules/encounter';
 import { classPenalty, focusPool } from '../rules/hooks';
 import { ELEMENTS } from '../rules/gates';
 import { describeRange } from '../rules/knowledge';
+import { isComposition, playing } from '../rules/bard';
 import { ORDER } from '../rules/tactics';
 import { CATEGORIES, categoryOf, type Category, hpBar, prettyName, spellOf } from './describe';
 import { h, pips } from './dom';
@@ -42,12 +43,12 @@ function headingOf(name: string): string {
   if (impulse?.traits.includes('impulse')) return impulse.traits.includes('stance') ? 'Stances' : impulse.traits.includes('composite') ? 'Composite' : ELEMENTS.find(x => impulse.traits.includes(x.toLowerCase())) ?? 'Composite';
   if (/^(Pop Blister|Release Luminance|Still the Dust|Stir the Dust)$/.test(name)) return 'Sustain';
   if (name === 'Dismiss Form' || /^Darkened Forest Form \(/.test(name)) return 'Shapes';
-  return name === 'Force Bolt' || spellOf(name)?.focus ? 'Order spells' : 'Cantrips';
+  return name === 'Force Bolt' || spellOf(name)?.focus || isComposition(name) ? 'Order spells' : 'Cantrips';
 }
 /** The headings of the Skills menu, in order. */
 const SKILL_GROUPS: [string, RegExp][] = [
-  ['Maneuvers', /^(Trip|Shove|Grapple|Disarm|Reposition|Escape|Strategic (Shove|Trip))/], ['Tricks', /^(Feint|Create a Diversion|Hide$|Distracting Performance|Dirty Trick)/],
-  ['Words', /^(Demoralize|Bon Mot|Evangelize|Disturbing Knowledge|Pointed Question|Dazzling Display|Deimatic Display)/], ['Knowledge', /Knowledge|Analy|Inspection/], ['Medicine', /^(Battle Medicine|First Aid|Quick Tincture|Eat Fruit)/], ['Defense and aid', /./],
+  ['Maneuvers', /^(Trip|Shove|Grapple|Disarm|Reposition|Escape|Strategic (Shove|Trip))/], ['Tricks', /^(Feint|Create a Diversion|Hide$|Distracting Performance|Dirty Trick|Misdirecting Composition)/],
+  ['Words', /^(Demoralize|Bon Mot|Evangelize|Disturbing Knowledge|Pointed Question|Dazzling Display|Deimatic Display|Bestial Snarling)/], ['Knowledge', /Knowledge|Analy|Inspection|Combat Reading/], ['Medicine', /^(Battle Medicine|First Aid|Quick Tincture|Eat Fruit)/], ['Defense and aid', /./],
 ];
 const usable = (option: Option) => option.targets.length > 0;
 
@@ -77,7 +78,7 @@ function groupsOf(category: Category, options: Option[], unit: Combatant, focus:
   const order = (title: string) => title === 'Cantrips' ? 0 : title === 'Divine font' ? 1 : title === 'Order spells' ? 2 : title === 'Shapes' ? 3 : rankOf(title) ? 3 + rankOf(title) : spirit(title) ? 13 + spirit(title) : 20;
   return [...groups].sort(([a], [b]) => order(a) - order(b)).map(([title, list]) => {
     const left = title === 'Divine font' ? unit.font : title === 'Order spells' || title === 'Shapes' ? focus : spirit(title) ? spirits[spirit(title)] : unit.slots[rankOf(title)] ?? 0;
-    return { title: title === 'Order spells' && unit.name !== 'Druid' ? 'Focus spells' : title, note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
+    return { title: title !== 'Order spells' || unit.name === 'Druid' ? title : unit.name === 'Bard' ? 'Compositions' : 'Focus spells', note: left > 0 ? `${left} ${title === 'Order spells' || title === 'Shapes' ? 'focus' : 'left'}` : '', entries: entriesOf(list) };
   });
 }
 
@@ -149,10 +150,12 @@ export class ActionMenu {
     const { battle, bar } = this, a = battle.active, idle = this.busy || a.hostile || !!battle.result;
     const penalty = attackPenalty(battle.attacks), hunted = Math.max(penalty, ...battle.order.filter(u => u.hostile && u.hp > 0).map(u => classPenalty(battle, a, u, false, penalty)));
     const facts = [
+      battle.shape !== '' && `${battle.shape} ready`,
       a.shieldMax > 0 && `Shield ${a.shieldHp}/${a.shieldMax}`, a.name === 'Magus' && (a.charged ? 'Spellstrike ready' : 'Spellstrike spent'),
       a.name === 'Kineticist' && !a.form && (battle.kineticist.aura ? `Aura ${battle.kineticist.radius} feet${battle.kineticist.stance ? `, ${battle.kineticist.stance}` : ''}` : 'Aura closed'),
       a.name === 'Kineticist' && battle.kineticist.overflowed && 'Overflow spent',
       a.name === 'Animist' && battle.animist.primary.join(' and '), a.name === 'Animist' && battle.animist.mirrors > 0 && `Mirrors ${battle.animist.mirrors}`,
+      a.name === 'Bard' && playing(a).join(' and '),
       a.name === 'Commander' && battle.commander.planted && (battle.commander.fallen ? 'Banner pulled out' : 'Banner planted'),
       !a.hostile && (a.reaction ? 'Reaction ready' : 'Reaction spent'), penalty < 0 && `Next attack −${-penalty}${hunted > penalty ? ` (−${-hunted} against your prey)` : ''}`,
     ].filter((x): x is string => !!x);
@@ -170,7 +173,7 @@ export class ActionMenu {
         }, h('kbd', {}, i + 1), icon(category), h('span', {}, category === 'Spells' && a.name === 'Kineticist' ? 'Impulses' : category), h('small', {}, ready > 0 ? `${ready} ready` : ' '));
       })),
       h('button', { className: `menu-button end${(battle.actions === 0 || this.drilling) && !idle ? ' primary' : ''}`, disabled: idle, onClick: () => this.on.end() },
-        icon('End'), h('span', {}, this.drilling ? 'Finish tactic' : 'End turn'), h('small', {}, 'Space')));
+        icon('End'), h('span', {}, this.drilling ? 'Carry on' : 'End turn'), h('small', {}, 'Space')));
   }
 
   private drawFlyout(): void {

@@ -1,4 +1,5 @@
 import { mainProfile } from './arms';
+import { uplift } from './bard';
 import { attackPenalty, Degree, resolveCheck } from './checks';
 import { damage, gripped, type Hit, type PreAttack, provoke, strike, type StrikeResult, targetAt as livingAt } from './combat';
 import type { Combatant } from './combatant';
@@ -549,7 +550,7 @@ function punishingShove(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Shove → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  const degree = practiced(e, a, 'Athletics', e.roll(20), mod, 10 + t.save('fort'), t, 'fort');
+  const degree = practiced(e, a, 'Athletics', e.roll(20), mod + uplift(e, a), 10 + t.save('fort'), t, 'fort');
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
     pushTarget(e, a, t, crit ? 10 : 5, false);
@@ -613,7 +614,7 @@ function flyingTackle(e: Encounter, a: Combatant, at: Square): void {
   e.history.push(`${a.name} · Flying Tackle → ${t.name}`);
   const mod = athleticsMod(e, a) + attackPenalty(e.attacks);
   e.attacks++;
-  let degree = practiced(e, a, 'Athletics', e.roll(20), mod, 10 + t.save('reflex'), t, 'reflex');
+  let degree = practiced(e, a, 'Athletics', e.roll(20), mod + uplift(e, a), 10 + t.save('reflex'), t, 'reflex');
   if (degree === Degree.Success) {
     degree = Degree.CriticalSuccess;
     e.history.push('Flying Tackle upgrades Success to CriticalSuccess');
@@ -866,7 +867,7 @@ function freeDisarm(e: Encounter, guard: Combatant, attacker: Combatant): void {
   const mod = athleticsMod(e, guard) + armorPotencyBonus(e);
   const dc = 10 + attacker.save('reflex');
   e.history.push(`Guardian · Disarming Intercept → ${attacker.name}`);
-  switch (practiced(e, guard, 'Athletics', e.roll(20), mod, dc, attacker, 'reflex')) {
+  switch (practiced(e, guard, 'Athletics', e.roll(20), mod + uplift(e, guard), dc, attacker, 'reflex')) {
     case Degree.CriticalSuccess:
       g.disarmedPenalty.set(attacker.id, 2);
       g.disarmedDroppedIds.add(attacker.id);
@@ -888,7 +889,7 @@ function freeReposition(e: Encounter, guard: Combatant, attacker: Combatant): vo
   const mod = athleticsMod(e, guard) + shieldItemBonus(e);
   const dc = 10 + attacker.save('fort');
   e.history.push(`Guardian · Repositioning Block → ${attacker.name}`);
-  const degree = practiced(e, guard, 'Athletics', e.roll(20), mod, dc, attacker, 'fort');
+  const degree = practiced(e, guard, 'Athletics', e.roll(20), mod + uplift(e, guard), dc, attacker, 'fort');
   if (degree < Degree.Success) return;
 
   const maxFeet = degree === Degree.CriticalSuccess ? 10 : 5;

@@ -26,6 +26,9 @@ export type Condition =
   // Commander
   | 'screened' | 'led' | 'swimming' | 'twirled'
 
+  // Bard
+  | 'inspired' | 'performing' | 'mindWard' | 'uplifted' | 'upstaged' | 'listless'
+
   // Domain spells
   | 'ruin' | 'luminance' | 'dust' | 'iceBolt' | 'delayed' | 'stasis' | 'tireless' | 'athleticsStatus'
 
@@ -183,8 +186,8 @@ export interface Zone {
   /** Extra feet to enter a square: 0 when the ground is clear. */
   rough: number; hides: boolean;
   rank: number; dc: number;
-  /** When it runs: on a creature that starts or ends its turn inside, that walks in, or that does either of `start` and `enter`. */
-  when: 'start' | 'end' | 'enter' | 'both';
+  /** When it runs: on a creature that starts or ends its turn inside, that walks in, that does either of `start` and `enter`, or either of `end` and `enter`. */
+  when: 'start' | 'end' | 'enter' | 'both' | 'leaving';
   /** Like an effect's `pulse`, it must not hold on to units or the battle. */
   hazard: ((e: Encounter, unit: Combatant, zone: Zone, crossed: Square[]) => void) | null;
   /** Creatures it already caught, by round, when it works once a round. */
@@ -228,7 +231,7 @@ export function crossed(e: Encounter, unit: Combatant, z: Pick<Zone, 'squares' |
 /** Run the hazards of every zone a creature stands in or, given where it walked from, crossed. Then run its own effects. */
 export function runHazards(e: Encounter, unit: Combatant, when: 'start' | 'end' | 'enter', from = unit.at): void {
   for (const z of [...e.zones]) {
-    if (!z.hazard || unit.hp <= 0 || (z.when === 'both' ? when === 'end' : z.when !== when)) continue;
+    if (!z.hazard || unit.hp <= 0 || (z.when === 'both' ? when === 'end' : z.when === 'leaving' ? when === 'start' : z.when !== when)) continue;
     const squares = when === 'enter' && from !== unit.at ? crossed(e, unit, z, from) : z.squares.filter(c => c === unit.at);
     if (squares.length > 0) z.hazard(e, unit, z, squares);
   }

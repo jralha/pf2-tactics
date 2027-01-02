@@ -59,6 +59,22 @@ const NO_EFFECT: Record<string, string> = {
   "Standard-Bearer's Sacrifice": 'Only matters against foes that shoot or throw.',
   'Banner Twirl': 'Only matters against foes that shoot or throw.',
 
+  // Bard
+  'Zoophonic Communication': 'No effect here: the wolves have made up their minds.',
+  'Zoophonic Composition': 'No effect here: there are no tame or summoned animals.',
+  'Multifarious Muse (Zoophonia)': 'Its feat has no effect here, but it opens feats that do.',
+  'Know-It-All': 'Little effect here: one success already reveals everything.',
+  'Well-Versed': 'Only matters against foes that screech or gaze.',
+  'Double Take': 'Only a medusa uses visual effects.',
+  'Educate Allies': 'Only matters against foes that screech or gaze.',
+  'Melodious Spell': 'Little effect here: enemies do not react to visible casting.',
+  'Versatile Signature': 'No effect here: you can change your signature spells before every battle anyway.',
+  'Song of Marching': 'No effect here: it helps on the road.',
+  'Ears of the Forest': 'No effect here: there are no friendly animals.',
+  Soulsight: 'No effect here: hidden foes are found in other ways.',
+  'Annotate Composition': 'No effect here: whoever plays the score does no better than you would.',
+  'Unusual Composition': 'No effect here: everyone can see and hear you already.',
+
   // Animist
   'Apparition Sense': 'No effect here: there are no spirits, haunts or undead to sense.',
   'Spirit Walk': 'No effect here: it helps while exploring.',
@@ -77,7 +93,7 @@ const kindOf = (feat: Feat): string => (feat.className === 'Kineticist' && feat.
 
 /** A row for each class feat slot, showing what fills it. */
 export function featSlotList(hero: Learner, now: Seating, onOpen: (key: string) => void): Content {
-  const { slots, placed } = seated(hero, now.feats, now.seats), granted = grantedFeats(hero.className, hero.choices, hero.subclass, hero.level);
+  const { slots, placed } = seated(hero, now.feats, now.seats), granted = grantedFeats(hero.className, hero.choices, hero.subclass, hero.level, now.feats);
   return [
     h('p', { className: 'note' }, slots.length === 0 ? 'The first class feat comes at level 2.' : `${now.feats.length} of ${slots.length} chosen for level ${hero.level}. Press a slot to choose its feat.`),
     ...slots.map(({ key, level, label }, i) => {

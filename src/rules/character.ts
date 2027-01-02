@@ -1,12 +1,13 @@
 import { APPARITION_KEYS, apparitionNamed, attunedIn } from './apparitions';
 import { attributesAt, type Chassis, chassisFor, classShape } from './chassis';
-import { roomFor, suggestedFeats, validateSelection } from './feats';
+import { grantedFeats, roomFor, suggestedFeats, validateSelection } from './feats';
 import {
   type Armor, armorChoices, armorLimit, armorRuneSlots, armorRunesFor, bestArmor, driveOf, type Loadout, loadoutFor, martiallyTrained, otherHandChoices, type Weapon, weaponChoices, weaponRunesFor, weaponRuneSlots, worn,
 } from './gear';
 import { ancestrySlots, fitOrigins, GENERAL_FEATS, generalSlots, HERITAGES, HUMAN_FEATS, skillFeats } from './origins';
 import { type Attribute, ATTRIBUTES, educations, fillIncreases, potencySlots, type Ranks, rankSkills, type Skill, SKILL_ATTRIBUTE, type SkillChoices, SKILLS, suggestSkills, trainedPicks } from './skills';
 import { fitReady, type Ready } from './readied';
+import { fitRepertoire, isSpontaneous, museSpell } from './repertoire';
 import { isCaster, slotsFor, spellsFor, validateSpells } from './spells';
 import { choicesFor, defaultSubclass, SUBCLASSES } from './subclasses';
 import { fitTactics } from './tactics';
@@ -21,6 +22,9 @@ export interface Build {
   spells?: Record<string, string[]>;
   /** Extra cantrips prepared, by name. */
   cantrips?: string[];
+  /** A Bard's signature spell for each rank, and the spell studied for the day with Esoteric Polymath. */
+  signatures?: Record<string, string>;
+  studied?: string;
   /** A Wizard's curriculum spell for each rank. Rank 0 is the cantrip. */
   school?: Record<string, string>;
   /** Spell Blending: the rank of the two slots traded and of the one gained. */
@@ -212,6 +216,11 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   errors.push(...validateSpells(className, level, subclass, build.feats, chosen.spells, chosen.cantrips, adaptedCantrips({ extras: ancestry.kept }), build));
   if (chosen.spells) build.spells = chosen.spells;
   if (chosen.cantrips) build.cantrips = chosen.cantrips;
+  if (chosen.signatures || chosen.studied) {
+    const { kept, errors: wrong } = fitRepertoire(className, level, subclass, { ...build, signatures: chosen.signatures, studied: chosen.studied });
+    errors.push(...wrong);
+    Object.assign(build, kept);
+  }
 
   if (className === 'Commander' && chosen.tactics) {
     const { kept, errors: wrong } = fitTactics(level, build.feats, chosen.tactics);
@@ -256,12 +265,18 @@ export function resolve(className: string, level: number, chosen: Build): Resolv
   const awkward = className === 'Fighter' && level >= 5 && offhand && offhand.group !== weapon.group ? 1 : 0;
   const sheet: Sheet = {
     ...chassis, ...(className === 'Wizard' && { spellSlots: allSlots(className, level, subclass, build) }), loadout, armor, checkPenalty: suit.check, ranks, skillItem,
-    extras: [...general.kept, ...ancestry.kept, ...(has('Clever Improviser') && !has('Untrained Improvisation') ? ['Untrained Improvisation'] : []), ...skillFeats(level, ranks, modifiers)],
+    extras: [...general.kept, ...ancestry.kept, ...(has('Clever Improviser') && !has('Untrained Improvisation') ? ['Untrained Improvisation'] : []), ...skillFeats(level, versed(className, subclass, build.feats, ranks), modifiers)],
     maxHp: chassis.maxHp + (has('Toughness') ? level : 0), speed: chassis.speed + (has('Fleet') ? 5 : 0),
     swing: swingOf(weapon, modifiers), attack: chassis.weaponBase + swingOf(weapon, modifiers), damage: special + attributeDamage(weapon, modifiers, subclass),
     offhandAttack: offhand ? bash + swingOf(offhand, modifiers) - awkward * 2 : 0, offhandDamage: offhand ? (skilled ? Math.max(0, special - awkward) : 0) + attributeDamage(offhand, modifiers, subclass) : 0,
   };
   return { sheet, build, errors: [...new Set(errors)], skills: skills.kept };
+}
+
+/** Versatile Performance: for the prerequisites of skill feats, Performance counts as three other skills. */
+function versed(className: string, subclass: string, feats: readonly string[], ranks: Ranks): Ranks {
+  if (className !== 'Bard' || !grantedFeats(className, {}, subclass, 1, feats).includes('Versatile Performance')) return ranks;
+  return { ...ranks, ...Object.fromEntries((['Deception', 'Diplomacy', 'Intimidation'] as const).map(s => [s, Math.max(ranks[s] ?? 0, ranks.Performance ?? 0)])) };
 }
 
 // --- Suggestions --------------------------------------------------------------------------------
@@ -294,15 +309,17 @@ export function suggestBuild(className: string, level: number, chosen: Build): B
 }
 
 /** The spells and cantrips that still fit a level and subclass. Empty slots are filled with suggestions later. */
-function fitSpells(className: string, level: number, subclass: string, { spells = {}, cantrips }: Partial<Build>, plan: Build, adapted: number): Pick<Build, 'spells' | 'cantrips'> {
+function fitSpells(className: string, level: number, subclass: string, { spells = {}, cantrips, signatures, studied }: Partial<Build>, plan: Build, adapted: number): Pick<Build, 'spells' | 'cantrips' | 'signatures' | 'studied'> {
   if (!isCaster(className)) return {};
+  const once = isSpontaneous(className), taught = museSpell(className, subclass);
   const kept = Object.entries(slotsFor(className, level, subclass, plan)).map(([rank, slots]): [string, string[]] => {
     const legal = new Set(spellsFor(className, Number(rank)).map(s => s.name));
-    return [rank, (spells[rank] ?? []).filter(s => legal.has(s)).slice(0, slots)];
+    return [rank, (spells[rank] ?? []).filter((s, i, all) => legal.has(s) && !(once && (all.indexOf(s) < i || (rank === '1' && s === taught)))).slice(0, slots)];
   }).filter(([, list]) => list.length > 0);
   const known: string[] = [];
   for (const name of cantrips ?? []) if (validateSpells(className, level, subclass, [], {}, [...known, name], adapted, plan).length === 0) known.push(name);
-  return { ...(kept.length > 0 && { spells: Object.fromEntries(kept) }), ...(cantrips && { cantrips: known }) };
+  const list = kept.length > 0 ? { spells: Object.fromEntries(kept) } : {};
+  return { ...list, ...(cantrips && { cantrips: known }), ...fitRepertoire(className, level, subclass, { ...list, feats: plan.feats, signatures, studied }).kept };
 }
 
 /** Cantrips a hero can take from another tradition. */
@@ -311,7 +328,7 @@ export const adaptedCantrips = ({ extras }: Pick<Sheet, 'extras'>): number => ['
 /** A legal hero for a level from whatever the player chose at any level. `feats` is null to use the suggested class feats. */
 export function completeBuild(className: string, level: number, chosen: Partial<Build>, feats: string[] | null): Build {
   const subclass = SUBCLASSES[className]?.some(s => s.name === chosen.subclass) ? chosen.subclass! : defaultSubclass(className);
-  const { spells: _spells, cantrips: _cantrips, ...rest } = chosen;
+  const { spells: _spells, cantrips: _cantrips, signatures: _signatures, studied: _studied, ...rest } = chosen;
   const build = suggestBuild(className, level, { ...rest, subclass, feats: feats ?? suggestedFeats(className, level, subclass, chosen.choices) });
   return { ...build, ...fitSpells(className, level, subclass, chosen, build, adaptedCantrips(resolve(className, level, build).sheet)) };
 }

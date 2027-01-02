@@ -1,3 +1,4 @@
+import { brushOff, countered, versed } from './bard';
 import { basicSave, Degree } from './checks';
 import { clericDivineRebuttal } from './cleric';
 import { saveBonus, saveGuard } from './hooks';
@@ -44,8 +45,9 @@ function screech(e: Encounter, a: Combatant, scream: EnemyAbility, heroes: Comba
   e.commander.dread = scream.saveDc;
   for (const hero of heroes.filter(h => a.at.feet(h.at) <= scream.areaFeet)) {
     const die = e.roll(20);
-    const mod = hero.save('will') + Math.max(hero.raisedSymbol ? 2 : 0, resilient(hero)) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true) + saveBonus(e, hero, { fear: true });
-    const degree = settleSave(e, hero, 'will', e.check(die, mod, scream.saveDc - a.shaken - guardianStupefied(e, a)), true);
+    const mod = hero.save('will') + Math.max(hero.raisedSymbol ? 2 : 0, resilient(hero), versed(e, hero)) + magusSaveBonus(e, hero) + investigatorSaveMod(e, hero, a, true) + saveBonus(e, hero, { fear: true });
+    const dc = scream.saveDc - a.shaken - guardianStupefied(e, a);
+    const degree = countered(e, hero, 'auditory', dc, settleSave(e, hero, 'will', e.check(die, mod, dc), true));
     frighten(e, hero, 3 - degree);
   }
 }
@@ -81,6 +83,10 @@ function heroSave(e: Encounter, a: Combatant, hero: Combatant, which: 'fort' | '
   return Math.min(Degree.CriticalSuccess, settleSave(e, hero, which, e.check(die, mod + (reflex ? rogueSaveBonus(e, hero, circumstance) : 0), dc)) + better);
 }
 
+/** A Bard can talk down a critically failed save. */
+const brushed = (e: Encounter, a: Combatant, hero: Combatant, save: Degree, name: string) =>
+  (save === Degree.CriticalFailure ? brushOff(e, hero, a, save, Degree.Failure, `You critically fail your save against ${name}.`) : { damage: save, rest: save });
+
 /** Breathe on every hero in a cone, if the breath is ready. */
 function breathe(e: Encounter, a: Combatant, breath: EnemyAbility | undefined, heroes: Combatant[]): boolean {
   const cost = breath?.kind === 'OneAction' ? 1 : 2;
@@ -95,8 +101,9 @@ function breathe(e: Encounter, a: Combatant, breath: EnemyAbility | undefined, h
   const dc = areaDc(e, a, breath.saveDc, targets), rebuttal = clericDivineRebuttal(e, a, targets);
   const kind = DAMAGE_KINDS.find(k => k.toLowerCase() === breath.damageType) ?? 'Other';
   for (const target of targets) {
-    const degree = heroSave(e, a, target, 'reflex', dc, { area: true, bonus: target.name === 'Cleric' ? 0 : rebuttal, kind });
-    damage(e, target, adjust(e, target, kind, basicSave(amount, degree)), false, degree === Degree.CriticalFailure);
+    const save = heroSave(e, a, target, 'reflex', dc, { area: true, bonus: target.name === 'Cleric' ? 0 : rebuttal, kind });
+    const { damage: hurt, rest: degree } = brushed(e, a, target, save, breath.name);
+    damage(e, target, adjust(e, target, kind, basicSave(amount, hurt)), false, hurt === Degree.CriticalFailure);
     if (target.hp <= 0) continue;
     if (breath.name === 'Pyre Breath' && degree === Degree.CriticalFailure) ignite(e, target, { kind: 'Fire', dice: 2, sides: 6, flat: 0 });
     if (breath.name === 'Chill Breath' && degree <= Degree.Failure) afflict(e, target, 'immobilized', 1, 'battle', { source: a, name: 'Chill Breath', dc: breath.saveDc });
@@ -132,7 +139,7 @@ export function boilingBlood(e: Encounter, attacker: Combatant, dragon: Combatan
   dragon.reaction = false;
   const dc = blood.saveDc - dragon.shaken - guardianStupefied(e, dragon);
   e.history.push(`${dragon.name} · Boiling Blood`, `${attacker.name} · Boiling Blood save (DC ${dc})`);
-  const degree = heroSave(e, dragon, attacker, 'reflex', dc, { kind: 'Fire' });
+  const { damage: degree } = brushed(e, dragon, attacker, heroSave(e, dragon, attacker, 'reflex', dc, { kind: 'Fire' }), 'Boiling Blood');
   damage(e, attacker, adjust(e, attacker, 'Fire', basicSave(e.roll(blood.sides, blood.dice), degree)), false, degree === Degree.CriticalFailure);
 }
 

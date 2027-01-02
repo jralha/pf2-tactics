@@ -1,3 +1,4 @@
+import { sinkTo } from './bard';
 import { basicSave, Degree } from './checks';
 import { type AttackRoll, attack, damage, provoke, strike, targetAt } from './combat';
 import type { Combatant } from './combatant';
@@ -598,7 +599,7 @@ function tryResolveSingleHeal(e: Encounter, a: Combatant, name: string, at: Squa
     amount += lost;
     e.history.push(`${a.name} · Martyr −${lost} HP · ${a.hp}/${a.maxHp}`);
     if (a.hp === 0) {
-      a.dying = Math.min(a.deathAt, a.wounded + 1);
+      a.dying = sinkTo(e, a, a.wounded + 1);
       a.prone = true;
       a.reaction = false;
       e.actions = 0;

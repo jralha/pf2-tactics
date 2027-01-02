@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { WALLS } from '../rules/bard';
 import { type BattleMap, type MapCell, sq, type Square } from '../rules/grid';
 import { loadGltf, pixelTexture, propSpec, soften, terrainVariants, toon } from './assets';
 
@@ -256,6 +257,11 @@ const solid = (geometry: THREE.BufferGeometry, material: THREE.Material, x: numb
 };
 /** One square of a conjured wall: rough blocks of ice, wood, metal or stone. */
 function slab(name: string, { x, y }: Square): THREE.Group {
+  // A mimed wall is a shimmer in the air, with a brighter edge.
+  if (name === WALLS) {
+    const pane = (w: number, h: number, high: number, opacity: number) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshBasicMaterial({ color: '#ffc8f0', transparent: true, opacity, depthWrite: false })); mesh.position.y = high; return mesh; };
+    return new THREE.Group().add(pane(0.94, 1.1, 0.55, 0.22), pane(0.97, 0.05, 1.1, 0.65), pane(0.97, 0.05, 0.03, 0.65));
+  }
   const ice = /ice/i.test(name), material = toon({ color: ice ? '#a9dcf2' : /wood|tree|thorn/i.test(name) ? '#7d6a3c' : /scrap/i.test(name) ? '#8f9aa6' : '#8f8578', ...(ice && { transparent: true, opacity: 0.8 }) });
   const wall = new THREE.Group();
   for (let i = 0; i < 4; i++) {

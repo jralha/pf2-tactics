@@ -1,5 +1,6 @@
 import { hiddenFrom } from './stealth';
 import { Degree, stack } from './checks';
+import { countered, looksAway, versed } from './bard';
 import { clericDivineRebuttal } from './cleric';
 import { adjust, damage } from './combat';
 import type { Combatant } from './combatant';
@@ -241,9 +242,23 @@ function gazeAura(e: Encounter, source: Combatant, unit: Combatant): void {
   e.history.push(`${source.name} · Petrifying Gaze aura → ${unit.name} (DC ${dc})`);
   const degree = rollFortSave(e, unit, source, dc, true, true);
   magusOnSave(e, unit, degree);
-  if (degree > Degree.Failure) return;
-  e.afflictions.gazeSlowedRounds.set(unit.id, GAZE_SLOWED_ROUNDS);
-  e.history.push(`${unit.name} · Petrifying Gaze · slowed 1 (1 min)`);
+  if (degree > Degree.Failure || looksAway(e, unit, source, degree, false)) return;
+  gazed(e, unit, false);
+}
+
+/** What a medusa's gaze does to whoever fails their save. A focused one turns a hero who is already slowed to stone. */
+export function gazed(e: Encounter, hero: Combatant, focused: boolean): void {
+  const state = e.afflictions;
+  if (focused && isGazeSlowed(e, hero)) {
+    state.petrifiedIds.add(hero.id);
+    state.gazeSlowedRounds.delete(hero.id);
+    state.avertGaze.delete(hero.id);
+    hero.reaction = false;
+    e.history.push(`${hero.name} · Petrified permanently`);
+    return;
+  }
+  state.gazeSlowedRounds.set(hero.id, GAZE_SLOWED_ROUNDS);
+  e.history.push(`${hero.name} · ${focused ? 'Focus' : 'Petrifying'} Gaze · slowed 1 (1 min)`);
 }
 
 /**
@@ -278,7 +293,6 @@ export function tryFocusGaze(e: Encounter, heroes: Combatant[]): boolean {
   const baseDc = focus.saveDc > 0 ? focus.saveDc : GAZE_DEFAULT_DC;
   const dc = baseDc - medusa.shaken - guardianStupefied(e, medusa) - tauntPenalty - wizardEnemyDcPenalty(e, medusa, target);
 
-  const alreadySlowed = isGazeSlowed(e, target);
   let degree = rollFortSave(e, target, medusa, dc, true, true);
   // Incapacitation: a target of higher level than the medusa improves its save by one degree.
   const medusaLevel = medusa.monster?.level ?? e.level;
@@ -288,18 +302,7 @@ export function tryFocusGaze(e: Encounter, heroes: Combatant[]): boolean {
     e.history.push(`${target.name} · Incapacitation → ${Degree[degree]}`);
   }
   magusOnSave(e, target, degree);
-  if (degree > Degree.Failure) return true;
-
-  if (alreadySlowed) {
-    state.petrifiedIds.add(target.id);
-    state.gazeSlowedRounds.delete(target.id);
-    state.avertGaze.delete(target.id);
-    target.reaction = false;
-    e.history.push(`${target.name} · Petrified permanently`);
-  } else {
-    state.gazeSlowedRounds.set(target.id, GAZE_SLOWED_ROUNDS);
-    e.history.push(`${target.name} · Focus Gaze · slowed 1 (1 min)`);
-  }
+  if (degree <= Degree.Failure && !looksAway(e, target, medusa, degree, true)) gazed(e, target, true);
   return true;
 }
 
@@ -353,12 +356,13 @@ function rollFortSave(e: Encounter, target: Combatant, source: Combatant | null,
   const magus = isMagic ? magusSaveBonus(e, target) : 0;
   const rebuttal = isMagic && source ? clericDivineRebuttal(e, source, [target]) : 0;
   const investigator = source ? investigatorSaveMod(e, target, source) : 0;
-  const circumstance = stack(avert, saveGuard(e, target, 'fort'), shielded ? 2 : 0, symbol, magus, rebuttal, investigator);
+  const circumstance = stack(avert, saveGuard(e, target, 'fort'), isVisual ? versed(e, target) : 0, shielded ? 2 : 0, symbol, magus, rebuttal, investigator);
   const status = isMagic ? wizardSaveBonus(e, target, true) : 0;
   const against = { poison: !isMagic && !isVisual };
   const mod = target.save('fort') + circumstance + status + saveBonus(e, target, against);
   const degree = classSaved(e, target, against, settleSave(e, target, 'fort', e.check(e.roll(20), mod, dc)));
-  return shielded && degree === Degree.CriticalFailure ? Degree.Failure : degree;
+  const settled = shielded && degree === Degree.CriticalFailure ? Degree.Failure : degree;
+  return isVisual ? countered(e, target, 'visual', dc, settled) : settled;
 }
 
 function applyPoisonStage(e: Encounter, victim: Combatant, poison: ActivePoison): void {

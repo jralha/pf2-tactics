@@ -8,6 +8,7 @@ import { ARMOR_RUNES, ARMORS, otherHandChoices, WEAPON_RUNES, weaponChoices } fr
 import { GENERAL_FEATS, HERITAGES, HUMAN_FEATS } from '../../src/rules/origins';
 import { type Attribute, ATTRIBUTES, SKILLS } from '../../src/rules/skills';
 import { readyChoices } from '../../src/rules/readied';
+import { isSpontaneous, knownSpells, museSpell, POLYMATH, SIGNATURES_AT, studies } from '../../src/rules/repertoire';
 import { curriculumFor, schoolRanks } from '../../src/rules/schools';
 import { choicesFor, defaultSubclass, SUBCLASSES } from '../../src/rules/subclasses';
 import { openBlends, staffCharges } from '../../src/rules/theses';
@@ -48,11 +49,17 @@ function randomLessons(name: string, level: number, subclass: string, choices: R
 function randomSpells(name: string, level: number, subclass: string, build: Build, pick: (count: number) => number): Partial<Build> {
   if (!isCaster(name)) return {};
   const spells = Object.fromEntries(Object.entries(slotsFor(name, level, subclass, build)).map(([rank, count]) => {
-    const pool = spellsFor(name, Number(rank));
-    return [rank, Array.from({ length: count }, () => pool[pick(pool.length)].name)];
+    const pool = spellsFor(name, Number(rank)).map(s => s.name).filter(s => s !== museSpell(name, subclass));
+    // A spontaneous caster knows each spell once.
+    return [rank, Array.from({ length: count }, () => (isSpontaneous(name) ? pool.splice(pick(pool.length), 1)[0] : pool[pick(pool.length)]))];
   }));
+  const known = isSpontaneous(name) ? knownSpells(name, level, subclass, { ...build, spells }) : {}, study = studies(name, level);
+  const repertoire: Partial<Build> = !isSpontaneous(name) ? {} : {
+    ...(level >= SIGNATURES_AT && pick(3) > 0 ? { signatures: Object.fromEntries(Object.entries(known).map(([rank, names]) => [rank, names[pick(names.length)]])) } : {}),
+    ...(build.feats.includes(POLYMATH) ? { studied: study[pick(study.length)] } : {}),
+  };
   const pool = cantripsFor(name).map(s => s.name);
-  return { spells, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name, build)) }, () => pool.splice(pick(pool.length), 1)[0]) };
+  return { spells, ...repertoire, cantrips: Array.from({ length: Math.min(pool.length, cantripChoices(name, build)) }, () => pool.splice(pick(pool.length), 1)[0]) };
 }
 
 /** Random legal attributes, gear, skills, general and ancestry feats. About a third of each is left to the defaults. */
@@ -160,7 +167,7 @@ export function faults(battle: Encounter): string[] {
     if (squares.has(u.at)) found.push(`${u.name} shares a square with ${squares.get(u.at)}`);
     squares.set(u.at, u.name);
   }
-  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid, battle.champion, battle.monk, battle.ranger, battle.animist]) if (pool.focus < 0) found.push('negative Focus Points');
+  for (const pool of [battle.cleric, battle.magus, battle.wizard, battle.druid, battle.champion, battle.monk, battle.ranger, battle.animist, battle.bard]) if (pool.focus < 0) found.push('negative Focus Points');
   if (battle.animist.slots.some(n => n < 0)) found.push('negative apparition slots');
   if (battle.actions < 0) found.push(`${battle.actions} actions`);
   if (battle.index < 0 || battle.index >= battle.order.length) found.push('no active combatant');

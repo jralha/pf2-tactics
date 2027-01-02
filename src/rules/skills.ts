@@ -33,6 +33,7 @@ const TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Animist: [['Religion'], 3],
   // Warfare Lore rises on its own, outside these skills.
   Commander: [['Society'], 2],
+  Bard: [['Occultism', 'Performance'], 4],
 };
 const SUBCLASS_TRAINING: Record<string, [fixed: Skill[], extra: number]> = {
   Thief: [['Thievery'], 0], Scoundrel: [['Deception', 'Diplomacy'], 0], Ruffian: [['Intimidation'], 0], Mastermind: [['Society'], 1],
@@ -62,6 +63,9 @@ const PLANS: Record<string, Skill[]> = {
   Kineticist: ['Nature', 'Athletics', 'Medicine', 'Intimidation', 'Acrobatics'],
   Animist: ['Nature', 'Religion', 'Medicine', 'Athletics', 'Occultism', 'Diplomacy', 'Intimidation'],
   Commander: ['Athletics', 'Medicine', 'Intimidation', 'Society', 'Diplomacy', 'Acrobatics', 'Arcana', 'Nature', 'Deception', 'Stealth'],
+  Bard: ['Performance', 'Occultism', 'Intimidation', 'Diplomacy', 'Acrobatics', 'Deception', 'Medicine', 'Nature', 'Society', 'Arcana', 'Stealth'],
+  Trickster: ['Performance', 'Deception', 'Occultism', 'Intimidation', 'Acrobatics', 'Diplomacy', 'Stealth', 'Medicine', 'Nature', 'Society'],
+  Enigma: ['Occultism', 'Performance', 'Arcana', 'Nature', 'Society', 'Religion', 'Intimidation', 'Medicine', 'Diplomacy', 'Acrobatics'],
 };
 
 /** The skill choices of a build. */

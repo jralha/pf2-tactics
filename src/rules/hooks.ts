@@ -1,4 +1,5 @@
 import { animist } from './animist';
+import { bard } from './bard';
 import type { Degree } from './checks';
 import { champion } from './champion';
 import { clericFocusPoints } from './cleric';
@@ -17,6 +18,7 @@ import { monk } from './monk';
 import { ranger } from './ranger';
 import { school } from './schools';
 import type { Skill } from './skills';
+import type { SpellSpec } from './spec';
 import type { FreeSpell } from './spells';
 import type { EnemyAttack, Option } from './types';
 import { wizardFocusPoints } from './wizard';
@@ -110,6 +112,8 @@ export interface ClassRules {
   saveBonus?(e: Encounter, unit: Combatant, against: Against): number;
   /** Improve the result of a save against poison. */
   saved?(e: Encounter, unit: Combatant, against: Against, degree: Degree): Degree;
+  /** After a creature's save against a spell, by whoever cast it. */
+  resisted?(e: Encounter, victim: Combatant, spec: SpellSpec, save: Degree): void;
   /** Bonus to the flat check that ends persistent damage. */
   quench?(e: Encounter, unit: Combatant, kind: DamageKind): number;
 }
@@ -119,7 +123,7 @@ export interface Pool { focus: number; maxFocus: number }
 export type Footing = boolean | ((at: Square) => boolean);
 
 /** Read when called, because these files import each other. */
-const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology, animist, commander, domains];
+const rules = (): ClassRules[] => [champion, monk, ranger, school, methodology, animist, commander, bard, domains];
 
 export const onSetup = (e: Encounter): void => { for (const r of rules()) r.setup?.(e); };
 export function* classOptions(e: Encounter, a: Combatant): Generator<Option> { for (const r of rules()) if (r.options) yield* r.options(e, a); }
@@ -156,6 +160,7 @@ export const onHarmed = (e: Encounter, target: Combatant, amount: number): void 
 export const onSettled = (e: Encounter, target: Combatant): void => { for (const r of rules()) r.settled?.(e, target); };
 export const saveBonus = (e: Encounter, unit: Combatant, against: Against): number => rules().reduce((sum, r) => sum + (r.saveBonus?.(e, unit, against) ?? 0), 0);
 export const classSaved = (e: Encounter, unit: Combatant, against: Against, degree: Degree): Degree => rules().reduce((d, r) => r.saved?.(e, unit, against, d) ?? d, degree);
+export const onResisted = (e: Encounter, victim: Combatant, spec: SpellSpec, save: Degree): void => { for (const r of rules()) r.resisted?.(e, victim, spec, save); };
 export const quenchBonus = (e: Encounter, unit: Combatant, kind: DamageKind): number => rules().reduce((sum, r) => sum + (r.quench?.(e, unit, kind) ?? 0), 0);
 
 /** The mildest multiple attack penalty a class allows, or the usual one. */

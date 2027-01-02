@@ -135,6 +135,9 @@ export const ACTION_TEXT: Record<string, string> = {
   'Haft Strike': 'Strike with the haft of your weapon: 1d4 bludgeoning for each of its damage dice, agile and finesse.',
   "Hunter's Luck": 'Warden spell, free. Your next Recall Knowledge rolls twice and keeps the better result.',
 
+  // Bard
+  Respond: 'Answer the Bard’s call. Their composition lasts one more round for everyone it reached.',
+
   // Animist
   'Circle of Spirits': 'Make another attuned apparition your primary one, which changes the vessel spell you can cast. Once per round. A vessel spell you are Sustaining keeps going.',
   'Relinquish Control': 'Free, before you do anything else on your turn. An apparition takes over until your next turn: you can only Step, Strike, Recall Knowledge, cast apparition and vessel spells, Sustain vessel spells and use apparition actions.',
@@ -167,5 +170,6 @@ export const CLASS_TEXT: Record<ClassName, string> = {
   Monk: 'A swift, unarmored fighter who lands two blows for one action and flows between stances.',
   Ranger: 'A hunter who marks one prey and brings it down with blades, bow and wild magic.',
   Animist: 'A divine caster who shares body and magic with restless apparitions, and calls on a different one each turn.',
+  Bard: 'A performer whose compositions lift the whole party, with a repertoire of occult spells cast as often as slots allow.',
   Commander: 'A banner-bearing officer whose drilled tactics let the whole party move and strike out of turn.',
 };

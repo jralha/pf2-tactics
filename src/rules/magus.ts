@@ -1,3 +1,4 @@
+import { uplift } from './bard';
 import { attackPenalty, basicSave, Degree, resolveCheck } from './checks';
 import { mainProfile, offhandProfile } from './arms';
 import { adjust, type AttackRoll, canStrike, damage, provoke, spellTargetsForArc, strike, targetAt } from './combat';
@@ -897,7 +898,7 @@ function resolveForceFang(e: Encounter, a: Combatant, t: Combatant): void {
 }
 
 function resolveDistractingSpellstrike(e: Encounter, a: Combatant, t: Combatant): void {
-  const feint = practiced(e, a, 'Deception', e.roll(20), skillMod(e, a, 'Deception') + magusCascadeDamage(e, a, 'main', false), perceptionDc(t));
+  const feint = practiced(e, a, 'Deception', e.roll(20), skillMod(e, a, 'Deception') + uplift(e, a) + magusCascadeDamage(e, a, 'main', false), perceptionDc(t));
   if (feint === Degree.CriticalSuccess) t.exposed = true;
   resolveVariantSpellstrike(e, a, t, a.sides, feint >= Degree.Success, false);
 }

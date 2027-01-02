@@ -10,6 +10,7 @@ export const HARMFUL = '(harmful font)';
 /**
  * Subclasses from Player Core pg. 112, 124 and 166, and Impossible Magic pg. 14. The first is the default.
  * Investigator, Champion and Monk: Player Core 2 pg. 91, 103 and 114. Ranger and Wizard: Player Core pg. 154 and 198, and Impossible Magic pg. 108. Animist: War of Immortals pg. 14.
+ * Bard: Player Core pg. 97, Howl of the Wild pg. 65 and Feybound pg. 36.
  * A Fighter has no subclass, so the list offers weapon styles instead.
  */
 export const SUBCLASSES: Record<string, Subclass[]> = {
@@ -100,6 +101,14 @@ export const SUBCLASSES: Record<string, Subclass[]> = {
     { name: 'Medium', text: 'Lets an apparition take over. Starts with Relinquish Control. From level 9 you have two primary apparitions, and both their vessel spells.' },
     { name: 'Seer', text: 'Sees what others cannot. Starts with Apparition Sense. Its bonuses against spirits, haunts and incorporeal undead do little here, because no such foe appears.' },
     { name: 'Shaman', text: 'Walks with a spirit familiar, which restores a Focus Point once per battle. From level 7 the familiar also holds one more apparition spell slot, three ranks below your highest.' },
+  ],
+  Bard: [
+    { name: 'Maestro', text: 'Plays songs that last. Starts with Lingering Composition, which stretches a composition over three or four rounds, and knows Soothe.' },
+    { name: 'Warrior', text: 'Sings in the thick of battle. Starts with Martial Performance, which extends Courageous Anthem when you hurt a foe with a Strike, and knows Fear.' },
+    { name: 'Enigma', text: 'Knows a little about everything. Starts with Bardic Lore, which can Recall Knowledge about any foe, and knows Sure Strike.' },
+    { name: 'Polymath', text: 'Turns a hand to anything. Starts with Versatile Performance, which Demoralizes with Performance. Its spell, Phantasmal Minion, does nothing in battle.' },
+    { name: 'Trickster', text: 'Fools everyone. Starts with Bamboozling Performance, which Feints and Creates a Diversion with Performance, and knows Biting Words.' },
+    { name: 'Zoophonia', text: 'Speaks with beasts. Starts with Zoophonic Communication. That and its spell, Summon Animal, do nothing here, because there are no tame animals.' },
   ],
 };
 

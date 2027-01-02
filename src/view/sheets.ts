@@ -12,6 +12,8 @@ import { automaticBonuses } from '../rules/chassis';
 import { GENERAL_FEATS, HUMAN_FEATS, SKILL_FEATS } from '../rules/origins';
 import { RANK_NAMES, SKILLS } from '../rules/skills';
 import { describePreparation } from '../rules/spells';
+import { insight } from '../rules/bard';
+import { isSpontaneous } from '../rules/repertoire';
 import { CLASS_NAMES, DEFAULT_PARTY, PARTY_SIZE } from '../rules/types';
 import { afflictionStatus } from '../rules/afflictions';
 import { conditionsOf } from './describe';
@@ -102,6 +104,7 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
       h('dl', { className: 'stats' }, stat('HP', battle.hpText(unit)), stat('AC', known('ac')), stat('Attack', signed(unit.toHit)), stat('Speed', battle.speedOf(unit)),
         stat('Fortitude', known('fort')), stat('Reflex', known('reflex')), stat('Will', known('will')), stat('Initiative', unit.initiative)),
       !battle.knows(unit) && h('p', { className: 'note' }, 'Your rolls narrow down AC and saves. Recall Knowledge reveals them, and its exact HP.'),
+      monster && !battle.knows(unit) && insight(battle, unit) && h('p', { className: 'note' }, `${insight(battle, unit)}.`),
       defenses.length > 0 && h('p', { className: 'note' }, defenses.join(', ')),
       monster && h('section', {}, h('h3', {}, 'Strikes'), h('ul', { className: 'plain' }, monster.attacks.map(a =>
         h('li', {}, h('strong', {}, `${a.name} ${signed(a.attackBonus)}`), ` ${a.dice}d${a.sides}${a.bonus ? signed(a.bonus) : ''} ${a.damageType}, ${a.reach ? `reach ${a.reach} feet` : `range ${a.rangeIncrement} feet`}${a.effect ? `. ${a.effect}` : ''}`)))),
@@ -110,7 +113,7 @@ export function openUnit(battle: Encounter, unit: Combatant, picture: HTMLElemen
       sheet && list('Gear', [sheet.loadout.weapon, ...(sheet.loadout.offhand ? [sheet.loadout.offhand] : [])].map(w => ({ name: w.name, text: describeWeapon(w, automaticBonuses(battle.level).dice) }))
         .concat(unit.shieldMax > 0 ? [{ name: 'Steel shield', text: `Hardness ${unit.hardness}, ${unit.shieldHp} of ${unit.shieldMax} Hit Points.` }] : [], [{ name: sheet.armor.name, text: `Worn, for AC ${sheet.ac}.` }], runes)),
       sheet && h('section', {}, h('h3', {}, 'Skills'), h('p', {}, SKILLS.filter(s => sheet.ranks[s]).map(s => `${s} ${signed(skillBonus(sheet, s))} (${RANK_NAMES[sheet.ranks[s]!].toLowerCase()})`).join(', '))),
-      spells && h('section', {}, h('h3', {}, 'Prepared spells'), h('p', {}, spells)),
+      spells && h('section', {}, h('h3', {}, isSpontaneous(unit.name) ? 'Repertoire' : 'Prepared spells'), h('p', {}, spells)),
       unit.build && h('section', {}, h('h3', {}, 'Class feats'), unit.build.selectedFeats.length === 0 ? h('p', {}, 'None chosen. Open Party to pick some.')
         : h('ul', { className: 'plain' }, unit.build.selectedFeats.map(f => h('li', {}, h('strong', {}, f.name), ` ${f.description}`)))),
       sheet && list('Ancestry and general feats', [...HUMAN_FEATS, ...GENERAL_FEATS].filter(f => sheet.extras.includes(f.name))), sheet && list('Skill feats', SKILL_FEATS.filter(f => sheet.extras.includes(f.name))),
@@ -131,7 +134,7 @@ export const lineClass = (line: string) => line.startsWith('Round ') ? 'turn' : 
 interface PickOptions { party: string[]; first: boolean; portrait: (name: string) => HTMLElement; onFeats: (party: string[]) => void; onDone: (party: string[]) => void }
 
 /** Who stands in front when the party lines up, first to last. */
-const VANGUARD = ['Guardian', 'Champion', 'Fighter', 'Commander', 'Magus', 'Monk', 'Rogue', 'Investigator', 'Ranger', 'Druid', 'Kineticist', 'Animist', 'Cleric', 'Wizard'];
+const VANGUARD = ['Guardian', 'Champion', 'Fighter', 'Commander', 'Magus', 'Monk', 'Rogue', 'Investigator', 'Ranger', 'Druid', 'Kineticist', 'Animist', 'Bard', 'Cleric', 'Wizard'];
 /** The starting places, front to back. */
 const SEATS = [0, 3, 1, 2, 4];
 

@@ -236,7 +236,7 @@ describe('Feats', () => {
     expect(redirect(e, foe, who('Fighter'), blow)).toBe(who('Fighter'));
   });
   it('shows orders as players read them', () => {
-    expect([prettyName('Order: Fighter, Strike'), prettyName('Order: Wizard, Fireball R3'), prettyName(ORDER_DONE)]).toEqual(['Fighter: Strike', 'Wizard: Fireball, rank 3', 'Finish the tactic']);
+    expect([prettyName('Order: Fighter, Strike'), prettyName('Order: Wizard, Fireball R3'), prettyName(ORDER_DONE)]).toEqual(['Fighter: Strike', 'Wizard: Fireball, rank 3', 'Carry on']);
   });
   it('harden the squad against blows', () => {
     const { e, hero, who } = drill(8, [], { build: { feats: ['Defiant Banner'] } });

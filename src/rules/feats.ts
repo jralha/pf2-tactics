@@ -95,8 +95,16 @@ export function featSlots(className: string, level: number, extra = 0): number[]
 /** Class choices beside the subclass, by key. */
 export type Choices = Readonly<Record<string, string>>;
 
-/** Feats a choice grants outside the usual slots. */
-export const grantedFeats = (className: string, choices: Choices = {}, subclass = '', level = 1): string[] =>
+/** The feat each muse grants. */
+export const MUSE_FEATS: Record<string, string> = {
+  Maestro: 'Lingering Composition', Warrior: 'Martial Performance', Enigma: 'Bardic Lore', Polymath: 'Versatile Performance', Trickster: 'Bamboozling Performance', Zoophonia: 'Zoophonic Communication',
+};
+/** The muse a Multifarious Muse feat adds. */
+const secondMuse = (feat: string): string => feat.match(/^Multifarious Muse \((.+)\)$/)?.[1] ?? '';
+
+/** Feats a choice grants outside the usual slots. Another muse grants one too, so the chosen feats count. */
+export const grantedFeats = (className: string, choices: Choices = {}, subclass = '', level = 1, feats: readonly string[] = []): string[] =>
+  className === 'Bard' ? [...new Set([subclass || defaultSubclass(className), ...feats.map(secondMuse)].flatMap(muse => MUSE_FEATS[muse] ?? []))] :
   (className === 'Cleric' && baseSubclass(subclass) === 'Cloistered Cleric' ? [`Domain Initiate (${domainOf(choices)})`] : className === 'Wizard' && choices.thesis === 'Improved Familiar Attunement' ? ['Familiar'] : className === 'Animist' ? (PRACTICE_FEATS[subclass] ?? []).filter(([at]) => level >= at).map(([, name]) => name) : []);
 /** The domain a Cloistered Cleric starts with. */
 const domainOf = (choices: Choices): string => choices.domain ?? DOMAINS[0].name;
@@ -124,6 +132,7 @@ const SUGGESTED: Record<string, string[]> = {
   Guardian: ['Reactive Shield', 'Taunting Strike', 'Shielded Attrition', 'Reactive Strike', 'Group Taunt', 'Tough Cookie'],
   Investigator: ['Known Weaknesses', 'Shared Stratagem', 'Strategic Assessment', 'Thorough Research', 'Defensive Stratagem', 'Ongoing Strategy'],
   Cleric: ['Healing Hands', 'Divine Infusion', 'Selective Energy', 'Advanced Domain', 'Shield of Faith'],
+  Bard: ['Reach Spell', 'Rallying Anthem', 'Dirge of Doom', 'Accompany', 'Quickened Casting'],
   Commander: ['Combat Assessment', 'Set-up Strike', 'Banner Twirl', 'Reactive Strike', 'Rallying Banner', 'Targeting Strike'],
   Wizard: ['Reach Spell', 'Bespell Strikes', 'Split Slot', 'Knowledge Is Power', 'Quickened Casting'],
 };
@@ -191,6 +200,14 @@ const SUGGESTED_FOR: Record<string, string[]> = {
   Seer: ["Channeler's Stance", 'Channeled Protection', 'Apparition Stabilization', "Apparition's Reflection", "Apparition's Quickening"],
   Shaman: ['Embodiment of the Balance', "Apparition's Enhancement", 'Blazing Spirit', "Apparition's Reflection", 'Fly on Shadowed Wings'],
 
+  // Bard
+  Maestro: ['Hymn of Healing', 'Rallying Anthem', 'Dirge of Doom', 'Fortissimo Composition', 'House of Imaginary Walls'],
+  Warrior: ['Hymn of Healing', 'Rallying Anthem', 'Dirge of Doom', 'Reflexive Courage', 'Courageous Assault'],
+  Enigma: ["Loremaster's Etude", 'Combat Reading', 'Dirge of Doom', 'Accompany', 'Quickened Casting'],
+  Polymath: ['Esoteric Polymath', 'Rallying Anthem', 'Dirge of Doom', 'Accompany', 'Quickened Casting'],
+  Trickster: ['Emotional Push', 'Misdirecting Composition', 'Dirge of Doom', 'Faceless Trickster', 'Theatrical Throwdown'],
+  Zoophonia: ['Bestial Snarling', 'Rallying Anthem', 'Dirge of Doom', "Songbird's Call", 'Symphony of the Unfettered Heart'],
+
   ...GATE_BUILDS,
 };
 /** What stands in for a suggested Animist feat when the attuned apparitions do not allow it. */
@@ -231,6 +248,7 @@ export function defaultFeatures(className: string, level: number, subclass = def
       }
       features.push(subclass.endsWith(HARMFUL) ? 'Harmful Font' : 'Healing Font', 'Holy or Unholy Trait', 'Deity With Simple or Unarmed Favored Weapon', "Trained in Deity's Favored Weapon");
       break;
+    case 'Bard': features.push('Focus Pool', `${subclass} muse`); break;
     case 'Magus': features.push('Focus Pool', `${subclass} Hybrid Study`); break;
     case 'Wizard': features.push('Focus Pool', `School of ${subclass}`); break;
     case 'Champion':
@@ -288,7 +306,7 @@ export function validateSelection(className: string, level: number, names: strin
     else if (feats.includes(feat)) errors.push(`${name} is already selected.`);
     else feats.push(feat);
   }
-  const bonus = bonusSlots(className, level, subclass, choices), granted = grantedFeats(className, choices, subclass, level);
+  const bonus = bonusSlots(className, level, subclass, choices), granted = grantedFeats(className, choices, subclass, level, names);
   for (const name of granted) if (names.includes(name)) errors.push(`You already have ${name}.`);
   const slots = featSlots(className, level, extra + bonus.extra);
   // Give each feat the lowest slot that can hold it.
@@ -311,6 +329,11 @@ export function validateSelection(className: string, level: number, names: strin
     if (order === subclass) errors.push(`${name}: you already belong to that order.`);
     if (order) features.push(`${order} order`);
     if (name === 'Order Magic (Storm)') features.push('Tempest Surge');
+  }
+  if (className === 'Bard') for (const { name } of feats) {
+    const muse = secondMuse(name);
+    if (muse === subclass) errors.push(`${name}: that is already your muse.`);
+    if (muse) features.push(`${muse} muse`);
   }
   if (feats.filter(f => f.traits.includes('Oath')).length > 1) errors.push('You can swear only one oath.');
   if (['Holy', 'Unholy'].every(side => feats.some(f => f.requiredFeatures.includes(side)))) errors.push('You can be holy or unholy, not both.');

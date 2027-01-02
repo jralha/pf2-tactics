@@ -1,6 +1,7 @@
 import { concealedFrom, coverBonus } from './combat';
 import type { Combatant } from './combatant';
 import { afflict } from './effects';
+import { uplift } from './bard';
 import { Degree } from './checks';
 import type { Encounter } from './encounter';
 import { skillBonus } from './hooks';
@@ -55,8 +56,8 @@ export function* stealthOptions(e: Encounter): Generator<Option> {
 export function stealth(e: Encounter, a: Combatant, sneaking: boolean): void {
   const foes = watchers(e).map(foe => ({ foe, bonus: shelter(e, foe, a) })).filter(x => hiddenFrom(x.foe, a) === sneaking && x.bonus !== null);
   if (foes.length === 0) return;
-  const die = e.roll(20), mod = skillMod(e, a, 'Stealth');
-  const degrees = practicedAll(e, a, 'Stealth', die, foes.map(({ foe, bonus }) => ({ mod: mod + Math.max(bonus!, skillBonus(e, a, foe, 'Stealth')), dc: perceptionDc(foe) })));
+  const help = uplift(e, a), die = e.roll(20), mod = skillMod(e, a, 'Stealth') + Math.min(0, help);
+  const degrees = practicedAll(e, a, 'Stealth', die, foes.map(({ foe, bonus }) => ({ mod: mod + Math.max(bonus!, help, skillBonus(e, a, foe, 'Stealth')), dc: perceptionDc(foe) })));
   for (const [i, { foe }] of foes.entries()) {
     const unseen = degrees[i] >= Degree.Success;
     if (!unseen) { if (sneaking) { forget(foe, a); e.history.push(`${foe.name} · Spots ${a.name}`); } continue; }

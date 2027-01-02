@@ -77,7 +77,7 @@ interface Look {
   height?: number;
   cast: string;
 }
-type Extra = 'brim' | 'halo' | 'wings' | 'headband' | 'book' | 'quiver' | 'crest' | 'sash' | 'orb' | 'spirits' | 'feathers' | 'beret';
+type Extra = 'brim' | 'halo' | 'wings' | 'headband' | 'book' | 'quiver' | 'crest' | 'sash' | 'orb' | 'spirits' | 'feathers' | 'beret' | 'plume' | 'lute';
 
 const PALE = '#f3c3a0', TAN = '#d99a6c', BROWN = '#9a5f3d', DEEP = '#6b4029';
 export const LOOKS: Record<string, Look> = {
@@ -94,6 +94,7 @@ export const LOOKS: Record<string, Look> = {
   Wizard: { clothes: 'Mage', head: 'Barbarian_Head', hat: ['Mage_Hat'], cape: 'Mage_Cape', colors: { skin: PALE, hair: '#e6e6ea', cloth: '#4b45a0', cape: '#8a2f86', trim: '#d9c46a', leather: '#c07a2c' }, height: 1.85, cast: 'Spellcast_Shoot' },
   Kineticist: { clothes: 'Ranger', head: 'OldRogue_Head', colors: { skin: DEEP, hair: '#ff8a2a', cloth: '#e9dcc0', cape: '#e2562a', trim: '#ffb45a', leather: '#5a4638' }, extras: ['orb'], cast: 'Spellcast_Shoot' },
   Commander: { clothes: 'Ranger', head: 'Ranger_Head', cape: 'Knight_Cape', colors: { skin: BROWN, hair: '#1f1a1a', cloth: '#2f8f83', cape: '#1f5f63', trim: '#f0c564', leather: '#5a3a26', pants: '#3a4448', boots: '#3a2a22' }, extras: ['beret'], height: 1.5, cast: 'Block_Attack' },
+  Bard: { clothes: 'Rogue', head: 'Rogue_Head', cape: 'Rogue_Cape', colors: { skin: TAN, hair: '#8a3b22', cloth: '#c2386f', cape: '#f0b23e', trim: '#ffe49a', leather: '#6a3f2a', pants: '#2c6470', boots: '#5a3324' }, extras: ['plume', 'lute'], height: 1.6, cast: 'Spellcast_Raise' },
   Animist: { clothes: 'Mage', head: 'OldRogue_Head_Hooded', cape: 'Rogue_Cape', colors: { skin: BROWN, hair: '#d9d3cc', cloth: '#b25f6e', cape: '#40355a', trim: '#7fe8d2', leather: '#5a3f4a', pants: '#3a3148', boots: '#33283a' }, extras: ['spirits', 'feathers', 'sash'], height: 1.55, cast: 'Spellcast_Raise' },
 };
 
@@ -104,6 +105,10 @@ const ACCENTS: Record<string, Record<string, Colors>> = {
     Metal: { cape: '#8f9dab', hair: '#c3ccd6' }, Water: { cape: '#2f7fd0', hair: '#58b4ea' }, Wood: { cape: '#4f9a3c', hair: '#86c24f' },
   },
   Animist: { Medium: { cloth: '#6b5a8c', cape: '#2c2844', trim: '#c9a6ff' }, Seer: { cloth: '#d8cdb8', cape: '#5a6a8c', trim: '#ffe9a0' }, Shaman: { cloth: '#8c6a3f', cape: '#3f5a48', trim: '#9df07a' } },
+  Bard: {
+    Warrior: { cloth: '#b5402c', cape: '#4a4f5c', pants: '#4a3a36' }, Enigma: { cloth: '#4b4a9c', cape: '#2f9a94', pants: '#2f2f52' }, Polymath: { cloth: '#2f8a6a', cape: '#e07b39', pants: '#5a4632' },
+    Trickster: { cloth: '#7a3fa0', cape: '#9ccc4a', pants: '#33264a' }, Zoophonia: { cloth: '#8a6a34', cape: '#5f8f3c', pants: '#4f4430' },
+  },
   Cleric: { 'Cloistered Cleric (harmful font)': { cloth: '#4a3b4e', cape: '#8c2438', trim: '#b8a6bd', pants: '#352b39' }, 'Warpriest (harmful font)': { cloth: '#4a3b4e', cape: '#8c2438', trim: '#b8a6bd', pants: '#352b39' } },
   Champion: {
     Liberation: { cape: '#3f8fc9' }, Redemption: { cape: '#5fae6a' }, Grandeur: { cape: '#f0c23c' }, Obedience: { cape: '#6a3f9a', cloth: '#d8d0e4' },
@@ -248,7 +253,7 @@ export function aim(bow: THREE.Object3D, shooting: boolean): void {
 }
 
 /** The shape of shield each class carries. */
-export const SHIELDS: Record<string, string> = { Guardian: 'shield_square_color', Champion: 'shield_badge_color', Commander: 'shield_square_color', Fighter: 'shield_round_color', Cleric: 'shield_badge_color', Magus: 'shield_badge_color' };
+export const SHIELDS: Record<string, string> = { Guardian: 'shield_square_color', Champion: 'shield_badge_color', Commander: 'shield_square_color', Fighter: 'shield_round_color', Cleric: 'shield_badge_color', Magus: 'shield_badge_color', Bard: 'shield_round_color' };
 
 /** Wrap a weapon in light. */
 function kindle(thing: THREE.Object3D, color: string): void {
@@ -286,6 +291,27 @@ function adorn(extra: Extra | 'studs' | 'pauldrons' | 'tabard', bones: Map<strin
     }
     // A soft cap pulled to one side, with a badge and a plume.
     case 'beret': if (!helmed) put('head', part(new THREE.CylinderGeometry(0.53, 0.5, 0.12, 14), own.cape!, { y: 0.74 }), part(new THREE.SphereGeometry(0.58, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), cloth, { y: 0.78, x: 0.06, rz: -0.18 }), ball(0.08, trim, { x: -0.3, y: 0.78, z: 0.44 }), box(0.06, 0.42, 0.12, trim, { x: -0.42, y: 1.02, z: 0.1, rx: -0.4, rz: 0.35 })); break;
+    // A broad hat worn aslant, with a long curling feather.
+    case 'plume': {
+      const hat = new THREE.Group().add(part(new THREE.CylinderGeometry(0.74, 0.7, 0.05, 16), cloth), part(new THREE.CylinderGeometry(0.36, 0.48, 0.3, 12), cloth, { y: 0.16 }), part(new THREE.CylinderGeometry(0.485, 0.495, 0.08, 12), own.cape!, { y: 0.06 }),
+        ...[0, 1, 2, 3, 4].map(i => box(0.05, 0.25, 0.15 - i * 0.015, i % 2 ? trim : '#fff6dc', { x: -0.44 - i * 0.03, y: 0.24 + i * 0.13 - i * i * 0.022, z: 0.12 - i * 0.16, rx: -0.5 - i * 0.24 })));
+      hat.position.set(0, 0.78, -0.02);
+      hat.rotation.set(-0.08, 0, 0.14);
+      if (!helmed) put('head', hat);
+      break;
+    }
+    // Slung across the back, over the cape.
+    case 'lute': {
+      const lute = new THREE.Group(), bowl = part(new THREE.SphereGeometry(0.27, 12, 8), '#a5632c'), face = part(new THREE.CylinderGeometry(0.25, 0.25, 0.03, 14), '#e0b06a', { z: -0.07, rx: Math.PI / 2 });
+      bowl.scale.set(1, 1.2, 0.5);
+      face.scale.set(1, 1, 1.18);
+      lute.add(bowl, face, part(new THREE.CylinderGeometry(0.075, 0.075, 0.035, 10), '#4a2a18', { y: 0.05, z: -0.08, rx: Math.PI / 2 }), box(0.07, 0.62, 0.05, '#5a3320', { y: 0.56, z: -0.05 }), box(0.11, 0.2, 0.05, trim, { y: 0.93, z: -0.01, rx: 0.4 }), box(0.03, 0.72, 0.01, '#fff3d0', { y: 0.33, z: -0.095 }), box(0.16, 0.03, 0.03, '#4a2a18', { y: -0.13, z: -0.09 }));
+      lute.position.set(-0.12, 0.05, -0.56);
+      lute.rotation.z = -1.02;
+      lute.scale.setScalar(1.3);
+      put('chest', lute);
+      break;
+    }
     case 'halo': put('head', part(new THREE.TorusGeometry(0.4, 0.035, 5, 18), trim, { y: 1.12, rx: Math.PI / 2 })); break;
     case 'wings': put('head', part(new THREE.CylinderGeometry(0.53, 0.53, 0.09, 14, 1, true), trim, { y: 0.66, z: 0.01 }), ...[-1, 1].flatMap(side => [0, 1, 2].map(i => box(0.05, 0.34 - i * 0.07, 0.11, i ? '#fffaf0' : trim, { x: side * 0.56, y: 0.84 - i * 0.05, z: -0.02 - i * 0.12, rx: -0.45 - i * 0.2, rz: -side * 0.18 })))); break;
     case 'headband': put('head', part(new THREE.CylinderGeometry(0.505, 0.505, 0.11, 14, 1, true), own.cape!, { y: 0.56, z: 0.01 }), box(0.09, 0.34, 0.04, own.cape!, { x: 0.1, y: 0.42, z: -0.53, rz: 0.25 }), box(0.09, 0.28, 0.04, own.cape!, { x: -0.04, y: 0.42, z: -0.53, rz: -0.2 })); break;

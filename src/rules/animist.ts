@@ -11,7 +11,7 @@ import { afflict, CONFUSED, cure, grantTempHp, ignite, layZone, mend, refreshGro
 import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { AERIAL_SHAPES, ANIMAL_SHAPES, APPARITION_KEYS, type Apparition, apparitionNamed, ELEMENTAL_SHAPES, QUIET_SPELLS } from './apparitions';
-import { CHARM, gaze, GEOMETRY, HYPNOTIZE, leaveCube, settleHaze, SHIELD, TREE, WALL_OF_ICE } from './apparitionSpells';
+import { brokenShield, CHARM, gaze, GEOMETRY, HYPNOTIZE, leaveCube, settleHaze, SHIELD, TREE, WALL_OF_ICE } from './apparitionSpells';
 import { type Blow, type ClassRules, culprit, onMoved, type Pool, surefooted } from './hooks';
 import { dropWall, inTurn, kineticistOnMove } from './kineticist';
 import { athletics, grappled, manoeuvrable, maneuverTargets, shoved, travel } from './maneuvers';
@@ -63,7 +63,6 @@ export class AnimistState implements Pool {
   formTurns = 0;
   iceTurns = 0;
   /** The Shield cantrip has blocked, so it cannot be cast again. */
-  shieldBroken = false;
   /** Rank of the slab of Interposing Earth, and the command it was raised in. */
   slab: { rank: number; step: number } | null = null;
   /** The foe that Blazing Spirit burns once its blow has landed. */
@@ -184,9 +183,9 @@ export const isSpiritual = (e: Encounter, a: Combatant, name: string): boolean =
 
 /** What follows once a spell has been cast. `foes` are the creatures it was aimed at. */
 export function animistAfterCast(e: Encounter, a: Combatant, spec: SpellSpec, foes: Combatant[], how: { slot: boolean; again: boolean }): void {
-  const s = e.animist;
-  s.last = { slot: how.slot, cantrip: spec.cantrip };
   if (spec.name !== CHARM) for (const t of foes) breakCharm(a, t);
+  if (a.name !== 'Animist') return;
+  e.animist.last = { slot: how.slot, cantrip: spec.cantrip };
   if (!how.again || a.hp <= 0) return;
   confuse(e, a, a, 'end');
   idle(e, a, 'Confused');
@@ -400,6 +399,18 @@ function interpose(e: Encounter, a: Combatant, why: string, useful: boolean): nu
   return 2;
 }
 
+/** Shield Block with the Shield cantrip, by whoever has cast it. */
+function blockWithForce(e: Encounter, a: Combatant, amount: number): number {
+  if (!e.kineticist.blow || amount <= 0 || !a.reaction || !a.effects.some(x => x.name === SHIELD) || !culprit(e, a)) return amount;
+  const hardness = 5 + 5 * Math.trunc((e.rank - 1) / 2);
+  if (!reacts(e, a, 'Shield Block', `${amount} damage to you. The Shield cantrip blocks up to ${hardness} and ends.`)) return amount;
+  a.reaction = false;
+  e.immune.add(brokenShield(a));
+  cure(a, 'acCircumstance', undefined, SHIELD);
+  e.history.push(`${a.name} · Shield Block · blocks ${Math.min(hardness, amount)}`);
+  return Math.max(0, amount - hardness);
+}
+
 /** Interposing Earth, the Shield cantrip and Blazing Spirit take the edge off a blow. */
 function endure(e: Encounter, a: Combatant, amount: number): number {
   const s = e.animist, foe = culprit(e, a), { blow } = e.kineticist;
@@ -409,16 +420,7 @@ function endure(e: Encounter, a: Combatant, amount: number): number {
     if (taken > 0) { amount -= taken; e.history.push(`${INTERPOSING} takes ${taken} damage and breaks`); }
   }
   if (!foe || amount <= 0) return amount;
-  if (blow && active(a, SHIELD) && a.reaction) {
-    const hardness = 5 + 5 * Math.trunc((e.rank - 1) / 2);
-    if (reacts(e, a, 'Shield Block', `${amount} damage to you. The Shield cantrip blocks up to ${hardness} and ends.`)) {
-      a.reaction = false;
-      s.shieldBroken = true;
-      cure(a, 'acCircumstance', undefined, SHIELD);
-      e.history.push(`${a.name} · Shield Block · blocks ${Math.min(hardness, amount)}`);
-      amount = Math.max(0, amount - hardness);
-    }
-  }
+  amount = blockWithForce(e, a, amount);
   if (amount > 0 && blow && (blow.profile?.rangeIncrement ?? 0) === 0 && a.has(BLAZING) && !s.used.has(BLAZING) && knowsLore(e, a, 'Battlegrounds', 'Volcano') && ready(e, a) &&
     reacts(e, a, BLAZING, `${amount} damage to you from ${foe.name}. Resists up to ${e.level} and burns it.`)) {
     react(e, a);
@@ -597,9 +599,9 @@ function setup(e: Encounter): void {
 }
 
 function turnStart(e: Encounter, unit: Combatant): void {
+  settleHaze(e, unit);
   const a = find(e), s = e.animist;
   if (!a) return;
-  settleHaze(e, unit);
   if (unit !== a) {
     if (a.hp > 0 && active(a, GRACE)) bewilder(e, a, unit);
     if (a.hp > 0 && active(a, WHISPER)) whisper(e, a, unit);
@@ -621,13 +623,11 @@ function turnStart(e: Encounter, unit: Combatant): void {
 }
 
 function moved(e: Encounter, unit: Combatant, from: Square): void {
-  const a = find(e);
-  if (!a) return;
   leaveCube(e, unit, from);
   settleHaze(e, unit);
-  const cloud = e.zones.find(z => z.name === HYPNOTIZE);
+  const cloud = e.zones.find(z => z.name === HYPNOTIZE), a = find(e);
   if (cloud && unit.hp > 0 && cloud.squares.includes(unit.at) && !cloud.squares.includes(from)) gaze(e, unit, cloud);
-  if (unit.hostile && a.hp > 0 && active(a, GRACE) && a.at.feet(from) > 10 && !e.animist.graced.has(`${e.round}:${unit.id}`)) bewilder(e, a, unit);
+  if (a && unit.hostile && a.hp > 0 && active(a, GRACE) && a.at.feet(from) > 10 && !e.animist.graced.has(`${e.round}:${unit.id}`)) bewilder(e, a, unit);
 }
 
 /** Reactive Strike while an apparition of battle guides the Animist's hand. */
@@ -687,12 +687,12 @@ export const animist: ClassRules = {
   },
   attacked(e, a, t) {
     if (t.name === 'Animist') { e.animist.struck = false; e.animist.slab = null; }
-    if (a.name === 'Animist') breakCharm(a, t);
+    if (!a.hostile) breakCharm(a, t);
   },
-  mitigate: (e, target, amount) => (target.name === 'Animist' && !target.hostile ? endure(e, target, amount) : amount),
+  mitigate: (e, target, amount) => (target.hostile ? amount : target.name === 'Animist' ? endure(e, target, amount) : blockWithForce(e, target, amount)),
   harmed(e, target) {
     const by = culprit(e, target), s = e.animist;
-    if (by?.name === 'Animist') breakCharm(by, target);
+    if (by && !by.hostile) breakCharm(by, target);
     if (target.name !== 'Animist' || !by || s.struck || s.mirrors === 0 || !active(target, MIRRORS)) return;
     s.mirrors = 0;
     e.history.push(`${target.name} · Every mirror breaks`);

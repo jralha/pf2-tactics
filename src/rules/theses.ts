@@ -6,7 +6,7 @@ import { cantripsFor, spellsFor } from './spells';
 // The Wizard's arcane theses. Player Core pg. 195.
 
 /** The choices that change a caster's slots. */
-export type Preparation = Pick<Build, 'choices' | 'school' | 'blend' | 'staff'>;
+export type Preparation = Partial<Pick<Build, 'choices' | 'school' | 'blend' | 'staff' | 'feats'>>;
 
 export const BLENDING = 'Spell Blending', ATTUNEMENT = 'Improved Familiar Attunement', NEXUS = 'Staff Nexus';
 const thesisOf = (className: string, plan: Preparation): string => (className === 'Wizard' ? plan.choices?.thesis ?? BLENDING : '');
@@ -84,8 +84,8 @@ export function allSlots(className: string, level: number, subclass: string, pla
   return slots;
 }
 
-/** Cantrips beyond the usual five. Cantrip Connection comes with the attuned familiar. */
-export const extraCantrips = (className: string, plan: Preparation = {}): number => (thesisOf(className, plan) === ATTUNEMENT ? 1 : 0);
+/** Cantrips beyond the usual five. Cantrip Connection comes with the attuned familiar, and a Bard chooses those of Cantrip Expansion freely. */
+export const extraCantrips = (className: string, plan: Preparation = {}): number => (thesisOf(className, plan) === ATTUNEMENT ? 1 : className === 'Bard' && plan.feats?.includes('Cantrip Expansion') ? 2 : 0);
 
 /** The curriculum spells chosen that are legal, and what is wrong with the others. */
 export function schoolChoices(className: string, level: number, subclass: string, plan: Preparation): { kept: Record<string, string>; errors: string[] } {

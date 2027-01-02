@@ -15,6 +15,7 @@ import { amend, buildAt, buildsAt, forget, type Plan, planAt, type Plans, PLAN_L
 import { type Attribute, ATTRIBUTES, educations, fixedSkills, increaseLevels, increaseProblem, potencySlots, RANK_NAMES, type Ranks, type Skill, SKILL_TEXT, SKILLS, TRAINED } from '../rules/skills';
 import { adaptable, builtInCantrips, cantripChoices, cantripList, cantripsFor, isCaster, slotList, slotsFor, spellNamed, type SpellSpec, spellsFor } from '../rules/spells';
 import { readied, readyChoices } from '../rules/readied';
+import { isSpontaneous, knownSpells, museSpell, POLYMATH, SIGNATURES_AT, signaturesOf, studies } from '../rules/repertoire';
 import { curriculumFor, schoolRanks, schoolSpell } from '../rules/schools';
 import { classSlots, type Learner, seat } from '../rules/slots';
 import { choicesFor, SUBCLASSES } from '../rules/subclasses';
@@ -36,9 +37,9 @@ const TABS = { attributes: 'Attributes', gear: 'Gear', skills: 'Skills', origins
 type Tab = keyof typeof TABS;
 /** The choices each tab's reset button clears. */
 const RESETS: Partial<Record<Tab, (keyof Plan)[]>> = {
-  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes', 'ready'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff'], feats: ['feats', 'seats'], tactics: ['tactics'],
+  attributes: ['start', 'five', 'ten'], gear: ['weapon', 'other', 'armor', 'weaponRunes', 'armorRunes', 'ready'], skills: ['trained', 'increases', 'potency'], origins: ['heritage', 'skilled', 'ancestry', 'general'], spells: ['spells', 'cantrips', 'school', 'blend', 'staff', 'signatures', 'studied'], feats: ['feats', 'seats'], tactics: ['tactics'],
 };
-const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice' };
+const LABELS: Record<string, string> = { Magus: 'Hybrid study', Cleric: 'Doctrine and font', Fighter: 'Fighting style', Rogue: 'Racket', Druid: 'Order', Kineticist: 'Kinetic gate', Investigator: 'Methodology', Wizard: 'Arcane school', Champion: 'Cause', Monk: 'Fighting style', Ranger: 'Hunter’s edge', Animist: 'Animistic practice', Bard: 'Muse' };
 const ATTRIBUTE_TEXT: Record<Attribute, [string, string]> = {
   str: ['Strength', 'Melee attacks and damage, Athletics, and wearing heavier armor without penalties.'], dex: ['Dexterity', 'AC, Reflex saves, ranged and finesse attacks, Acrobatics, Stealth and Thievery.'],
   con: ['Constitution', 'Hit Points and Fortitude saves.'], int: ['Intelligence', 'More trained skills, Arcana, Occultism and Society.'],
@@ -315,7 +316,7 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
   // --- Spells ---
   /** A spell for each slot, then the cantrips. */
   const spells = () => {
-    const known = cantripList(current, build.cantrips), limit = cantripChoices(current, build), fixed = builtInCantrips(current), spare = adaptedCantrips(now.sheet);
+    const limit = cantripChoices(current, build), known = cantripList(current, build.cantrips, limit), fixed = builtInCantrips(current), spare = adaptedCantrips(now.sheet);
     const foreign = adaptable(current), borrowed = known.filter(n => foreign.some(s => s.name === n));
     const cantrip = (spec: SpellSpec, away = false) => {
       const on = known.includes(spec.name), kin = !away || borrowed.length === 0 || spec.traditions.some(t => spellNamed(borrowed[0])!.traditions.includes(t));
@@ -331,15 +332,25 @@ export function openParty({ level: start, plans, party, hero, onApply, figure, o
       return h('div', { className: 'slot' }, picker(rank === 0 ? 'Curriculum cantrip' : `Rank ${rank}, curriculum slot`, name, [['Curriculum', legal.map((s): [string, string] => [s.name, rank > s.baseRank && rank > 0 ? `${s.name} (${s.baseRank})` : s.name])]],
         value => choose({ school: { ...build.school, [rank]: value } })), h('span', { className: 'feat-text' }, h('b', {}, 'Curriculum. '), spellText(spellNamed(name)!, rank || highest)));
     };
-    return [h('p', { className: 'note' }, 'Pick a spell for every slot. The same spell can fill several.'), current === 'Wizard' && thesis(),
+    const free = isSpontaneous(current), own = museSpell(current, build.subclass!), signs = signaturesOf(current, level, build.subclass!, build);
+    /** The spell a Bard can cast with slots of any rank it fits. */
+    const signature = (rank: string) => {
+      const choices = knownSpells(current, level, build.subclass!, build)[Number(rank)], name = signs[Number(rank)];
+      return name && row('Signature spell', picker(`Signature spell of rank ${rank}`, name, plain(choices), value => choose({ signatures: { ...build.signatures, [rank]: value } })), 'Can also be cast with slots of other ranks.');
+    };
+    const study = () => { const { studied = '' } = build, spec = spellNamed(studied); return h('section', {}, h('h4', {}, POLYMATH), row('Studied today', picker('Spell studied for the day', studied, [['', [['', 'Nothing'], ...studies(current, level).map((n): [string, string] => [n, n])]]], value => choose({ studied: value || undefined })), spec ? spellText(spec) : 'One more spell for the battle. A spell you know already becomes another signature spell.')); };
+    return [h('p', { className: 'note' }, free ? `Pick the spells you know. Any slot can cast any of them of its rank.${level >= SIGNATURES_AT ? ' The signature spell of each rank also works with slots of other ranks.' : ''}` : 'Pick a spell for every slot. The same spell can fill several.'), current === 'Wizard' && thesis(),
       ...Object.entries(slotsFor(current, level, build.subclass!, build)).map(([rank, slots]) => {
-        const chosen = slotList(current, Number(rank), slots, build.spells?.[rank]), pool = spellsFor(current, Number(rank));
-        const group = (title: string, test: (s: SpellSpec) => boolean): [string, [string, string][]] => [title, pool.filter(test).map(s => [s.name, s.baseRank < Number(rank) ? `${s.name} (${s.baseRank})` : s.name])];
+        const chosen = slotList(current, Number(rank), slots, build.spells?.[rank], build.subclass), pool = spellsFor(current, Number(rank));
+        // A Bard learns each spell once.
+        const group = (title: string, at: number, test: (s: SpellSpec) => boolean): [string, [string, string][]] => [title, pool.filter(s => test(s) && !(free && s.name !== chosen[at] && (chosen.includes(s.name) || (rank === '1' && s.name === own)))).map(s => [s.name, s.baseRank < Number(rank) ? `${s.name} (${s.baseRank})` : s.name])];
         const harms = (s: SpellSpec) => s.aim === 'foe' && s.defense !== 'None';
-        return h('section', {}, h('h4', {}, `Rank ${rank}`), chosen.map((name, i) => h('div', { className: 'slot' },
-          picker(`Rank ${rank}, slot ${i + 1}`, name, [group('Against foes', harms), group('Help and terrain', s => !harms(s))], value => choose({ spells: { ...build.spells, [rank]: swap(chosen, i, value) } })),
-          h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))), taught.includes(Number(rank)) && lesson(Number(rank)));
+        const taughtHere = rank === '1' && free && spellNamed(own);
+        return h('section', {}, h('h4', {}, `Rank ${rank}${free ? `, ${slots} slots` : ''}`), taughtHere && h('p', { className: 'feat-text' }, h('b', {}, `${own}, from your muse. `), spellText(taughtHere)), chosen.map((name, i) => h('div', { className: 'slot' },
+          picker(`Rank ${rank}, ${free ? 'spell' : 'slot'} ${i + 1}`, name, [group('Against foes', i, harms), group('Help and terrain', i, s => !harms(s))], value => choose({ spells: { ...build.spells, [rank]: swap(chosen, i, value) } })),
+          h('span', { className: 'feat-text' }, spellText(spellNamed(name)!, Number(rank))))), taught.includes(Number(rank)) && lesson(Number(rank)), free && signature(rank));
       }),
+      build.feats.includes(POLYMATH) && study(),
       h('section', {}, h('h4', {}, 'Cantrips'), h('p', { className: 'note' }, `${known.length} of ${limit} chosen.${fixed.length > 0 ? ` Always has ${fixed.join(' and ')}.` : ''}`), taught.includes(0) && lesson(0), cantripsFor(current).map(s => cantrip(s))),
       spare > 0 && h('section', {}, h('h4', {}, 'Adapted cantrips'), h('p', { className: 'note' }, `${borrowed.length} of ${spare} chosen, from another tradition. They count towards your cantrips.`), foreign.map(s => cantrip(s, true))),
       current === 'Animist' && apparitions()];

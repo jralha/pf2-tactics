@@ -63,7 +63,7 @@ export function repeatAttack(c: Cast, then?: SpellSpec['rider']): void {
     e.attacks++;
     if (degree < Success) continue;
     const crit = degree === CriticalSuccess;
-    damage(e, t, adjust(e, t, spec.kind, e.roll(spec.sides, spec.dice + up * spec.heightenDice) * (crit ? 2 : 1)), false, crit);
+    damage(e, t, adjust(e, t, spec.kind, (e.roll(spec.sides, spec.dice + up * spec.heightenDice) + caster.level('inspired')) * (crit ? 2 : 1)), false, crit);
     if (t.hp > 0) then?.(c, t, degree);
   }
 }
@@ -71,7 +71,7 @@ export function repeatAttack(c: Cast, then?: SpellSpec['rider']): void {
 /** A sustained spell damages the creatures in its area again. */
 export function strikeArea(c: Cast, kind: DamageKind, dice: number, sides: number, which: 'fort' | 'reflex' | 'will', then?: (t: Combatant, save: Degree) => void): void {
   const { e, caster, targets } = c;
-  const amount = e.roll(sides, dice);
+  const amount = e.roll(sides, dice) + caster.level('inspired');
   for (const t of targets) {
     const save = resist(e, t, which, caster.spellDc);
     damage(e, t, adjust(e, t, kind, basicSave(amount, save)), false, save === CriticalFailure);

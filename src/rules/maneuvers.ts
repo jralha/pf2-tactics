@@ -1,4 +1,5 @@
 import { aid } from './aid';
+import { sinkTo, uplift } from './bard';
 import { heldWeapon, thrownProfile, weaponPotency } from './arms';
 import { attackPenalty, Degree, resolveCheck, stack } from './checks';
 import { tend, unsteadied } from './commander';
@@ -24,6 +25,7 @@ import type { Option } from './types';
 export function proficiency(e: Encounter, a: Combatant, skill: Skill): number {
   const rank = a.ranks[skill] ?? 0;
   if (rank > 0) return rank * 2 + e.level;
+  if (a.has('Eclectic Skill')) return e.level;
   return a.has('Untrained Improvisation') ? Math.max(0, e.level - (e.level >= 7 ? 0 : e.level >= 5 ? 1 : 2)) : 0;
 }
 
@@ -50,13 +52,16 @@ function drilledLore(e: Encounter, c: Combatant, skill: Skill): number | null {
 }
 
 /** Whether a hero can use an action that needs training in a skill. */
-const trained = (a: Combatant, skill: Skill): boolean => (a.ranks[skill] ?? 0) >= TRAINED || a.has('Clever Improviser');
+const trained = (a: Combatant, skill: Skill): boolean => (a.ranks[skill] ?? 0) >= TRAINED || a.has('Clever Improviser') || a.has('Eclectic Skill');
+/** The better of a skill and Performance, for a Bard whose feat lets one stand in for the other. */
+const acted = (e: Encounter, a: Combatant, skill: Skill, feat: string): Skill => (a.has(feat) && skillMod(e, a, 'Performance') > skillMod(e, a, skill) ? 'Performance' : skill);
 
 export const perceptionDc = (t: Combatant): number => 10 + t.perception - Math.max(t.shaken, t.level('willPenalty'));
 
 /** Roll a skill check, with help from allies. */
 export function skillCheck(e: Encounter, a: Combatant, skill: Skill, dc: number, { t, stat, mod = skillMod(e, a, skill), bonus = 0 }: { t?: Combatant; stat?: 'fort' | 'reflex' | 'will'; mod?: number; bonus?: number }): Degree {
   const help = t ? [investigatorAllySkillMod(e, a, t), aid(e, a, t), skillBonus(e, a, t, skill)] : [];
+  help.push(uplift(e, a));
   if (!a.ranks[skill] && a.has('Incredible Improvisation') && !e.improvised.has(a.id)) { e.improvised.add(a.id); help.push(4); }
   return practiced(e, a, skill, e.roll(20), mod + stack(bonus, ...help), dc, stat ? t : undefined, stat);
 }
@@ -189,7 +194,7 @@ export function escape(e: Encounter, a: Combatant): void {
     const mod = skillMod(e, a, skill, true) - step * Math.min(2, e.attacks);
     if (mod > best) { best = mod; used = skill; }
   }
-  const degree = used ? practiced(e, a, used, e.roll(20), best, hold.dc) : e.check(e.roll(20), best, hold.dc);
+  const degree = used ? practiced(e, a, used, e.roll(20), best + uplift(e, a), hold.dc) : e.check(e.roll(20), best, hold.dc);
   e.attacks++;
   if (degree < Degree.Success) return;
   // Breaking free also ends the slowing part of the same effect.
@@ -199,10 +204,11 @@ export function escape(e: Encounter, a: Combatant): void {
 
 // --- Tricks and words ---------------------------------------------------------------------------
 
+const BAMBOOZLE = 'Bamboozling Performance';
 /** Deception against Perception DC. */
 export function feint(e: Encounter, a: Combatant, t: Combatant): Degree {
   e.history.push(`${a.name} · Feint → ${t.name}`);
-  const degree = skillCheck(e, a, 'Deception', perceptionDc(t), { t, bonus: maneuverBonus(e, a, 'Feint') });
+  const degree = skillCheck(e, a, acted(e, a, 'Deception', BAMBOOZLE), perceptionDc(t), { t, bonus: maneuverBonus(e, a, 'Feint') });
   if (degree === Degree.CriticalFailure) afflict(e, a, 'offGuardMelee', 1, 'end', { source: t, name: 'Feint' });
   if (degree >= Degree.Success) {
     const crit = degree === Degree.CriticalSuccess;
@@ -225,11 +231,12 @@ export const DIVERSION = 'Diversion';
 
 /** One check against the Perception of every foe in sight. Each is harder to fool a second time. */
 function divert(e: Encounter, a: Combatant, skill: Skill, hidden: Combatant, bonus = 0): void {
-  const total = skillMod(e, a, skill), die = e.roll(20);
+  skill = acted(e, a, skill, BAMBOOZLE);
+  const help = uplift(e, a), total = skillMod(e, a, skill) + Math.min(0, help), die = e.roll(20);
   const foes = e.order.filter(u => u.hostile && u.hp > 0 && e.board.lineOfEffect(a.at, u.at)).map(foe => {
-    const key = `${a.id}:${foe.id}`, dc = perceptionDc(foe) + (e.wary.has(key) ? 4 : 0);
+    const key = `${a.id}:${foe.id}`, dc = perceptionDc(foe) + (e.wary.has(key) ? (a.has(BAMBOOZLE) ? 2 : 4) : 0);
     e.wary.add(key);
-    return { foe, dc, mod: total + Math.max(bonus, skillBonus(e, a, foe, skill)) };
+    return { foe, dc, mod: total + Math.max(bonus, help, skillBonus(e, a, foe, skill)) };
   });
   const degrees = practicedAll(e, a, skill, die, foes);
   for (const [i, { foe }] of foes.entries()) {
@@ -279,7 +286,8 @@ export function demoralize(e: Encounter, a: Combatant, t: Combatant, bonus = 0, 
   t.demoralizedBy.add(a.id);
   const looming = !a.has('Intimidating Prowess') ? 0 : a.str >= 5 && (a.ranks.Intimidation ?? 0) >= MASTER ? 2 : 1;
   const mute = speaksCommon(t.monster?.speciesName ?? '') || a.has('Intimidating Glare') || looming > 0 || (a.has('Eerie Environs') && hiddenFrom(t, a)) ? 0 : 4;
-  const degree = skillCheck(e, a, 'Intimidation', 10 + t.save('will'), { t, stat: 'will', mod: skillMod(e, a, 'Intimidation') - mute - penalty, bonus: Math.max(bonus, looming) });
+  const skill = acted(e, a, 'Intimidation', 'Versatile Performance');
+  const degree = skillCheck(e, a, skill, 10 + t.save('will'), { t, stat: 'will', mod: skillMod(e, a, skill) - mute - penalty, bonus: Math.max(bonus, looming) });
   frighten(e, t, degree - 1);
   if (degree === Degree.CriticalSuccess && a.has('Terrified Retreat') && (t.monster?.level ?? 0) < e.level) afflict(e, t, 'fleeing', 1, 'start', { source: a, name: 'Terrified Retreat' });
   return degree;
@@ -318,7 +326,7 @@ function firstAid(e: Encounter, a: Combatant, t: Combatant, stabilize: boolean):
   const degree = skillCheck(e, a, 'Medicine', stabilize ? 15 + t.dying : 15, {});
   if (stabilize) {
     if (degree >= Degree.Success) { t.dying = 0; t.wounded++; e.history.push(`${t.name} · Stable`); }
-    else if (degree === Degree.CriticalFailure) { t.dying = Math.min(t.deathAt, t.dying + 1); e.history.push(`${t.name} · Dying ${t.dying}`); }
+    else if (degree === Degree.CriticalFailure) { t.dying = sinkTo(e, t, t.dying + 1); e.history.push(`${t.name} · Dying ${t.dying}`); }
     return;
   }
   const wound = bleeding(t)!;
@@ -351,7 +359,7 @@ export function* maneuverOptions(e: Encounter): Generator<Option> {
   // A fixed result only helps once penalties have built up.
   if (a.has('Assurance') && e.attacks > 0) for (const kind of Object.keys(MANEUVERS) as Maneuver[]) yield { name: kind + ASSURED, cost: 1, targets: at(maneuverTargets(e, a, kind)) };
 
-  if (trained(a, 'Deception') || a.has('Deceptive Tactics')) {
+  if (trained(a, 'Deception') || a.has('Deceptive Tactics') || a.has(BAMBOOZLE)) {
     yield { name: 'Feint', cost: 1, targets: near(a.rangeIncrement > 0 ? 5 : a.reach).filter(cell => a.at.inReach(cell, a.rangeIncrement > 0 ? 5 : a.reach)) };
   }
   if (foes.some(u => !u.effects.some(x => x.name === DIVERSION && x.source === a.id) && e.board.lineOfEffect(a.at, u.at))) yield { name: 'Create a Diversion', cost: 1, targets: [a.at] };

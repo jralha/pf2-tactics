@@ -4,6 +4,7 @@ import { attackPenalty, Degree, stack } from './checks';
 import { clericAcBonus, clericExtraWeaponDamage, clericMitigateDamage, clericModifyAttack, clericOnAllyDown, clericOnAttackResolved, clericResistsDisruption, clericWeaponSides } from './cleric';
 import { aid } from './aid';
 import { animistResistsDisruption, misfortune, treeShelter } from './animist';
+import { sinkTo } from './bard';
 import type { Combatant } from './combatant';
 import { screened, twirled } from './commander';
 import { type DamageKind, resolveDefense } from './defenses';
@@ -289,7 +290,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
   if ((!weapon || imbued) && t.hp > 0) {
     const fire = imbued || name === 'Ignition';
     const sides = fire && a.at.feet(t.at) <= 5 ? 6 : 4;
-    damage(e, t, adjust(e, t, fire ? 'Fire' : 'Other', e.roll(sides, e.rank + 1) * multiplier), false, crit);
+    damage(e, t, adjust(e, t, fire ? 'Fire' : 'Other', (e.roll(sides, e.rank + 1) + a.level('inspired')) * multiplier), false, crit);
     if (crit && fire && t.hp > 0 && resolveDefense(t.monster?.speciesName ?? '', 'Fire', 1) > 0 &&
       e.rank * (sides + 1) > t.fireDice * (t.fireSides + 1)) {
       t.fireDice = e.rank;
@@ -313,7 +314,7 @@ export function strike(e: Encounter, t: Combatant, name: string, options: Strike
 export function landBlow(e: Encounter, a: Combatant, t: Combatant, { profile, ranged, crit, offGuard, weakened }: HeldBlow): void {
   if (t.hp <= 0) {
     // Damage brings a hero who is already down closer to death.
-    t.dying = Math.min(t.deathAt, (t.dying || t.wounded) + (crit ? 2 : 1));
+    t.dying = sinkTo(e, t, (t.dying || t.wounded) + (crit ? 2 : 1));
     e.history.push(`${t.name} · Dying ${t.dying}`);
     return;
   }
@@ -445,7 +446,7 @@ function deal(e: Encounter, unit: Combatant, amount: number, physical: boolean, 
   if (target.hp > 0 && target.effects.length > 0) stir(e, target);
   const taken: Hit = { target, amount };
   if (target.hp > 0 || target.hostile) return taken;
-  target.dying = Math.min(target.deathAt, target.wounded + (crit ? 2 : 1));
+  target.dying = sinkTo(e, target, target.wounded + (crit ? 2 : 1));
   target.prone = true;
   target.coverSquare = null;
   target.form = null;
@@ -492,7 +493,7 @@ export function provoke(e: Encounter, actor: Combatant, manipulate: boolean, sne
     onAttacked(e, foe, actor, blow, degree, Math.max(0, before - actor.hp - actor.tempHp));
     if (actor.hp === 0) return true;
     if (critical && manipulate) {
-      if (clericResistsDisruption(e, actor) || ((actor.name === 'Wizard' || actor.name === 'Druid') && wizardResistsDisruption(e, actor, true)) || animistResistsDisruption(e, actor)) continue;
+      if (clericResistsDisruption(e, actor) || ((actor.name === 'Wizard' || actor.name === 'Druid' || actor.name === 'Bard') && wizardResistsDisruption(e, actor, true)) || animistResistsDisruption(e, actor)) continue;
       e.history.push('Manipulate action disrupted');
       return true;
     }

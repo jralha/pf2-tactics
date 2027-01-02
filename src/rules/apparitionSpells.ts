@@ -8,16 +8,19 @@ import type { Encounter } from './encounter';
 import type { Square } from './grid';
 import { raiseWall } from './kineticist';
 import { burst, CriticalFailure, CriticalSuccess, Failure, inside, patch, resist, Success, topple } from './riders';
-import { boon, cantrip, type Cast, none, self, single, spell, type SpellSpec } from './spec';
+import { ADO, AO, APO, boon, cantrip, type Cast, none, O, self, single, spell, type SpellSpec } from './spec';
 import { areaSquares, isCaster } from './spells';
 
-// Spells that apparitions teach and that no other class here can prepare, so none of them names a tradition.
+// Spells that apparitions teach. The ones that other classes can learn as well name their traditions.
 
 const mind = (_e: Encounter, _a: Combatant, t: Combatant) => resolveDefense(t.monster?.speciesName ?? '', 'Mental', 1) > 0;
 const crowd = (e: Encounter, but?: Combatant) => new Set(e.order.filter(u => u !== but && (!u.hostile || u.hp > 0)).map(u => u.at));
 
 export const OMEN = 'Ill Omen', HYPNOTIZE = 'Hypnotize', ORB = 'Aqueous Orb', TREE = 'Protector Tree', GEOMETRY = 'Strange Geometry', CHARM = 'Charm', FRENZY = 'Moon Frenzy', SHIELD = 'Shield';
 export const WALL_OF_ICE = 'Wall of Ice', WALL_OF_STONE = 'Wall of Stone';
+
+/** Marks a hero whose Shield cantrip has been broken this battle. */
+export const brokenShield = (a: Combatant): string => `Shield ${a.id}`;
 
 // --- Aqueous Orb --------------------------------------------------------------------------------
 
@@ -108,7 +111,7 @@ const raise = ({ e, caster, spec, at }: Cast, hp: number, hardness: number, cold
 
 const shapeSpell = (family: string, shape: string, baseRank: number): SpellSpec => spell({ ...self, name: `${family} (${shape})`, baseRank, fits: (_e, a) => a.form === null,
   text: `Turn into a ${shape.toLowerCase()} for a minute, with the shape’s own AC, Speed and attacks. You cannot cast spells in it, but you can Sustain them.`,
-  effect: ({ e, caster, rank }) => { transform(e, caster, shape, false, rank); e.animist.formTurns = 10; } });
+  effect: ({ e, caster, rank }) => { transform(e, caster, shape, false, rank); (caster.name === 'Bard' ? e.bard : e.animist).formTurns = 10; } });
 
 export const APPARITION_SPELLS: SpellSpec[] = [
   spell({ ...cantrip, ...boon, name: 'Rousing Splash', traits: ['water'], rangeFeet: 60, fits: (e, _a, t) => t.hp > 0 && !e.immune.has(`Rousing Splash ${t.id}`),
@@ -124,7 +127,7 @@ export const APPARITION_SPELLS: SpellSpec[] = [
         e.history.push(`${t.name} · ${burning ? 'The fire goes out' : 'The acid washes off'}`);
       }
     } }),
-  spell({ ...cantrip, ...self, name: SHIELD, traits: ['verbal'], actions: 1, fits: (e, a) => !e.animist.shieldBroken && !a.effects.some(x => x.name === SHIELD),
+  spell({ ...cantrip, ...self, name: SHIELD, traditions: ADO, traits: ['verbal'], actions: 1, fits: (e, a) => !e.immune.has(brokenShield(a)) && !a.effects.some(x => x.name === SHIELD),
     text: 'A shield of force gives +1 AC until your next turn. You can Shield Block a Strike with it: Hardness 5, plus 5 every two ranks. Blocking ends it, and you cannot cast it again this battle.',
     effect: ({ e, caster }) => afflict(e, caster, 'acCircumstance', 1, 'start', { name: SHIELD }) }),
   spell({ ...single, ...none, name: 'Interposing Earth', traits: ['earth'], baseRank: 1, rangeFeet: 0, defense: 'None', aim: 'self', fits: () => false,
@@ -133,14 +136,14 @@ export const APPARITION_SPELLS: SpellSpec[] = [
     aims: (e, a) => { const taken = crowd(e); return e.board.cells().filter(c => !taken.has(c) && c.feet(a.at) <= 30 && e.board.lineOfEffect(a.at, c)); },
     text: 'A tree grows in an empty square for a minute. It takes the damage of Strikes that hit heroes beside it, up to 10 HP per rank. Anyone can walk through its square.',
     effect: ({ e, caster, at, rank }) => layZone(e, { name: TREE, squares: [at], owner: caster.id, turns: 10, rank: rank * 10 }) }),
-  spell({ ...single, ...none, name: OMEN, traits: ['curse'], baseRank: 1, rangeFeet: 30, defense: 'Will', fits: (_e, _a, t) => t.level('misfortune') === 0,
+  spell({ ...single, ...none, name: OMEN, traditions: O, traits: ['curse'], baseRank: 1, rangeFeet: 30, defense: 'Will', fits: (_e, _a, t) => t.level('misfortune') === 0,
     text: 'Will save. On a failure the foe rolls its next attack before your next turn twice and keeps the worse die. On a critical failure it does so for every attack.',
     rider: ({ e, caster }, t, save) => {
       if (save > Failure) return;
       afflict(e, t, 'misfortune', save === CriticalFailure ? 2 : 1, 'start', { source: caster, name: OMEN });
       e.history.push(`${t.name} · Ill-fated`);
     } }),
-  spell({ ...single, ...none, name: CHARM, traits: ['mental', 'emotion'], incapacitation: true, baseRank: 1, rangeFeet: 30, defense: 'Will', saveMod: () => 4, fits: (e, a, t) => mind(e, a, t) && !t.from('charmed', a),
+  spell({ ...single, ...none, name: CHARM, traditions: APO, traits: ['mental', 'emotion'], incapacitation: true, baseRank: 1, rangeFeet: 30, defense: 'Will', saveMod: () => 4, fits: (e, a, t) => mind(e, a, t) && !t.from('charmed', a),
     text: 'Will save, at +4 because of the fight. On a failure the foe cannot act against you for the rest of the battle, but still can against your allies. It ends if you act against the foe. Incapacitation.',
     rider: ({ e, caster }, t, save) => {
       if (save > Failure) return;
@@ -158,7 +161,7 @@ export const APPARITION_SPELLS: SpellSpec[] = [
   spell({ ...none, name: ORB, traits: ['water'], baseRank: 3, rangeFeet: 60, area: 'Patch', areaFeet: 10, defense: 'None', sustainAims: true, sustainFeet: 10, roams: true,
     text: 'A 10-foot orb of water engulfs each creature it rolls over that fails a Reflex save. Those inside cannot move until they Escape. Sustain it to roll it up to 10 feet, with everyone inside. Huge creatures are too big, and the need to hold your breath is left out.',
     effect: c => rollOrb(c, c.targets), sustain: c => rollOrb(c, c.targets) }),
-  spell({ ...none, name: HYPNOTIZE, traits: ['mental', 'verbal'], baseRank: 3, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Will', sustain: () => {},
+  spell({ ...none, name: HYPNOTIZE, traditions: AO, traits: ['mental', 'verbal'], baseRank: 3, rangeFeet: 120, area: 'Burst', areaFeet: 10, defense: 'Will', sustain: () => {},
     text: 'A 10-foot burst of shifting patterns dazzles everyone inside while you Sustain it. A creature that critically fails a Will save there also loses its reactions. Being fascinated changes nothing here.',
     rider: ({ e, caster }, t, save) => { if (save === CriticalFailure) entrance(e, t, caster); },
     after: ({ e, caster, at, spec }) => {
@@ -184,7 +187,7 @@ export const APPARITION_SPELLS: SpellSpec[] = [
         e.history.push(`${t.name} · Grows fangs and claws`);
       }
     } }),
-  spell({ ...none, name: GEOMETRY, traits: ['mental'], baseRank: 5, actions: 3, rangeFeet: 60, area: 'Patch', areaFeet: 10, defense: 'None', aims: (e, a) => e.board.cells().filter(c => c.feet(a.at) <= 60 && e.board.lineOfEffect(a.at, c) && patch(e, c).length === 4),
+  spell({ ...none, name: GEOMETRY, traditions: O, traits: ['mental'], baseRank: 5, actions: 3, rangeFeet: 60, area: 'Patch', areaFeet: 10, defense: 'None', aims: (e, a) => e.board.cells().filter(c => c.feet(a.at) <= 60 && e.board.lineOfEffect(a.at, c) && patch(e, c).length === 4),
     squares: (e, a, _spec, at) => cubes(e, a, at).flatMap(c => patch(e, c)),
     text: 'Four 10-foot cubes twist into each other for a minute: the one you choose, and three more that catch the most foes. A creature inside that fails a Will save finds them hard to cross, and comes out of a random one when it leaves.',
     effect: ({ e, caster, spec, at, targets }) => {

@@ -202,7 +202,8 @@ const inWards = (e: Encounter, t: Combatant): boolean => !t.hostile && e.order.s
 export const debris = (e: Encounter, t: Combatant): number => (zoneAt(e, t.at, z => z.name === COVER) ? 2 : 0);
 
 /** Extra penalty to a save against an emotion spell. It does not add to other status penalties. */
-const EMOTIONS = new Set(['Agonizing Despair', 'Befuddle', 'Calm', 'Confusing Cry', 'Confusion', 'Fear', 'Invoke Spirits', 'Laughing Fit', 'Roaring Applause', 'Shock and Awe', 'Vision of Death', "Warrior's Regret", 'Wave of Despair']);
+/** Spells with the emotion trait. */
+export const EMOTIONS = new Set(['Agonizing Despair', 'Befuddle', 'Blistering Invective', 'Calm', 'Charm', 'Confusing Cry', 'Confusion', 'Fear', 'Invoke Spirits', 'Laughing Fit', 'Roaring Applause', 'Shock and Awe', 'Soothe', 'Threatening Mimicry', 'Unsettling Perspective', 'Vision of Death', "Warrior's Regret", 'Wave of Despair']);
 export const swayedPenalty = (caster: Combatant, spec: SpellSpec, t: Combatant): number =>
   (EMOTIONS.has(spec.name) && t.from('swayed', caster) ? Math.max(0, t.level('swayed') - t.shaken) : 0);
 

@@ -1,5 +1,6 @@
 import { mainProfile, offhandProfile } from './arms';
 import { sneakAttackDice } from './chassis';
+import { uplift } from './bard';
 import { Degree } from './checks';
 import { adjust, canStrike, damage, isOffGuard, provoke, strike, type StrikeResult, targetAt } from './combat';
 import type { Combatant } from './combatant';
@@ -122,7 +123,7 @@ export function rogueAct(e: Encounter, name: string, at: Square): boolean {
     case 'Underhanded Assault': {
       const goal = approach(e, a, t, sneakFeet(e, a));
       if (!goal) break;
-      const degree = practiced(e, a, 'Stealth', e.roll(20), skillMod(e, a, 'Stealth') - 2, perceptionDc(t));
+      const degree = practiced(e, a, 'Stealth', e.roll(20), skillMod(e, a, 'Stealth') - 2 + uplift(e, a), perceptionDc(t));
       // Sneaking is still movement, so it can provoke.
       if (travel(e, a, goal) && degree >= Degree.Success && t.hp > 0) strike(e, t, 'Strike', { offGuard: true });
       break;

@@ -33,10 +33,12 @@ const ATTACKS = new Set(['Vicious Swing', 'Double Slice', 'Double Shot', 'Triple
   // Animist
   'Roaring Heart',
 ]);
+/** Skill actions from a Bard's feats. */
+const LORE = /^(Bestial Snarling|Combat Reading|Misdirecting Composition)/;
 
-/** What a squadmate does on a Commander's order. */
+/** What an ally does on a Commander's order, or on the cue of a Bard's composition. */
 const ORDERS: Record<string, string> = {
-  Stride: 'Move as a part of the tactic.', Step: 'Move 5 feet without triggering reactions.', Strike: 'Strike with their own weapon and bonuses. It does not count towards your attacks this turn.',
+  Stride: 'Move right away, as their reaction.', Step: 'Move 5 feet without triggering reactions.', Strike: 'Strike with their own weapon and bonuses. It does not count towards your attacks this turn.',
   Shove: 'Athletics against Fortitude DC, pushing the foe 5 feet, or 10 on a critical success.', Reposition: 'Athletics against Fortitude DC, moving the foe up to 5 feet, or 10 on a critical success.', Trip: 'Athletics against Reflex DC. If the foe falls, another of the squad can cast a spell at it.',
   Swap: 'Trade places with an ally beside them. Nobody reacts to it.', Screen: 'Choose who they shield from reactions.', Leap: 'Leap up to 25 feet, over anything in the way.', Topple: 'Choose the foe that has to save or fall prone.',
   'Raise Shield': 'Gain +2 AC until their next turn.', Parry: 'Gain the AC bonus of their parry weapon until their next turn.', Shield: 'Cast the cantrip for +1 AC.',
@@ -52,7 +54,7 @@ export const spellOf = (name: string): SpellSpec | undefined => (OWN_SPELLS.test
 export function categoryOf(name: string): Category {
   if (name.startsWith(ORDER) || tacticNamed(name) || name.startsWith('Shadows in the Moonlight')) return 'Class';
   if (MOVES.test(name) && !/ R\d$/.test(name)) return 'Move';
-  if (SKILLS.test(name)) return 'Skills';
+  if (SKILLS.test(name) || LORE.test(name)) return 'Skills';
   if (/ R\d$/.test(name) || OWN_SPELLS.test(name) || /^(Bonded|Split|Scroll|Echo|Staff|Apparition|Reflection|Sustain|Darkened Forest Form|Untamed Form|Untamed Shift|Plant Form): /.test(name) || spellOf(name)) return 'Spells';
   if (/Strike\b|^Throw |Spellstrike|Swipe|Smite|Fist$|Fang$|Blast( \(|$)|^(Lightning Rod|Fire Ballista)$/.test(name) || ATTACKS.has(name)) return 'Attack';
   return 'Class';
@@ -61,7 +63,7 @@ export function categoryOf(name: string): Category {
 /** Spell names as players read them. */
 export function prettyName(name: string): string {
   const order = orderOf(name);
-  return name === ORDER_DONE ? 'Finish the tactic' : !order ? plainName(name) : order.who === 'Commander' && /^(Set aside|Prepare) /.test(order.verb) ? order.verb : `${order.who}: ${plainName(order.verb)}`;
+  return name === ORDER_DONE ? 'Carry on' : !order ? plainName(name) : order.who === 'Commander' && /^(Set aside|Prepare) /.test(order.verb) ? order.verb : `${order.who}: ${plainName(order.verb)}`;
 }
 const plainName = (name: string) => name.replace(/ \([23] actions\)$/, '').replace(/( \d)? R(\d)$/, ', rank $2').replace(/^(Untamed Form|Plant Form|Untamed Shift|Darkened Forest Form|Apparition|Reflection): /, '').replace(/^Darkened Forest Form \((.+)\)$/, '$1');
 
@@ -103,7 +105,7 @@ const THROW_TEXT = 'Throw the weapon. Without the Returning rune it takes two ac
 
 /** What an action does, in a sentence or two. */
 export function describeAction(battle: Encounter, unit: Combatant, name: string): string {
-  if (name === ORDER_DONE) return 'Go on with your turn. Whoever has not acted for this tactic can still answer the next one.';
+  if (name === ORDER_DONE) return 'Go on with your turn. Whoever has not acted keeps their reaction.';
   const order = orderOf(name), who = order && battle.order.find(u => u.name === order.who);
   if (order && who) return ORDERS[order.verb] ?? tacticNamed(order.verb.replace(/^(Set aside|Prepare) /, ''))?.text ?? describeAction(battle, who, order.verb);
   const tactic = tacticNamed(name.replace(/ \(2 actions\)$/, ''));

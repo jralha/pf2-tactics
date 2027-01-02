@@ -1,4 +1,5 @@
 import { AfflictionState, afflictionAct, afflictionOptions, afflictionTurnEnd, afflictionTurnStart, petrified, tryFocusGaze } from './afflictions';
+import { BardState, cueOptions, imagined, shapeComposition, shapedOptions, sinkTo } from './bard';
 import { animistAfterAction, animistBeforeAction, AnimistState, formOptions, GRASPING, EXPANSION, QUICKENING, quicken, yields } from './animist';
 import { type Difficulty, rosterFor } from './bestiary';
 import { type Build, resolve } from './character';
@@ -58,7 +59,7 @@ export const MODE_COMMAND = 'Mode: ';
 
 const HERO_STARTS = [sq(3, 5), sq(2, 6), sq(1, 5), sq(3, 3), sq(1, 3)];
 /** Classes that fight from behind the others. */
-const BACK_ROW = new Set(['Wizard', 'Cleric', 'Druid', 'Kineticist', 'Investigator', 'Animist']);
+const BACK_ROW = new Set(['Wizard', 'Cleric', 'Druid', 'Kineticist', 'Investigator', 'Animist', 'Bard']);
 const OPEN_DOOR = 'Open Door', CLOSE_DOOR = 'Close Door';
 const SPELLSHAPES = ['Reach Spell', 'Widen Spell', 'Heroic Recovery', 'Quickened Casting', 'Snowdrift Spell', 'Current Spell', 'Thunderclap Spell', 'Healing Transformation',
   'Detonating Spell', 'Through Spell', 'Knockback Spell', 'Elemental Defense', GRASPING, EXPANSION, 'Conceal Spell'];
@@ -127,6 +128,7 @@ export class Encounter {
   readonly ranger = new RangerState();
   readonly animist = new AnimistState();
   readonly commander = new CommanderState();
+  readonly bard = new BardState();
   readonly domains = new DomainState();
   /** A flourish was used this turn. */
   flourished = false;
@@ -250,7 +252,7 @@ export class Encounter {
     const { sheet: c, build: chosen, errors } = resolve(name, level, choices);
     if (errors.length > 0) throw new Error(errors.join(' '));
     const subclass = chosen.subclass!, { weapon, offhand } = c.loadout, extras = new Set(c.extras);
-    const build = evaluateFeats(name, level, [...grantedFeats(name, chosen.choices, subclass, level), ...chosen.feats], subclass);
+    const build = evaluateFeats(name, level, [...grantedFeats(name, chosen.choices, subclass, level, chosen.feats), ...chosen.feats], subclass);
     const harmful = subclass.endsWith(HARMFUL);
     const fontSlots = name === 'Cleric' ? Object.values(c.bonusSpellSlots).reduce((sum, n) => sum + n, 0) : 0;
     // Emblazon Armament tracks a Cleric's shield itself.
@@ -475,7 +477,7 @@ export class Encounter {
     this.aiding.delete(unit.id);
     if (unit.dying <= 0 || unit.dead) return;
     const degree = resolveCheck(this.roll(20), 0, (unit.has('Toughness') ? 9 : 10) + unit.dying);
-    unit.dying = Math.min(unit.deathAt, Math.max(0, unit.dying + [2, 1, -1, -2][degree]));
+    unit.dying = sinkTo(this, unit, Math.max(0, unit.dying + [2, 1, -1, -2][degree]));
     if (unit.dying === 0) unit.wounded++;
     this.history.push(`${unit.name} recovery · ${Degree[degree]} · dying ${unit.dying}`);
   }
@@ -488,6 +490,7 @@ export class Encounter {
     // Anyone can pass a downed hero, but nobody stops on one, who may get back up.
     const allies = new Set(this.order.filter(u => (u.hostile === a.hostile && u.hp > 0) || (!u.hostile && u.hp <= 0)).map(u => u.at));
     const foes = new Set(this.order.filter(u => u.hostile !== a.hostile && u.hp > 0).map(u => u.at));
+    if (a.hostile) for (const at of imagined(this)) foes.add(at);
     this.board.drag = kineticistDrag(this, a);
     this.board.glide = a.stance?.name === 'Dragon Stance' && !a.prone;
     try { return guardianMoves(this, a, speed, this.odd, allies, foes, surefooted(this, a, ignoresRough(a, this))); } finally { this.board.drag = null; this.board.glide = false; }
@@ -522,6 +525,7 @@ export class Encounter {
     const a = this.active;
     if (this.result || this.deploying || a.hp === 0) return;
     if (this.commander.drill) { yield* orderOptions(this); return; }
+    if (this.bard.cue) { yield* cueOptions(this); return; }
     if (a.name === 'Investigator')
       for (const option of investigatorOptions(this)) if (option.cost <= this.actions) yield option;
     if (this.freeStep) yield { name: 'Free Step', cost: 0, targets: stepSquares(this, a) };
@@ -573,7 +577,9 @@ export class Encounter {
       for (const s of a.form.strikes) yield { name: `${s.name} Strike`, cost: 1, targets: foes.filter(u => a.at.inReach(u.at, s.reach)).map(u => u.at) };
       yield* druidOptions(this);
       if (a.name === 'Kineticist') yield* kineticistOptions(this);
-      if (a.name === 'Animist') { yield* formOptions(this); for (const option of spellOptions(this)) if (option.name.startsWith(SUSTAIN)) yield option; }
+      if (a.name === 'Animist') yield* formOptions(this);
+      if (a.name === 'Bard') yield* shapedOptions(a);
+      if (a.name === 'Animist' || a.name === 'Bard') for (const option of spellOptions(this)) if (option.name.startsWith(SUSTAIN)) yield option;
       return;
     }
     yield { name: 'Strike', cost: 1, targets: foes.filter(u => canStrike(this, a, u, 6) && !investigatorBlocksStrike(this, a, u)).map(u => u.at) };
@@ -657,16 +663,17 @@ export class Encounter {
 
   /** Let another hero act as if it were their turn, with some actions of their own, and then give the turn back. */
   lend<T>(unit: Combatant, actions: number, run: () => T): T {
-    const owner = this.active, { drill } = this.commander, kept = Object.fromEntries(TURN.map(key => [key, this[key]])), { resolvingEnemy, lent } = this;
+    const owner = this.active, { drill } = this.commander, { cue } = this.bard, kept = Object.fromEntries(TURN.map(key => [key, this[key]])), { resolvingEnemy, lent } = this;
     Object.assign(this, { actions, attacks: 0, odd: false, shape: '', devised: null, forecast: 0, imbueSides: 0, canCascade: false, aims: null, freeStep: false, advance: false, recent: null, previous: null, swings: [], flourished: false, extraAction: false, grip: 'main' });
     this.index = this.order.indexOf(unit);
-    this.commander.drill = null;
+    this.commander.drill = this.bard.cue = null;
     // Nothing done on borrowed time is a command of its own.
     this.resolvingEnemy = this.lent = true;
     try { return run(); } finally {
       Object.assign(this, kept, { resolvingEnemy, lent });
       this.index = this.order.indexOf(owner);
       this.commander.drill = drill;
+      this.bard.cue = cue;
     }
   }
 
@@ -684,6 +691,7 @@ export class Encounter {
       return true;
     }
     if (quicken(this, a, name)) { this.shape = QUICKENING; return true; }
+    if (shapeComposition(this, a, name)) return true;
     // Strikes gain nothing from a spellshape.
     if (this.shape === 'Through Spell' && name !== 'Divine Lance' && !findSpell(this, name)) this.shape = '';
     const attacksBefore = this.attacks;
@@ -833,7 +841,7 @@ export class Encounter {
   private resolveCantrip(a: Combatant, t: Combatant, name: string): void {
     const arc = name === 'Electric Arc';
     const targets = spellTargetsForArc(this, t, arc);
-    const amount = this.roll(4, this.rank + 1);
+    const amount = this.roll(4, this.rank + 1) + a.level('inspired');
     for (const victim of targets) {
       const save = this.check(this.roll(20), victim.save(arc ? 'reflex' : 'fort'), a.spellDc, victim, arc ? 'reflex' : 'fort', true);
       damage(this, victim, adjust(this, victim, spellKind(name), basicSave(amount, save)), false, save === Degree.CriticalFailure);

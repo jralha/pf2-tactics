@@ -131,7 +131,7 @@ export const FREE_HAND = 'Free hand', BOTH_HANDS = 'Both hands', STEEL_SHIELD = 
 /** Weapons favored by a deity of Golarion, which that deity's clerics are trained in. */
 const FAVORED = new Set(['Bastard Sword', 'Battle Axe', 'Flail', 'Light Hammer', 'Light Pick', 'Longsword', 'Pick', 'Rapier', 'Scimitar', 'Shortsword', 'Trident', 'Warhammer', 'Whip', 'Falchion',
   'Glaive', 'Greataxe', 'Greatclub', 'Greatpick', 'Greatsword', 'Halberd', 'Maul', 'Ranseur', 'Scythe', 'War Flail', 'Shortbow', 'Longbow']);
-const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue', 'Champion', 'Ranger', 'Commander']);
+const MARTIAL_CLASSES = new Set(['Guardian', 'Investigator', 'Magus', 'Fighter', 'Rogue', 'Champion', 'Ranger', 'Commander', 'Bard']);
 
 /** The bows of Monastic Archer Stance. */
 export const STANCE_BOWS = new Set(['Longbow', 'Shortbow']);
@@ -168,6 +168,8 @@ const DEFAULTS: Record<string, [weapon: string, other: string]> = {
   Precision: ['Composite Shortbow', BOTH_HANDS],
   Animist: ['Spear', STEEL_SHIELD],
   Commander: ['Longsword', STEEL_SHIELD],
+  Bard: ['Rapier', FREE_HAND],
+  Warrior: ['Rapier', STEEL_SHIELD],
 };
 
 type Body = { str: number; dex: number };

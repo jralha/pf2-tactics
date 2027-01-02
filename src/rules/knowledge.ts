@@ -1,3 +1,4 @@
+import { uplift } from './bard';
 import { Degree } from './checks';
 import type { Combatant } from './combatant';
 import { isArcane, isNatural } from './defenses';
@@ -72,6 +73,9 @@ export function warfareLore(e: Encounter, c: Combatant): { rank: number; mod: nu
   return { rank, mod: c.int + e.level + rank * 2 - Math.max(c.shaken, c.level('stupefied')) };
 }
 
+/** Bardic Lore covers every subject. Before level 15 it goes no further than training. */
+const bardicLore = (e: Encounter, a: Combatant): number => (a.has('Bardic Lore') ? e.level + 2 : 0);
+
 /** A hero's modifier to Recall Knowledge about a creature. */
 export function knowledgeMod(e: Encounter, a: Combatant, t: Combatant, bonus = 0): number {
   const skill = knowledgeSkill(t, a);
@@ -79,7 +83,8 @@ export function knowledgeMod(e: Encounter, a: Combatant, t: Combatant, bonus = 0
   const usual = a[SKILL_ATTRIBUTE[skill]] + proficiency(e, a, skill) + (a.skillItem[skill] ?? 0) + circumstance -
     Math.max(a.shaken, a.level('stupefied'), a.name === 'Investigator' && e.investigator.stupefiedRounds > 0 ? 1 : 0);
   // From level 3 a Commander can size up almost any creature.
-  return a.name === 'Commander' && e.level >= 3 ? Math.max(usual, warfareLore(e, a).mod + circumstance) : usual;
+  if (a.name === 'Commander' && e.level >= 3) return Math.max(usual, warfareLore(e, a).mod + circumstance);
+  return a.has('Bardic Lore') ? Math.max(usual, a.int + bardicLore(e, a) + circumstance - Math.max(a.shaken, a.level('stupefied'))) : usual;
 }
 
 function recallDie(e: Encounter, a: Combatant): number {
@@ -94,8 +99,11 @@ function recallDie(e: Encounter, a: Combatant): number {
 export function recall(e: Encounter, a: Combatant, t: Combatant, bonus = 0, whileDevising = false, fixed = false): Degree {
   const key = keyOf(a, t), tries = e.studies.get(key) ?? 0;
   const dc = creatureKnowledgeDc(t.monster!.level) + HARDER[Math.min(3, tries)];
-  // Automatic Knowledge uses 10 plus proficiency instead of a roll.
-  let degree = fixed ? e.check(10, proficiency(e, a, knowledgeSkill(t, a)), dc) : practiced(e, a, knowledgeSkill(t, a), recallDie(e, a), knowledgeMod(e, a, t, bonus), dc);
+  // Automatic Knowledge uses 10 plus proficiency instead of a roll, and so does Assured Knowledge when that is enough.
+  const sure = Math.max(proficiency(e, a, knowledgeSkill(t, a)), bardicLore(e, a));
+  if (a.has('Assured Knowledge') && 10 + sure >= dc) fixed = true;
+  const help = fixed ? 0 : uplift(e, a);
+  let degree = fixed ? e.check(10, sure, dc) : practiced(e, a, knowledgeSkill(t, a), recallDie(e, a), knowledgeMod(e, a, t, Math.max(bonus, help)) + Math.min(0, help), dc);
   if (degree === Degree.CriticalFailure && a.has('Eliminate Red Herrings')) {
     degree = Degree.Failure;
     e.history.push('Investigator · Eliminate Red Herrings · CriticalFailure → Failure');

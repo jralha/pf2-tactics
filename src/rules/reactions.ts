@@ -3,6 +3,7 @@ import { reveal } from './stealth';
 import type { Combatant } from './combatant';
 import { advancedFeats, initialFeats } from './domains';
 import type { Encounter } from './encounter';
+import { cantripList } from './spells';
 
 /** How a hero decides whether to use a reaction. */
 export const REACTION_MODES = ['Always React', 'Smart React', 'Smart Ask', 'Manual', 'Don’t React'] as const;
@@ -51,10 +52,10 @@ interface Reaction { name: string; text: string; has: (unit: Combatant) => boole
 
 const feat = (name: string, text: string, needs = name): Reaction => ({ name, text, has: unit => unit.has(needs) });
 const advanced = (school: string) => (unit: Combatant) => unit.subclass === school && unit.has('Advanced School Spell');
-const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'Raised shield: reduce the damage of a hit by its Hardness.', has: u => (u.blocks && u.shieldMax > 0) || u.has('Emblazon Armament') };
+const SHIELD_BLOCK: Reaction = { name: 'Shield Block', text: 'With a shield raised or the Shield cantrip up, reduce the damage of a hit by its Hardness.', has: u => (u.blocks && u.shieldMax > 0) || u.has('Emblazon Armament') || cantripList(u.name, u.chosenCantrips).includes('Shield') };
 const cause = (name: string, reaction: string, text: string): Reaction => ({ name: reaction, text, has: unit => unit.subclass === name });
 const attunedTo = (unit: Combatant, apparition: string): boolean => APPARITION_KEYS.some(key => unit.choice(key) === apparition);
-const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, distract the foe they act against.', has: () => true };
+const AID: Reaction = { name: 'Aid', text: 'After preparing to Aid an ally, or encouraging them with Uplifting Overture, help with what they do.', has: () => true };
 const TEAMWORK: Reaction = { name: 'Tumbling Teamwork', text: 'Step to a better square after an ally tumbles through the foe beside you.', has: () => true };
 
 /** Reactions from domain spells. */
@@ -130,6 +131,13 @@ const REACTIONS: Record<string, Reaction[]> = {
   Commander: [
     SHIELD_BLOCK, feat('Defensive Swap', 'Trade places with an ally when one of you is attacked, so that the other takes the blow.'), feat('Reactive Strike', 'Strike a foe that moves or shoots within reach.'), feat('Shield Warden', 'Use Shield Block for an adjacent ally.'),
     feat("Standard-Bearer's Sacrifice", 'Make a foe that shoots an ally aim at you instead.'),
+  ],
+  Bard: [
+    SHIELD_BLOCK, { name: 'Counter Performance', text: 'After you or an ally within 60 feet fails a save against a sound or a sight, roll Performance in its place, for a Focus Point.', has: () => true },
+    feat("Loremaster's Etude", 'You or an ally within 30 feet rolls twice to Recall Knowledge, for a Focus Point. It is a free action.'), feat('Double Take', 'Look away from a gaze you failed to save against, until your next turn. Once per battle.'),
+    feat('Emotional Push', 'Make a foe that fails its save against an emotion spell off-guard to your next attack.'), feat('Educate Allies', 'Share the bonus from Well-Versed with allies who have your composition.'),
+    feat('Accompany', 'Pay for an ally’s spell with a Focus Point or a higher slot of your own.'), feat('Reflexive Courage', 'While inspired by Courageous Anthem, strike a foe that moves, shoots, casts a spell or handles something within reach.'),
+    feat('Just A Flesh Wound', 'Talk down a critical hit or a critically failed save. Once per battle.'), feat('Ode to Ouroboros', 'Keep an ally within 60 feet from dying, for a Focus Point.'),
   ],
   Druid: [feat('Storm Retribution', 'Answer a critical hit with Tempest Surge, for a Focus Point.'), feat('Fiery Retort', 'Burn a foe that attacks you in melee. Once per minute.')],
 };

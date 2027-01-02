@@ -14,10 +14,12 @@ import { sq, type Square } from './grid';
 import { GRIMOIRE, patch, SPELLS } from './grimoire';
 import { IMPULSES } from './impulses';
 import { impulseAttackBonus, impulseSavePenalty, kineticistSpell } from './kineticist';
+import { accompanied, COMPOSITIONS } from './bard';
 import { CHAMPION_SPELLS } from './champion';
-import { attackBonus, classPenalty, classSpells, focusPool, saveBonus, settledAttack } from './hooks';
+import { attackBonus, classPenalty, classSpells, focusPool, onResisted, saveBonus, settledAttack } from './hooks';
 import { MONK_SPELLS } from './monk';
 import { RANGER_SPELLS } from './ranger';
+import { isSpontaneous, museSpell, repertoire } from './repertoire';
 import { settleSave } from './saves';
 import { overhear, restoreCommunity, SCHOOL_SPELLS, schoolRanks, schoolSpell, swayedPenalty } from './schools';
 import { atCost, type Cast, costsOf, type SpellSpec, type Tradition } from './spec';
@@ -29,7 +31,7 @@ import { wizardAdjustSpellDamage, wizardAfterSpellDamage, wizardOnCantrip, wizar
 export { SPELLS } from './grimoire';
 export type { SpellSpec } from './spec';
 
-const TRADITION: Record<string, Tradition> = { Wizard: 'arcane', Magus: 'arcane', Cleric: 'divine', Druid: 'primal', Animist: 'divine' };
+const TRADITION: Record<string, Tradition> = { Wizard: 'arcane', Magus: 'arcane', Cleric: 'divine', Druid: 'primal', Animist: 'divine', Bard: 'occult' };
 /** Cantrips a class always has through its own actions. */
 const BUILT_IN: Record<string, string[]> = { Wizard: ['Electric Arc', 'Frostbite'], Cleric: ['Divine Lance'], Magus: ['Ignition'] };
 const EXPANSION: Record<string, string[]> = { Wizard: ['Telekinetic Projectile'], Cleric: ['Daze', 'Void Warp'] };
@@ -48,6 +50,9 @@ const PREPARATIONS: Record<string, string[][]> = {
   Druid: [[], ['Heal', 'Pummeling Rubble', 'Thunderstrike'], ['Acid Grip', 'Heal', 'Entangling Flora'],
     ['Fireball', 'Slow', 'Heal'], ['Hydraulic Torrent', 'Heal', 'Ice Storm'], ['Howling Blizzard', 'Lightning Storm', 'Heal']],
   Animist: [[], ['Heal', 'Bless'], ['Spiritual Armament', 'Heal'], ['Heroism', 'Heal'], ['Divine Wrath', 'Heal'], ['Divine Immolation', 'Heal']],
+  // A Bard knows each of these once, so the lists are longer.
+  Bard: [[], ['Soothe', 'Fear', 'Biting Words', 'Concordant Choir', 'Bless'], ['Blistering Invective', 'Laughing Fit', 'Inner Radiance Torrent', 'Invisibility', 'Stupefy'],
+    ['Slow', 'Haste', 'Roaring Applause', 'Agonizing Despair', 'Heroism'], ['Vision of Death', 'Confusion', 'Shadow Strike', 'Fly', 'Flicker'], ['Synesthesia', 'Synaptic Pulse', 'Wave of Despair', 'Shock and Awe', 'Invoke Spirits']],
 };
 const SUGGESTED_CANTRIPS: Record<string, string[]> = {
   Wizard: ['Caustic Blast', 'Live Wire', 'Gale Blast'],
@@ -55,12 +60,13 @@ const SUGGESTED_CANTRIPS: Record<string, string[]> = {
   Magus: ['Gouging Claw', 'Caustic Blast', 'Live Wire', 'Slashing Gust'],
   Druid: ['Electric Arc', 'Ignition', 'Caustic Blast', 'Frostbite', 'Guidance'],
   Animist: ['Haunting Hymn', 'Guidance'],
+  Bard: ['Needle Darts', 'Haunting Hymn', 'Shield', 'Guidance', 'Telekinetic Projectile', 'Void Warp', 'Daze'],
 };
 
 let index: Map<string, SpellSpec> | null = null;
 /** A spell by name, including focus spells and a Kineticist's impulses. */
 export function spellNamed(name: string): SpellSpec | undefined {
-  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...SCHOOL_SPELLS, ...VESSEL_SPELLS, ...APPARITION_SPELLS, ...DOMAIN_SPELLS].map(s => [s.name, s]));
+  index ??= new Map([...GRIMOIRE, ...ORDER_SPELLS, ...IMPULSES, ...CHAMPION_SPELLS, ...MONK_SPELLS, ...RANGER_SPELLS, ...COMPOSITIONS, ...SCHOOL_SPELLS, ...VESSEL_SPELLS, ...APPARITION_SPELLS, ...DOMAIN_SPELLS].map(s => [s.name, s]));
   return index.get(name);
 }
 
@@ -69,17 +75,20 @@ export function spellNamed(name: string): SpellSpec | undefined {
 export const isCaster = (className: string): boolean => className in TRADITION;
 const byName = (a: SpellSpec, b: SpellSpec) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
-/** Spells a class can prepare in a slot of this rank. */
+/** The spells of a tradition. Apparitions teach some that other classes can learn as well. */
+const listed = (): SpellSpec[] => [...GRIMOIRE, ...APPARITION_SPELLS];
+
+/** Spells a class can prepare or learn in a slot of this rank. */
 export const spellsFor = (className: string, rank: number): SpellSpec[] =>
-  GRIMOIRE.filter(s => !s.cantrip && s.baseRank <= rank && s.traditions.includes(TRADITION[className])).sort((a, b) => b.baseRank - a.baseRank || byName(a, b));
+  listed().filter(s => !s.cantrip && s.baseRank <= rank && s.traditions.includes(TRADITION[className])).sort((a, b) => b.baseRank - a.baseRank || byName(a, b));
 
 /** Cantrips a class can add to the ones it always has. */
 export const cantripsFor = (className: string): SpellSpec[] =>
-  GRIMOIRE.filter(s => s.cantrip && s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name)).sort(byName);
+  listed().filter(s => s.cantrip && s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name) && !(className === 'Wizard' && s.name === 'Shield')).sort(byName);
 
 /** Cantrips from the other traditions, for a hero with Adapted Cantrip. */
 export const adaptable = (className: string): SpellSpec[] =>
-  GRIMOIRE.filter(s => s.cantrip && s.traditions.length > 0 && !s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name)).sort(byName);
+  listed().filter(s => s.cantrip && s.traditions.length > 0 && !s.traditions.includes(TRADITION[className]) && !BUILT_IN[className]?.includes(s.name)).sort(byName);
 
 /** How many cantrips a class chooses. */
 export const cantripChoices = (className: string, plan: Preparation = {}): number => (isCaster(className) ? (FEWER_CANTRIPS[className] ?? CANTRIPS_PREPARED) - (BUILT_IN[className]?.length ?? 0) + extraCantrips(className, plan) : 0);
@@ -90,15 +99,20 @@ export const builtInCantrips = (className: string): string[] => BUILT_IN[classNa
 /** Slots of each rank that the player fills, leaving out a Cleric's font and a Wizard's curriculum. */
 export const slotsFor = (className: string, level: number, subclass: string, plan: Preparation = {}): Record<number, number> => (isCaster(className) ? ordinarySlots(className, level, subclass, plan) : {});
 
-/** The spells that fill a rank's slots: the player's choices first, then the suggested list. */
-export function slotList(className: string, rank: number, slots: number, chosen: readonly string[] = []): string[] {
+/** The spells that fill a rank's slots: the player's choices first, then the suggested list. A Bard learns as many spells as there are slots, each once. */
+export function slotList(className: string, rank: number, slots: number, chosen: readonly string[] = [], subclass = ''): string[] {
   const pool = PREPARATIONS[className][rank] ?? [];
   const list = chosen.slice(0, slots);
+  if (isSpontaneous(className)) {
+    const taught = rank === 1 ? museSpell(className, subclass) : '';
+    return [...list, ...pool.filter(name => name !== taught && !list.includes(name))].slice(0, slots);
+  }
   for (let i = 0; list.length < slots; i++) list.push(pool[i % pool.length]);
   return list;
 }
 
-export const cantripList = (className: string, chosen?: readonly string[] | null): string[] => [...(chosen ?? SUGGESTED_CANTRIPS[className] ?? [])];
+/** The cantrips chosen, or the suggested ones up to a limit. */
+export const cantripList = (className: string, chosen?: readonly string[] | null, most = Infinity): string[] => [...(chosen ?? (SUGGESTED_CANTRIPS[className] ?? []).slice(0, most))];
 
 /** Problems with the spells chosen for a hero. */
 export function validateSpells(className: string, level: number, subclass: string, _feats: string[], spells: Record<string, string[]> = {}, cantrips?: string[], adapted = 0, plan: Preparation = {}): string[] {
@@ -109,6 +123,7 @@ export function validateSpells(className: string, level: number, subclass: strin
     if (names.length > (slots[rank] ?? 0)) errors.push(`${className} has ${slots[rank] ?? 0} spell slots of rank ${key}, not ${names.length}.`);
     const legal = isCaster(className) ? spellsFor(className, rank) : [];
     for (const name of names) if (!legal.some(s => s.name === name)) errors.push(`${className} cannot prepare '${name}' at rank ${key}.`);
+    if (isSpontaneous(className) && (new Set(names).size < names.length || (rank === 1 && names.includes(museSpell(className, subclass))))) errors.push(`A ${className} learns each spell of rank ${key} once.`);
   }
   if (cantrips) {
     const legal = isCaster(className) ? cantripsFor(className) : [];
@@ -125,7 +140,8 @@ export function validateSpells(className: string, level: number, subclass: strin
 
 /** A spell prepared in one or more slots of a rank. */
 export class PreparedEntry {
-  constructor(readonly spell: SpellSpec, readonly rank: number, public remaining: number) {}
+  /** `known` is for a Bard's spells, which stay in the repertoire while slots are left. */
+  constructor(readonly spell: SpellSpec, readonly rank: number, public remaining: number, readonly known = false) {}
 }
 
 /** A prepared spell matched to an option name, with the actions spent on it. */
@@ -145,6 +161,12 @@ export function getPrepared(e: Encounter, unit: Combatant): PreparedEntry[] {
   if (unit.hostile || !isCaster(unit.name)) return [];
   const existing = e.prepared.get(unit.id);
   if (existing) return existing;
+  if (isSpontaneous(unit.name)) {
+    const { spells, signatures, studied } = e.builds[unit.name]!, feats = unit.build!.selectedFeats.map(f => f.name);
+    const known = repertoire(unit.name, e.level, unit.subclass, { spells, signatures, studied, feats }).map(({ name, rank }) => new PreparedEntry(spellNamed(name)!, rank, 1, true));
+    e.prepared.set(unit.id, known);
+    return known;
+  }
   const list: PreparedEntry[] = [], ranks = schoolRanks(unit.name, unit.subclass, e.level);
   for (let rank = 1; rank <= 5; rank++) {
     // A harmful font fills its extra slots of the highest rank with Harm.
@@ -169,7 +191,7 @@ export function describePreparation(e: Encounter, unit: Combatant): string {
     if (unit.slots[rank] <= 0) continue;
     const items = entries.filter(p => p.rank === rank && p.remaining > 0)
       .map(p => (p.remaining > 1 ? `${p.spell.name} ×${p.remaining}` : p.spell.name));
-    if (items.length > 0) groups.push(`R${rank}: ${items.join(', ')}`);
+    if (items.length > 0) groups.push(`R${rank}${isSpontaneous(unit.name) ? ` (${unit.slots[rank]} left)` : ''}: ${items.join(', ')}`);
   }
   return groups.join(' · ');
 }
@@ -190,7 +212,7 @@ export interface FreeSpell { spec: SpellSpec; rank: number; focus: boolean }
 export function freeSpells(e: Encounter, unit: Combatant): FreeSpell[] {
   if (unit.hostile) return [];
   if (!isCaster(unit.name)) return classSpells(e, unit);
-  const list = [...new Set([...cantripList(unit.name, unit.chosenCantrips), ...ownCantrips(e, unit)])].map(name => ({ spec: spellNamed(name)!, rank: e.rank, focus: false }));
+  const list = [...new Set([...cantripList(unit.name, unit.chosenCantrips, cantripChoices(unit.name, e.builds[unit.name])), ...ownCantrips(e, unit)])].map(name => ({ spec: spellNamed(name)!, rank: e.rank, focus: false }));
   return [...list, ...(unit.name === 'Druid' ? druidSpells(e, unit) : []), ...classSpells(e, unit)];
 }
 
@@ -218,7 +240,7 @@ export function loseSpell(e: Encounter, name: string): void {
 }
 
 function spendSlot(a: Combatant, entry: PreparedEntry): void {
-  entry.remaining--;
+  if (!entry.known) entry.remaining--;
   a.slots[entry.rank] = Math.max(0, a.slots[entry.rank] - 1);
 }
 
@@ -320,16 +342,18 @@ export function castSpell(e: Encounter, name: string, at: Square): boolean {
   const spec = channeled(e, a, plain, rank, spirit !== null || (!match && isSpiritual(e, a, plain.name)));
   const shaped = shapeSpell(e, atCost(spec, cost, rank));
   if (at.feet(a.at) > shaped.rangeFeet || (needsTarget(shaped) && resolveSpellTargets(e, a, shaped, at).length === 0)) return false;
-  if (spirit) spendApparition(e, spirit);
+  // A Bard can pay for an ally's spell.
+  if ((spirit || match || free!.focus) && accompanied(e, a, plain.name, rank, free?.focus ?? false)) { if (match) wizardOnPreparedCast(e, a, spec, rank); else if (!spirit) clericShieldOfFaith(e, a); }
+  else if (spirit) spendApparition(e, spirit);
   else if (match) { spendSlot(a, match.entry); wizardOnPreparedCast(e, a, spec, rank); }
   else if (free!.focus) { focusPool(e, a)!.focus--; clericShieldOfFaith(e, a); }
   else wizardOnCantrip(e, a, spec, rank);
   if (a.name === 'Magus') e.canCascade = true;
   if (match || spirit) overhear(e, a, spec, rank);
   const helped = match && a.name === 'Wizard' && spec.aim !== 'foe' && spec.aim !== 'space' ? resolveSpellTargets(e, a, shaped, at) : [];
-  const foes = a.name === 'Animist' && spec.aim === 'foe' ? resolveSpellTargets(e, a, shaped, at) : [];
+  const foes = !a.hostile && spec.aim === 'foe' ? resolveSpellTargets(e, a, shaped, at) : [];
   const done = performSpell(e, a, spec, rank, cost, at);
-  if (a.name === 'Animist') animistAfterCast(e, a, spec, foes, { slot: Boolean(match || spirit), again: spirit?.again ?? false });
+  animistAfterCast(e, a, spec, foes, { slot: Boolean(match || spirit), again: spirit?.again ?? false });
   restoreCommunity(e, a, helped, rank);
   return done;
 }
@@ -384,7 +408,7 @@ function fireShards(e: Encounter, a: Combatant, spec: SpellSpec, rank: number, c
   for (const square of e.aims ?? new Array<Square>(count).fill(at)) perSquare.set(square, (perSquare.get(square) ?? 0) + 1);
   for (const [square, hits] of perSquare) {
     const victim = e.order.find(u => u.hostile && u.at === square && u.hp > 0)!;
-    damage(e, victim, wizardAdjustSpellDamage(e, a, victim, spec, e.roll(spec.sides, hits) + hits), false, false);
+    damage(e, victim, wizardAdjustSpellDamage(e, a, victim, spec, e.roll(spec.sides, hits) + hits + a.level('inspired')), false, false);
     wizardAfterSpellDamage(e, a, victim);
   }
 }
@@ -479,7 +503,8 @@ function rollDamage({ e, caster, spec, up }: Cast): Rolled {
   const dice = spec.dice + up * spec.heightenDice, extraDice = spec.extraDice + up * spec.extraHeightenDice;
   if (dice > 0) rolled.main = e.roll(spec.useWeaponDie ? caster.sides : spec.name === 'Harm' && caster.has('Harming Hands') ? 10 : spec.sides, dice);
   if (extraDice > 0) rolled.extra = e.roll(spec.extraSides, extraDice);
-  if (dice > 0) rolled.main += spec.flat;
+  // A Courageous Anthem helps every damage roll.
+  if (dice > 0) rolled.main += spec.flat + caster.level('inspired');
   return rolled;
 }
 
@@ -559,6 +584,7 @@ function resolveSaveSpell(c: Cast): void {
       save++;
       e.history.push(`${victim.name} · Too powerful for ${spec.name} · ${Degree[save]}`);
     }
+    onResisted(e, victim, spec, save);
     if (rolled.main + rolled.extra > 0) {
       const scale = (n: number) => (spec.basicSaveDoubleCrit ? basicSave(n, save) : Math.min(n, basicSave(n, save)));
       const dealt = wizardAdjustSpellDamage(e, caster, victim, spec, settleDamage(c, victim, rolled, scale));
@@ -625,6 +651,8 @@ export interface Sustained {
   turns: number;
   /** Cast or Sustained this turn. */
   fresh: boolean;
+  /** How often it has been Sustained. */
+  used?: number;
 }
 
 /** Whether a Sustained spell still has something to act on. */
@@ -647,6 +675,8 @@ function sustain(e: Encounter, a: Combatant, name: string, at: Square): boolean 
   if (spec.roams || (spec.sustainAims && isAreaSpell(spec))) kept.at = at;
   const targets = spec.sustainAims || isAreaSpell(spec) ? resolveSpellTargets(e, a, spec, point) : [];
   spec.sustain?.({ e, caster: a, spec, rank: kept.rank, up: Math.max(0, Math.trunc((kept.rank - spec.baseRank) / spec.step)), cost: 1, at: point, targets, dealt: 0 });
+  kept.used = (kept.used ?? 0) + 1;
+  if (spec.uses > 0 && kept.used >= spec.uses) endSustained(e, [kept]);
   return true;
 }
 
